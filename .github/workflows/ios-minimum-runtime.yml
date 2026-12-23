@@ -10,7 +10,7 @@ on:
       app:
         description: The app to try
         type: choice
-        options: [both, iphone, mac]
+        options: [both, iphone, mac, mac-tests]
         default: both
 
 permissions:
@@ -22,7 +22,7 @@ env:
 jobs:
   build:
     name: Build the iPhone app
-    if: inputs.app != 'mac'
+    if: inputs.app == 'both' || inputs.app == 'iphone'
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -139,7 +139,7 @@ jobs:
 
   build-mac:
     name: Build the Mac app
-    if: inputs.app != 'iphone'
+    if: inputs.app == 'both' || inputs.app == 'mac'
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -208,5 +208,101 @@ jobs:
         with:
           name: macos-${{ matrix.system }}-screens
           path: ${{ runner.temp }}/screens/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  # The Mac app's tests, built with Xcode 27 and run where Xcode 27 does not run.
+  # Its test frameworks work from macOS 14 on. They travel with the tests in the
+  # repository's cache, which only its own workflows can read, because an artifact
+  # of a public repository can be downloaded by anyone.
+  build-mac-tests:
+    name: Build the Mac tests
+    if: inputs.app == 'mac-tests'
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/xcode-27
+      - name: Build the tests and pack them with their tools
+        working-directory: apps/apple
+        run: |
+          set -euo pipefail
+          swift build --build-tests
+          script/compile_xcstrings.sh
+          products=$(cd .build/debug && pwd -P)
+          platform="$DEVELOPER_DIR/Platforms/MacOSX.platform/Developer"
+          carry="$RUNNER_TEMP/carry"
+          mkdir -p "$carry/products" "$carry/tools/lib"
+          for item in "$products"/*.xctest "$products"/*.bundle "$products"/PackageFrameworks \
+            "$products"/LorvexApple "$products"/LorvexMCPHost; do
+            [[ ! -e "$item" ]] || ditto "$item" "$carry/products/$(basename "$item")"
+          done
+          echo "$products" > "$carry/products-path"
+          ditto "$platform/Library/Frameworks" "$carry/tools/Frameworks"
+          ditto "$platform/Library/PrivateFrameworks" "$carry/tools/PrivateFrameworks"
+          cp "$platform"/usr/lib/*.dylib "$carry/tools/lib/"
+          cp "$DEVELOPER_DIR"/Toolchains/XcodeDefault.xctoolchain/usr/libexec/swift/pm/swiftpm-testing-helper \
+            "$carry/tools/"
+          mkdir -p dist
+          tar -C "$RUNNER_TEMP" -cf dist/mac-tests.tar carry
+          ls -lh dist/mac-tests.tar
+      - uses: actions/cache/save@v4
+        with:
+          path: apps/apple/dist/mac-tests.tar
+          key: mac-tests-${{ github.run_id }}-${{ github.run_attempt }}
+
+  run-mac-tests:
+    name: Mac tests on macOS ${{ matrix.system }}
+    needs: build-mac-tests
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [15, 26]
+    runs-on: macos-${{ matrix.system }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/cache/restore@v4
+        with:
+          path: apps/apple/dist/mac-tests.tar
+          key: mac-tests-${{ github.run_id }}-${{ github.run_attempt }}
+          fail-on-cache-miss: true
+      - name: Run the tests
+        working-directory: apps/apple
+        run: |
+          set -euo pipefail
+          sw_vers
+          tar -C "$RUNNER_TEMP" -xf dist/mac-tests.tar
+          carry="$RUNNER_TEMP/carry"
+          products=$(cat "$carry/products-path")
+          mkdir -p "$(dirname "$products")"
+          mv "$carry/products" "$products"
+          export DYLD_FRAMEWORK_PATH="$products/PackageFrameworks:$products:$carry/tools/Frameworks:$carry/tools/PrivateFrameworks"
+          export DYLD_LIBRARY_PATH="$products:$carry/tools/lib"
+          mkdir -p "$RUNNER_TEMP/logs"
+          status=0
+          for bundle in LorvexCoreServiceTests LorvexAppleTests; do
+            binary="$products/$bundle.xctest/Contents/MacOS/$bundle"
+            "$carry/tools/swiftpm-testing-helper" --test-bundle-path "$binary" \
+              --experimental-maximum-parallelization-width 3 "$binary" --testing-library swift-testing \
+              > "$RUNNER_TEMP/logs/$bundle.log" 2>&1 || status=$?
+            tail -1 "$RUNNER_TEMP/logs/$bundle.log" | cut -c1-300
+            grep -E "✘|Fatal|dyld" "$RUNNER_TEMP/logs/$bundle.log" | cut -c1-300 | sort -u | head -80 || true
+          done
+          exit "$status"
+      - name: Collect crash reports
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/logs/crashes"
+          find ~/Library/Logs/DiagnosticReports -name '*.ips' -exec cp {} "$RUNNER_TEMP/logs/crashes/" \;
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mac-tests-macos-${{ matrix.system }}
+          path: ${{ runner.temp }}/logs/
           if-no-files-found: ignore
           retention-days: 7

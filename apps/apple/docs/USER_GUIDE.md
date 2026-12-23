@@ -3408,6 +3408,10 @@ here. List moves stay in place. Other actions, including creating a task,
 appear in Assistant Activity without **Undo**. Incomplete records can
 appear as unavailable. Restored task data follows your normal sync settings.
 
+An assistant can archive a task, which takes it out of every list without
+deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
+put the task back as it was.
+
 When you return to **Today** on Mac after a meeting, look under the briefing.
 A task scheduled for the current time offers **Start**. An already-started
 task shows its first unfinished checklist item and offers **Continue**, which

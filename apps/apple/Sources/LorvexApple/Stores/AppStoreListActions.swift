@@ -147,6 +147,17 @@ extension AppStore {
     }
   }
 
+  /// Brings back a task an assistant put in the Trash.
+  func restoreArchivedTask(_ id: LorvexTask.ID) async {
+    await perform {
+      _ = try await core.unarchiveTask(id: id)
+      await reconcileAfterCommittedMutation(source: "macos.task.unarchive.today.reconcile") {
+        today = try await core.loadToday()
+      }
+      await afterSelectedTaskMutation()
+    }
+  }
+
   /// Moves the currently-selected task (in the detail inspector) into `listID`.
   /// Routes through `afterSelectedTaskMutation()` so every pool the inspector
   /// might have loaded the task from (today, list detail, the Tasks workspace)

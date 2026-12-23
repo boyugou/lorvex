@@ -227,7 +227,7 @@ extension TaskMutationToolCatalog {
     name: "archive_task",
     title: "Archive Task",
     description:
-      "Move a task to the Trash (soft delete) by stamping archived_at. The task is hidden from active views but fully preserved and reversible — restore it with unarchive_task. This is the first step of the two-step permanent-delete flow: permanent_delete_task only removes a task that has been archived first, so a single call can never destroy live data. To merely mark work abandoned while keeping it visible, prefer cancel_task. Returns the task with archived: true.",
+      "Move a task to the Trash (soft delete) by stamping archived_at. The task is hidden from active views but fully preserved and reversible — restore it with unarchive_task, or the person can in the Mac app's Assistant Activity window. This is the first step of the two-step permanent-delete flow: permanent_delete_task only removes a task that has been archived first, so a single call can never destroy live data. To merely mark work abandoned while keeping it visible, prefer cancel_task. Returns the task with archived: true.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

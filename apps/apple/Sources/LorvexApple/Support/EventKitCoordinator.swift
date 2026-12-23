@@ -19,15 +19,17 @@ actor EventKitCoordinator {
     let ingestedCount: Int
   }
 
-  private let access: any EventKitAccessing
-  private var provider: any EventKitProviderServicing
+  let access: any EventKitAccessing
+  private(set) var provider: any EventKitProviderServicing
   /// Reads the persisted `CalendarAiAccessMode` (busy-only default). Injected so
   /// it can come from the core's device-local state without a hard dependency here.
   private let loadAccessMode: @Sendable () async -> CalendarAiAccessMode
   /// Reads the persisted calendar include/exclude rules before each ingest.
   private let loadCalendarFilter: @Sendable () async -> EventKitCalendarFilter
   /// Whether the user has enabled the EventKit integration.
-  private let isEnabled: @Sendable () async -> Bool
+  let isEnabled: @Sendable () async -> Bool
+  /// When a part split off on another device was first found without a copy.
+  var splitsFirstSeen: [String: Date] = [:]
 
   init(
     access: any EventKitAccessing,
@@ -252,6 +254,7 @@ actor EventKitCoordinator {
       try provider.linkTaskToEventKitEvent(
         taskID: taskID, providerEventKey: result.providerEventKey)
     }
+    settleEventCopies([lorvexEventID])
     return result.providerEventKey
   }
 
@@ -278,6 +281,7 @@ actor EventKitCoordinator {
       replacement: replacement,
       replacementLorvexEventID: replacementLorvexEventID,
       target: target)
+    settleEventCopies([originalLorvexEventID, replacementLorvexEventID])
     return result.providerEventKey
   }
 
@@ -296,6 +300,7 @@ actor EventKitCoordinator {
     } else {
       try await access.deleteLorvexEvent(lorvexEventID: lorvexEventID, dayHints: dayHints)
     }
+    settleEventCopies([lorvexEventID])
   }
 
   /// Remove a single mirrored recurring occurrence from the dedicated Lorvex
@@ -308,6 +313,7 @@ actor EventKitCoordinator {
     }
     try await access.removeLorvexEventOccurrence(
       lorvexEventID: lorvexEventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
+    settleEventCopies([lorvexEventID])
   }
 
   /// Mirror a durable Lorvex cutover by removing the corresponding EventKit
@@ -320,6 +326,7 @@ actor EventKitCoordinator {
     }
     try await access.removeFutureLorvexEventSeries(
       lorvexEventID: lorvexEventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
+    settleEventCopies([lorvexEventID])
   }
 
   /// The bound EventKit event key for a task, if any.

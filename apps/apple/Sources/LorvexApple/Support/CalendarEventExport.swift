@@ -11,7 +11,9 @@ struct CalendarEventExport: Equatable, Sendable {
   var location: String?
   var notes: String?
   var recurrence: String?
+}
 
+extension CalendarEventExport {
   init?(event: CalendarTimelineEvent, notes: String?, calendar deviceCalendar: Calendar = .current) {
     let projection = event.allDay ? nil : event.projection
     let timeZone = event.allDay ? nil : event.timezone.flatMap(TimeZone.init(identifier:))

@@ -35,6 +35,16 @@ public protocol EventKitProviderServicing: AnyObject, Sendable {
     taskID: String, providerEventKey: String
   ) throws -> ProviderEventLinkDeleteResult
   func eventKitLinksForTask(taskID: String) throws -> [ProviderEventLinkWithResolution]
+
+  /// The copies in the system calendar that no longer match the stored events.
+  func eventCopyPlan() throws -> EventCopyPlan
+  /// Record what copies now say, and drop the records of `forgotten` events.
+  func recordEventCopies(
+    _ records: [String: EventCopyRecord], forgetting forgotten: Set<String>) throws
+  /// Record that the copies of `eventIDs` match the stored events.
+  func settleEventCopies(_ eventIDs: Set<String>) throws
+  /// Drop the whole record of copies.
+  func forgetEventCopies() throws
 }
 
 extension EventKitProviderServicing {

@@ -4146,6 +4146,21 @@ Enable this in **Settings → Calendar → Two-Way Calendar Sync**.
 If the write fails (permission denied, calendar not available), Settings
 diagnostics show the export report so you can retry after granting permission.
 
+The copies also follow changes made elsewhere. While Lorvex is open on the
+Mac, it carries over what your AI assistant, a shortcut, or your iPhone
+changed a moment before; otherwise it does so the next time you open it:
+
+- An event that moved, was renamed, or was deleted changes or leaves in Apple
+  Calendar too.
+- An event your assistant or a shortcut adds on this Mac gets a copy. One you
+  add on another device does not, so two Macs never write the same event twice.
+- When you move one occurrence of a repeating event on another device, its new
+  time can take a few minutes to appear.
+
+Lorvex starts keeping track when you turn the setting on. It leaves copies
+that were already in Apple Calendar as they are until their event changes, and
+it does not add back a copy you delete there.
+
 On iPhone and iPad, Lorvex reads the system calendar for display and planning
 but does not write to Apple Calendar; calendar events you create there stay
 Lorvex-native. Those events still sync across your devices

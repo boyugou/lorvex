@@ -483,6 +483,11 @@ final class AppStore {
   /// nil in previews/tests, where the calendar timeline stays canonical-only.
   var eventKitCoordinator: EventKitCoordinator?
   var eventKitIntegrationEnabled: Bool
+  /// See `AppStoreEventCopyCatchUp`: the pass over the calendar's copies that
+  /// runs, the one that waits, and the edits that write their own copy.
+  let eventCopyFlight = RefreshSingleFlight<Void>()
+  var eventCopyCatchUpTask: Task<Void, Never>?
+  var calendarEditsWritingCopies = 0
   let setBadge: @Sendable (Int) async -> Void
   let now: @Sendable () -> Date
   let listOrdering: TaskListOrdering

@@ -80,6 +80,12 @@ extension AppStore {
     async -> Bool
   {
     guard event.editable, event.supportsScopedMutation else { return false }
+    return await writingOwnCopies { await deleteOccurrences(of: event, scope: scope) }
+  }
+
+  private func deleteOccurrences(of event: CalendarTimelineEvent, scope: CalendarEventEditScope)
+    async -> Bool
+  {
     guard
       let result = await performCanonicalMutation({
         guard let occurrenceDate = event.occurrenceDate else {

@@ -803,9 +803,10 @@ noticed.
   client's configuration. When the helper moved into `LorvexMCPHost.app`, an
   entry with the earlier path stopped working with no message from either
   side (seen on the owner's Mac, 2026-11-22). The Claude Code plugin finds
-  the helper itself; other clients do not. To weigh: a bundle a desktop
-  client installs in one step, and a line in Settings saying when an
-  assistant last connected, so a broken entry shows.
+  the helper itself; other clients do not. Settings lists the assistants that
+  used the helper and when (`SettingsAssistantSessionsSection`), which shows a
+  broken entry only to someone who looks. To weigh: a bundle a desktop client
+  installs in one step.
 - An automated accessibility audit. XCTest's `performAccessibilityAudit`
   runs on seventeen iPhone screens through
   `apps/apple/script/ios_sim_accessibility_audit.sh`; how to read its
@@ -1028,15 +1029,15 @@ Found by read-only audits (2026-11-09) and a read-through of the Watch app
   re-plan (N6). The combined snooze budget and the authorization preflight in
   `apps/apple/docs/reference/apple-official/APPLE_NOTIFICATION_REMINDER_AUDIT.md`
   remain open (N8, N10).
-- What Lorvex wrote into Apple Calendar is updated only by Mac actions
-  (`AppStoreCalendarWriteBack`): an event deleted or moved on the iPhone or
-  by the assistant keeps its old copy in Apple Calendar, which Lorvex itself
-  hides. The Mac looks near the previous event day before its general search,
-  updating or removing old mirrors in place. Scoped edits and deletes also
-  carry the original dates of the detached copies they invalidate. Timed
-  mirrors keep the event's stored time zone, and a missing occurrence cannot
-  select a neighboring day's event. If a mirror was moved in Apple Calendar
-  to a time outside all search windows, the Mac can still miss it.
+- The copies in Apple Calendar follow every change while the Mac app runs
+  ([the rules](docs/design/CALENDAR_BEHAVIOR.md#copies-in-apple-calendar)), but
+  not while it is closed: a change by the assistant reaches them at the next
+  launch. An event added on the iPhone gets no copy. The Mac looks for a copy
+  near the event's previous day and then across the coming years; if a copy was
+  moved in Apple Calendar to a time outside those windows, the Mac can still
+  miss it. The passes are tested against stand-ins for EventKit. How a real
+  calendar account carries a copy between two Macs within the 45-second turns
+  has not been checked.
 - The Watch complications show Today as unavailable from midnight until the
   phone app publishes a snapshot for the new day (the Watch app asks the
   phone for one when opened): the iPhone widgets rebuild their own file when

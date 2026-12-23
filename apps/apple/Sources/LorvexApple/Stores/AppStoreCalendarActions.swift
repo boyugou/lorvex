@@ -25,6 +25,10 @@ extension AppStore {
   func createCalendarEvent(from draft: CalendarEventDraft) async -> Bool {
     guard draft.saveState == .editing else { return false }
     draft.saveState = .saving
+    return await writingOwnCopies { await addCalendarEvent(from: draft) }
+  }
+
+  private func addCalendarEvent(from draft: CalendarEventDraft) async -> Bool {
     let notes = draft.notes.trimmedNilIfEmpty
     let timing = draft.timing
     guard
@@ -69,7 +73,7 @@ extension AppStore {
   func saveCalendarEventDraft(_ draft: CalendarEventDraft, _ save: () async -> Bool) async -> Bool {
     guard draft.saveState == .editing else { return false }
     draft.saveState = .saving
-    let saved = await save()
+    let saved = await writingOwnCopies(save)
     draft.saveState = saved ? .saved : .editing
     return saved
   }

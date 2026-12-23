@@ -296,6 +296,7 @@ actor FakeEventKitAccess: EventKitAccessing {
     writeRecurrences.append(recurrence)
     writeNotesPatches.append(notesPatch)
     writeTargets.append(target)
+    copies.insert(lorvexEventID)
     let key =
       existingKey
       ?? {
@@ -324,9 +325,31 @@ actor FakeEventKitAccess: EventKitAccessing {
     return EventKitWriteResult(providerEventKey: "ek-key-\(nextKey)")
   }
 
+  /// The events that have a copy, as every write below leaves them.
+  private(set) var copies: Set<String> = []
+  private(set) var creations: [(lorvexID: String, export: CalendarEventExport, target: EventKitWriteTarget)] = []
+  private(set) var copySearches: [Set<String>] = []
+  func setCopies(_ ids: Set<String>) { copies = ids }
+
+  func createLorvexEvent(
+    _ export: CalendarEventExport, lorvexEventID: String, target: EventKitWriteTarget
+  ) async throws {
+    if let upsertError { throw upsertError }
+    creations.append((lorvexID: lorvexEventID, export: export, target: target))
+    copies.insert(lorvexEventID)
+  }
+
+  func copiedLorvexEventIDs(
+    near days: [String: [String]], searchedEverywhere: Set<String>
+  ) async -> Set<String> {
+    copySearches.append(searchedEverywhere)
+    return copies.intersection(Set(days.keys).union(searchedEverywhere))
+  }
+
   func deleteLorvexEvent(providerEventKey: String) async throws { deletes.append(providerEventKey) }
   func deleteLorvexEvent(lorvexEventID: String, dayHints: [String]) async throws {
     deletes.append(lorvexEventID)
+    copies.remove(lorvexEventID)
   }
   func removeLorvexEventOccurrence(
     lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String?
@@ -408,6 +431,10 @@ final class FakeEventKitProvider: EventKitProviderServicing, @unchecked Sendable
     lock.withLock { removedKeys.append(keys) }
     return keys.count
   }
+  func eventCopyPlan() throws -> EventCopyPlan { EventCopyPlan() }
+  func recordEventCopies(_ records: [String: EventCopyRecord], forgetting forgotten: Set<String>) {}
+  func settleEventCopies(_ eventIDs: Set<String>) {}
+  func forgetEventCopies() {}
   func setEventKitScopeEnabled(_ enabled: Bool) throws { lock.withLock { scopeEnabled = enabled } }
   func clearEventKitMirror() throws -> Int { lock.withLock { clearCount += 1 }; return 0 }
   func linkTaskToEventKitEvent(taskID: String, providerEventKey: String) throws

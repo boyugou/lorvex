@@ -27,6 +27,7 @@ extension AppStore {
       Task { [weak self] in await self?.connectCloudSyncReports() },
     ]
     rescheduleLogicalDayBoundaryWake()
+    scheduleEventCopyCatchUp(after: .seconds(5))
     Task.detached(priority: .utility) { LorvexCaptureParser.warmUp() }
   }
 
@@ -105,8 +106,11 @@ extension AppStore {
       // need that signal, but refreshing the origin again would perform a second
       // sync cycle for the same commit.
       if let origin = notification.object as? AppStore, origin === self { continue }
-      let scope = DatabaseChangeSignal.changedTables(in: notification)
-        .flatMap(LocalChangeScope.init(changedTables:))
+      let tables = DatabaseChangeSignal.changedTables(in: notification)
+      let scope = tables.flatMap(LocalChangeScope.init(changedTables:))
+      if tables.map({ !$0.isDisjoint(with: Self.tablesWithEventCopies) }) ?? true {
+        scheduleEventCopyCatchUp()
+      }
       Task { @MainActor [weak self] in
         guard let self, !self.isLocalFactoryResetRunning else { return }
         await self.refreshAfterDatabaseChange(scope)
@@ -136,6 +140,7 @@ extension AppStore {
         await handleCloudKitAccountChange()
       }
       await refresh()
+      scheduleEventCopyCatchUp()
       await applyPendingIntentHandoff()?.value
     }
   }
@@ -302,6 +307,7 @@ extension AppStore {
     // held already (typically this device's own pushes coming back), changed
     // nothing: they neither notify nor reload.
     guard report.inbound.canonicalStateChanged else { return }
+    scheduleEventCopyCatchUp()
 
     // Inbound apply commits through its dedicated transactional path rather than
     // the ordinary local-write funnel, so notify independent same-process

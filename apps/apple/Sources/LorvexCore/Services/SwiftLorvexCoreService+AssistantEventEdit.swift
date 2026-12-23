@@ -25,6 +25,6 @@ extension SwiftLorvexCoreService {
       current: .calendarEvent(SwiftLorvexCalendarDeserializers.event(row)),
       fields: moved.map(\.name),
       protected: Set(moved.filter { !$0.holds(now, matching: change.after) }.map(\.name)),
-      version: row.version, isUndone: moved.allSatisfy { $0.holds(now, matching: change.before) })
+      version: row.version, undone: Set(moved.filter { $0.holds(now, matching: change.before) }.map(\.name)))
   }
 }

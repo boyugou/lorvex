@@ -11,10 +11,7 @@ struct AssistantActivityItems<Action: View>: View {
   @ViewBuilder let action: (AssistantActivity.Item) -> Action
 
   @State private var openedID: String?
-  /// What "Undo All" did to each change.
-  @State private var outcomes: [String: AppStore.AssistantUndoOutcome] = [:]
-  /// Where each change stands, whoever undid or changed something since.
-  @State private var states: [String: AssistantEdit.State]?
+  @State private var undo = AssistantBatchUndo()
   /// Counts the changes to the store, each of which has the states read again.
   @State private var changes = 0
 
@@ -24,10 +21,7 @@ struct AssistantActivityItems<Action: View>: View {
   }
 
   private var changeIDs: [String] { entry.items.compactMap(\.changeID) }
-  private var undoable: Int {
-    guard let states else { return changeIDs.count }
-    return changeIDs.count { states[$0] == .undoable }
-  }
+  private var undoable: Int { undo.undoableCount(of: changeIDs) }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -54,7 +48,7 @@ struct AssistantActivityItems<Action: View>: View {
             Image(systemName: "arrow.uturn.backward")
           }
         }
-        .disabled(isSaving || states == nil)
+        .disabled(isSaving || undo.states == nil)
         .padding(.top, LorvexDesign.Spacing.s)
         .accessibilityIdentifier("assistant.activity.undo_all")
       }
@@ -72,9 +66,9 @@ struct AssistantActivityItems<Action: View>: View {
   private func readStates() async {
     guard !isSaving else { return }
     // An assistant often writes several times in a row. One read covers them.
-    if states != nil { try? await Task.sleep(for: .milliseconds(250)) }
+    if undo.states != nil { try? await Task.sleep(for: .milliseconds(250)) }
     let read = await store.core.assistantEditStates(ids: changeIDs)
-    if !Task.isCancelled { states = read }
+    if !Task.isCancelled { undo.read(read) }
   }
 
   private func disclosure(_ item: AssistantActivity.Item, _ changeID: String) -> some View {
@@ -87,7 +81,7 @@ struct AssistantActivityItems<Action: View>: View {
           .imageScale(.small).foregroundStyle(.secondary)
           .frame(width: LorvexDesign.Spacing.m).accessibilityHidden(true)
         name(item)
-        if let outcome = outcomes[changeID] ?? undone(changeID) { label(outcome) }
+        if let outcome = undo.outcome(of: changeID) { label(outcome) }
       }
       .contentShape(Rectangle())
     }
@@ -102,10 +96,6 @@ struct AssistantActivityItems<Action: View>: View {
       .font(LorvexDesign.Typography.secondaryText)
       .foregroundStyle(item.name == nil ? .secondary : .primary)
       .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  private func undone(_ changeID: String) -> AppStore.AssistantUndoOutcome? {
-    states?[changeID] == .undone ? .init(restored: true) : nil
   }
 
   /// Both labels show where only a part could be put back.
@@ -131,8 +121,8 @@ struct AssistantActivityItems<Action: View>: View {
     isSaving = true
     openedID = nil
     Task {
-      outcomes = await store.undoAssistantChanges(changeIDs)
-      states = await store.core.assistantEditStates(ids: changeIDs)
+      let outcomes = await store.undoAssistantChanges(changeIDs)
+      undo.finished(outcomes, leaving: await store.core.assistantEditStates(ids: changeIDs))
       isSaving = false
     }
   }

@@ -3404,7 +3404,7 @@ For example, an assistant moved Wednesday’s work to Thursday and changed
 its priority. You then set a different priority. **Undo** can put the work
 back on Wednesday. The lock marks your current priority, which stays put.
 If the task changes while you read, Undo changes nothing and shows the edit
-again with the current values.
+again with the current values. What you cleared stays cleared.
 A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 

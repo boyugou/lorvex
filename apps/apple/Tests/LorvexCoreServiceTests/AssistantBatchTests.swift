@@ -135,6 +135,53 @@ final class AssistantBatchTests: XCTestCase {
     XCTAssertEqual(states, [changes[0]: .undone, changes[1]: .undone, changes[2]: .kept])
   }
 
+  func testAFieldThatIsBackIsNotCalledKept() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let task = try await service.createTask(title: "Call Anna", notes: "")
+    _ = try await assist("update_task") {
+      try await service.updateTask(.init(id: task.id, title: "Call Anna back", priority: .p1))
+    }
+    let entries = try await service.loadAssistantActivity(limit: 1).entries
+    let change = try XCTUnwrap(entries.first?.items.first?.changeID)
+    _ = try await service.undoAssistantEdit(service.previewAssistantEdit(id: change), fields: ["title"])
+
+    let half = try await service.previewAssistantEdit(id: change)
+    XCTAssertEqual(half.undone, ["title"])
+    XCTAssertEqual(half.kept, [])
+    XCTAssertEqual(half.state, .undoable)
+    _ = try await service.updateTask(.init(id: task.id, priority: .p2))
+    let mixed = try await service.previewAssistantEdit(id: change)
+    XCTAssertEqual(mixed.kept, ["priority"])
+    XCTAssertEqual(mixed.state, .partlyUndone)
+  }
+
+  /// The store refuses to have a task wait on a cancelled or archived one. Undoing the rest of the
+  /// edit has to go through all the same.
+  func testAWaitThatCannotComeBackLeavesTheRestUndoable() async throws {
+    for closes in ["cancel", "archive", "cancel the task itself"] {
+      let service = try SwiftLorvexCoreService.inMemory()
+      let draft = try await service.createTask(title: "Write the draft", notes: "")
+      let send = try await service.createTask(TaskCreateDraft(title: "Send it", dependsOn: [draft.id]))
+      _ = try await assist("update_task") {
+        try await service.updateTask(.init(id: send.id, title: "Send it today", dependsOn: []))
+      }
+      let entries = try await service.loadAssistantActivity(limit: 1).entries
+      let change = try XCTUnwrap(entries.first?.items.first?.changeID)
+      switch closes {
+      case "cancel": _ = try await service.cancelTask(id: draft.id)
+      case "archive": _ = try await service.archiveTask(id: draft.id)
+      default: _ = try await service.cancelTask(id: send.id)
+      }
+
+      let edit = try await service.previewAssistantEdit(id: change)
+      XCTAssertEqual(edit.restorable, ["title"], closes)
+      let result = try await service.undoAssistantEdit(edit)
+      XCTAssertEqual(result?.reverted, ["title"], closes)
+      let state = try await service.previewAssistantEdit(id: change).state
+      XCTAssertEqual(state, .partlyUndone, closes)
+    }
+  }
+
   func testAPageNeverCutsABatchInTwo() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     var ids: [LorvexTask.ID] = []

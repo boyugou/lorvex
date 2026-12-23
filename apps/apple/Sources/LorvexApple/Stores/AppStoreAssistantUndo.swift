@@ -40,12 +40,15 @@ extension AppStore {
 
   private func undoAssistantChange(_ id: String) async throws -> AssistantUndoOutcome {
     let edit = try await core.previewAssistantEdit(id: id)
-    if edit.isUndone { return AssistantUndoOutcome(restored: true) }
+    guard edit.canUndo else {
+      return AssistantUndoOutcome(restored: !edit.undone.isEmpty, kept: !edit.kept.isEmpty)
+    }
     guard !isEditing(edit), let result = try await core.undoAssistantEdit(edit) else {
       return AssistantUndoOutcome(kept: true)
     }
+    let restored = edit.undone.union(result.reverted)
     return AssistantUndoOutcome(
-      restored: !result.reverted.isEmpty, kept: !edit.protected.isEmpty || !result.kept.isEmpty)
+      restored: !restored.isEmpty, kept: !restored.isSuperset(of: edit.fields))
   }
 
   /// True while the details of the edited task have changes that are not saved yet.

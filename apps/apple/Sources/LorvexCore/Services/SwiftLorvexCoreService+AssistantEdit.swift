@@ -79,13 +79,15 @@ extension SwiftLorvexCoreService {
 
     var fields = [String]()
     var protected = Set<String>()
-    var isUndone: Bool
+    var undone = Set<String>()
     if change.kind == .taskDeferral {
-      isUndone = TaskDeferral.DeferralSnapshot(current) == TaskDeferral.DeferralSnapshot(before)
       fields = ["planned_date"]
+      if TaskDeferral.DeferralSnapshot(current) == TaskDeferral.DeferralSnapshot(before) {
+        undone.insert("planned_date")
+      }
       if before.status == .inProgress && after.status == .open {
         fields.append("status")
-        if current.status != before.status { isUndone = false }
+        if current.status == before.status { undone.insert("status") }
         if current.status == after.status,
           case .object(let detail)? = change.after[AiChangelogDeferHistory.deferDetailKey],
           detail[DeferChangelogDetail.pauseVersionKey] == .string(row.lifecycle.lifecycleVersion)
@@ -98,7 +100,7 @@ extension SwiftLorvexCoreService {
       for move in DeferralReminderMove.recorded(before: before, after: after, snapshot: change.after) {
         fields.append(move.field)
         let reminder = current.reminders.first { $0.id == move.id }
-        if reminder?.reminderAt != move.before { isUndone = false }
+        if reminder?.reminderAt == move.before { undone.insert(move.field) }
         if reminder?.reminderAt != move.after || reminder?.dismissedAt != nil || reminder?.cancelledAt != nil
           || move.version == nil || (TaskReminderDateTime.instant(from: move.before) ?? .distantPast) <= Date()
         {
@@ -113,18 +115,17 @@ extension SwiftLorvexCoreService {
       // Pause versions, dependencies and individual reminder delivery
       // guards are checked by the actual restore. Report any skips there.
     } else {
-      isUndone = true
       for field in undoableTaskFields where field.moved(change.before, change.after) {
         fields.append(field.name)
         if !field.holds(now, matching: change.after) { protected.insert(field.name) }
-        if !field.holds(now, matching: change.before) { isUndone = false }
+        if field.holds(now, matching: change.before) { undone.insert(field.name) }
       }
     }
     var lists = [String: String]()
     if before.listID != after.listID {
       fields.append("list")
       protected.insert("list")
-      if current.listID != before.listID { isUndone = false }
+      if current.listID == before.listID { undone.insert("list") }
       for id in Set([before.listID, after.listID, current.listID].compactMap({ $0 })) {
         if let list = try ListRepo.getList(db, id: ListId(trusted: id)) {
           lists[id] = SwiftLorvexListDeserializers.list(list).displayName
@@ -133,11 +134,15 @@ extension SwiftLorvexCoreService {
     }
     var titles = [String: String]()
     if fields.contains("depends_on") {
+      // The store lets a task wait only on one that is neither cancelled nor archived, and lets a
+      // cancelled one wait on nothing. That need not prevent restoring unrelated fields.
+      var canWait = Set<String>()
       for dependency in Set(before.dependsOn + after.dependsOn + current.dependsOn) {
-        titles[dependency] = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: dependency))?.core.title
+        guard let task = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: dependency)) else { continue }
+        titles[dependency] = task.core.title
+        if task.core.status != StatusName.cancelled && task.lifecycle.archivedAt == nil { canWait.insert(dependency) }
       }
-      if before.dependsOn.contains(where: { titles[$0] == nil }) {
-        // An unavailable dependency need not prevent restoring unrelated fields.
+      if !before.dependsOn.isEmpty, current.status == .cancelled || !canWait.isSuperset(of: before.dependsOn) {
         protected.insert("depends_on")
       }
     }
@@ -145,6 +150,6 @@ extension SwiftLorvexCoreService {
     return AssistantEdit(
       id: id, before: .task(before), after: .task(after), current: .task(current), fields: fields,
       protected: protected, version: row.core.version, dependencyTitles: titles,
-      listNames: lists, isDeferral: change.kind == .taskDeferral, isUndone: isUndone && !fields.isEmpty)
+      listNames: lists, isDeferral: change.kind == .taskDeferral, undone: undone)
   }
 }

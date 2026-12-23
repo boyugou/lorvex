@@ -32,7 +32,9 @@ extension View {
     #if os(iOS)
       if #available(iOS 26, *) {
         catalogField(text, prompt, isPresented)
-          .searchToolbarBehavior(isPresented != nil && !text.wrappedValue.isEmpty ? .automatic : .minimize)
+          // One behavior throughout: changing it while the field has the
+          // keyboard rebuilds the field and drops the keyboard.
+          .searchToolbarBehavior(.minimize)
       } else {
         catalogField(text, prompt, isPresented, placement: .navigationBarDrawer(displayMode: .always))
       }

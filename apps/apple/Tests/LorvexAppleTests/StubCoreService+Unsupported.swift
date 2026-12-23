@@ -388,10 +388,10 @@ extension StubCoreService {
   func loadAssistantActivity(limit: Int) async throws -> AssistantActivityPage {
     try await preview.loadAssistantActivity(limit: limit)
   }
-  func previewAssistantEdit(id: String) async throws -> AssistantTaskEdit {
+  func previewAssistantEdit(id: String) async throws -> AssistantEdit {
     try await preview.previewAssistantEdit(id: id)
   }
-  func undoAssistantEdit(_ reviewed: AssistantTaskEdit, fields: Set<String>?) async throws -> UndoAIChangeResult? {
+  func undoAssistantEdit(_ reviewed: AssistantEdit, fields: Set<String>?) async throws -> UndoAIChangeResult? {
     try await preview.undoAssistantEdit(reviewed, fields: fields)
   }
   func undoAIChange(changelogID: String) async throws -> UndoAIChangeResult {

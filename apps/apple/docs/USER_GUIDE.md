@@ -3387,26 +3387,30 @@ items at once opens to their names. **Settings → Assistant** has the same
 window, and **Keep assistant activity** there controls how long the log is
 kept. The log stays on this Mac.
 
-A changed task opens in its row to show the edit. To see only one task’s
+A changed task opens in its row to show the edit, and so does a changed
+event that does not repeat. To see only one task’s
 edits, open its **More** menu and choose **Assistant Task Edits**. The latest
 recorded edit opens first.
 Compare **Before** with **Assistant**. When several fields can
 be restored, clear the checkboxes for changes you want to keep. The
 number on **Undo** counts the fields you’ll restore. A planned day and
-its times count as one field. A deferral, including its history, is a
-single action.
+its times count as one field, and so do an event’s days and times. A
+deferral, including its history, is a single action.
 
 For example, an assistant moved Wednesday’s work to Thursday and changed
 its priority. You then set a different priority. **Undo** can put the work
 back on Wednesday. The lock marks your current priority, which stays put.
-If the task changes while you read, refresh and review the edit again.
+If the task changes while you read, Undo changes nothing and shows the edit
+again with the current values.
 A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 
-Single-task updates and deferrals with recorded snapshots can be undone
-here. List moves stay in place. Other actions, including creating a task,
-appear in Assistant Activity without **Undo**. Incomplete records can
-appear as unavailable. Restored task data follows your normal sync settings.
+Updates of a single task or event and deferrals with recorded snapshots can
+be undone here. List moves stay in place. Other actions, including creating a
+task or changing a repeating event, appear in Assistant Activity without
+**Undo**. Incomplete records can appear as unavailable. Restored data follows
+your normal sync settings, and a restored event’s copy in Apple Calendar
+follows it.
 
 An assistant can archive a task, which takes it out of every list without
 deleting it. Assistant Activity keeps a row for it: choose **Restore** there to

@@ -1,6 +1,26 @@
 import Foundation
 
 extension CalendarTimelineEvent {
+  /// A stored event as a calendar in `zone` shows it. The stored clock times are those of the
+  /// event's own time zone; an all-day event and one without a zone keep theirs everywhere.
+  public func shown(in zone: TimeZone) -> CalendarTimelineEvent {
+    guard projection == nil, !allDay, startTime != nil,
+      let own = timezone.flatMap(TimeZone.init(identifier:)), own != zone
+    else { return self }
+    let stored = CalendarEventTiming(event: self, fallbackDay: .distantPast)
+    let shown = CalendarEventTiming(
+      start: stored.start, end: stored.end, allDay: false,
+      calendar: LorvexDateFormatters.gregorianCalendar(timeZone: zone), hasEndTime: stored.hasEndTime)
+    var event = self
+    event.projection = CalendarEventProjection(
+      timezone: zone.identifier, start: stored.start, end: stored.hasEndTime ? stored.end : nil)
+    event.startDate = shown.startDate
+    event.startTime = shown.startTime
+    event.endDate = shown.endDate
+    event.endTime = shown.endTime
+    return event
+  }
+
   /// The days the event takes time on, written with their weekdays: one day
   /// ("Friday, October 2"), or the first and last ("Friday, October 2 –
   /// Sunday, October 4") for an event that spans several

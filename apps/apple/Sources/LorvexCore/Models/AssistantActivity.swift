@@ -75,8 +75,10 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
             ? item.name.map { LorvexListNaming.displayName(id: item.id, name: $0) } : item.name,
           day: item.day, isArchived: item.isArchived, isGone: item.isGone)
       },
-      isReviewable: subject == .task && ["update", "defer"].contains(row.operation)
-        && row.hasBeforeAndAfter && row.items.first?.isGone == false && action != .deleted)
+      isReviewable: row.canCompare && row.items.first?.isGone == false
+        && SwiftLorvexCoreService.RecordedUpdate.Kind(
+          operation: row.operation, entityType: row.entityType.rawValue) != nil
+    )
   }
 }
 

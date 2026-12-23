@@ -12,17 +12,20 @@ extension SwiftLorvexCoreService {
   }
 
   func applyUndo(
-    _ db: Database, hlc: HlcSession, deviceId: String, change: RecordedUpdate
+    _ db: Database, hlc: HlcSession, deviceId: String, change: RecordedUpdate,
+    selecting selection: Set<String>? = nil
   ) throws -> UndoAIChangeResult {
     switch change.kind {
     case .task:
-      return try self.undoTaskUpdate(db, hlc: hlc, deviceId: deviceId, change: change)
+      return try self.undoTaskUpdate(
+        db, hlc: hlc, deviceId: deviceId, change: change, selecting: selection)
     case .taskDeferral:
       return try self.undoTaskDeferral(
         db, hlc: hlc, deviceId: deviceId, taskID: change.entityID,
         before: change.before, after: change.after)
     case .calendarEvent:
-      return try self.undoCalendarEventUpdate(db, hlc: hlc, deviceId: deviceId, change: change)
+      return try self.undoCalendarEventUpdate(
+        db, hlc: hlc, deviceId: deviceId, change: change, selecting: selection)
     }
   }
 
@@ -60,7 +63,8 @@ extension SwiftLorvexCoreService {
   /// would have to put back the series' bookkeeping with it (its occurrence grid, its decisions),
   /// which is not a field restore, so those stay refused.
   private func undoCalendarEventUpdate(
-    _ db: Database, hlc: HlcSession, deviceId: String, change: RecordedUpdate
+    _ db: Database, hlc: HlcSession, deviceId: String, change: RecordedUpdate,
+    selecting selection: Set<String>?
   ) throws -> UndoAIChangeResult {
     guard let row = try CalendarTimelineQueries.getStoredCalendarEvent(db, id: change.entityID),
       let current = try CalendarEventLoad.loadCalendarEventJSON(db, eventId: change.entityID),
@@ -75,7 +79,8 @@ extension SwiftLorvexCoreService {
     }
 
     var input = CalendarEventUpdateInput(id: change.entityID)
-    let (reverted, kept) = Self.putBack(Self.undoableEventFields, change, now: now, into: &input)
+    let (reverted, kept) = Self.putBack(
+      Self.undoableEventFields, change, now: now, selecting: selection, into: &input)
     guard !reverted.isEmpty else {
       return UndoAIChangeResult(
         event: SwiftLorvexCalendarDeserializers.event(row), reverted: [], kept: kept)
@@ -87,11 +92,11 @@ extension SwiftLorvexCoreService {
   }
 
   /// Series bookkeeping that makes an event more than a one-off: all of it absent.
-  private static let seriesKeys = [
+  static let seriesKeys = [
     "recurrence", "series_id", "series_cutover_id", "recurrence_instance_date", "occurrence_state",
   ]
 
-  private static func isOneOffEvent(_ event: [String: JSONValue]) -> Bool {
+  static func isOneOffEvent(_ event: [String: JSONValue]) -> Bool {
     seriesKeys.allSatisfy { key in
       switch event[key] {
       case nil, .null?: return true
@@ -289,7 +294,7 @@ extension SwiftLorvexCoreService {
     },
   ]
 
-  private static let undoableEventFields: [UndoableField<CalendarEventUpdateInput>] = [
+  static let undoableEventFields: [UndoableField<CalendarEventUpdateInput>] = [
     UndoableField(name: "title", keys: ["title"]) { before, input in
       if let title = text(before["title"]) { input.title = title }
     },

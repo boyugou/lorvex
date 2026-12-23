@@ -62,6 +62,16 @@ public struct UndoAIChangeResult: Equatable, Sendable {
   public enum Subject: Equatable, Sendable {
     case task(LorvexTask)
     case calendarEvent(CalendarTimelineEvent)
+
+    public var task: LorvexTask? {
+      if case .task(let task) = self { return task }
+      return nil
+    }
+
+    public var event: CalendarTimelineEvent? {
+      if case .calendarEvent(let event) = self { return event }
+      return nil
+    }
   }
 
   public var subject: Subject
@@ -84,13 +94,6 @@ public struct UndoAIChangeResult: Equatable, Sendable {
     self.init(subject: .calendarEvent(event), reverted: reverted, kept: kept)
   }
 
-  public var task: LorvexTask? {
-    if case .task(let task) = subject { return task }
-    return nil
-  }
-
-  public var event: CalendarTimelineEvent? {
-    if case .calendarEvent(let event) = subject { return event }
-    return nil
-  }
+  public var task: LorvexTask? { subject.task }
+  public var event: CalendarTimelineEvent? { subject.event }
 }

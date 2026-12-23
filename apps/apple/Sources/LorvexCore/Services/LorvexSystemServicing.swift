@@ -21,8 +21,8 @@ public protocol LorvexSystemServicing: Sendable {
   /// The newest things assistants did on this device, at most `limit`, newest first.
   func loadAssistantActivity(limit: Int) async throws -> AssistantActivityPage
 
-  func previewAssistantEdit(id: String) async throws -> AssistantTaskEdit
-  func undoAssistantEdit(_ reviewed: AssistantTaskEdit, fields: Set<String>?) async throws -> UndoAIChangeResult?
+  func previewAssistantEdit(id: String) async throws -> AssistantEdit
+  func undoAssistantEdit(_ reviewed: AssistantEdit, fields: Set<String>?) async throws -> UndoAIChangeResult?
 
   func loadAIChangelog(
     limit: Int?,

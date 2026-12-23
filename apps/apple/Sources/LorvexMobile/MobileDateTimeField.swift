@@ -40,6 +40,7 @@ struct MobileDateTimeField: View {
           ) : nil)
     }
     .buttonStyle(.borderless)
+    .padding(.vertical, -MobileDateTimeLabel.tapOutset)
     .foregroundStyle(.primary)
     .accessibilityLabel(title)
     .accessibilityValue(valueText)
@@ -155,8 +156,14 @@ struct MobileDateTimeLabel: View {
     }
     .multilineTextAlignment(.leading)
     .lineLimit(nil)
-    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
     .fixedSize(horizontal: false, vertical: true)
+    .padding(.vertical, Self.tapOutset)
+    .frame(minHeight: 44)
     .contentShape(Rectangle())
   }
+
+  /// Makes one line of text a 44 pt target. The field takes it back outside
+  /// its button, so the form row stays as tall as its neighbors.
+  static let tapOutset: CGFloat = 12
 }

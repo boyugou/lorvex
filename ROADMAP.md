@@ -102,7 +102,7 @@ person living with the app, and then a decision.
   open a task, switch a tab or workspace), the hitch rate while scrolling
   long lists and the calendar, and each animation's duration and curve.
   MetricKit on the owner's Mac has one data point already: a 3.3 s launch
-  against 0.7 to 1.2 s on other days (see "Disk writes and launch time"
+  against 0.7 to 1.2 s on other days (see "Slow launches on the owner's Mac"
   below). Then fix the slowest and the most visible first, and keep the
   measurements as a repeatable script.
 
@@ -825,17 +825,21 @@ noticed.
   a device's own backups. On the Mac, assistants can compare every
   category with `compare_with_daily_backup` and recreate missing items
   or update changed fields.
-- Disk writes and launch time on a real store. MetricKit on the owner's Mac,
-  whose database is 2.5 MB, reported 28.5 MB written on 2026-11-22 and
-  10.2 MB on 2026-11-14, against 1.2 to 4.1 MB on three other days, and one
-  launch of 3.3 s against 0.7 to 1.2 s. The causes are not established; the
-  rewrite-whole sync caches under "CloudKit traffic and scale" below are the
-  first suspects. First step: attribute the writes on a day of normal use.
-  The day ending 2026-12-09 recorded a launch of 52.9 s while the app used
-  1 s of processor time. That log kept only the mean of MetricKit's launch
-  histogram, in which one launch in a wide bucket and a real slow launch read
-  the same. Later builds record the number of launches and the bounds of the
-  slowest bucket beside it: read those when a slow launch shows again.
+- Slow launches on the owner's Mac. MetricKit reported launches of about 1 s on
+  most days, a few days with a mean above 2 s, and one launch of 52.9 s in which
+  the app used 1 s of processor time. No version is the cause: on 2026-12-23
+  eight releases from 1.0.2 to 1.0.8 each started 24 times on hosted Macs, and
+  the medians after the first launch were between 0.90 and 1.10 s for all of them
+  (`compare` in `mac-release-runtime.yml`). What is left is the Mac itself, which
+  builds several projects at once, or a store larger than a new one. Builds from
+  1.0.8 on record the number of launches and the bounds of the slowest bucket:
+  look again only when they show a slow launch on a quiet Mac.
+- Disk writes on a real store. MetricKit reported 1 to 4 MB on most days and far
+  more on a few.
+  Measured on 2026-12-23 with 500 tasks, one change by an assistant writes 100
+  to 180 KB, opening the store 150 KB, and an idle host nothing, so 29 MB is
+  about 200 changes. The caches of sync append their changes and are
+  not written whole. Nothing to fix here.
 - Hosted CI. `Apple CI` runs on every push to `next` and `main` and answers in
   about 45 minutes, and with the iPhone interface tests in about 90
   ([its jobs and their times](apps/apple/docs/execution/CI_RELEASE_TRIGGER_POLICY.md)).

@@ -16,9 +16,7 @@ struct TodayScheduleToolbar: ToolbarContent {
   let clear: () -> Void
 
   var body: some ToolbarContent {
-    if #available(macOS 26, *) {
-      ToolbarSpacer(.flexible)
-    }
+    ToolbarFlexibleSpace()
 
     ToolbarItem(placement: .primaryAction) {
       Group {

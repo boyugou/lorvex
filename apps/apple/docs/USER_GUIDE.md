@@ -3379,10 +3379,18 @@ new version. **Use Update Only** opens the new version on its own.
 Review the result and choose **Add** to create the task. If the update
 already includes all your edits, you can review it without choosing.
 
-If a task changed unexpectedly on Mac, open its **More** menu and choose
-**Assistant Task Edits**. The latest recorded edit opens first. For changes
-across tasks, open **Settings → Assistant → Assistant Task Edits**. Expand
-a row to compare **Before** with **Assistant**. When several fields can
+To see what an assistant did on your Mac, choose **Workspace → Assistant
+Activity**. The window lists each addition, change, completion and deletion
+by day, newest first, and follows along while an assistant works. The arrow
+at the end of a row shows the item in the main window. A row for several
+items at once opens to their names. **Settings → Assistant** has the same
+window, and **Keep assistant activity** there controls how long the log is
+kept. The log stays on this Mac.
+
+A changed task opens in its row to show the edit. To see only one task’s
+edits, open its **More** menu and choose **Assistant Task Edits**. The latest
+recorded edit opens first.
+Compare **Before** with **Assistant**. When several fields can
 be restored, clear the checkboxes for changes you want to keep. The
 number on **Undo** counts the fields you’ll restore. A planned day and
 its times count as one field. A deferral, including its history, is a
@@ -3395,11 +3403,10 @@ If the task changes while you read, refresh and review the edit again.
 A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 
-This view shows up to 30 recent single-task updates and deferrals with
-recorded snapshots on this Mac. List moves stay in place. Other actions,
-including creating a task, are outside this view. Incomplete records can
-appear as unavailable. **Settings → Diagnostics** controls how long the
-local log is kept. Restored task data follows your normal sync settings.
+Single-task updates and deferrals with recorded snapshots can be undone
+here. List moves stay in place. Other actions, including creating a task,
+appear in Assistant Activity without **Undo**. Incomplete records can
+appear as unavailable. Restored task data follows your normal sync settings.
 
 When you return to **Today** on Mac after a meeting, look under the briefing.
 A task scheduled for the current time offers **Start**. An already-started

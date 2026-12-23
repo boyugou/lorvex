@@ -17,9 +17,11 @@ struct SettingsQuickCaptureSection: View {
       }
       .accessibilityIdentifier("settings.quickCapture.shortcut")
     } footer: {
-      SettingsQuickCaptureFooter(
-        shortcut: settings.quickCaptureShortcut,
-        isAvailable: settings.quickCaptureShortcutIsAvailable)
+      FormFooter {
+        SettingsQuickCaptureFooter(
+          shortcut: settings.quickCaptureShortcut,
+          isAvailable: settings.quickCaptureShortcutIsAvailable)
+      }
     }
   }
 }

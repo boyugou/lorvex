@@ -57,6 +57,10 @@ To skip the initial layout commit in local blame output, run
   tests ("1 tasks", a missing `zh-Hans.lproj`). Swift Build, the default in
   Xcode 27, compiles them itself. A failing run of that shape means the compile
   step was skipped, not that the code is wrong.
+- `swift build` does not compile test targets, so `swift test --skip-build`
+  afterward runs the previous test binary. Build with
+  `swift build -j 4 --build-tests`, and confirm a new test's name appears in
+  the output.
 - The tests compare English text and Gregorian dates, so on a Mac set to another
   language some fail for that reason alone (on 2026-12-23, 93 checks in German
   and about 330 in Arabic). This sets the language of the test tools only:
@@ -67,11 +71,6 @@ To skip the initial layout commit in local blame output, run
     defaults write "$tool" AppleLocale en_US
   done
   ```
-
-- `swift build` does not compile test targets, so `swift test --skip-build`
-  afterward runs the previous test binary. Build with
-  `swift build -j 4 --build-tests`, and confirm a new test's name appears in
-  the output.
 - `swift build --product LorvexApple` compiles neither `LorvexMobile`'s
   iOS-only branches nor watchOS code. `#if os(iOS)` test files never compile
   under SwiftPM. Check iOS code with `script/ios_sim_build.sh` and watchOS code

@@ -67,6 +67,17 @@ def modules(ios: bool) -> dict[str, tuple[Path, set[str]]]:
     return ordered
 
 
+def used_by(names: list[str], known: dict[str, tuple[Path, set[str]]]) -> set[str]:
+    """The modules that `names` use, directly or through others."""
+    found: set[str] = set()
+    waiting = list(names)
+    while waiting:
+        new = known[waiting.pop()][1] - found
+        found |= new
+        waiting += new
+    return found
+
+
 def with_users(changed: set[str], known: dict[str, tuple[Path, set[str]]]) -> list[str]:
     """The changed modules and every module that uses one of them."""
     chosen: set[str] = set()
@@ -121,7 +132,9 @@ def main() -> int:
     unknown = set(arguments.modules) - known.keys()
     if unknown:
         parser.error(f"no such module here: {', '.join(sorted(unknown))}; there are: {', '.join(known)}")
-    chosen = [name for name in known if name in arguments.modules] or with_users(changed_modules(known), known)
+    chosen = with_users(changed_modules(known), known)
+    if arguments.modules:
+        chosen = [name for name in known if name in arguments.modules or name in used_by(arguments.modules, known) & set(chosen)]
     if not chosen:
         print("No Swift file differs from next.")
         return 0
@@ -147,7 +160,7 @@ def main() -> int:
     options = package_options(products)
     plugins = developer / "Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing"
 
-    selected = {str(ROOT / path) for path in files_to_test(*change())}
+    selected = {str(ROOT / path) for path in files_to_test(*change(with_core=True))}
     for name in chosen:
         folder, _ = known[name]
         files = [str(path) for path in sorted(folder.rglob("*.swift"))]

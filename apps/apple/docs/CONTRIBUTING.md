@@ -440,8 +440,10 @@ localization tests fail when that step is missing.
 
 ## Verification Gate
 
-`./script/verify_all.sh` is the maintainers' full gate, run before a release and
-when a change touches packaging, metadata, or entitlements. It runs:
+`./script/verify_all.sh` is the full gate. The hosted `Apple CI` runs its parts
+(`tests`, `core`, `static`, `package`) side by side on every push to `next` and
+on a contributor's pull request, so nobody has to run it by hand; name a part to
+repeat only that one. A run without a part is for a release. It runs:
 
 1. `swift build` — all SwiftPM targets
 2. `swift test` — all test targets

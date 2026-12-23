@@ -87,11 +87,16 @@ jobs:
       - uses: ./.github/actions/iphone-products
 
   # The Xcode 27 runner has no simulator, so the tests run where iOS 26 is installed.
+  # A test takes about half a minute there, so three machines share them.
   iphone-tests:
-    name: iPhone interface tests
+    name: iPhone interface tests (${{ matrix.part }})
     needs: iphone-build
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3]
     runs-on: macos-26
-    timeout-minutes: 75
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:
@@ -104,16 +109,18 @@ jobs:
         working-directory: apps/apple
         env:
           LORVEX_UI_SKIP_BUILD: "1"
+          PART: ${{ matrix.part }}
         run: |
           set -euo pipefail
           mkdir -p dist/DerivedData-LorvexMobileApp/Build
           ditto -x -k "$RUNNER_TEMP/Products.zip" dist/DerivedData-LorvexMobileApp/Build
           xcodebuild -version
-          ./script/ios_ui_tests.sh
+          ./script/ios_ui_tests.sh --part "$PART/3"
       - uses: actions/upload-artifact@v4
-        if: failure()
+        # A job that ran out of time counts as cancelled, not as failed.
+        if: failure() || cancelled()
         with:
-          name: iphone-interface-tests
+          name: iphone-interface-tests-${{ matrix.part }}
           path: apps/apple/dist/ui-tests/
           if-no-files-found: ignore
           retention-days: 7

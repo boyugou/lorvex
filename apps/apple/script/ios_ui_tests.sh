@@ -7,6 +7,9 @@
 # Usage: script/ios_ui_tests.sh [class[/test] ...]
 #        script/ios_ui_tests.sh TaskPlanningTests ReviewRecentDayTests/testWriteYesterdayAndReturnToToday
 #        script/ios_ui_tests.sh --build-only
+#        script/ios_ui_tests.sh --part 2/3
+#        The second of three shares of about the same number of tests, for machines
+#        that run them side by side.
 #        With no argument, every test that checks behavior. The classes that measure,
 #        record or change the simulator's own settings have scripts of their own.
 # Env:   LORVEX_SIM_DEVICE     simulator device name (default: iPhone 17 Pro)
@@ -36,6 +39,13 @@ OTHER_CLASSES=(
 mkdir -p "$OUT" "$PROJECT_DIR"
 BUILD_ONLY=0
 if [[ "${1:-}" == --build-only ]]; then BUILD_ONLY=1; shift; fi
+if [[ "${1:-}" == --part ]]; then
+  CLASSES="$(python3 script/ui_test_part.py "${2:?--part needs a share such as 2/3}" "${OTHER_CLASSES[@]}")"
+  shift 2
+  # Class names hold no spaces.
+  # shellcheck disable=SC2086
+  set -- $CLASSES "$@"
+fi
 
 if [[ "${LORVEX_UI_SKIP_BUILD:-}" != 1 ]]; then
   xcodegen --spec "$ROOT_DIR/Config/XcodeGen/project.yml" --project "$PROJECT_DIR" \

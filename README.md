@@ -142,7 +142,8 @@ and [`apps/apple/docs/release.md`](apps/apple/docs/release.md) for packaging.
 or [SSH over a private network](https://lorvex.app/mcp/#ssh-over-a-private-network).
 
 On Mac, **Settings → Assistant** prepares a full-access connection.
-Copy the setup prompt to a trusted assistant. Manage individual tool approvals
+Click **Add…** beside Claude for the Claude desktop app, or copy the setup prompt
+to another assistant you trust. Manage individual tool approvals
 in that client. [Verify the connection](apps/apple/docs/setup/ASSISTANT_MCP_SETUP.md#verification)
 with a single preference read.
 

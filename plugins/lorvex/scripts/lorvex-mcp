@@ -37,5 +37,5 @@ while IFS= read -r app; do
   fi
 done < <(mdfind "kMDItemCFBundleIdentifier == 'com.lorvex.apple'" 2>/dev/null)
 
-echo "lorvex-mcp: Lorvex is not installed. Install it from https://lorvex.app, open it once, then start a new Claude Code session." >&2
+echo "lorvex-mcp: Lorvex is not installed. Install it from https://lorvex.app, open it once, then start a new session." >&2
 exit 1

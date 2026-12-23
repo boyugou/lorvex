@@ -122,6 +122,7 @@ python3 -m py_compile \
   script/verify_mcp_client_config.py \
   script/verify_mcp_tool_catalog.py \
   script/verify_plugin_skills.py \
+  script/build_claude_extension.py \
   script/verify_migration_ladder.py \
   script/verify_privacy_manifests.py \
   script/verify_public_safety.py \
@@ -180,6 +181,8 @@ python3 -m unittest discover -s script -p 'test_*.py'
 ./script/verify_mcp_tool_manifest.py
 # The plugin's skills name only tools, arguments, and values that exist.
 ./script/verify_plugin_skills.py
+# The extension the app hands to Claude matches its manifest and the plugin's launcher.
+./script/build_claude_extension.py --check
 ./script/verify_localization_catalog.py
 ./script/verify_acknowledgments.py
 ./script/verify_privacy_manifests.py

@@ -799,14 +799,16 @@ noticed.
   Code 2.1.330 run gave its model the serialized `structuredContent` and
   none of the text blocks, and several other clients are reported to forward
   text only, so every result carries its data in both.
-- Connecting an assistant. Setup is a path into the app bundle, typed into a
-  client's configuration. When the helper moved into `LorvexMCPHost.app`, an
-  entry with the earlier path stopped working with no message from either
-  side (seen on the owner's Mac, 2026-11-22). The Claude Code plugin finds
-  the helper itself; other clients do not. Settings lists the assistants that
-  used the helper and when (`SettingsAssistantSessionsSection`), which shows a
-  broken entry only to someone who looks. To weigh: a bundle a desktop client
-  installs in one step.
+- Connecting an assistant. The Claude Code plugin and the extension Settings
+  hands to the Claude desktop app start a launcher that finds the installed app.
+  Every other client gets a path into the app bundle in its configuration. When
+  the helper moved into `LorvexMCPHost.app`, an entry with the earlier path
+  stopped working with no message from either side (seen on the owner's Mac,
+  2026-11-22). Settings lists the assistants that used the helper and when
+  (`SettingsAssistantSessionsSection`), which shows a broken entry only to
+  someone who looks. Installing the extension in the Claude app has not been
+  tried: the hand-over and the file's content are tested, the install dialog is
+  Claude's.
 - An automated accessibility audit. XCTest's `performAccessibilityAudit`
   runs on seventeen iPhone screens through
   `apps/apple/script/ios_sim_accessibility_audit.sh`; how to read its

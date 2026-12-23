@@ -24,6 +24,8 @@ extension SettingsView {
 /// How to point an external AI client at this app's MCP host: the setup prompt
 /// the assistant applies to its own config, copied from the row's trailing
 /// button, with what the helper does and whom to trust as the footer under it.
+/// The Claude desktop app, which cannot apply a prompt to itself, has a row of
+/// its own where it is installed (``SettingsClaudeExtensionRow``).
 /// The JSON snippet and raw command path for manual setup are a group of their
 /// own at the end of the pane (``SettingsMCPConnectionPanel``).
 ///
@@ -35,6 +37,9 @@ extension SettingsView {
 struct SettingsAssistantConnectSection: View {
   @State private var helperStatus: MCPHelperProbeStatus = .ready
   @State private var copied = false
+  /// The Claude desktop app, looked for again as the person comes back, perhaps
+  /// from installing it.
+  @State private var claude: URL?
 
   var body: some View {
     Section {
@@ -61,6 +66,7 @@ struct SettingsAssistantConnectSection: View {
             bundle: LorvexL10n.bundle),
           systemImage: "sparkles")
       }
+      if let claude { SettingsClaudeExtensionRow(client: claude) }
     } header: {
       Text(
         String(
@@ -77,10 +83,22 @@ struct SettingsAssistantConnectSection: View {
           bundle: LorvexL10n.bundle
         ))
     }
+    .onAppear { claude = Self.installedClaude() }
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+      claude = Self.installedClaude()
+    }
     .task {
       let status = await Self.currentStatus()
       lorvexAnimated(LorvexDesign.Motion.quick) { helperStatus = status }
     }
+  }
+
+  private static func installedClaude() -> URL? {
+    #if DEBUG
+      // A capture shows the row whether or not the Mac it runs on has the app.
+      if LorvexUIPreview.isActive { return URL(fileURLWithPath: "/Applications/Claude.app") }
+    #endif
+    return ClaudeExtension.installedClient()
   }
 
   /// The bundled helper's status. A DEBUG `--ui-preview` run is a bare binary

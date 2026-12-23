@@ -196,7 +196,7 @@ extension CoreBridgeClient {
   /// falling back to the current date.
   static func requireDate(_ raw: String, field: String) throws -> Date {
     guard let date = plannedDateFormatter.date(from: raw) else {
-      throw ValidationError.invalidFormat(field: field, expected: "a day as YYYY-MM-DD", actual: "\"\(raw)\"")
+      throw ValidationError.invalidFormat(field: field, expected: "a day as YYYY-MM-DD", actual: raw)
     }
     return date
   }

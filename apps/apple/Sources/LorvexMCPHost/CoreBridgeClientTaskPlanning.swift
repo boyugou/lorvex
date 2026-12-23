@@ -343,15 +343,15 @@ extension CoreBridgeClient {
   ) throws -> Range<Int> {
     guard case .success(let start) = TimeOfDay.parse(rawStart) else {
       throw ValidationError.invalidFormat(
-        field: startField, expected: "an HH:MM time (24-hour)", actual: "\"\(rawStart)\"")
+        field: startField, expected: "an HH:MM time (24-hour)", actual: rawStart)
     }
     guard case .success(let endMinutes) = TimeOfDay.parseRangeEndMinutes(rawEnd) else {
       throw ValidationError.invalidFormat(
-        field: endField, expected: "an HH:MM time (24-hour) or 24:00", actual: "\"\(rawEnd)\"")
+        field: endField, expected: "an HH:MM time (24-hour) or 24:00", actual: rawEnd)
     }
     guard start.minutesOfDay < endMinutes else {
       throw ValidationError.invalidFormat(
-        field: endField, expected: "a time after \(startField)", actual: "\"\(rawEnd)\"")
+        field: endField, expected: "a time after \(startField)", actual: rawEnd)
     }
     return start.minutesOfDay..<endMinutes
   }

@@ -50,7 +50,7 @@ enum StrictScalarArguments {
     }
     guard let timestamp = SyncTimestamp.parse(anyOffset: text) else {
       throw ValidationError.invalidFormat(
-        field: field, expected: "an ISO 8601 timestamp such as 2026-06-01T09:00:00Z", actual: "\"\(text)\"")
+        field: field, expected: "an ISO 8601 timestamp such as 2026-06-01T09:00:00Z", actual: text)
     }
     return timestamp.asString
   }
@@ -61,7 +61,7 @@ enum StrictScalarArguments {
   static func optionalDay(_ value: Value?, field: String) throws -> String? {
     guard let text = try optionalString(value, field: field).trimmedNilIfEmpty else { return nil }
     guard case .success(let day) = IsoDate.parseIsoDate(text) else {
-      throw ValidationError.invalidFormat(field: field, expected: "a day as YYYY-MM-DD", actual: "\"\(text)\"")
+      throw ValidationError.invalidFormat(field: field, expected: "a day as YYYY-MM-DD", actual: text)
     }
     return day.canonicalString
   }

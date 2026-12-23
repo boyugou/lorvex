@@ -41,7 +41,7 @@ struct MCPDependencyUpcomingExtendedToolsTests {
     // Plan a few days out relative to today so the task lands inside the
     // next-30-days upcoming window regardless of the wall-clock date (a
     // hardcoded date silently falls out of the window once the clock passes it).
-    let cal = Calendar.current
+    let cal = Calendar(identifier: .gregorian)
     let target = cal.date(byAdding: .day, value: 3, to: Date()) ?? Date()
     let ymd = DateFormatter()
     ymd.calendar = cal
@@ -91,7 +91,7 @@ struct MCPDependencyUpcomingExtendedToolsTests {
   func upcomingTasksCoreBridgeFlatAndGrouped() async throws {
     let (registry, _, cleanup) = mcpOnDiskRegistry()
     defer { cleanup() }
-    let cal = Calendar.current
+    let cal = Calendar(identifier: .gregorian)
     let target = cal.date(byAdding: .day, value: 2, to: Date()) ?? Date()
     let ymd = DateFormatter()
     ymd.calendar = cal

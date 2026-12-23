@@ -21,7 +21,8 @@ struct MCPCalendarTimeContextTests {
       let event = try #require(result["events"]?.arrayValue?.first?.objectValue)
       #expect(event["event_id"]?.stringValue == id)
       #expect(event["start_time"]?.stringValue == "01:45")
-      #expect(event["timezone"]?.stringValue == "America/New_York")
+      // A plain row is in the result's zone and does not repeat it.
+      #expect(event["timezone"] == (extra.isEmpty ? nil : "America/New_York"))
       let context = try #require(event["time_context"]?.objectValue)
       #expect(context["kind"]?.stringValue == "zoned")
       #expect(context["clock_basis"]?.stringValue == "display")

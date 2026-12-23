@@ -176,6 +176,9 @@ extension SwiftLorvexCoreService {
       guard let before = try CalendarEventLoad.loadCalendarEventJSON(db, eventId: id) else {
         throw LorvexCoreError.notFound(entity: .calendarEvent, id: id)
       }
+      let end = Self.calendarEventEndPatches(
+        of: beforeRow, startDate: startDate, endDate: endDate, startTime: startTime, endTime: endTime,
+        allDay: allDay)
       let input = CalendarEventUpdateInput(
         id: id,
         title: title,
@@ -183,8 +186,8 @@ extension SwiftLorvexCoreService {
         timezone: Self.patchString(timezone),
         startDate: startDate.map { Patch.set($0) } ?? .unset,
         startTime: startTime.map { Patch.set($0) } ?? .unset,
-        endDate: Self.patchString(endDate),
-        endTime: Self.patchString(endTime),
+        endDate: end.endDate,
+        endTime: end.endTime,
         allDay: allDay,
         description: notes.map { Patch.set($0) } ?? .unset,
         location: location.map { Patch.set($0) } ?? .unset,

@@ -55,7 +55,7 @@ final class SeriesEndKeepsCompletedOccurrencesTests: XCTestCase {
   private func makeDailyTask(_ service: SwiftLorvexCoreService) async throws -> String {
     try await service.createTask(
       .init(
-        title: "Water the plants", priority: .p3, dueDate: Date(),
+        title: "Water the plants", priority: .p3, dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date()),
         recurrence: TaskRecurrenceRule(freq: .daily))
     ).id
   }

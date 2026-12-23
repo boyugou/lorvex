@@ -84,6 +84,8 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
 
   /// Lists tasks through the core query path. Supported statuses are `all`,
   /// `open`, `completed`, `cancelled`, and `someday`; `priority` is 1, 2, or 3.
+  /// Completed and cancelled tasks come latest first, the others by priority
+  /// and deadline.
   func listTasks(
     status: String,
     listID: LorvexList.ID?,
@@ -131,6 +133,12 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// a surface that withholds Start for these ids agrees with the core.
   /// Empty input returns an empty set.
   func blockedTaskIDs(among taskIDs: [LorvexTask.ID]) async throws -> Set<LorvexTask.ID>
+
+  /// The ids of every task that waits on `taskID`, directly or through other
+  /// tasks, finished and archived ones included. The core refuses to make
+  /// `taskID` wait on any of them, because that would close a circle, so a
+  /// picker of tasks to wait on leaves them out.
+  func taskIDsWaiting(on taskID: LorvexTask.ID) async throws -> Set<LorvexTask.ID>
 
   /// Returns task reminders whose `reminder_at` is before `asOf` (defaults to
   /// now when nil) and have not been dismissed or cancelled.
@@ -414,12 +422,12 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   func batchMoveTasks(ids: [LorvexTask.ID], toListID listID: LorvexList.ID) async throws
     -> TaskBatchMoveResult
 
-  /// Defer multiple tasks to the same future work day. `reason`, when supplied,
+  /// Defer tasks, each to the day of its move, in one write. `reason`, when supplied,
   /// is a `DeferReason` category written to each task's `last_defer_reason`.
   /// `note`, when supplied, is the free-text detail; it and `reason` are stamped
   /// onto the shared batch changelog row (surfaced read-only in each task's
   /// `get_task` `defer_history`), mirroring the single `defer_task`.
-  func batchDeferTasks(ids: [LorvexTask.ID], until date: Date, reason: String?, note: String?)
+  func batchDeferTasks(_ moves: [TaskDeferralMove], reason: String?, note: String?)
     async throws -> TaskBatchLifecycleResult
 
   /// Cancel all open/someday tasks in a list. `statuses` nil defaults to

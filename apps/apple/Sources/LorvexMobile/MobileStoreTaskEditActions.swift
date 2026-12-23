@@ -22,9 +22,12 @@ extension MobileStore {
   }
 
   /// Candidate tasks for a dependency picker. An empty query lists open tasks;
-  /// a non-empty query runs the core text search. `excluding` drops the task
-  /// being edited (and any already-selected dependencies) from the results.
+  /// a non-empty query runs the core text search. Left out are `taskID`, the
+  /// task being edited; `excludedIDs`, the tasks it already waits on; and every
+  /// task that waits on it (``LorvexTaskServicing/taskIDsWaiting(on:)``), which
+  /// the core refuses because the two would wait on each other.
   public func dependencyCandidates(
+    for taskID: LorvexTask.ID,
     matching query: String,
     excluding excludedIDs: Set<LorvexTask.ID>
   ) async -> [LorvexTask] {
@@ -41,7 +44,8 @@ extension MobileStore {
           query: trimmed, status: "all", limit: 50, offset: 0
         ).tasks
       }
-      return tasks.filter { !excludedIDs.contains($0.id) }
+      let left = excludedIDs.union(try await core.taskIDsWaiting(on: taskID)).union([taskID])
+      return tasks.filter { !left.contains($0.id) }
     } catch {
       // A dependency-picker lookup is a non-critical type-ahead read; a global
       // error banner on every errored keystroke would be wrong UX, so degrade to

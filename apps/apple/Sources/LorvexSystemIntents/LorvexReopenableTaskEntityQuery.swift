@@ -48,62 +48,24 @@ struct LorvexReopenableTaskEntityQuery: EntityQuery, EntityStringQuery {
   }
 
   static func suggestedEntities(core: any LorvexCoreServicing) async throws -> [LorvexReopenableTaskEntity] {
-    let completed = try await core.listTasks(
-      status: LorvexTask.Status.completed.rawValue,
-      listID: nil,
-      priority: nil,
-      text: nil,
-      limit: 50,
-      offset: 0
-    ).tasks
-    let cancelled = try await core.listTasks(
-      status: LorvexTask.Status.cancelled.rawValue,
-      listID: nil,
-      priority: nil,
-      text: nil,
-      limit: 50,
-      offset: 0
-    ).tasks
-    // Only terminal tasks are reopenable. A deferred task stays `open` (defer
-    // pushes planned_date), so it is never a reopen candidate.
-    return (completed + cancelled)
-      .map(LorvexReopenableTaskEntity.init(task:))
+    try await entities(matching: "", core: core)
   }
 
+  /// Completed tasks, then cancelled ones: the latest fifty of each for a blank
+  /// `string`, else the best fifty matches of each. A deferred task is still
+  /// open, so it is never one of them.
   static func entities(
     matching string: String,
     core: any LorvexCoreServicing
   ) async throws -> [LorvexReopenableTaskEntity] {
     let query = string.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !query.isEmpty else { return try await suggestedEntities(core: core) }
-    let matches = try await core.searchTasks(query: query, status: "all", limit: 50, offset: 0).tasks
-      .filter(\.status.isReopenable)
-      .map(LorvexReopenableTaskEntity.init(task:))
-    let entityMatches = try await suggestedEntities(core: core).filter { entity in
-      entity.title.containsSearchTerm(query)
-        || entity.id.localizedStandardContains(query)
-        || entity.status.localizedStandardContains(query)
+    var found: [LorvexTask] = []
+    for status in [LorvexTask.Status.completed.rawValue, LorvexTask.Status.cancelled.rawValue] {
+      found +=
+        query.isEmpty
+        ? try await core.listTasks(status: status, listID: nil, priority: nil, text: nil, limit: 50, offset: 0).tasks
+        : try await core.searchTasks(query: query, status: status, limit: 50, offset: 0).tasks
     }
-    return deduplicatedReopenableEntities(matches + entityMatches)
-  }
-}
-
-private extension LorvexTask.Status {
-  var isReopenable: Bool {
-    switch self {
-    case .completed, .cancelled:
-      true
-    case .open, .inProgress, .someday:
-      false
-    }
-  }
-}
-
-private func deduplicatedReopenableEntities(
-  _ entities: [LorvexReopenableTaskEntity]
-) -> [LorvexReopenableTaskEntity] {
-  var seen = Set<LorvexReopenableTaskEntity.ID>()
-  return entities.filter { entity in
-    seen.insert(entity.id).inserted
+    return found.map(LorvexReopenableTaskEntity.init(task:))
   }
 }

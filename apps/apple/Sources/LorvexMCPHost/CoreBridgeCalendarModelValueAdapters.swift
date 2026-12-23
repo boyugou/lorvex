@@ -12,6 +12,9 @@ struct CalendarEventValueOptions: Sendable, Equatable {
   var includeNulls: Bool
   var fields: Set<String>?
   var include: Set<String>
+  /// The time zone the whole result is shown in, which a compact row does not
+  /// repeat.
+  var resultTimezone: String?
 
   static let full = CalendarEventValueOptions(shape: .full, includeNulls: true)
   static let compact = CalendarEventValueOptions(shape: .compact, includeNulls: false)
@@ -61,7 +64,7 @@ struct CalendarEventValueOptions: Sendable, Equatable {
 
   private func wants(_ key: String) -> Bool {
     if let requested = fields {
-      return key == "id" || requested.contains(key)
+      return requested.contains(key)
     }
     if shape == .full { return true }
     return Self.compactDefaultFields.contains(key)
@@ -83,10 +86,29 @@ struct CalendarEventValueOptions: Sendable, Equatable {
     }
   }
 
+  /// No tool takes the row's `id`, `series_id` or `recurrence_generation`, so a
+  /// compact row addresses its event by `event_id` and `occurrence_date` alone.
   private static let compactDefaultFields: Set<String> = [
-    "id", "event_id", "title", "source", "editable", "start_date", "start_time", "end_date",
+    "event_id", "title", "source", "editable", "start_date", "start_time", "end_date",
     "end_time", "all_day", "location", "color", "event_type", "person_name", "timezone",
-    "is_recurring", "series_id", "recurrence_generation", "occurrence_date", "occurrence_state",
+    "is_recurring", "occurrence_date", "occurrence_state",
+  ]
+
+  /// Leaves out of a compact row what holds for nearly every event, unless the
+  /// caller asked for it. The tools' descriptions name these values.
+  func omitUsualValues(from row: inout [String: Value]) {
+    guard shape == .compact, fields == nil, !includeNulls else { return }
+    var usual = Self.usualValues
+    if let resultTimezone { usual["timezone"] = .string(resultTimezone) }
+    for (key, value) in usual where row[key] == value {
+      guard !include.contains(key), !include.contains(Self.group(for: key)) else { continue }
+      row[key] = nil
+    }
+  }
+
+  private static let usualValues: [String: Value] = [
+    "source": .string("canonical"), "editable": .bool(true), "event_type": .string("event"),
+    "all_day": .bool(false), "is_recurring": .bool(false),
   ]
 
   private static func group(for key: String) -> String {
@@ -106,7 +128,7 @@ struct CalendarEventValueOptions: Sendable, Equatable {
   }
 
   /// User-selectable event field keys, published as the frozen `fields` schema
-  /// enum. Recurrence-address metadata is emitted automatically rather than
+  /// enum. An occurrence's date is emitted automatically rather than
   /// added here, so introducing it does not mutate the MCP input contract.
   static let fieldNames: [String] = [
     "id", "title", "source", "editable", "start_date", "start_time", "end_date",
@@ -168,19 +190,16 @@ extension CoreBridgeClient {
       fields["occurrence_state"] = event.occurrenceState.map { .string($0.rawValue) } ?? .null
     }
     var projected = options.filtered(fields)
-    // Every row stays safely addressable even under an explicit narrow
-    // projection. `id` is the rendered-row identity; `event_id` is the stable
-    // source identity accepted by the appropriate canonical or provider-link
-    // tool.
+    // Every row stays addressable even under an explicit narrow projection:
+    // the canonical or provider-link tools take `event_id`, and the scoped ones
+    // an occurrence's date beside it.
     projected["event_id"] = fields["event_id"]
-    if event.supportsScopedMutation {
-      for key in [
-        "series_id", "recurrence_generation", "occurrence_date", "occurrence_state",
-      ] {
-        projected[key] = fields[key]
-      }
+    for key in ["occurrence_date", "occurrence_state"] {
+      guard let value = fields[key], value != .null || options.includeNulls else { continue }
+      projected[key] = value
     }
     CalendarEventTimeContext.attach(to: &projected, event: event, options: options)
+    options.omitUsualValues(from: &projected)
     return .object(projected)
   }
 
@@ -218,7 +237,9 @@ extension CoreBridgeClient {
     // `from`/`to`/`events`/`truncated` are the domain payload; the canonical
     // pagination envelope is layered on by `pageCalendarTimelineValue`, which
     // re-pages these events, so no count/offset fields are emitted here.
-    .object([
+    var options = options
+    options.resultTimezone = snapshot.timezone
+    return .object([
       "from": .string(snapshot.from),
       "to": .string(snapshot.to),
       "timezone": snapshot.timezone.map(Value.string) ?? .null,

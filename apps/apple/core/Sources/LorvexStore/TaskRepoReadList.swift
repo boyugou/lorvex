@@ -57,6 +57,9 @@ extension TaskRepo {
     case updatedAt
     case createdAt
     case title
+    /// The day work on a finished task ended. A cancelled task has no time of
+    /// its own for that, so the last change to it stands in.
+    case finishedAt
   }
 
   /// Sort direction applied to the leading axis of ``TaskListSortBy``.
@@ -67,16 +70,19 @@ extension TaskRepo {
     var sql: String { self == .asc ? "ASC" : "DESC" }
   }
 
-  /// Inclusive `[from, to]` range over a date or datetime column. Either
-  /// bound is optional; an open-ended range omits the corresponding
-  /// predicate.
+  /// A range over a stored day or instant, compared as stored: `from` and `to`
+  /// belong to it, `before` does not. Each bound is optional. A day has no
+  /// meaning in a column of instants until a time zone gives it one, so a caller
+  /// passes the instants the day runs between.
   public struct TaskDateRange: Sendable, Equatable {
     public var from: String?
     public var to: String?
+    public var before: String?
 
-    public init(from: String? = nil, to: String? = nil) {
+    public init(from: String? = nil, to: String? = nil, before: String? = nil) {
       self.from = from
       self.to = to
+      self.before = before
     }
   }
 
@@ -280,23 +286,6 @@ extension TaskRepo.Read {
 
   // MARK: - WHERE composition
 
-  /// Whether a range upper bound should be widened to the end-of-day
-  /// timestamp.
-  ///
-  /// `date` callers pass plain `YYYY-MM-DD` columns where bare-string equality
-  /// is the right inclusive semantic. `datetime` callers (e.g. `completed_at`)
-  /// store millisecond `.mmmZ` timestamps (`SyncTimestamp`), so a bare
-  /// `YYYY-MM-DD` upper bound widens to `T23:59:59.999Z` — the largest value
-  /// the day can hold — so byte-comparison keeps every same-day row, including
-  /// the final-millisecond `.999Z` one, inside the inclusive window. A finer
-  /// cap such as `.999999Z` byte-sorts *before* `.999Z` (the row's `Z` at the
-  /// fourth fractional position outranks the cap's extra `9`) and would wrongly
-  /// drop that boundary row. A full RFC 3339 timestamp passes through verbatim.
-  enum RangeUpperWidening {
-    case date
-    case datetime
-  }
-
   private static func buildWhereClause(
     into out: inout String,
     values: inout [DatabaseValueConvertible?],
@@ -334,25 +323,15 @@ extension TaskRepo.Read {
       values.append(Int64(priority))
     }
 
-    pushRange(into: &out, values: &values, column: "due_date", range: query.dueRange, widening: .date)
-    pushRange(
-      into: &out, values: &values, column: "planned_date", range: query.plannedRange,
-      widening: .date)
+    pushRange(into: &out, values: &values, column: "due_date", range: query.dueRange)
+    pushRange(into: &out, values: &values, column: "planned_date", range: query.plannedRange)
     pushRange(
       into: &out, values: &values, column: "COALESCE(planned_date, due_date)",
-      range: query.scheduledRange, widening: .date)
-    pushRange(
-      into: &out, values: &values, column: "completed_at", range: query.completedRange,
-      widening: .datetime)
-    pushRange(
-      into: &out, values: &values, column: "created_at", range: query.createdRange,
-      widening: .datetime)
-    pushRange(
-      into: &out, values: &values, column: "updated_at", range: query.updatedRange,
-      widening: .datetime)
-    pushRange(
-      into: &out, values: &values, column: "available_from", range: query.availableFromRange,
-      widening: .date)
+      range: query.scheduledRange)
+    pushRange(into: &out, values: &values, column: "completed_at", range: query.completedRange)
+    pushRange(into: &out, values: &values, column: "created_at", range: query.createdRange)
+    pushRange(into: &out, values: &values, column: "updated_at", range: query.updatedRange)
+    pushRange(into: &out, values: &values, column: "available_from", range: query.availableFromRange)
 
     if query.requiresScheduledDate {
       out += " AND COALESCE(planned_date, due_date) IS NOT NULL"
@@ -460,44 +439,17 @@ extension TaskRepo.Read {
     }
   }
 
-  static func pushRange(
+  private static func pushRange(
     into out: inout String,
     values: inout [DatabaseValueConvertible?],
     column: String,
-    range: TaskRepo.TaskDateRange?,
-    widening: RangeUpperWidening
+    range: TaskRepo.TaskDateRange?
   ) {
-    if let from = range?.from {
-      out += " AND \(column) >= ?"
-      values.append(from)
+    for (comparison, bound) in [(">=", range?.from), ("<=", range?.to), ("<", range?.before)] {
+      guard let bound else { continue }
+      out += " AND \(column) \(comparison) ?"
+      values.append(bound)
     }
-    if let to = range?.to {
-      out += " AND \(column) <= ?"
-      let widened: String
-      switch widening {
-      case .datetime where isBareYmd(to):
-        widened = "\(to)T23:59:59.999Z"
-      case .date, .datetime:
-        widened = to
-      }
-      values.append(widened)
-    }
-  }
-
-  /// `true` if `s` is exactly `YYYY-MM-DD` (10 chars: ASCII digits with
-  /// dashes at indices 4 and 7).
-  static func isBareYmd(_ s: String) -> Bool {
-    let bytes = Array(s.utf8)
-    guard bytes.count == 10 else { return false }
-    for (i, b) in bytes.enumerated() {
-      let ok: Bool
-      switch i {
-      case 4, 7: ok = b == UInt8(ascii: "-")
-      default: ok = b >= UInt8(ascii: "0") && b <= UInt8(ascii: "9")
-      }
-      if !ok { return false }
-    }
-    return true
   }
 
   // MARK: - ORDER BY
@@ -538,6 +490,8 @@ extension TaskRepo.Read {
       return "created_at \(dir), id ASC"
     case .title:
       return "LOWER(title) \(dir), id ASC"
+    case .finishedAt:
+      return "COALESCE(completed_at, updated_at) \(dir), id ASC"
     }
   }
 }

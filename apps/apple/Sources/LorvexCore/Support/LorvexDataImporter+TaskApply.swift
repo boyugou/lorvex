@@ -504,7 +504,8 @@ extension LorvexDataImporter {
     else {
       return (nil, .notImported(task, "Unparseable \(field) \"\(raw)\"."))
     }
-    return (date, nil)
+    // A file may give the day a time. Only the day is stored.
+    return (LorvexDateFormatters.utcMidnight(ofDayKey: LorvexDateFormatters.ymdUTC.string(from: date)), nil)
   }
 }
 

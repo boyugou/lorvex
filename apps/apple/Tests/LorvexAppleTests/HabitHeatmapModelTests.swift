@@ -190,7 +190,9 @@ func heatmapMonthLabelsMarkWhereAMonthOfTheLocaleCalendarBegins() {
   // Umm al-Qura: Rabi' al-Awwal 1448 begins on Aug 14 and Rabi' al-Akhir on
   // Sep 12, so those weeks carry the Hijri names and October 1 carries none.
   let hijri = isoWeeksEndingOctober3(locale: Locale(identifier: "ar_SA"))
-  #expect(hijri.monthLabels == ["ربيع الأول", nil, nil, nil, "ربيع الآخر", nil, nil, nil])
+  // The system spells the short names: "ربيع الأول" on macOS 27, "ربيع١" on macOS 15.
+  #expect(hijri.monthLabels.map { $0?.hasPrefix("ربيع") } == [true, nil, nil, nil, true, nil, nil, nil])
+  #expect(hijri.monthLabels[0] != hijri.monthLabels[4])
 }
 
 @Test

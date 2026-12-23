@@ -80,6 +80,8 @@ public final class MobileStore {
   public internal(set) var memory: MemorySnapshot?
   public internal(set) var selectedMemoryKey: MemoryEntry.ID?
   public internal(set) var lists: ListCatalogSnapshot?
+  /// Why Today could not be read, while no day is held (``holdsNoDay``).
+  var todayLoadFailure: String?
   /// Monotonic guard for `loadDailyReviewDraft`. Bumped only by the loader, so
   /// the latest load owns both the commit and the loading flag even when
   /// `selectedReviewDate` is moved by a background refresh (`loadLocalSurfaces`)

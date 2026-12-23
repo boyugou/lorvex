@@ -24,8 +24,7 @@ extension ToolRegistry {
     guard let id = arguments["habit_id"]?.stringValue, !id.isEmpty else {
       return Self.errorResult(code: "validation", message: "A habit_id is required.", toolName: "get_habit_completions")
     }
-    let from = try StrictScalarArguments.optionalString(arguments["from"], field: "from")
-    let to = try StrictScalarArguments.optionalString(arguments["to"], field: "to")
+    let (from, to) = try StrictScalarArguments.dayRange(arguments)
     let limit = try PagingArguments.limit(arguments, default: 100, maximum: 500)
 
     let payload: Value

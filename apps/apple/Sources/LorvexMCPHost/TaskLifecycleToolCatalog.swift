@@ -135,7 +135,8 @@ extension TaskMutationToolCatalog {
       + "one to defer_count. due_date stays, so a task past its deadline still reads as late. To hide a task "
       + "until a date without counting a deferral, set available_from instead. structured_reason is kept in "
       + "last_defer_reason. A free-text reason is kept in this defer's history (get_task's defer_history), "
-      + "not in ai_notes. Returns the updated task with a defer_note echoing that reason.",
+      + "not in ai_notes. Returns the updated task with a defer_note echoing that reason and moved_to: the "
+      + "day's date, weekday and all_day_events when there are any. One can mean a day off.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -227,7 +228,7 @@ extension TaskMutationToolCatalog {
     name: "archive_task",
     title: "Archive Task",
     description:
-      "Move a task to the Trash (soft delete) by stamping archived_at. The task is hidden from active views but fully preserved and reversible — restore it with unarchive_task. This is the first step of the two-step permanent-delete flow: permanent_delete_task only removes a task that has been archived first, so a single call can never destroy live data. To merely mark work abandoned while keeping it visible, prefer cancel_task. Returns the task with archived: true.",
+      "Move a task to the Trash (soft delete) by stamping archived_at. The task is hidden from active views but fully preserved and reversible — restore it with unarchive_task, or the person can in the Mac app's Assistant Activity window. This is the first step of the two-step permanent-delete flow: permanent_delete_task only removes a task that has been archived first, so a single call can never destroy live data. To merely mark work abandoned while keeping it visible, prefer cancel_task. Returns the task with archived: true.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

@@ -52,6 +52,7 @@ struct ViewSnapshotTests {
   @Test
   func todayViewRendersWithPreviewStore() async throws {
     let store = try await makeStore()
+    await store.refresh()
     let data = renderSnapshot(TodayView(store: store), size: CGSize(width: 600, height: 800))
     #expect(data != nil)
     #expect((data?.count ?? 0) > 1024)
@@ -130,6 +131,7 @@ struct ViewSnapshotTests {
   @Test
   func menuBarStatusViewRendersWithPreviewStore() async throws {
     let store = try await makeStore()
+    await store.refresh()
     let data = renderSnapshot(MenuBarStatusView(store: store), size: CGSize(width: 280, height: 400))
     #expect(data != nil)
     #expect((data?.count ?? 0) > 1024)

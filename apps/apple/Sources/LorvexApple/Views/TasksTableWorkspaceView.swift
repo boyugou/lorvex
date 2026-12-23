@@ -300,7 +300,8 @@ private struct TaskTableTitleCell: View {
   private var isDormant: Bool { isInactive || task.status == .someday }
 
   private var facts: [LorvexTaskFact] {
-    LorvexTaskRowPlan(task, timeZone: zone).map { [.planned($0)] } ?? []
+    if let finished = LorvexTaskFact.finished(task, timeZone: zone) { return [finished] }
+    return LorvexTaskRowPlan(task, timeZone: zone).map { [.planned($0)] } ?? []
   }
 
   private var labels: [String] {
@@ -315,7 +316,11 @@ private struct TaskTableTitleCell: View {
   private var spokenFacts: String? {
     var parts: [String] = []
     if layout.showsStatus, let listName { parts.append(listName) }
-    if let plan = LorvexTaskRowPlan(task, timeZone: zone) { parts.append(plan.workOnly) }
+    if let finished = LorvexTaskFact.finished(task, timeZone: zone)?.text {
+      parts.append(finished)
+    } else if let plan = LorvexTaskRowPlan(task, timeZone: zone) {
+      parts.append(plan.workOnly)
+    }
     if let minutes = task.estimatedMinutes {
       parts.append(LorvexDurationFormat.minutes(minutes, style: .spoken))
     }

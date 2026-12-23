@@ -23,13 +23,24 @@ final class SystemSearchTests: XCTestCase {
     let search = XCUIApplication(bundleIdentifier: "com.apple.Spotlight")
     let field = search.textFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10), search.debugDescription)
-    field.typeText("weekly timesheet")
-
-    let result = search.descendants(matching: .any).matching(
-      NSPredicate(
-        format: "label CONTAINS %@ AND NOT (elementType == %d)", title, XCUIElement.ElementType.textField.rawValue)
-    ).firstMatch
-    XCTAssertTrue(result.waitForExistence(timeout: 20), search.debugDescription)
+    // The rows alone: the field completes what is typed with the same words.
+    let result = search.cells.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+    // The search keeps the words of the last time, and a result that was opened as it read then.
+    for name in ["Clear text", "Clear"] {
+      let clear = search.buttons[name].firstMatch
+      if clear.waitForExistence(timeout: 2) { clear.tap() }
+    }
+    XCTAssertTrue(result.waitForNonExistence(timeout: 5), search.debugDescription)
+    // It answers from what the system has taken in when words are typed, which on a busy machine
+    // lags behind the app.
+    for _ in 0..<4 where !result.exists {
+      let clear = field.buttons["Clear text"]
+      if clear.exists { clear.tap() }
+      field.typeText("weekly timesheet")
+      _ = result.waitForExistence(timeout: 12)
+    }
+    XCTAssertTrue(result.exists, search.debugDescription)
+    XCTAssertFalse(result.label.contains("12:00"), result.label)
     let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
     picture.name = "System search"
     picture.lifetime = .keepAlways

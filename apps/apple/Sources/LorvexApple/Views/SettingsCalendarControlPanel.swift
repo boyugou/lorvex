@@ -29,10 +29,12 @@ struct SettingsCalendarControlPanel: View {
       .disabled(isSettingCalendarAccessMode)
       .accessibilityIdentifier("settings.eventkit.accessMode")
     } footer: {
-      // What the chosen level mirrors, then whom it applies to, as one
-      // paragraph.
-      Text(verbatim: "\(calendarAccessMode.macSettingsDetail) \(Self.scopeDetail)")
-        .accessibilityIdentifier("settings.calendar.accessDetail")
+      FormFooter {
+        // What the chosen level mirrors, then whom it applies to, as one
+        // paragraph.
+        Text(verbatim: "\(calendarAccessMode.macSettingsDetail) \(Self.scopeDetail)")
+          .accessibilityIdentifier("settings.calendar.accessDetail")
+      }
     }
     .task {
       calendarAccessMode = await store.calendarAccessModeFromSettings()
@@ -41,7 +43,9 @@ struct SettingsCalendarControlPanel: View {
     Section {
       CalendarDuplicateGroupingPicker(selection: $store.calendarDuplicateGrouping)
     } footer: {
-      Text(store.calendarDuplicateGrouping.detail)
+      FormFooter {
+        Text(store.calendarDuplicateGrouping.detail)
+      }
     }
 
     Section {

@@ -23,6 +23,12 @@ extension ToolRegistry {
     } else {
       text = "Suggested times for \(placed) task(s) on \(date); \(unplaced) did not fit"
     }
-    return fencedReadResult(text: text + "." + Self.eventKitCacheCaveat(value), value: value)
+    let carried = value.objectValue?["carried_over"]?.objectValue?["count"]?.intValue ?? 0
+    let left =
+      carried == 0
+      ? ""
+      : " \(carried) unfinished task(s) from earlier days are not in it (carried_over): they will be on "
+        + "that day's list unless they are finished or moved first."
+    return fencedReadResult(text: text + "." + left + Self.eventKitCacheCaveat(value), value: value)
   }
 }

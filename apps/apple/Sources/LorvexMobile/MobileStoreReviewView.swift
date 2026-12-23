@@ -37,6 +37,28 @@ extension View {
   }
 }
 
+/// The Day / Week switch. It is a view of its own so that it is drawn again only when the mode
+/// changes. An update of a segmented control during a touch puts the selection back and the tap is
+/// lost, and the page around it updates several times while it loads.
+private struct MobileReviewModePicker: View {
+  @Binding var mode: MobileReviewMode
+
+  var body: some View {
+    Picker(
+      String(
+        localized: "review.mode.picker", defaultValue: "Review Mode", table: "Localizable",
+        bundle: MobileL10n.bundle), selection: $mode
+    ) {
+      ForEach(MobileReviewMode.allCases) { mode in
+        Text(mode.title).tag(mode)
+      }
+    }
+    .pickerStyle(.segmented)
+    .mobilePeriodWidth(MobileReviewMode.allCases.count, maximum: 280)
+    .accessibilityIdentifier("review.mode.picker")
+  }
+}
+
 public struct MobileStoreReviewView: View {
   @Bindable private var store: MobileStore
   @State private var mode: MobileReviewMode = .daily
@@ -176,18 +198,7 @@ public struct MobileStoreReviewView: View {
         if searchPresented && editingMatch == nil {
           journalSearchField
         } else {
-          Picker(
-            String(
-              localized: "review.mode.picker", defaultValue: "Review Mode", table: "Localizable",
-              bundle: MobileL10n.bundle), selection: $mode
-          ) {
-            ForEach(MobileReviewMode.allCases) { mode in
-              Text(mode.title).tag(mode)
-            }
-          }
-          .pickerStyle(.segmented)
-          .mobilePeriodWidth(MobileReviewMode.allCases.count, maximum: 280)
-          .accessibilityIdentifier("review.mode.picker")
+          MobileReviewModePicker(mode: $mode)
         }
       }
       ToolbarItem(placement: .automatic) {

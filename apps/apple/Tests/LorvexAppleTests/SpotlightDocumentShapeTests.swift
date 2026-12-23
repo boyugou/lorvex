@@ -6,6 +6,20 @@ import Testing
 @testable import LorvexCore
 
 @Test
+func spotlightTaskDocumentNamesItsDueDayWithoutATime() throws {
+  let due = try #require(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-12-27"))
+  let dated = SpotlightDocument(task: .init(id: "a", title: "Submit the timesheet", dueDate: due))
+  let open = SpotlightDocument(task: .init(id: "a", title: "Submit the timesheet", dueDate: nil))
+
+  let attributes = dated.searchableItem.attributeSet
+  #expect(attributes.title == "Submit the timesheet")
+  #expect(attributes.contentDescription == "Due Dec 27, 2026")
+  #expect(attributes.dueDate == nil, "the system adds 12:00 AM to it")
+  #expect(open.searchableItem.attributeSet.contentDescription == nil)
+  #expect(dated.fingerprint != open.fingerprint)
+}
+
+@Test
 func spotlightListDocumentIndexesNameOnly() {
   let list = LorvexList(
     id: "list-abc",

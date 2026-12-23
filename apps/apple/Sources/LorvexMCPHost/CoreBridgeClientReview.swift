@@ -78,11 +78,8 @@ extension CoreBridgeClient {
     // more than `requestedLimit` matching reviews, the page is trimmed and
     // `total_matching` is null (unknown, more exist) rather than a fabricated
     // total that equals the page size.
-    let reviews = try await service.getReviewHistory(
-      from: try StrictScalarArguments.optionalString(arguments["from"], field: "from"),
-      to: try StrictScalarArguments.optionalString(arguments["to"], field: "to"),
-      limit: requestedLimit + 1
-    )
+    let days = try StrictScalarArguments.dayRange(arguments)
+    let reviews = try await service.getReviewHistory(from: days.from, to: days.to, limit: requestedLimit + 1)
     let truncated = reviews.count > requestedLimit
     let page = reviews.prefix(requestedLimit).map(Self.dailyReviewValue(from:))
     return MCPPagination.object(

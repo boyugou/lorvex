@@ -55,6 +55,27 @@ enum StrictScalarArguments {
     return timestamp.asString
   }
 
+  /// Absent/null/blank → nil; a day → its `YYYY-MM-DD` form; anything else
+  /// throws. A read that took "tomorrow" for a day would find nothing, which an
+  /// assistant reports as there being nothing.
+  static func optionalDay(_ value: Value?, field: String) throws -> String? {
+    guard let text = try optionalString(value, field: field).trimmedNilIfEmpty else { return nil }
+    guard case .success(let day) = IsoDate.parseIsoDate(text) else {
+      throw ValidationError.invalidFormat(field: field, expected: "a day as YYYY-MM-DD", actual: "\"\(text)\"")
+    }
+    return day.canonicalString
+  }
+
+  /// The `from` and `to` days of a read, in that order.
+  static func dayRange(_ arguments: [String: Value]) throws -> (from: String?, to: String?) {
+    let from = try optionalDay(arguments["from"], field: "from")
+    let to = try optionalDay(arguments["to"], field: "to")
+    if let from, let to, to < from {
+      throw ValidationError.invalidFormat(field: "to", expected: "a day not before from (\(from))", actual: to)
+    }
+    return (from, to)
+  }
+
   /// Absent/null → nil; integer → the integer; anything else throws.
   static func optionalInt(_ value: Value?, field: String) throws -> Int? {
     guard let value, !value.isNull else { return nil }

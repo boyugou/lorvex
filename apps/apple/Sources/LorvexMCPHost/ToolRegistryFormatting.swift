@@ -12,10 +12,17 @@ extension ToolRegistry {
   /// core uses for day-scoped workflows. The configured product timezone, not
   /// the MCP host process's device timezone, owns an omitted date.
   func logicalDay(_ value: Value?, field: String = "date") async throws -> String {
-    if let explicit = try StrictScalarArguments.optionalString(value, field: field) {
-      return explicit
-    }
+    if let explicit = try StrictScalarArguments.optionalDay(value, field: field) { return explicit }
     return try await coreBridge.service.getSessionContext().date
+  }
+
+  /// The list a read is limited to. One that does not exist is refused: a list's
+  /// name passed for its id would find no task.
+  func listFilter(_ arguments: [String: Value]) async throws -> String? {
+    guard
+      let id = try StrictScalarArguments.optionalString(arguments["list_id"], field: "list_id").trimmedNilIfEmpty
+    else { return nil }
+    return try await coreBridge.service.getList(id: id).id
   }
 
   /// The time zone the person's days run in.

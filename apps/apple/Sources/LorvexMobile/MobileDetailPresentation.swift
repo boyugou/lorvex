@@ -69,5 +69,7 @@ struct MobileDetailPaneActions<Actions: View>: View {
       .labelStyle(.iconOnly)
       .buttonStyle(.bordered)
       .buttonBorderShape(.capsule)
+      // The regular size is 34 pt tall, too small for a thumb.
+      .controlSize(.large)
   }
 }

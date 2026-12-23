@@ -475,9 +475,9 @@ struct MobileAccessibilityStructureTests {
     let panel = try Self.source("Sources/LorvexMobile/MobileHabitDetailPanel.swift")
     // A bordered button at the regular size is 34 pt tall; the large size is a thumb-sized target.
     #expect(Self.follows(".controlSize(.large)", "private func completeAction", in: panel, within: 1100))
-    for control in ["editAction", "moreActions"] {
-      #expect(Self.follows(".frame(minWidth: 44, minHeight: 44)", "private var " + control, in: panel, within: 1150))
-    }
+    // A navigation bar sizes its own buttons; a pane's header does not.
+    let pane = try Self.source("Sources/LorvexMobile/MobileDetailPresentation.swift")
+    #expect(Self.follows(".controlSize(.large)", "struct MobileDetailPaneActions", in: pane, within: 600))
     #expect(Self.follows(".mobileDeleteConfirmation(", "private var moreActions", in: panel, within: 1400))
   }
 }

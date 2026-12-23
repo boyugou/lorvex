@@ -179,6 +179,13 @@ private struct AssistantActivityRow<Review: View>: View {
           .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
+        .accessibilityHint(
+          Text(
+            String(
+              localized: "settings.advanced.a11y_hint", defaultValue: "Shows or hides more detail.",
+              table: "Localizable", bundle: LorvexL10n.bundle))
+        )
         .accessibilityIdentifier("assistant.activity.disclosure")
       } else {
         HStack(spacing: LorvexDesign.Spacing.s) {

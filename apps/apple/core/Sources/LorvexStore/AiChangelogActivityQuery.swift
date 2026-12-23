@@ -13,6 +13,8 @@ public struct AiChangelogActivityRow: Sendable, Equatable {
     public let day: String?
     /// True for a task in the Trash, which every list of tasks leaves out.
     public let isArchived: Bool
+    /// True when the item is no longer stored.
+    public let isGone: Bool
   }
 
   public let id: String
@@ -45,7 +47,8 @@ extension AiChangelogQueryRepo {
   /// The newest assistant writes to items a person knows, newest first.
   ///
   /// Leaves out the bookkeeping beside them: the state of this device, where a suggestion waits
-  /// for its answer, and the boundary records an edited event series needs.
+  /// for its answer, the boundary records an edited event series needs, and the single days of a
+  /// series that go when the whole series is changed or deleted.
   public static func listActivity(_ db: Database, limit: Int) throws -> [AiChangelogActivityRow] {
     precondition(limit > 0, "the activity limit must be > 0")
     let kinds = Set(activityNames.keys).union(activityKindsNamedByID).map(\.rawValue).sorted()
@@ -60,6 +63,8 @@ extension AiChangelogQueryRepo {
         FROM ai_changelog ac
         WHERE \(AiChangelogActorFilter.assistantActorFilterSql(forAlias: "ac"))
           AND ac.entity_type IN (SELECT value FROM json_each(?))
+          AND NOT (ac.operation = 'delete'
+            AND json_extract(ac.before_json, '$.recurrence_instance_date') IS NOT NULL)
         ORDER BY ac.timestamp DESC, ac.id DESC
         LIMIT ?
         """,
@@ -107,7 +112,9 @@ extension AiChangelogQueryRepo {
         items: ids.map { id in
           let current = names[kind]?[id]
           let name = activityKindsNamedByID.contains(kind) ? id : current?.name ?? recorded
-          return .init(id: id, name: name, day: current?.day, isArchived: current?.isArchived ?? false)
+          return .init(
+            id: id, name: name, day: current?.day, isArchived: current?.isArchived ?? false,
+            isGone: current == nil && !activityKindsNamedByID.contains(kind))
         },
         hasBeforeAndAfter: row["has_both"])
     }

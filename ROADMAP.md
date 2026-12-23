@@ -776,15 +776,12 @@ noticed.
   - Calendar reads. A `get_calendar_timeline` row keeps its recurrence
     identifiers under a narrow `fields` list.
   - Days off. A day off is an all-day calendar event and a line in the
-    routines memory. No read marks a day as one and the defer tools accept
-    it. `get_free_time` lists each day's all-day events beside its openings,
-    so an assistant that asks for them can see one.
+    routines memory. `get_free_time` and the results of the defer tools list a
+    day's all-day events. `update_task` with a `planned_date` does not.
   - `propose_daily_schedule` puts a task after the ones it waits on. It does not
     know that a task prepares for a meeting, and put one after its meeting. It
     places a task as one block, and a task holds one time, so an assistant that
     splits a long task cannot save both parts.
-  - `batch_defer_tasks` takes one day for all its tasks, so three days are three
-    calls.
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
   - The tool list is 126 tools; the `tools/list` result is 172,002 bytes of

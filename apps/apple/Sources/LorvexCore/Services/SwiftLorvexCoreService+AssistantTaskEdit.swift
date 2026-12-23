@@ -31,7 +31,7 @@ extension LorvexSystemServicing {
 
   /// Keep this an on-demand, bounded read. Load notes and other previous
   /// values only for the one row a person opens.
-  public func recentAssistantTaskEdits(taskID: String?) async throws -> [AIChangelogEntry] {
+  public func recentAssistantTaskEdits(taskID: String) async throws -> [AIChangelogEntry] {
     var edits = [AIChangelogEntry]()
     for operation in ["update", "defer"] {
       let page = try await loadAIChangelog(
@@ -40,7 +40,7 @@ extension LorvexSystemServicing {
       edits += page.entries.filter {
         $0.initiatedBy == SwiftLorvexCoreService.ChangelogInitiator.assistant
           && $0.hasBefore && $0.hasAfter && $0.entityTitle != nil
-          && (taskID == nil || taskID == $0.entityId)
+          && $0.entityId == taskID
       }
     }
     return Array(

@@ -51,14 +51,16 @@ extension SettingsView {
         ImportSummaryView(importSummary)
       }
     } footer: {
-      Text(
-        LocalizedStringResource(
-          "settings.data_import.description",
-          defaultValue:
-            "Load data from a JSON or ZIP file you made with Export above. You’ll see what the file contains first; importing never duplicates data you already have.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
+      FormFooter {
+        Text(
+          LocalizedStringResource(
+            "settings.data_import.description",
+            defaultValue:
+              "Load data from a JSON or ZIP file you made with Export above. You’ll see what the file contains first; importing never duplicates data you already have.",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ))
+      }
     }
   }
 

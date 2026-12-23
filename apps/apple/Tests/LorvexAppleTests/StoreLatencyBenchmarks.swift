@@ -138,6 +138,20 @@ struct StoreLatencyBenchmarks {
     let open = try await Self.seed(SwiftLorvexCoreService(databasePath: path), profile)
     #expect(open.count >= 3 * Self.runs)
 
+    // What a cold start waits for before it draws Today: the day, then what the
+    // page shows around the day's tasks.
+    var days: [Double] = []
+    var firstReads: [Double] = []
+    for _ in 0..<Self.runs {
+      let core = SwiftLorvexCoreService(databasePath: path)
+      var day: String?
+      days.append(try await time { day = try await core.loadToday().logicalDay })
+      let today = try #require(day)
+      firstReads.append(await time { _ = await core.loadTodayFirstRead(day: today) })
+    }
+    report("core.openAndLoadToday", profile, median(days), "median/\(Self.runs)")
+    report("core.loadTodayFirstRead", profile, median(firstReads), "median/\(Self.runs)")
+
     // Each store opens the database afresh, as a launch does.
     do {
       let core = SwiftLorvexCoreService(databasePath: path)

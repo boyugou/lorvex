@@ -21,6 +21,12 @@ final class AppStoreTodayStorage {
   private(set) var blockedTaskIDs = Set<LorvexTask.ID>()
   private(set) var hasSuggestions = false
 
+  /// False until Today has been read, and again when a failed load cleared it.
+  /// The page then draws no day: an unread one would say nothing is planned.
+  private(set) var holdsDay = false
+  /// Why Today could not be read, while no day is held.
+  var loadFailure: String?
+
   /// Suggested times the user is reviewing, until they accept or dismiss them.
   var proposedDayTimes: DayTimesProposal?
   var selectedTaskIDs = Set<LorvexTask.ID>()
@@ -69,6 +75,7 @@ final class AppStoreTodayStorage {
     if blockedTaskIDs != snapshot.blockedTaskIDs { blockedTaskIDs = snapshot.blockedTaskIDs }
     hasSuggestions = !snapshot.suggestions.isEmpty
     today = snapshot
+    if holdsDay != (snapshot != .empty) { holdsDay.toggle() }
     if logicalDay != snapshot.logicalDay {
       logicalDay = snapshot.logicalDay
       endCompletionHold()
@@ -85,6 +92,7 @@ final class AppStoreTodayStorage {
 
   func reset() {
     adopt(.empty)
+    loadFailure = nil
     endCompletionHold()
     proposedDayTimes = nil
     selectedTaskIDs.removeAll()

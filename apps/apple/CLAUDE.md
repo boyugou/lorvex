@@ -192,13 +192,12 @@ implementation or fetching another file.
    (dead code, stale comments, unused imports).
 6. **Read the documentation before using an unfamiliar API:** Apple's for
    SwiftUI and AppKit, the MCP specification and the swift-sdk's for MCP.
-7. **Prefer a behavior test to a source pin.** `verify_source_hygiene.py`
-   holds literal lines of source that must or must not appear in a file. Add
-   one only for a rule about the source itself (a banned API, a required
-   modifier). Behavior belongs in a test that runs the code and survives a
-   refactor; a pinned line breaks on every reword. When a refactor meets a pin
-   that only restates the implementation, delete the pin instead of rewording
-   it.
+7. **Prefer a behavior test to a source pin.** `source_hygiene_rules.py` holds
+   the few rules about the source itself (a banned API, a modifier another one
+   needs), for a whole tree where possible. Behavior, layout and wording belong
+   in a test that runs or draws the code and survives a refactor. When a
+   refactor meets a pin that only restates the implementation, delete the pin
+   instead of rewording it.
 8. **Fix the whole class, or file it.** When a bug's cause can recur
    elsewhere, search both apps for every instance and fix them in the same
    change. An instance left unfixed, and any defect noticed along the way,

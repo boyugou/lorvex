@@ -66,10 +66,7 @@ struct MacQuickAddTests {
     host.layoutSubtreeIfNeeded()
     let field = try #require(editableField(host))
     let end = NSRange(location: original.utf16.count, length: 0)
-    for _ in 0..<100 {
-      if field.currentEditor()?.selectedRange == end { break }
-      try await Task.sleep(for: .milliseconds(10))
-    }
+    #expect(try await waitForUIState { field.currentEditor()?.selectedRange == end })
     let editor = try #require(field.currentEditor() as? NSTextView)
     #expect(editor.selectedRange() == end)
     #expect(draft.title == original)
@@ -119,10 +116,7 @@ struct MacQuickAddTests {
     #expect(host.fittingSize == blank)
     let write = try #require(model.submit())
     defer { write.cancel() }
-    for _ in 0..<200 {
-      if model.phase != .editing { break }
-      try await Task.sleep(for: .milliseconds(20))
-    }
+    _ = try await waitForUIState { model.phase != .editing }
     guard case .captured = model.phase else {
       Issue.record("Capture never reached confirmation")
       return

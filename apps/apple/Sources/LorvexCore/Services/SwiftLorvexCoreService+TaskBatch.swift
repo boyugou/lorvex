@@ -82,7 +82,7 @@ extension SwiftLorvexCoreService {
     let note = try Self.normalizedDeferField(note, field: "note")
     var days: [LorvexTask.ID: String] = [:]
     for move in moves {
-      let day = SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: move.until)
+      let day = try Self.dayKey(move.until)
       for id in move.ids { days[id] = day }
     }
     return try batchLifecycle(
@@ -185,17 +185,17 @@ extension SwiftLorvexCoreService {
           listId: draft.listID.map { .set($0) } ?? .unset,
           priority: .set(
             UInt8(draft.priority.tier)),
-          dueDate: draft.dueDate.map { .set(Self.formatTaskDate($0)) } ?? .unset,
+          dueDate: try draft.dueDate.map { .set(try Self.dayKey($0)) } ?? .unset,
           estimatedMinutes: draft.estimatedMinutes.map { .set(UInt32(clamping: max(0, $0))) } ?? .unset,
           tags: draft.tags,
           body: .set(draft.notes),
           rawInput: draft.rawInput.map { .set($0) } ?? .unset,
           dependsOn: draft.dependsOn,
           recurrenceJson: try Self.recurrencePatch(draft.recurrence),
-          plannedDate: draft.plannedDate.map { .set(Self.formatTaskDate($0)) } ?? .unset,
+          plannedDate: try draft.plannedDate.map { .set(try Self.dayKey($0)) } ?? .unset,
           plannedStartTime: plannedTime.start,
           plannedEndTime: plannedTime.end,
-          availableFrom: draft.availableFrom.map { .set(Self.formatTaskDate($0)) } ?? .unset)
+          availableFrom: try draft.availableFrom.map { .set(try Self.dayKey($0)) } ?? .unset)
       }
       let result = try TaskBatchCreate.batchCreateTasks(
         db, hlc: hlc, input: BatchCreateTasksInput(ids: nil, tasks: inputs, includeAdvice: false))
@@ -425,13 +425,13 @@ extension SwiftLorvexCoreService {
           priority: draft.clearsPriority
             ? .clear
             : draft.priority.map { .set(UInt8($0.tier)) } ?? .unset,
-          dueDate: Self.formatTaskDatePatch(draft.dueDate),
+          dueDate: try Self.formatTaskDatePatch(draft.dueDate),
           estimatedMinutes: Self.estimatedMinutesPatch(draft.estimatedMinutes),
           dependsOn: draft.dependsOn,
-          plannedDate: Self.formatTaskDatePatch(draft.plannedDate),
+          plannedDate: try Self.formatTaskDatePatch(draft.plannedDate),
           plannedStartTime: plannedTime.start,
           plannedEndTime: plannedTime.end,
-          availableFrom: Self.formatTaskDatePatch(draft.availableFrom))
+          availableFrom: try Self.formatTaskDatePatch(draft.availableFrom))
       }
       var beforeSyncPayloads: [String: JSONValue] = [:]
       for id in Set(updates.map(\.id)) {
@@ -635,18 +635,27 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  private static func formatTaskDate(_ date: Date) -> String {
-    SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: date)
+  /// The key a task's day is stored under. A day is a UTC midnight (``PlannedDayBridge``). A caller that
+  /// passes an instant of the person's day stores another day in some time zones, so a debug build,
+  /// and with it every test, refuses one.
+  static func dayKey(_ day: Date) throws -> String {
+    #if DEBUG
+      guard day.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 86_400) == 0 else {
+        throw LorvexCoreError.validation(
+          field: "day", message: "\(day) is an instant. Convert it with PlannedDayBridge.storageDate.")
+      }
+    #endif
+    return LorvexDateFormatters.ymdUTC.string(from: day)
   }
 
-  static func formatTaskDatePatch(_ patch: Patch<Date>) -> Patch<String> {
+  static func formatTaskDatePatch(_ patch: Patch<Date>) throws -> Patch<String> {
     switch patch {
     case .unset:
       return .unset
     case .clear:
       return .clear
     case .set(let date):
-      return .set(formatTaskDate(date))
+      return .set(try dayKey(date))
     }
   }
 

@@ -186,10 +186,24 @@
       }
       let editor = try #require(field.currentEditor() as? NSTextView)
       let place = field.convert(field.bounds, to: host)
+      let launcher = scrollView(host)?.frame.height ?? 0
       var heights: [String: CGFloat] = [:]
       for line in ["offsite", "zzzz", "e"] {
         editor.insertText(line, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
-        try await Task.sleep(for: .milliseconds(400))
+        // The search answers whenever it does; wait for the panel it gives.
+        for _ in 0..<200 {
+          try await Task.sleep(for: .milliseconds(20))
+          host.layoutSubtreeIfNeeded()
+          let height = scrollView(host)?.frame.height ?? 0
+          let settled =
+            switch line {
+            case "offsite": height != launcher
+            case "zzzz": height < heights["offsite", default: 0]
+            default: height == CommandPaletteMetrics.listLimit
+            }
+          if settled { break }
+        }
+        try await Task.sleep(for: .milliseconds(200))
         host.layoutSubtreeIfNeeded()
         #expect(host.fittingSize == size)
         #expect(field.convert(field.bounds, to: host) == place)

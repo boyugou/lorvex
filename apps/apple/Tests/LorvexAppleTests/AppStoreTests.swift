@@ -21,6 +21,7 @@ func appStoreLoadsPreviewToday() async throws {
   )
 
   await store.refresh()
+  await store.systemSearchUpdate?.value
 
   #expect(!store.today.tasks.isEmpty)
   #expect(store.weeklyReview != nil)

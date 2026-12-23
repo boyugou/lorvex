@@ -34,6 +34,10 @@ ROOT = Path(__file__).resolve().parents[1]   # apps/apple
 #                                     fragments as literals, except that the listed
 #                                     files hold exactly n more literals; lines that
 #                                     hold only a comment are not counted
+#   ("needs", scope, regex, word, [relpath, ...])
+#                                     the code of each file that matches regex also
+#                                     holds word, in any case; the listed files are
+#                                     exempt
 #   ("view_that_fits_no_foreach", scope)
 #                                     no ViewThatFits candidate holds a ForEach, in
 #                                     its own block or through a same-file member
@@ -252,6 +256,14 @@ def source_hygiene_failures(rules=RULES) -> list[str]:
                     elif label in exempt and unpaired < allowed:
                         failures.append(
                             f"{label}: the exemption for {rule[2]!r} without {rule[3]!r} is no longer needed")
+            elif kind == "needs":
+                pattern = re.compile(rule[2])
+                for label, text in _scope_texts(rule[1]):
+                    code = _code_only(text)
+                    if label in rule[4] or not pattern.search(code) or rule[3] in code.lower():
+                        continue
+                    line = code.count("\n", 0, pattern.search(code).start()) + 1
+                    failures.append(f"{label}:{line}: {pattern.search(code).group()!r} without {rule[3]!r}")
             elif kind == "form_controls":
                 failures.extend(form_control_failures(_scope_texts(rule[1])))
             elif kind == "view_that_fits_no_foreach":

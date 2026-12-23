@@ -1,20 +1,17 @@
 import LorvexCore
 import SwiftUI
 
-/// Names the workspace and carries the period when the toolbar is icon-only.
+/// The page's title is the period it shows, so the toolbar repeats no date.
 struct CalendarWorkspaceHeader: View {
+  let title: String
+  let subtitle: String
   let toolbar: CalendarWorkspaceToolbar
 
   var body: some View {
     WorkspacePlanHeaderChrome {
       HStack(spacing: LorvexDesign.Spacing.s) {
         WorkspaceHeaderIdentity(
-          title: String(localized: SidebarSelection.calendar.macOSLocalizedTitle),
-          subtitle: WorkspacePeriodNavigationMetrics.showsDateText(available: toolbar.toolbarLayout?.navigationWidth)
-            ? "" : toolbar.rangeTitle,
-          icon: "calendar",
-          accessibilityIdentifier: "calendar.nav.identity"
-        )
+          title: title, subtitle: subtitle, icon: "calendar", accessibilityIdentifier: "calendar.nav.identity")
         if toolbar.navigationInHeader {
           Spacer(minLength: 0)
           toolbar.periodControls
@@ -30,7 +27,7 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
   @Binding var anchorDate: Date
   @Binding var mode: CalendarPresentationMode
   @Binding var showsPlanRail: Bool
-  let rangeTitle: String
+  let periodTitle: String
   let isViewingCurrent: Bool
   let step: (Int) -> Void
   let jumpToCurrent: () -> Void
@@ -52,6 +49,7 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
       identifierPrefix: "calendar.nav",
       currentIdentifier: "calendar.nav.today",
       isViewingCurrent: isViewingCurrent,
+      showsDate: false,
       step: step,
       jumpToCurrent: jumpToCurrent
     ) { style in
@@ -59,7 +57,7 @@ struct CalendarWorkspaceToolbar: ToolbarContent {
         date: anchorDate,
         placeholder: String(
           localized: "calendar.field.date", defaultValue: "Date", table: "Localizable", bundle: LorvexL10n.bundle),
-        displayTextOverride: rangeTitle,
+        displayTextOverride: periodTitle,
         style: style,
         onSet: { anchorDate = $0 }
       )

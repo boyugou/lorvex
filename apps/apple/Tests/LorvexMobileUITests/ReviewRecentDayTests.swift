@@ -61,8 +61,7 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertTrue(task.waitForExistence(timeout: 10))
     XCTAssertFalse(plan.exists)
     task.tap()
-    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 8))
-    XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
+    XCTAssertTrue(app.showsTask(title, timeout: 8))
   }
 
   @MainActor func testChooseOneDailyBlockerWithLargeText() {
@@ -152,8 +151,7 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertTrue(task.waitForExistence(timeout: 10))
     XCTAssertFalse(plan.exists)
     task.tap()
-    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 8))
-    XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
+    XCTAssertTrue(app.showsTask(title, timeout: 8))
   }
 
   @MainActor func testWriteYesterdayAndReturnToToday() throws {
@@ -385,10 +383,9 @@ final class ReviewRecentDayTests: XCTestCase {
       let title = row.label
       XCTAssertFalse(title.isEmpty)
       row.tap()
-      let detail = app.navigationBars["Task"]
-      XCTAssertTrue(detail.waitForExistence(timeout: 10))
-      XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 5))
-      detail.buttons["BackButton"].tap()
+      XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 10))
+      XCTAssertTrue(title.hasPrefix(app.taskTitle.value as? String ?? "-"), title)
+      app.backButton.tap()
       XCTAssertTrue(row.waitForExistence(timeout: 5))
     }
   }
@@ -422,8 +419,9 @@ final class ReviewRecentDayTests: XCTestCase {
       let title = extra.label
       capture("Expanded finished tasks in the \(scope) review")
       extra.tap()
-      XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
-      app.navigationBars["Task"].buttons["BackButton"].tap()
+      XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 8))
+      XCTAssertTrue(title.hasPrefix(app.taskTitle.value as? String ?? "-"), title)
+      app.backButton.tap()
       XCTAssertTrue(disclosure.waitForExistence(timeout: 8))
       for _ in 0..<8 where !disclosure.isHittable { app.swipeUp() }
       disclosure.tap()
@@ -469,9 +467,8 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertFalse(otherDayEvent.exists)
     capture("Timed tasks and events in an expanded week-ahead day")
     task.tap()
-    let detail = app.navigationBars["Task"]
-    XCTAssertTrue(detail.waitForExistence(timeout: 8))
-    detail.buttons["BackButton"].tap()
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 8))
+    app.backButton.tap()
     for _ in 0..<12 where !day.isHittable { app.swipeUp() }
     XCTAssertEqual(day.label, "Show less")
     day.tap()

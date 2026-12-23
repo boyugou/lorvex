@@ -273,13 +273,3 @@ func tasksTableShowsATaskInTwoLanesOnce() throws {
   let pool = try #require(state.range(of: "var visibleTaskPool: [LorvexTask] {"))
   #expect(state[pool.upperBound...].prefix(400).contains(".filter { seen.insert($0.id).inserted }"))
 }
-
-@Test
-func listRowRendersHiddenUntilBadge() throws {
-  let row = try availableFromSource("Sources/LorvexApple/Views/LorvexTaskRow.swift")
-  #expect(row.contains("task.hiddenUntilShortLabel(timeZone: productTimeZone)"))
-  #expect(row.contains(#"Image(systemName: "eye.slash")"#))
-  #expect(row.contains("Text(TaskDisplayText.hiddenUntil(hiddenLabel))"))
-  let displayText = try availableFromSource("Sources/LorvexApple/Support/TaskDisplayText.swift")
-  #expect(displayText.contains(#""task.row.hidden_until""#))
-}

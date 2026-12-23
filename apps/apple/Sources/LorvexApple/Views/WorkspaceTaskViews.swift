@@ -9,13 +9,18 @@ private enum WorkspaceTaskSectionMetrics {
 /// lane's edge: the marker column, where a task row's completion circle and a
 /// fold row's chevron sit, and the text column, where both titles start.
 enum WorkspaceTaskColumns {
-  /// From the lane's edge to the marker column: the row's outer inset plus its
-  /// own inner padding.
-  static let markerLeading = LorvexDesign.Spacing.m + LorvexDesign.Spacing.s
+  /// From the pane's leading edge to a row's highlight, a field or a card.
+  static let edge = LorvexDesign.Spacing.l
+  /// From the pane's leading edge to the marker column: the edge plus the
+  /// row's own inner padding.
+  static let markerLeading = edge + LorvexDesign.Spacing.s
   /// The marker column's width: a task row's completion circle.
   static let markerWidth = LorvexTaskRow.completionTarget
   /// From the marker column to the text column.
   static let markerSpacing = LorvexDesign.Spacing.m
+  /// From the pane's leading edge to the text column, where every page's
+  /// title, row titles and section labels start.
+  static let textLeading = markerLeading + markerWidth + markerSpacing
 }
 
 private enum WorkspaceTaskSectionTypography {
@@ -204,7 +209,7 @@ struct WorkspaceTaskContextMenu: View {
     ) {
       Label(
         String(
-          localized: "task.snooze.title", defaultValue: "Snooze Until", table: "Localizable", bundle: LorvexL10n.bundle),
+          localized: "task.snooze.title", defaultValue: "Hide Until", table: "Localizable", bundle: LorvexL10n.bundle),
         systemImage: "eye.slash"
       )
     }

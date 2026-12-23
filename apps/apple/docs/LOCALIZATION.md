@@ -612,7 +612,7 @@ watch, widgets, and in Shortcuts.
 | A block's end (Until 21:30) | 21:30 结束 | pairs with 21:30 开始 for a block ahead |
 | Suggested times (a proposed schedule) | 建议时间 | the suggested list heads 建议的时间; once saved, the day's times are 当前日程 |
 | Overdue | 逾期, 已逾期 | 已过期 means expired, as a stale saved watch action is |
-| Open (a task not yet done) | 未完成 | 进行中 is the In Progress status and the block running now; a compact widget count may say 待办 |
+| Open (a task not yet done) | 未完成 | 已开始 is the Started status and 进行中 the block running now; a compact widget count may say 待办 |
 | Counting tasks | 项 (你完成了 1 项任务, 还剩 3 项) | what is heard (Siri dialogs, VoiceOver labels) says 个, which reads more naturally aloud |
 | Review (the day and the week) | 回顾 | in Shortcuts and Siri too |
 | Capture (quick add) | 添加任务 | |
@@ -666,7 +666,7 @@ so a thing reads the same on the Mac, iPhone, watch, widgets, and in Shortcuts.
 | Inbox (the seeded list) | Entrada | shown while the list keeps its seeded name; short enough for the Mac sidebar beside its count, where “Bandeja de entrada” truncates |
 | Someday | Algún día | capitalized and unquoted inside a sentence, like Hoy and Calendario |
 | Due (the deadline field) | Vencimiento | “Vence 5 oct” before a date, vencida for overdue, “Venció hace 3 días” for a past deadline |
-| Open (a task not yet done) | pendiente | never abierta; En curso is the In Progress status and Iniciada a started task |
+| Open (a task not yet done) | pendiente | never abierta; Iniciada is the Started status |
 | Done (a button) and done (a state) | Listo, completada | Listo closes a sheet; a finished task is completada |
 | Defer and snooze | Aplazar, Posponer | defer moves a task to a later day; snooze moves a reminder |
 | Plan (verb) | planificar | the day a task is planned for is its fecha planificada |
@@ -730,7 +730,7 @@ widgets, and in Shortcuts.
 | Today, tomorrow, yesterday | आज, कल, बीता कल | कल also means "yesterday" in everyday Hindi, so the past day is always बीता कल (बीते कल inside a sentence) |
 | Someday | किसी दिन | quoted as “किसी दिन” inside a sentence |
 | Due (the deadline field) | नियत तिथि | नियत on a compact label, अतिदेय for overdue |
-| Open (a task not yet done) | लंबित | never खुला; प्रगति में is the In Progress status and शुरू a started task |
+| Open (a task not yet done) | लंबित | never खुला; शुरू हुआ is the Started status |
 | Done and complete | हो गया, पूर्ण, पूरा | हो गया closes a sheet; पूर्ण is the Completed status and पूर्ण करें completes a task; पूरा, पूरे, पूरी describe progress |
 | Cancel, cancelled | रद्द करें, रद्द | |
 | Defer and snooze | टालें, स्नूज़ करें | defer moves a task to a later day (“कल पर टालें”); snooze moves a reminder |
@@ -829,7 +829,7 @@ on the Mac, iPhone, watch, widgets, and in Shortcuts.
 | Today, tomorrow, yesterday | اليوم, غدًا, أمس | |
 | Someday | يومًا ما | quoted inside a sentence ("يومًا ما") |
 | Due (the deadline field) | الاستحقاق | مستحقة before a date, متأخرة for overdue |
-| Open (a task not yet done) | غير مكتملة | never مفتوحة; قيد التنفيذ is the In Progress status and تم البدء a started task |
+| Open (a task not yet done) | غير مكتملة | never مفتوحة; تم البدء is the Started status |
 | Done and complete | تم, مكتملة, إكمال | تم closes a sheet; مكتملة is the Completed status; إكمال completes a task |
 | Cancel, cancelled | إلغاء, ملغاة | |
 | Defer and snooze | تأجيل, غفوة | defer moves a task to a later day; snooze moves a reminder (غفوة حتى) |
@@ -895,10 +895,7 @@ on the Mac, iPhone, watch, widgets, and in Shortcuts.
   format, which attaches و to the next item, so the "and N more" that ends a
   Siri reply (`system.list.more`) is only "%lld أخرى".
 - No bidirectional control characters are written into a catalog unless a
-  capture shows a string rendering wrongly. One string carries a left-to-right
-  isolate (U+2066 and U+2069) because the surrounding Arabic reorders what is
-  inside it: the keyboard shortcut on the last page of the first-run wizard
-  (`setup.done.capture.detail`) displays "⌘N" as "N⌘" otherwise. The capture
+  capture shows a string rendering wrongly. The capture
   hint (`capture.footer.words`) needs none, since its examples hold no Latin
   text: a Latin word that follows a number inside Arabic text is laid out right
   to left together with the number ("20 min" would display as "min 20").
@@ -931,7 +928,7 @@ watch, widgets, and in Shortcuts.
 | Inbox (the seeded list) | Boîte de réception | shown while the list keeps its seeded name |
 | Someday | Un jour | capitalized and unquoted after a preposition ("dans Un jour", "vers Un jour"), quoted where it qualifies tasks ("les tâches « Un jour »") |
 | Due (the deadline field) | Échéance | "Échéance %@" leads a row, "il y a 3 jours" marks a past deadline, En retard is overdue |
-| Open (a task not yet done) | À faire | never ouverte; En cours is the In Progress status and Démarrée a started task |
+| Open (a task not yet done) | À faire | never ouverte; Démarrée is the Started status |
 | Blocked, cancelled, completed | Bloquée, Annulée, Terminée | |
 | Done (a button) and done (a state) | Terminé, Terminée, Fait | Terminé closes a sheet; a finished task is Terminée; Fait marks a habit complete for its period |
 | Defer and snooze | Reporter, Masquer jusqu’à | Reporter moves a task to a later day; Masquer jusqu’à hides a task until a date; a reminder's snooze action is "Rappeler dans 1 heure" |
@@ -999,7 +996,7 @@ watch, widgets, and in Shortcuts.
 | Inbox (the seeded list) | In arrivo | shown while the list keeps its seeded name |
 | Someday | Prima o poi | capitalized and unquoted after a preposition ("Sposta in Prima o poi"), quoted where it qualifies tasks ("le attività “Prima o poi”") |
 | Due (the deadline field) | Scadenza | "Scadenza %@" leads a row, "3 giorni fa" marks a past deadline, In ritardo is overdue |
-| Open (a task not yet done) | Da fare | never aperta; In corso is the In Progress status and Iniziata a started task |
+| Open (a task not yet done) | Da fare | never aperta; Iniziata is the Started status |
 | Blocked, cancelled, completed | Bloccata, Annullata, Completata | |
 | Done (a button) and done (a state) | Fine, Completata, Fatto | Fine closes a sheet; a finished task is Completata; Fatto marks a habit complete for its period |
 | Defer and snooze | Rimanda, Nascondi fino a | Rimanda moves a task to a later day; Nascondi fino a hides a task until a date; a reminder's snooze action is "Posticipa di 1 ora" |
@@ -1067,7 +1064,7 @@ Shortcuts.
 | Inbox (the seeded list) | Entrada | shown while the list keeps its seeded name |
 | Someday | Algum dia | capitalized and unquoted after a preposition ("Mover para Algum dia"), quoted where it qualifies tasks ("As tarefas “Algum dia”") |
 | Due (the deadline field) | Prazo | "Prazo %@" leads a row, "há 3 dias" marks a past deadline, Atrasada is overdue |
-| Open (a task not yet done) | Pendente | never aberta; Em andamento is the In Progress status and Iniciada a started task |
+| Open (a task not yet done) | Pendente | never aberta; Iniciada is the Started status |
 | Blocked, cancelled, completed | Bloqueada, Cancelada, Concluída | |
 | Done (a button) and done (a state) | Concluído, Concluída, Feito | Concluído closes a sheet; a finished task is Concluída; Feito marks a habit complete for its period |
 | Defer and snooze | Adiar, Ocultar até | Adiar moves a task to a later day; Ocultar até hides a task until a date; a reminder's snooze action is "Lembrar em 1 hora" |
@@ -1137,7 +1134,7 @@ Shortcuts.
 | Inbox (the seeded list) | Входящие | shown while the list keeps its seeded name |
 | Someday | Когда-нибудь | capitalized and quoted where it names the view or qualifies tasks («Когда-нибудь») |
 | Due (the deadline field) | Срок | "Срок: %@" leads a row, "просрочено на 3 дня" marks a past deadline, Просрочено is overdue |
-| Open (a task not yet done) | Не выполнена | the status; В работе is In Progress; lists that are not archived are Активные |
+| Open (a task not yet done) | Не выполнена | the status; Начата is Started; lists that are not archived are Активные |
 | Blocked, cancelled, completed | Заблокирована, Отменена, Выполнена | feminine, agreeing with задача |
 | Done (a button) and done (a state) | Готово, Выполнено, Выполненные | Готово closes a sheet; Выполнено labels a finished item; Выполненные is the filter |
 | Defer and snooze | Отложить, Скрыть до | Отложить moves a task to a later day; Скрыть до hides a task until a date; a reminder's snooze action is "Напомнить через 1 час" |
@@ -1222,7 +1219,7 @@ in Shortcuts.
 | Inbox (the seeded list) | Вхідні | shown while the list keeps its seeded name |
 | Someday | Колись | capitalized and quoted where it names the view or qualifies tasks («Колись») |
 | Due (the deadline field) | Термін | "Термін: %@" leads a row, "прострочено на 3 дні" marks a past deadline, Прострочено is overdue |
-| Open (a task not yet done) | Не виконано | the status; У роботі is In Progress; lists that are not archived are Активні |
+| Open (a task not yet done) | Не виконано | the status; Розпочато is Started; lists that are not archived are Активні |
 | Blocked, cancelled, completed | Заблоковано, Скасовано, Виконано | neuter, agreeing with завдання |
 | Done (a button) and done (a state) | Готово, Виконано, Виконані | Готово closes a sheet; Виконано labels a finished item; Виконані is the filter |
 | Defer and snooze | Відкласти, Приховати до | Відкласти moves a task to a later day; Приховати до hides a task until a date; a reminder's snooze action is "Нагадати через 1 годину" |
@@ -1309,7 +1306,7 @@ thing reads the same on the Mac, iPhone, watch, widgets, and in Shortcuts.
 | Inbox (the seeded list) | Przychodzące | shown while the list keeps its seeded name |
 | Someday | Kiedyś | capitalized and quoted where it names the view or qualifies tasks („Kiedyś”) |
 | Due (the deadline field) | Termin | "Termin: %@" leads a row, "3 dni po terminie" marks a past deadline, Zaległe is overdue |
-| Open (a task not yet done) | Do zrobienia | the status, never otwarte; W toku is In Progress; lists that are not archived are Aktywne |
+| Open (a task not yet done) | Do zrobienia | the status, never otwarte; Rozpoczęte is Started; lists that are not archived are Aktywne |
 | Blocked, cancelled, completed | Zablokowane, Anulowane, Ukończone | |
 | Done (a button) and done (a state) | Gotowe, Ukończone, Wykonane | Gotowe closes a sheet; a finished task is Ukończone; Wykonane marks a habit complete for its period |
 | Defer and snooze | Odłóż, Ukryj do | Odłóż moves a task to a later day; Ukryj do hides a task until a date; a reminder's snooze action is "Przypomnij za 1 godzinę" |
@@ -1400,7 +1397,7 @@ Shortcuts.
 | Due (the deadline field) | 期限 | "期限：%@" leads a row, "3日遅れ" marks a past deadline |
 | Overdue | 期限切れ | |
 | Open (a task not yet done) | 未完了 | the status and the filter |
-| In progress | 進行中 | the In Progress status; 開始済み marks a task that has started |
+| Started (a task) | 開始済み | the status and the mark on a task's row |
 | Blocked, cancelled | ブロック中, キャンセル済み | |
 | Done (a button) and done (a state) | 完了, 完了済み | 完了 closes a sheet and completes a task; 完了済み is the Completed status and filter |
 | Defer | 延期 | moves a task to a later day ("明日に延期") |
@@ -1481,7 +1478,7 @@ the same on the Mac, iPhone, watch, widgets, and in Shortcuts.
 | Due (the deadline field) | 기한 | "기한: %@" leads a row, "3일 지연" marks a past deadline |
 | Overdue | 기한 초과 | |
 | Open (a task not yet done) | 미완료 | the status and the filter |
-| In progress | 진행 중 | the In Progress status; 시작됨 marks a task that has started |
+| Started (a task) | 시작됨 | the status and the mark on a task's row |
 | Blocked, cancelled | 차단됨, 취소됨 | |
 | Done (a button) and done (a state) | 완료, 완료됨 | 완료 closes a sheet and completes a task; 완료됨 is the Completed status and filter |
 | Defer | 미루기 | moves a task to a later day ("내일로 미룰 수 있습니다") |
@@ -1566,7 +1563,7 @@ widgets, and in Shortcuts. The text is written for Taiwan, not converted from
 | Due (the deadline field) | 到期 | "%@到期" follows a date, "逾期 3 天" marks a past deadline |
 | Overdue | 已逾期 | |
 | Open (a task not yet done) | 未完成 | the status and the filter |
-| In progress | 進行中 | the In Progress status; 已開始 marks a task that has started |
+| Started (a task) | 已開始 | the status and the mark on a task's row |
 | Blocked, cancelled | 受阻, 已取消 | |
 | Done (a button) and done (a state) | 完成, 已完成 | 完成 closes a sheet and completes a task; 已完成 is the Completed status and filter |
 | Defer | 延後 | moves a task to a later day |
@@ -1651,7 +1648,7 @@ in Shortcuts.
 | Today, tomorrow, yesterday | امروز, فردا, دیروز | |
 | Someday | شاید بعدها | quoted inside a sentence («شاید بعدها») |
 | Due, overdue | سررسید, عقب‌افتاده | |
-| Open (a task not yet done) | باز | در حال انجام is the In Progress status and مسدود a blocked task |
+| Open (a task not yet done) | باز | شروع‌شده is the Started status and مسدود a blocked task |
 | Done and complete | تمام, انجام‌شده, تکمیل‌شده, تکمیل | تمام closes a sheet; انجام‌شده and انجام شد mark finished work; تکمیل‌شده is the Completed status; تکمیل completes a task |
 | Cancel, cancelled | لغو, لغوشده | |
 | Defer and snooze | موکول کردن, تعویق | defer moves a task to a later day (موکول به فردا); snooze moves a reminder (تعویق یک‌ساعته) |
@@ -1719,10 +1716,7 @@ in Shortcuts.
   and what the English opens with moves behind it. Short labels, window titles,
   accessibility labels, and format names that are one Latin name ("Lorvex",
   "CSV", "JSON", "CloudKit", "Spotlight") stay as they are. No other
-  bidirectional control character is written into a catalog, except one
-  left-to-right isolate (U+2066 and U+2069) around the keyboard shortcut on
-  the last page of the first-run wizard (`setup.done.capture.detail`), which
-  displays "⌘N" as "N⌘" otherwise.
+  bidirectional control character is written into a catalog.
 - Compact surfaces (the watch, widgets, the menu bar panel, toolbar
   buttons, segmented controls, and App Shortcut short titles) use shorter
   wording than a literal translation ("هفت روز آینده" for the menu bar panel's
@@ -1763,7 +1757,7 @@ Shortcuts.
 | Today, tomorrow, yesterday | آج, آئندہ کل, گزشتہ کل | کل means both "yesterday" and "tomorrow" in Urdu, and the system's relative date formatter writes yesterday as کل and tomorrow as آئندہ کل; a label that names tomorrow alone is therefore آئندہ کل, one that names yesterday is the explicit گزشتہ کل, and inside a sentence tomorrow stays کل ("کل تک ملتوی کریں") |
 | Someday | کسی دن | quoted inside a sentence ("کسی دن") |
 | Due, overdue | مقررہ تاریخ, تاخیر کا شکار | |
-| Open (a task not yet done) | نامکمل | جاری is the In Progress status and رکا ہوا a blocked task |
+| Open (a task not yet done) | نامکمل | شروع شدہ is the Started status and رکا ہوا a blocked task |
 | Done and complete | ہو گیا, مکمل | ہو گیا closes a sheet or marks finished work; مکمل is the Completed status and مکمل کریں completes a task |
 | Cancel, cancelled | منسوخ کریں, منسوخ | |
 | Defer and snooze | ملتوی کریں, اسنوز کریں | defer moves a task to a later day; snooze moves a reminder |
@@ -1828,9 +1822,7 @@ Shortcuts.
   Lorvex"). Noun-phrase titles that name a Latin product first ("Apple فیچرز",
   "Lorvex فہرست"), window titles, accessibility labels, Siri entity type
   names, and format names stay as they are. No other bidirectional control
-  character is written into a catalog, except one left-to-right isolate
-  (U+2066 and U+2069) around the keyboard shortcut on the last page of the
-  first-run wizard (`setup.done.capture.detail`).
+  character is written into a catalog.
 - Compact surfaces (the watch, widgets, the menu bar panel, toolbar
   buttons, segmented controls, and App Shortcut short titles) use shorter
   wording than a literal translation ("اگلے 7 دن" for the menu bar panel's Next
@@ -1881,7 +1873,7 @@ in Shortcuts.
 | Today, tomorrow, yesterday | היום, מחר, אתמול | |
 | Someday | מתישהו | quoted inside a sentence ("מתישהו") |
 | Due, overdue | תאריך יעד, באיחור | |
-| Open (a task not yet done) | פתוחה | statuses agree with the feminine משימה: פתוחה, הושלמה, בוטלה, חסומה (plural פתוחות, הושלמו); בתהליך is In Progress |
+| Open (a task not yet done) | פתוחה | statuses agree with the feminine משימה: פתוחה, הושלמה, בוטלה, חסומה (plural פתוחות, הושלמו); התחילה is Started |
 | Done and complete | סיום, הושלמה, השלמה | סיום closes a sheet; הושלמה is the Completed status; השלמה completes a task |
 | Cancel, cancelled | ביטול, בוטלה | |
 | Allow, allowed (a permission) | אפשר, מותר | אפשר is the platform's button word (אפשר התראות); אישור is only OK |
@@ -1958,9 +1950,7 @@ in Shortcuts.
   what the English opens with moves behind it. Short labels, window titles,
   accessibility labels, and format names that are one Latin name ("Lorvex",
   "CSV", "JSON", "CloudKit", "Spotlight") stay as they are. No other
-  bidirectional control character is written into a catalog, except one
-  left-to-right isolate (U+2066 and U+2069) around the keyboard shortcut on the
-  last page of the first-run wizard (`setup.done.capture.detail`).
+  bidirectional control character is written into a catalog.
 - Compact surfaces (the watch, widgets, the menu bar panel, toolbar
   buttons, segmented controls, and App Shortcut short titles) use shorter
   wording than a literal translation ("7 הימים הקרובים" for the menu bar panel's
@@ -2014,7 +2004,7 @@ watch, widgets, and in Shortcuts.
 | Inbox (the seeded list) | Eingang | shown while the list keeps its seeded name |
 | Someday | Irgendwann | capitalized, and quoted where it names the view inside a sentence („Irgendwann“) |
 | Due (the deadline field) | Fällig | "Fällig: %@" leads a row, so a relative word or a date never reads as a clause; Überfällig is overdue |
-| Open (a task not yet done) | Offen | the status; In Bearbeitung is In Progress and Gestartet a started task |
+| Open (a task not yet done) | Offen | the status; Gestartet is Started |
 | Blocked, cancelled, completed | Blockiert, Abgebrochen, Erledigt | Abgeschlossen is the state of a finished sync, diagnostic, or setup step, never of a task |
 | Done (a button) and complete (an action) | Fertig, Erledigen | Fertig closes a sheet; Erledigen completes a task; Erledigt is the state |
 | Defer and snooze | Verschieben, Ausblenden bis | Verschieben moves a task to a later day ("Auf morgen verschieben"); Ausblenden bis hides a task until a date; a reminder's snooze action is "In einer Stunde erinnern" |
@@ -2142,7 +2132,7 @@ reads the same on the Mac, iPhone, watch, widgets, and in Shortcuts.
 | Inbox (the seeded list) | Inkomend | shown while the list keeps its seeded name |
 | Someday | Ooit | capitalized, and quoted where it names the view inside a sentence (‘Ooit’) |
 | Due (the deadline field) | Vervaldatum | "Vervaldatum: %@" leads a row; Verlopen is overdue |
-| Open (a task not yet done) | Open | the status; Bezig is In Progress and Gestart a started task |
+| Open (a task not yet done) | Open | the status; Gestart is Started |
 | Blocked, cancelled, completed | Geblokkeerd, Geannuleerd, Voltooid | |
 | Done (a button) and complete (an action) | Gereed, Voltooi | Gereed closes a sheet; Voltooi completes a task; Voltooid is the state |
 | Defer and snooze | Stel uit, Verberg tot | Stel uit moves a task to a later day ("Verplaats naar morgen" is the Move to Tomorrow button); Verberg tot hides a task until a date; a reminder's snooze action is "Herinner me over 1 uur" |
@@ -2262,7 +2252,7 @@ widgets, and in Shortcuts.
 | Inbox (the seeded list) | Primite | shown while the list keeps its seeded name |
 | Someday | Cândva | capitalized, and quoted where it names the view inside a sentence („Cândva”) |
 | Due (the deadline field) | Scadență | "Scadență: %@" leads a row; Restantă (Restante in the plural) is overdue |
-| Open (a task not yet done) | De făcut | the status; În curs is In Progress and Începută a started task; the lists scope that English calls Open reads Active |
+| Open (a task not yet done) | De făcut | the status; Începută is Started; the lists scope that English calls Open reads Active |
 | Blocked, cancelled, completed | Blocată, Anulată, Finalizată | |
 | Done (a button) and complete (an action) | Gata, Finalizați | Gata closes a sheet; Finalizați completes a task (Finalizare in an intent title); Finalizată is the state |
 | Defer and snooze | Amânați, Ascundeți până la | Amânați moves a task to a later day ("Mutați pe mâine" is the Move to Tomorrow button); Ascundeți până la hides a task until a date; a reminder's snooze action is "Reamintire peste o oră" |
@@ -2416,7 +2406,7 @@ Malay writes padam, tarikh, peranti, and jadual.
 | Today, Tomorrow, Yesterday | Hari Ini, Besok, Kemarin | the navigation button and the date chips; inside a sentence they are lowercase ("hari ini", "besok") |
 | Someday | Suatu Hari | |
 | Due (the deadline field) | Jatuh Tempo | "jatuh tempo" inside a sentence; Terlewat is overdue |
-| Open (a task not yet done) | Belum Selesai | the status and the filter; Sedang Dikerjakan is In Progress and Dimulai a started task |
+| Open (a task not yet done) | Belum Selesai | the status and the filter; Dimulai is Started |
 | Blocked, cancelled, completed | Diblokir, Dibatalkan, Selesai | |
 | Done (a button) and complete (an action) | Selesai, Selesaikan | Selesai closes a sheet and is the Completed state; Selesaikan completes a task |
 | Defer and snooze | Tunda | one word for both, the one Apple's Clock, Home, and Maps write for snooze; "Tunda ke Besok" moves a task to a later day and "Tunda 1 Jam" snoozes a reminder |
@@ -2564,7 +2554,7 @@ Indonesian writes hapus, tanggal, perangkat, and jadwal.
 | Today, Tomorrow, Yesterday | Hari Ini, Esok, Semalam | the navigation button and the date chips; inside a sentence they are lowercase ("hari ini", "esok") |
 | Someday | Suatu Hari | |
 | Due (the deadline field) | Tarikh Jangka | Apple's Reminders word, "tarikh jangka" inside a sentence; Lewat is overdue |
-| Open (a task not yet done) | Belum Selesai | the status and the filter; Sedang Berjalan is In Progress and Dimulakan a started task |
+| Open (a task not yet done) | Belum Selesai | the status and the filter; Dimulakan is Started |
 | Blocked, cancelled, completed | Disekat, Dibatalkan, Selesai | |
 | Done (a button) and complete (an action) | Selesai, Selesaikan | Selesai closes a sheet and is the Completed state; Selesaikan completes a task |
 | Defer and snooze | Tangguhkan, Tangguh | Tangguhkan moves a task to a later day ("Tangguhkan hingga Esok"); Tangguh snoozes a reminder ("Tangguh 1 Jam"), because Apple's Clock writes Tidur for snooze, which here would read as sleep |
@@ -2729,7 +2719,7 @@ and in Shortcuts.
 | Today, Tomorrow, Yesterday | Hôm nay, Ngày mai, Hôm qua | the navigation button and the date chips; inside a sentence they are lowercase ("hôm nay", "ngày mai") |
 | Someday | Một ngày nào đó | |
 | Due (the deadline field) | Đến hạn | Quá hạn is overdue |
-| Open (a task not yet done) | Chưa hoàn thành | the status and the filter; Đang thực hiện is In Progress and Đã bắt đầu a started task |
+| Open (a task not yet done) | Chưa hoàn thành | the status and the filter; Đã bắt đầu is Started |
 | Blocked, cancelled, completed | Bị chặn, Đã hủy, Đã hoàn thành | |
 | Done (a button) and complete (an action) | Xong, Hoàn thành | Xong closes a sheet; Hoàn thành completes a task; Đã hoàn thành is the state |
 | Defer and snooze | Hoãn, Báo lại | Hoãn moves a task to a later day ("Hoãn đến ngày mai"); Báo lại snoozes a reminder ("Báo lại sau 1 giờ"), the word Apple's Clock, Home, and Maps use |
@@ -2885,7 +2875,7 @@ and in Shortcuts.
 | Today, Tomorrow, Yesterday | Bugün, Yarın, Dün | the navigation button and the date chips; inside a sentence they are lowercase ("bugün", "yarın") |
 | Someday | Bir gün | quoted inside a sentence, with a suffix straight after the closing quote ("“Bir gün”e taşı") |
 | Due (the deadline field) | Son tarih | the plain word for a deadline, where Apple's Reminders writes Hedeflenen Tarih; Gecikmiş is overdue |
-| Open (a task not yet done) | Açık | the status and the filter; Devam ediyor is In Progress and Başlandı a started task |
+| Open (a task not yet done) | Açık | the status and the filter; Başlandı is Started |
 | Blocked, cancelled, completed | Engellendi, İptal edildi, Tamamlandı | |
 | Done (a button) and complete (an action) | Bitti, Tamamla | Bitti closes a sheet, as in Apple's apps (587 of Apple's strings that read Done); Tamamla completes a task; Tamamlandı is the Completed state |
 | Defer and snooze | Ertele | one word for both, the one Apple's Clock writes for snooze; "Yarına ertele" moves a task to a later day and "1 saat sonra anımsat" snoozes a reminder, as Apple's Mail and Reminders write "1 Saat Sonra Anımsat" |
@@ -3080,7 +3070,7 @@ Shortcuts.
 | Today, Tomorrow, Yesterday | วันนี้, พรุ่งนี้, เมื่อวาน | the navigation button and the date chips |
 | Someday | สักวัน | quoted “สักวัน” inside a sentence and unquoted on a button ("ย้ายไปสักวัน") |
 | Due (the deadline field) | วันถึงกำหนด | Apple's Reminders word; ถึงกำหนด heads a table column and เกินกำหนด is overdue |
-| Open (a task not yet done) | ยังไม่เสร็จ | the status and the filter; กำลังดำเนินการ is In Progress and เริ่มแล้ว a started task |
+| Open (a task not yet done) | ยังไม่เสร็จ | the status and the filter; เริ่มแล้ว is Started |
 | Blocked, cancelled, completed | ถูกปิดกั้น, ยกเลิกแล้ว, เสร็จแล้ว | |
 | Done (a button) and complete (an action) | เสร็จสิ้น, ทำเสร็จ | เสร็จสิ้น closes a sheet, as in Apple's apps (587 of Apple's strings that read Done); ทำเสร็จ completes a task; เสร็จแล้ว is the Completed state |
 | Defer and snooze | เลื่อน | one word for both, the one Apple's Reminders writes for snooze; "เลื่อนไปพรุ่งนี้" moves a task to a later day and "เลื่อน 1 ชั่วโมง" snoozes a reminder |
@@ -3288,7 +3278,7 @@ watch, widgets, and in Shortcuts.
 | Today, Tomorrow, Yesterday | Σήμερα, Αύριο, Χθες | the navigation button and the date chips; inside a sentence they are lowercase ("σήμερα", "αύριο") |
 | Someday | Κάποτε | quoted «Κάποτε» inside a sentence |
 | Due (the deadline field) | Προθεσμία | Apple's Reminders and Shortcuts word; Εκπρόθεσμη is overdue |
-| Open (a task not yet done) | Ανοιχτή | the status; Ανοιχτές is the filter, Σε εξέλιξη is In Progress and Ξεκίνησε a started task |
+| Open (a task not yet done) | Ανοιχτή | the status; Ανοιχτές is the filter, Ξεκίνησε is Started |
 | Blocked, cancelled, completed | Αποκλεισμένη, Ακυρώθηκε, Ολοκληρώθηκε | a status word agrees with εργασία, so it is feminine |
 | Done (a button) and complete (an action) | Τέλος, Ολοκλήρωση | Τέλος closes a sheet, as in Apple's apps (587 of Apple's strings that read Done); Ολοκλήρωση completes a task |
 | Defer and snooze | Αναβολή | one word for both, the one Apple's Clock, Reminders, and Home write for snooze; "Αναβολή για αύριο" moves a task to a later day and "Αναβολή κατά 1 ώρα" snoozes a reminder |
@@ -3502,7 +3492,7 @@ Unicode NFC, where a word counts only when no other Bengali letter touches it.
 | Someday | কোনোদিন | the word of Apple's Shortcuts (its one string that reads Someday); inside a sentence it is quoted and followed by বিভাগে ("“কোনোদিন” বিভাগে"), and "কোনোদিনে সরান" moves a task there |
 | Due (the deadline field) | শেষ তারিখ | Apple's Shortcuts writes নির্ধারিত for Due (3 of the 4 strings that read it), which Apple's Bengali also writes for Scheduled (all 16 strings that read it contain it), so the due day and the planned day would share a word; বকেয়া is overdue, the word of Apple's Wallet (2 of the 5 strings that read Overdue) |
 | Open (a task not yet done) | বাকি | never খোলা or খুলুন, which are Apple's words for Open (174 of the 175 strings that read it) and mean an opened file or window; বাকি also reads "left", and Apple's বাকি আছে is its word for Pending (37 of the 42 strings that read it) and for Remaining (both strings that read it) |
-| In progress, started | চলমান, শুরু হয়েছে | চলমান is the short adjective, where Apple's প্রগতিতে রয়েছে (all 12 strings that read In Progress or In progress) is a full predicate |
+| Started (a task) | শুরু হয়েছে | the status and the mark on a task's row |
 | Blocked, cancelled, completed | ব্লক করা হয়েছে, বাতিল হয়েছে, সম্পূর্ণ হয়েছে | a status is a passive past phrase, as in Apple's Bengali (all 12 strings that read Blocked, all 7 that read Cancelled, all 42 that read Completed) |
 | Done and complete | সম্পন্ন, সম্পূর্ণ করুন | সম্পন্ন closes a sheet and names a finished task (631 of the 632 strings that read Done); সম্পূর্ণ করুন completes a task |
 | Defer and snooze | পিছিয়ে দিন, স্নুজ করুন | পিছিয়ে দিন moves a task to a later day ("আগামীকালের জন্য পিছিয়ে দিন") and is the verb of Apple's Reminders for delaying alerts ("অ্যালার্টের সময় পিছিয়ে দিন", its one string that has it); স্নুজ করুন snoozes a reminder (all 18 strings that read Snooze carry স্নুজ) |
@@ -3738,7 +3728,7 @@ whose English text is exactly X.
 | Today, tomorrow, yesterday | आज, उद्या, काल | Apple's words in all 162, 28, and 79 strings that read them |
 | Someday | कधीतरी | one word, where Apple's Shortcuts writes the phrase कोणत्यातरी दिवशी (its one string that reads Someday); inside a sentence it is quoted and followed by मध्ये ("‘कधीतरी’ मध्ये") |
 | Due (the deadline field) | देय | Apple's word in all 4 strings that read Due; ओव्हरड्यू is overdue, as in Apple's Reminders and Wallet (4 of the 5 strings that read Overdue) |
-| Open (a task not yet done) | प्रलंबित | Apple's word for Pending (all 42 strings that read Pending); never उघडा or उघडे, which are Apple's words for Open (169 of the 175 strings that read it) and mean an opened file or window; सुरू आहे is In Progress (all 12 strings that read In Progress or In progress) and सुरू झाले a started task |
+| Open (a task not yet done) | प्रलंबित | Apple's word for Pending (all 42 strings that read Pending); never उघडा or उघडे, which are Apple's words for Open (169 of the 175 strings that read it) and mean an opened file or window; सुरू झाले is Started |
 | Blocked, cancelled, completed | ब्लॉक केलेले, रद्द झाले, पूर्ण झाले | a status agrees with कार्य, which is neuter; Apple's words (11 of the 12 strings that read Blocked, 3 of the 7 that read Cancelled, with रद्द केले गेले in 3 more, and all 42 that read Completed) |
 | Done and complete | पूर्ण, पूर्ण करा | पूर्ण closes a sheet and names a finished task (631 of the 632 strings that read Done); पूर्ण करा completes a task |
 | Defer and snooze | पुढे ढकला, स्नूझ करा | पुढे ढकला moves a task to a later day ("उद्यासाठी पुढे ढकला") and is the verb of Apple's Shortcuts for Defer Until ("ह्यावेळेपर्यंत पुढे ढकला", its one string that has the verb); स्नूझ करा snoozes a reminder (all 18 strings that read Snooze carry स्नूझ) |
@@ -3940,7 +3930,7 @@ is exactly X.
 | Someday | ఏదో ఒక రోజు | the phrase of Apple's Shortcuts (its one string that reads Someday); inside a sentence it is followed by విభాగం ("ఏదో ఒక రోజు విభాగంలో"), and "ఏదో ఒక రోజుకు తరలించండి" moves a task there |
 | Due (the deadline field) | గడువు | Apple's word in 3 of the 4 strings that read Due; "గడువు మీరింది" is overdue and "గడువు మీరినవి" is the overdue section, where Apple's Wallet and Reminders write the participle గడువు మీరిన (3 of the 5 strings that read Overdue) |
 | Open (a task not yet done) | పెండింగ్ | Apple's word for Pending is పెండింగ్‌లో ఉంది (all 42 strings that read Pending); never తెరవండి or తెరవబడింది, which are Apple's words for Open (165 of the 175 strings that read Open) and mean an opened file or window |
-| In progress, started | జరుగుతోంది, ప్రారంభమైంది | జరుగుతోంది is Apple's word in 10 of the 12 strings that read In Progress or In progress; ప్రారంభమైంది is Apple's word in all 28 strings that read Started |
+| Started (a task) | ప్రారంభమైంది | ప్రారంభమైంది is Apple's word in all 28 strings that read Started |
 | Blocked, cancelled, completed | బ్లాక్ చేయబడింది, రద్దయింది, పూర్తయింది | a status is a passive or intransitive past phrase, as in Apple's Telugu (బ్లాక్ చేయబడింది in 7 of the 12 strings that read Blocked, రద్దయింది in 3 of the 7 that read Cancelled and రద్దు చేయబడింది in 4 more, and పూర్తయింది in 22 of the 42 that read Completed) |
 | Done and complete | పూర్తి, పూర్తి చేయండి | పూర్తి closes a sheet and names a finished task (626 of the 632 strings that read Done); పూర్తి చేయండి completes a task |
 | Defer and snooze | వాయిదా వేయండి, స్నూజ్ | వాయిదా వేయండి moves a task to a later day ("రేపటికి వాయిదా వేయండి"); Apple's Telugu writes వాయిదా for deferred, postponed, and deferrals in 5 of the 8 strings whose English mentions defer or postpone, among them "వాయిదా వేయబడింది" for Postponed, though no Apple string reads Defer or Postpone; వాయిదా alone is also the word of Apple's Wallet for an installment (72 of the 73 strings whose English mentions installment), which the verb phrase avoids. Apple's Shortcuts writes the phrase "అంత వరకు ఆపండి" for Defer Until (its one string that reads Defer Until); స్నూజ్ snoozes a reminder (Apple's word in all 18 strings that read Snooze) |
@@ -4236,7 +4226,7 @@ Tamil letter touches it (a zero-width non-joiner or joiner counts as a letter).
 | Someday | என்றாவது ஒரு நாள் | Apple's Shortcuts writes the adverb என்றாவது for Someday (its one string that reads Someday), and the app adds ஒரு நாள் so that the phrase reads as a name; inside a sentence it is followed by பிரிவு ("என்றாவது ஒரு நாள் பிரிவில்"), and "என்றாவது ஒரு நாளுக்கு நகர்த்து" moves a task there |
 | Due (the deadline field) | காலக்கெடு | Apple's word in 3 of the 4 strings that read Due; "காலக்கெடு முடிந்தது" is overdue and "காலக்கெடு முடிந்தவை" is the overdue section, as in Apple's Wallet and Reminders (all 5 strings that read Overdue) |
 | Open (a task not yet done) | நிலுவை | நிலுவை is the stem of Apple's நிலுவையிலுள்ளது, its word for Pending (37 of the 42 strings that read Pending); never திற or திறந்துள்ளது, which are Apple's words for Open (170 of the 175 strings that read Open) and mean an opened file or window |
-| In progress, started | செயலிலுள்ளது, தொடங்கப்பட்டது | செயலிலுள்ளது is Apple's word in 9 of the 12 strings that read In Progress or In progress; தொடங்கப்பட்டது is Apple's word in 12 of the 28 strings that read Started |
+| Started (a task) | தொடங்கப்பட்டது | தொடங்கப்பட்டது is Apple's word in 12 of the 28 strings that read Started |
 | Blocked, cancelled, completed | தடுக்கப்பட்டது, ரத்துசெய்யப்பட்டது, நிறைவடைந்தது | a status is a passive past phrase, as in Apple's Tamil (தடுக்கப்பட்டது in 4 of the 12 strings that read Blocked, ரத்துசெய்யப்பட்டது in all 7 that read Cancelled, and நிறைவடைந்தது in 21 of the 42 that read Completed, with முடிந்தது in 14 more) |
 | Done and complete | முடிந்தது, நிறைவுசெய் | முடிந்தது closes a sheet and names a finished task (630 of the 632 strings that read Done); நிறைவுசெய் completes a task, written as one word as Apple writes it (30 strings; நிறைவு செய் in 2) |
 | Defer and snooze | தள்ளிவை, ஒத்திவை | தள்ளிவை moves a task to a later day ("நாளைக்குத் தள்ளிவை"). Of the 8 strings whose English mentions defer or postpone, Apple's Tamil writes forms of தள்ளிவை in 2 (for example "தள்ளிவைத்தவை – %@" for Postponed) and forms of ஒத்திவை in 2 (Postponed in Videos and Defer Until in Shortcuts). ஒத்திவை is also Apple's word for Snooze (all 18 strings that read Snooze), so the app keeps ஒத்திவை for a reminder's snooze and uses தள்ளிவை for deferring a task |

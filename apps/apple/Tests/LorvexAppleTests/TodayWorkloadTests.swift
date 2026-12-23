@@ -69,10 +69,10 @@ struct TodayWorkloadTests {
       TodayWorkloadEstimate(page: day(tasks, at: 565), missingEstimate: "No Estimate")
     }
     let partial = estimate([booked, unknown, held])
-    #expect(partial.summary == LorvexDurationFormat.hoursAndMinutes(35) + "+")
-    #expect(partial.spoken == [LorvexDurationFormat.hoursAndMinutes(35, style: .spoken), "No Estimate · 1"])
+    #expect(partial.summary == LorvexDurationFormat.minutes(35) + "+")
+    #expect(partial.spoken == [LorvexDurationFormat.minutes(35, style: .spoken), "No Estimate · 1"])
     let complete = estimate([booked, held])
-    #expect(complete.summary == LorvexDurationFormat.hoursAndMinutes(35))
+    #expect(complete.summary == LorvexDurationFormat.minutes(35))
     #expect(complete.missing == nil)
     let none = estimate([unknown, held, item("Zero", estimate: 0)])
     #expect(none.summary == nil)

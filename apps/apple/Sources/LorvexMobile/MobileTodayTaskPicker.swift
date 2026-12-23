@@ -10,9 +10,9 @@ extension MobileStore {
   func planningDetail(_ task: LorvexTask, blocked: Set<String>, day: String) -> String? {
     let list = owningListName(for: task)
     let deadline = task.dueDate.map {
-      LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: $0, logicalDay: day, position: .inline))
+      LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.deadline($0, logicalDay: day))
     }
-    let duration = task.estimatedMinutes.map { LorvexDurationFormat.hoursAndMinutes($0) }
+    let duration = task.estimatedMinutes.map { LorvexDurationFormat.minutes($0) }
     let gate = blocked.contains(task.id) ? MobileTaskDisplayText.blocked : nil
     let reply = LorvexTaskDelegationMarker(task: task).map(MobileTaskDisplayText.delegation)
     let parts = [list, deadline, duration, gate, reply].compactMap { $0 }
@@ -291,7 +291,7 @@ struct MobileTodayTaskPicker: View {
     let count = MobileTodayPlanMenu.count(chosen.count)
     let summary =
       estimates.count == chosen.count
-      ? count + " · " + LorvexDurationFormat.hoursAndMinutes(estimates.reduce(0, +)) : count
+      ? count + " · " + LorvexDurationFormat.minutes(estimates.reduce(0, +)) : count
     return HStack(spacing: LorvexDesign.Spacing.m) {
       Text(verbatim: summary)
         .font(.subheadline.weight(.medium))

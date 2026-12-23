@@ -21,7 +21,7 @@ struct TaskDependencyResolution {
 /// The tasks a task waits on under "Waits On", one task row per task: its
 /// completion circle, which checks the blocker off like every task row's, its
 /// title, and whether it has been started and when it is due
-/// (``MobileDependencyFacts``), opening that task's detail. Whether a blocker
+/// (``LorvexTaskFact/dependency(_:words:now:timeZone:)``), opening that task's detail. Whether a blocker
 /// is done or on its way is a glance away, finishing it a tap away, and its
 /// detail a tap away. The section hides when the task waits on nothing; the
 /// property sentence above then offers "+ Waits on".
@@ -91,9 +91,10 @@ struct MobileTaskDependenciesSection: View {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
           Text(userContent: dependency.title)
             .foregroundStyle(dependency.status.isResolved ? .secondary : .primary)
-          if let facts = MobileDependencyFacts(task: dependency, timeZone: productTimeZone) {
-            facts
-          }
+          LorvexTaskFactsLine(
+            LorvexTaskFact.dependency(dependency, words: MobileTaskDisplayText.facts, timeZone: productTimeZone)
+          )
+          .accessibilityHidden(true)
         }
       }
       .padding(.top, completeDependency == nil ? 0 : LorvexDesign.Spacing.xs)

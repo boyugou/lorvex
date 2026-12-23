@@ -1,57 +1,53 @@
 import LorvexCore
 import SwiftUI
 
-/// Modal sheet that presents the first-run setup wizard.
+/// The pages of the first-run sheet.
+enum SetupWizardStep: CaseIterable, Sendable {
+  case welcome, cloudSync
+}
+
+/// The first-run sheet: a first task, an assistant, an existing iCloud plan, or
+/// straight into the app. Everything else is offered where it is used: the
+/// system calendar on the Calendar page, notifications with the first reminder.
 ///
 /// Hosted via `.sheet(isPresented:)` bound to `!settings.setupCompleted`.
-/// Steps advance only through the explicit Next buttons; the current step is
-/// rendered via a manual `switch` rather than a `TabView` so macOS does not draw
-/// a native tab-bar segmented control above the content.
 struct SetupWizardSheet: View {
   let store: AppStore
   let settings: AppSettingsStore
   let onDismiss: () -> Void
 
   @Environment(\.openSettings) private var openSettings
-  @State private var wizardState: SetupWizardState
+  @State private var step: SetupWizardStep
 
-  /// `wizardState` is the wizard's model, a fresh one by default; a caller
-  /// that turns the pages itself (the DEBUG preview tour) passes its own.
+  /// The DEBUG preview tour opens it on each `step`.
   init(
     store: AppStore,
     settings: AppSettingsStore,
-    wizardState: SetupWizardState = SetupWizardState(),
+    step: SetupWizardStep = .welcome,
     onDismiss: @escaping () -> Void
   ) {
     self.store = store
     self.settings = settings
     self.onDismiss = onDismiss
-    _wizardState = State(initialValue: wizardState)
+    _step = State(initialValue: step)
   }
 
   var body: some View {
-    VStack(spacing: 0) {
-      if wizardState.currentStep != .welcome {
-        stepIndicator.padding(.top, LorvexDesign.Spacing.l)
-      }
-
-      currentStepView
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .transition(.opacity)
-        .reduceMotionAnimation(LorvexDesign.Motion.page, value: wizardState.currentStep)
-    }
-    .frame(width: 540, height: wizardState.currentStep == .welcome ? 340 : 480)
+    page
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .transition(.opacity)
+      .frame(width: 540, height: step == .welcome ? 340 : 480)
   }
 
   @ViewBuilder
-  private var currentStepView: some View {
-    switch wizardState.currentStep {
+  private var page: some View {
+    switch step {
     case .welcome:
       LorvexScrollView {
         LorvexTodayTaskForm(
           welcome: .init(
             context: TodayCalmCopy.dateLine(logicalDay: store.logicalTodayDateString),
-            assistant: (Self.connectAssistantTitle, connectAssistant), sync: advance, skip: finish)
+            assistant: (Self.connectAssistantTitle, connectAssistant), sync: { show(.cloudSync) }, skip: finish)
         ) { title in
           try await store.addTaskForToday(title)
           store.selection = .today
@@ -61,25 +57,7 @@ struct SetupWizardSheet: View {
         .frame(maxWidth: 484)
       }
     case .cloudSync:
-      CloudSyncStep(store: store, settings: settings, onNext: advance, onSync: finish)
-    case .permissions:
-      PermissionsStep(store: store, settings: settings, wizardState: wizardState, onNext: advance)
-    case .done:
-      DoneStep(onConnectAssistant: connectAssistant, onDone: finish)
-    }
-  }
-
-  private var stepIndicator: some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      ForEach(SetupWizardStep.allCases, id: \.self) { step in
-        Circle()
-          .fill(
-            step.rawValue <= wizardState.currentStep.rawValue
-              ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.secondary.opacity(0.3))
-          )
-          .frame(width: 8, height: 8)
-          .reduceMotionAnimation(LorvexDesign.Motion.page, value: wizardState.currentStep)
-      }
+      CloudSyncStep(store: store, settings: settings, onDecline: { show(.welcome) }, onSync: finish)
     }
   }
 
@@ -96,11 +74,11 @@ struct SetupWizardSheet: View {
   }
 
   private func finish() {
-    wizardState.complete(settings: settings)
+    settings.setupCompleted = true
     onDismiss()
   }
 
-  private func advance() {
-    lorvexAnimated(LorvexDesign.Motion.page) { wizardState.advance() }
+  private func show(_ step: SetupWizardStep) {
+    lorvexAnimated(LorvexDesign.Motion.page) { self.step = step }
   }
 }

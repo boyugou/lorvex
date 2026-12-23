@@ -10,14 +10,14 @@ struct WeeklyReviewOverdueTests {
   @Test("the snapshot carries overdue tasks with their due day, earliest first")
   func snapshotListsOverdueTasks() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
-    func task(_ title: String, due: String) async throws -> LorvexTask {
+    func task(_ title: String, due: String, priority: LorvexTask.Priority = .p2) async throws -> LorvexTask {
       let created = try await service.createTask(title: title, notes: "")
       return try await service.updateTask(
-        id: created.id, title: title, notes: "", priority: created.priority,
+        id: created.id, title: title, notes: "", priority: priority,
         estimatedMinutes: nil, dueDate: LorvexDateFormatters.ymdUTC.date(from: due),
         plannedDate: nil, availableFrom: nil, tags: [], dependsOn: [])
     }
-    let later = try await task("Renew passport", due: "2020-03-02")
+    let later = try await task("Renew passport", due: "2020-03-02", priority: .p1)
     let earlier = try await task("File taxes", due: "2020-01-15")
     _ = try await task("Plan the trip", due: "2099-01-15")
 
@@ -26,6 +26,7 @@ struct WeeklyReviewOverdueTests {
     #expect(review.overdueOpen == 2)
     #expect(review.overdueTasks.map(\.id) == [earlier.id, later.id])
     #expect(review.overdueTasks.map(\.dueDate) == ["2020-01-15", "2020-03-02"])
+    #expect(review.overdueTasks.map(\.priority) == [.p2, .p1])
   }
 
   @Test("each task appears once: the decision, then overdue, then pushed")
@@ -48,21 +49,5 @@ struct WeeklyReviewOverdueTests {
         == ["late-and-pushed", "late"])
     #expect(LorvexWeekReviewSentence.otherPushed(review, decisionID: "decide").map(\.id) == ["pushed"])
     #expect(LorvexWeekReviewSentence.pastDue(review, decisionID: nil).count == 3)
-  }
-
-  @Test("how long ago a task was due counts whole days in the user's time zone")
-  func dueAgoCountsLocalDays() throws {
-    var calendar = Calendar(identifier: .gregorian)
-    calendar.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
-    // 23:30 on Monday 2026-09-28 in Los Angeles is already Tuesday in UTC.
-    let now = try #require(ISO8601DateFormatter().date(from: "2026-09-29T06:30:00Z"))
-
-    #expect(
-      LorvexWeekReviewSentence.dueAgo(dayKey: "2026-09-27", now: now, timeZone: calendar.timeZone)
-        == LorvexDateFormatters.relativeDays(-1))
-    #expect(
-      LorvexWeekReviewSentence.dueAgo(dayKey: "2026-09-25", now: now, timeZone: calendar.timeZone)
-        == "3 days ago")
-    #expect(LorvexWeekReviewSentence.dueAgo(dayKey: "Friday", now: now, timeZone: calendar.timeZone) == nil)
   }
 }

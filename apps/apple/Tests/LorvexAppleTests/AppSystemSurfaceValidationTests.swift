@@ -87,7 +87,7 @@ func systemIntentRunnerRejectsBlankMemoryFields() async {
 /// status filter", routing each through the shared core resolver: `in_progress`
 /// resolves to the started-only lane, `actionable` to the `open` + `in_progress`
 /// working set, and the pre-existing `open` filter stays open-only. An unknown
-/// value still throws. Regression guard for the AppEnum offering "In Progress"
+/// value still throws. Regression guard for the AppEnum offering "Started"
 /// while the runner rejected it.
 @Test
 func systemIntentRunnerListTasksAcceptsInProgressAndActionableFilters() async throws {

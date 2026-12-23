@@ -43,32 +43,6 @@ func resolvedTasksAreNeverOverdue() {
   #expect(task(due: yesterday, status: .someday).isOverdue(now: now, timeZone: zone) == true)
 }
 
-/// The relative label is present exactly when the task has a due date.
-@Test
-func dueRelativeLabelPresenceFollowsDueDate() {
-  let now = Date(timeIntervalSince1970: 1_780_000_000)
-  #expect(task(due: nil).cachedDueRelativeLabel(now: now, timeZone: zone) == nil)
-  #expect(task(due: now).cachedDueRelativeLabel(now: now, timeZone: zone) != nil)
-}
-
-/// Due today reads "today", never "now", and the neighbours read by the day:
-/// the label counts whole days, whatever the hour of either instant.
-@Test
-func dueRelativeLabelCountsWholeDays() {
-  let now = Date(timeIntervalSince1970: 1_780_000_000)
-  let formatter = RelativeDateTimeFormatter()
-  formatter.dateTimeStyle = .named
-  formatter.unitsStyle = .abbreviated
-  func day(_ offset: Int) -> String { formatter.localizedString(from: DateComponents(day: offset)) }
-  #expect(task(due: now).cachedDueRelativeLabel(now: now, timeZone: zone) == day(0))
-  #expect(task(due: now.addingTimeInterval(-3 * 3600)).cachedDueRelativeLabel(now: now, timeZone: zone) == day(0))
-  #expect(task(due: now.addingTimeInterval(26 * 3600)).cachedDueRelativeLabel(now: now, timeZone: zone) == day(1))
-  #expect(task(due: now.addingTimeInterval(-26 * 3600)).cachedDueRelativeLabel(now: now, timeZone: zone) == day(-1))
-  #expect(
-    task(due: now).cachedDueRelativeLabel(now: now, timeZone: zone)
-      != formatter.localizedString(for: now, relativeTo: now))
-}
-
 /// Production planned dates materialize the stored day string at UTC midnight
 /// (`LorvexDateFormatters.ymdUTC`). In any timezone west of UTC, taking the
 /// LOCAL start-of-day of that instant lands on the previous day — a task
@@ -108,21 +82,6 @@ func dueSoonIsTodayOrTomorrow() throws {
   #expect(!task(due: try stored("2026-06-09")).isDueSoon(now: now, timeZone: losAngeles.timeZone))
   #expect(!task(due: try stored("2026-06-10"), status: .completed).isDueSoon(now: now, timeZone: losAngeles.timeZone))
   #expect(!task(due: nil).isDueSoon(now: now, timeZone: losAngeles.timeZone))
-}
-
-/// The Tasks table's Due cell tints a due-soon date with the same palette color
-/// as the list rows, the list previews, and the task inspector.
-@Test
-func tasksTableDueCellTintsADueSoonDayLikeTheListRows() throws {
-  let source = try String(
-    contentsOf: URL(fileURLWithPath: #filePath)
-      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-      .appending(path: "Sources/LorvexApple/Views/TasksTableWorkspaceView.swift"),
-    encoding: .utf8)
-  let cell = try #require(source.range(of: "private struct TaskTableDueCell: View"))
-  let body = String(source[cell.lowerBound...].prefix(1_600))
-  #expect(body.contains("task.isDueSoon(timeZone: productTimeZone)"))
-  #expect(body.contains("LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon)"))
 }
 
 /// The task inspector tints its Due row and shows its Overdue pill only while

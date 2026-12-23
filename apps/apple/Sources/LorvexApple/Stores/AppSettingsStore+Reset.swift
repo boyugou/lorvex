@@ -1,4 +1,5 @@
 import Foundation
+import LorvexCore
 
 extension AppSettingsStore {
   /// Restore every persisted preference to its first-launch default and clear
@@ -20,5 +21,6 @@ extension AppSettingsStore {
     // the cached Lorvex-calendar identifier.
     defaults.removeObject(forKey: EventKitAccessLatch.calendarKey)
     defaults.removeObject(forKey: "eventKit.lorvexCalendarID")
+    defaults.removeObject(forKey: LorvexCalendarOffer.dismissedKey)
   }
 }

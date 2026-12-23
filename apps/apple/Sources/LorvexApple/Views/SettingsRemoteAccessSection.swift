@@ -37,15 +37,13 @@ struct SettingsRemoteAccessSection: View {
 
   var body: some View {
     Section {
-      DisclosureGroup(isExpanded: $expanded) {
-        remoteOptions
-      } label: {
-        Label(
-          String(
-            localized: "settings.mcp.remote_title", defaultValue: "Remote Access",
-            table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "network")
-      }
-      .accessibilityIdentifier("settings.mcp.remote")
+      SettingsAdvancedDisclosureButton(
+        isExpanded: $expanded,
+        title: LocalizedStringResource(
+          "settings.mcp.remote_title", defaultValue: "Remote Access", table: "Localizable", bundle: LorvexL10n.bundle),
+        systemImage: "network",
+        accessibilityIdentifier: "settings.mcp.remote")
+      if expanded { remoteOptions }
     } footer: {
       if expanded {
         Text(

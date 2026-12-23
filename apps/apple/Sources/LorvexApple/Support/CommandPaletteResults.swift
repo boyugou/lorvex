@@ -339,13 +339,8 @@ enum CommandPaletteResults {
       if let plan = LorvexTaskRowPlan(task, now: now, timeZone: timeZone) {
         parts.append(plan.work)
         if let deadline = plan.deadline { parts.append(deadline) }
-      } else if let due = task.cachedDueRelativeLabel(now: now, timeZone: timeZone) {
-        parts.append(
-          String(
-            format: String(
-              localized: "command_palette.task.due", defaultValue: "Due %@", table: "Localizable",
-              bundle: LorvexL10n.bundle),
-            due))
+      } else if let due = LorvexTaskFact.due(task.dueDate, isActive: true, now: now, timeZone: timeZone)?.text {
+        parts.append(due)
       }
       if task.status != .open {
         parts.append(task.status.localizedName)

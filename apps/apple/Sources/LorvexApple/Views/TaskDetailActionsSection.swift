@@ -221,7 +221,7 @@ extension TaskDetailView {
       ) {
         Label(
           String(
-            localized: "task.snooze.title", defaultValue: "Snooze Until", table: "Localizable",
+            localized: "task.snooze.title", defaultValue: "Hide Until", table: "Localizable",
             bundle: LorvexL10n.bundle),
           systemImage: "eye.slash")
       }

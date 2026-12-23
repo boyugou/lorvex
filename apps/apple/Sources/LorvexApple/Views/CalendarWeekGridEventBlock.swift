@@ -4,6 +4,8 @@ import SwiftUI
 enum CalendarEventBlockMetrics {
   static let verticalPadding: CGFloat = 2
   static let horizontalPadding: CGFloat = 4
+  /// An event's text clears its rail by as much as a task's clears its circle.
+  static let eventTextInset: CGFloat = LorvexDesign.Spacing.s
   static let compactTrailingPadding: CGFloat = 1
   static let laneGap: CGFloat = 2
   static let cornerRadius: CGFloat = CalendarWeekGridMetrics.eventCornerRadius
@@ -63,8 +65,9 @@ extension CalendarWeekGridView {
       minimumLength: Self.minimumBlockMinutes)
 
     let blockWidth = max(laneWidth - CalendarEventBlockMetrics.laneGap, 8)
-    let compactTitleWidth =
-      blockWidth - CalendarEventBlockMetrics.horizontalPadding - CalendarEventBlockMetrics.compactTrailingPadding
+    // A compact lane has no width to spare for the inset.
+    let textInset = isCompact ? CalendarEventBlockMetrics.horizontalPadding : CalendarEventBlockMetrics.eventTextInset
+    let compactTitleWidth = blockWidth - textInset - CalendarEventBlockMetrics.compactTrailingPadding
     return Group {
       if isCompact {
         LorvexCalendarCompactBlockTitle(block.event.title, width: compactTitleWidth)
@@ -82,7 +85,7 @@ extension CalendarWeekGridView {
         }
       }
     }
-    .padding(.leading, CalendarEventBlockMetrics.horizontalPadding)
+    .padding(.leading, textInset)
     .padding(
       .trailing,
       isCompact ? CalendarEventBlockMetrics.compactTrailingPadding : CalendarEventBlockMetrics.horizontalPadding

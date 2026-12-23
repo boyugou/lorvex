@@ -27,9 +27,12 @@ and schedule work. Open Today to see what it scheduled and adjust it there.
 4. On Mac, **Connect an Assistant…** opens **Settings → Assistant** directly from Welcome. Copy the setup prompt there to connect your client.
 5. To bring over an existing plan, choose **Sync with iCloud** on Welcome,
    then **Turn On iCloud Sync**. Setup closes and the sync starts. You can
-   also enable sync later in **Settings → Cloud Sync**. If you choose **Not
-   Now** on the sync page, setup continues to optional permissions and the
-   assistant connection instructions.
+   also enable sync later in **Settings → Cloud Sync**. **Not Now** returns to
+   Welcome.
+6. The Calendar page offers to show the events of your system calendar. **Turn
+   On** asks for access and brings them in. **Not Now** hides the offer, and
+   **Settings → Calendar** turns it on later. Lorvex asks to send notifications
+   when you set the first reminder.
 
 ### Storage
 
@@ -138,8 +141,8 @@ can keep your home zone instead.
 Search by city, time-zone name, or the GMT offset shown in the list. The picker
 closes once the change has saved and refreshed; if it fails, your selection
 stays open so you can retry. Task editors propose new times using Lorvex's
-clock, even when your device is in another zone, and the Mac's custom snooze
-date uses the same zone as its Tomorrow shortcut.
+clock, even when your device is in another zone, and the Mac's custom **Hide
+Until** date uses the same zone as its Tomorrow shortcut.
 
 The calendar's Today highlight, current-time line, and opening scroll position
 follow Lorvex's clock too. All-day task overdue markers agree with Today, even
@@ -4217,9 +4220,9 @@ fields you filled in. Choose **Edit** to amend a recent entry and **Done** to
 return to reading. An editable day with no entry opens ready to write. Autosave keeps the editor open while you write.
 
 Use the Mac toolbar arrows or date chip to open another day. The date chip offers **Today** and
-**Yesterday** in Daily, or **This Week** and **Last week** in Weekly. The
+**Yesterday** in Day, or **Today** and **Last week** in Week. The
 calendar runs through your logical today. A dot under a date marks a saved
-reflection, including a day with only a rating. In Weekly, the highlight shows the
+reflection, including a day with only a rating. In Week, the highlight shows the
 seven days ending on the selected date. Opening a dated journal link or a daily
 review from Mac Spotlight takes the main window straight to that entry, including
 when you were searching the journal or reading a week. Each date has one review record shared by
@@ -4246,8 +4249,7 @@ You can add your own notes below.
 
 ### Weekly Review
 
-Switch the review to **Weekly** (macOS toolbar) or **Week** (iPhone and iPad)
-to read the week on one page. If you kept a journal, the most recent day
+Switch the review to **Week** to read the week on one page. If you kept a journal, the most recent day
 appears first. Each entry includes the summary, wins, blockers and learnings
 you wrote. Feeling and energy appear beside their symbols, including on days
 with only a rating. Select the date, note or ratings to open the full entry.
@@ -4584,8 +4586,8 @@ conflict prevents an exact backup. **Recover Tasks** works with that copy.
 
 The copies stay on the device that made them. They are not synced, and they
 are left out of iCloud Backup and Time Machine. Items you delete stay in them
-until the copy that holds them ages out. **Reset This Device** and **Erase
-This Device's Data** delete them with everything else.
+until the copy that holds them ages out. **Erase This
+Device** deletes them with everything else.
 
 The **Daily Backups** section of Settings (under **Data** on the Mac) shows
 the date of the latest copy. On the Mac, **Show in Finder** opens the folder
@@ -4678,7 +4680,7 @@ These act on the selected task.
 | ⌘⇧I | Show task detail |
 | ⌘S | Save task edits |
 | ⌘⇧S | Start or pause task |
-| ⌘⇧D | Defer to tomorrow |
+| ⌘⇧D | Move to tomorrow |
 | ⌘⇧Return | Complete task |
 | ⌘⇧O | Reopen task |
 | ⌘⌫ | Cancel task (while you type in a text field or editor, it deletes to the start of the line instead) |

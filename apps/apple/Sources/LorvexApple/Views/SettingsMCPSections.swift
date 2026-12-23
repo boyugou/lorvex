@@ -3,20 +3,18 @@ import LorvexCore
 import SwiftUI
 
 extension SettingsView {
-  /// Connecting an assistant, the assistants that have used Lorvex here, and,
-  /// last, the manual setup most people never need.
+  /// Connecting an assistant, the assistants that have used Lorvex here, what
+  /// they changed, and, last, the setups most people never need.
   var mcpSection: some View {
     Group {
       SettingsAssistantConnectSection()
+      SettingsAssistantSessionsSection(loadSessions: store.core.loadAssistantSessions)
       Section {
-        Button {
+        SettingsSheetLinkRow(title: AssistantEditCopy.title, systemImage: "clock.arrow.circlepath") {
           showingAssistantEdits = true
-        } label: {
-          Label(AssistantEditCopy.title, systemImage: "clock.arrow.circlepath")
         }
         .accessibilityIdentifier("settings.assistantEdits")
       }
-      SettingsAssistantSessionsSection(loadSessions: store.core.loadAssistantSessions)
       SettingsRemoteAccessSection(report: store.cloudSyncStatusReport, queue: store.runtimeDiagnostics?.sync)
       SettingsMCPConnectionPanel(setup: MCPClientSetup.current())
     }

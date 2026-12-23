@@ -16,7 +16,7 @@ struct TasksInitialLoadingState: View {
       .foregroundStyle(.secondary)
       Spacer(minLength: 0)
     }
-    .padding(.horizontal, LorvexDesign.Spacing.l)
+    .padding(.horizontal, WorkspaceTaskColumns.markerLeading)
     .padding(.vertical, LorvexDesign.Spacing.l)
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityIdentifier("tasks.initialLoading")
@@ -58,7 +58,7 @@ struct TaskOpenRows: View {
       row(task)
         .padding(.top, task.id == tasks.first?.id ? LorvexDesign.Spacing.xs : 0)
         .taskReadingRule(visible: task.id != tasks.last?.id)
-        .padding(.horizontal, LorvexDesign.Spacing.m)
+        .padding(.horizontal, WorkspaceTaskColumns.edge)
     }
     if showsLoadMore && store.taskWorkspaceHasMore(status: .open) {
       WorkspaceTaskLoadMoreButton(isLoading: store.taskWorkspaceIsLoadingMore(status: .open)) {
@@ -139,7 +139,7 @@ struct TaskFoldSection: View {
     ForEach(tasks) { task in
       TaskRowDropTarget(task: task, store: store)
         .taskReadingRule(visible: task.id != tasks.last?.id)
-        .padding(.horizontal, LorvexDesign.Spacing.m)
+        .padding(.horizontal, WorkspaceTaskColumns.edge)
     }
   }
 }

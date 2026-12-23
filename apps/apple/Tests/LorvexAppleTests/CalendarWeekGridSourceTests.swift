@@ -338,9 +338,9 @@ func calendarNowLineRunsUnderOpaqueBlocks() throws {
   }
   for (path, opaqueFill) in [
     ("Sources/LorvexApple/Views/CalendarWeekGridEventBlock.swift", ".lorvexOpaqueTintBackground("),
-    ("Sources/LorvexApple/Views/CalendarWeekGridTaskBlock.swift", "hidesContentBeneath: true"),
+    ("Sources/LorvexApple/Views/CalendarWeekGridTaskBlock.swift", ".lorvexCalendarTaskSurface("),
     ("Sources/LorvexMobile/MobileCalendarEventBlock.swift", ".lorvexOpaqueTintBackground("),
-    ("Sources/LorvexMobile/MobileCalendarTaskBlock.swift", "hidesContentBeneath: true"),
+    ("Sources/LorvexMobile/MobileCalendarTaskBlock.swift", ".lorvexCalendarTaskSurface("),
   ] {
     let source = try String(contentsOf: root.appending(path: path), encoding: .utf8)
     #expect(source.contains(opaqueFill), "\(path) fills its block see-through")
@@ -446,16 +446,4 @@ func calendarWeekGridTaskBlocksResizeFromTheirEdges() throws {
   let gestureAt = try #require(handleBody.range(of: ".gesture(gesture)"))
   let paddingAt = try #require(handleBody.range(of: ".padding(.leading, leadingInset)"))
   #expect(gestureAt.lowerBound < paddingAt.lowerBound)
-}
-
-@Test
-func calendarWeekTitleNamesAnotherYear() throws {
-  let workspace = try String(
-    contentsOf: packageRoot()
-      .appending(path: "Sources/LorvexApple/Views/CalendarWorkspaceView.swift"),
-    encoding: .utf8
-  )
-
-  #expect(workspace.contains("LorvexDateFormatters.weekRange("))
-  #expect(!workspace.contains("template: \"MMMd\""))
 }

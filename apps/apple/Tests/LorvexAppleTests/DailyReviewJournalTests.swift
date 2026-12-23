@@ -423,13 +423,12 @@ struct DailyReviewJournalTests {
     let scroll = try #require(editor.enclosingScrollView)
     let frame = host.convert(scroll.bounds, from: scroll)
     #expect(frame.width < 660)
-    if width == 820 {
-      #expect(abs(frame.midX - host.bounds.midX) < 12)
-    } else {
+    // The writer's card starts on the page's text column in either layout.
+    #expect(abs(frame.minX - ReviewPageLayout.leading - LorvexDesign.Spacing.l) < 12)
+    if width != 820 {
       // Even on a quiet day, tomorrow's agenda occupies the right column.
       // The first frame must already leave space for it.
       #expect(frame.width > 540)
-      #expect(frame.minX > 30 && frame.minX < 90)
       #expect(host.bounds.maxX - frame.maxX > 338)
     }
 

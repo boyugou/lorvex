@@ -54,7 +54,10 @@ struct CalendarWeekGridView: View {
       allDayLabel: allDayLabel)
   }
   /// Maximum simultaneous lanes shown per day column before the "+N more" overflow badge appears.
-  let maxDisplayedLanes = 3
+  var maxDisplayedLanes = 3
+  /// The widest a day's blocks and pills are drawn. The hour lines and the
+  /// room to create events run on past them.
+  var maxDayWidth: CGFloat = .infinity
   // The environment calendar lays out civil day labels and the locale's first
   // weekday. The product clock separately determines today and the now line.
   @Environment(\.calendar) var calendar
@@ -310,7 +313,7 @@ struct CalendarWeekGridView: View {
     _ day: CalendarGridDay, dayIndex: Int, totalDays: Int
   ) -> some View {
     GeometryReader { geo in
-      let width = geo.size.width
+      let width = min(geo.size.width, maxDayWidth)
       ZStack(alignment: .topLeading) {
         // Hour grid lines.
         VStack(spacing: 0) {
@@ -477,7 +480,7 @@ struct CalendarWeekGridView: View {
           .background(Capsule().fill(Color.secondary.opacity(0.75)))
       }
       .buttonStyle(.borderless)
-      .frame(maxWidth: .infinity, alignment: .trailing)
+      .frame(maxWidth: maxDayWidth, alignment: .trailing)
       .padding(.trailing, LorvexDesign.Spacing.xxs)
       .offset(y: badgeY)
       .accessibilityLabel(

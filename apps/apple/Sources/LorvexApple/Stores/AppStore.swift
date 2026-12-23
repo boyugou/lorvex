@@ -350,9 +350,8 @@ final class AppStore {
   /// Mirrors `AppSettingsStore.setupCompleted`: whether this device's local
   /// first-run setup wizard has finished. Read once at launch and flipped to
   /// `true` by `ContentView`'s wizard-dismissal handler. `rescheduleReminders`
-  /// uses it (via `ReminderOnboardingGate`) to withhold the very first
-  /// background reminder re-plan's authorization request until the wizard's
-  /// own "Allow" row has had its chance, or setup completes.
+  /// uses it (via `ReminderOnboardingGate`) to keep the system's notification
+  /// prompt from opening over the welcome page.
   var isSetupCompleted: Bool = true
 
   /// Live `UNUserNotificationCenter` authorization read, injected so tests can

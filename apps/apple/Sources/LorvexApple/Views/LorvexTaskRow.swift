@@ -7,15 +7,8 @@ import SwiftUI
 /// - a leading completion circle, tinted by priority, that you tap to check the
 ///   task off **without** opening its detail inspector;
 /// - the title, struck through and dimmed once the task is done or cancelled;
-/// - time, plan and deadline together under the title, wrapping as units;
-/// - list identity on a separate axis, away from the work and its urgency.
-/// - a Started marker on a task the user has begun, and a blocked marker when
-///   the host says the task's dependencies are still open.
-/// - on Today, the task's time leading the metadata line, and status chips the
-///   host supplies ("Until 3:00 PM", "Pushed 4 times").
-/// - ahead of everything on the metadata line, the hand-off marker while the
-///   assistant holds the task ("With assistant") or has handed it back
-///   ("Assistant replied", in the accent) (``LorvexTaskDelegationMarker``).
+/// - the facts line every surface shares (``LorvexTaskFactsLine``);
+/// - the list on a separate axis, away from the work and its urgency.
 ///
 /// Priority is carried by the circle's tint (and, with Differentiate Without
 /// Color on, by a mark inside the ring) and status by its glyph, so the row
@@ -42,9 +35,8 @@ struct LorvexTaskRow: View {
   /// The time is running now, so `timeLabel` reads "Until 12:30 PM" and is
   /// drawn in the accent color.
   var timeIsRunning: Bool = false
-  /// Host-supplied status chips shown under the title beside the in-progress
-  /// and blocked badges.
-  var chips: [LorvexTaskRowChip] = []
+  /// "Pushed 3 times", for a task a page wants to say has been put off often.
+  var pushedLabel: String? = nil
   var searchQuery = ""
   /// Why the task is in a search result when its title does not show the match
   /// (``LorvexTask/rowSearchMatch(for:tagLimit:)``), quoted under the
@@ -57,6 +49,10 @@ struct LorvexTaskRow: View {
   /// How many tasks a drag of this row carries; the drag image shows a count
   /// badge above one.
   var dragCount: Int = 1
+  /// See ``TaskReadingLayout/actionsWidth``.
+  var actionsWidth: CGFloat = 0
+  /// See ``TaskReadingLayout/contextInset``.
+  var contextInset: CGFloat = 0
   /// Tap-to-complete from the leading circle. When `nil` the circle is read-only
   /// (e.g. previews, or surfaces that don't own a completion action).
   var onToggleComplete: (() -> Void)?
@@ -69,13 +65,12 @@ struct LorvexTaskRow: View {
   static let tagLimit = 3
 
   nonisolated static let completionTarget: CGFloat = 24
-  static var titleInset: CGFloat { LorvexDesign.Spacing.s + completionTarget + LorvexDesign.Spacing.m }
+  /// From the row's highlight to its title.
+  nonisolated static let titleInset: CGFloat =
+    LorvexDesign.Spacing.s + completionTarget + LorvexDesign.Spacing.m
 
   private var isDone: Bool { task.status == .completed }
   private var isCancelled: Bool { task.status == .cancelled }
-  /// Started work carries a restrained "Started" marker; the leading circle is
-  /// unchanged (tap still completes) and the badge disappears with the status.
-  private var isInProgress: Bool { task.status == .inProgress }
   /// Someday tasks are parked, not finished — the title stays upright (no
   /// strikethrough) but reads muted, and the row carries its own dormant glyph.
   private var isSomeday: Bool { task.status == .someday }
@@ -88,7 +83,7 @@ struct LorvexTaskRow: View {
     let plan = LorvexTaskRowPlan(
       task, timeZone: productTimeZone, dayInHeading: rowDay,
       timeAlreadyShown: timeLabel != nil)
-    TaskReadingLayout {
+    TaskReadingLayout(actionsWidth: actionsWidth, contextInset: contextInset) {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Text(taskTitle: task.title, matching: searchQuery)
           .font(isFeatured ? LorvexDesign.Typography.leadTitle : LorvexDesign.Typography.primaryEmphasis)
@@ -99,17 +94,11 @@ struct LorvexTaskRow: View {
 
         if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
 
-        if isInProgress || isBlocked || !chips.isEmpty {
-          LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xxs) {
-            ForEach(chips) { chip in
-              chipView(chip)
-            }
-            if isInProgress { inProgressBadge }
-            if isBlocked { blockedBadge }
-          }
-        }
-
-        metadataLine(plan: plan)
+        LorvexTaskFactsLine(
+          LorvexTaskFact.row(
+            task, plan: plan, words: TaskDisplayText.facts, isBlocked: isBlocked,
+            timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, timeZone: productTimeZone),
+          labels: labels)
       }
       if let owningList {
         HStack(spacing: LorvexDesign.Spacing.sm) {
@@ -132,7 +121,7 @@ struct LorvexTaskRow: View {
     .padding(.top, (Self.completionTarget - LorvexDesign.Spacing.l) / 2)
     .frame(minHeight: Self.completionTarget, alignment: .topLeading)
     .overlay(alignment: .topLeading) { completionCircle }
-    .padding(.vertical, LorvexDesign.Spacing.m)
+    .padding(.vertical, LorvexDesign.Spacing.s)
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .background(rowBackground)
     .contentShape(Rectangle())
@@ -189,39 +178,12 @@ struct LorvexTaskRow: View {
     .accessibilityHidden(true)
   }
 
-  private func chipView(_ chip: LorvexTaskRowChip) -> some View {
-    LorvexChip(chip.title, systemImage: chip.systemImage, tint: chip.tint)
-      .accessibilityIdentifier("task.row.chip.\(chip.id)")
-  }
-
-  /// A small accent capsule marking a started task: a `play.fill` glyph and
-  /// short label in the app accent, the same "Started" the widgets and the
-  /// watch show.
-  private var inProgressBadge: some View {
-    LorvexChip(
-      String(localized: "task.row.started", defaultValue: "Started", table: "Localizable", bundle: LorvexL10n.bundle),
-      systemImage: "play.fill",
-      tint: LorvexDesign.Palette.accent
-    )
-  }
-
-  /// A muted capsule marking a task whose dependencies are still open. Deliberately
-  /// quieter than ``inProgressBadge`` and not tinted like an error: being blocked is
-  /// a fact about the day's shape, not something the user did wrong.
-  private var blockedBadge: some View {
-    LorvexChip(
-      TaskDisplayText.blocked,
-      systemImage: "lock.fill",
-      tint: LorvexDesign.Palette.blocked
-    )
-  }
-
   /// What the row shows beyond the task's own fields, for VoiceOver, in the
-  /// row's order: the search excerpt, host chips, the blocked badge, the
+  /// row's order: the search excerpt, how often it was pushed, blocked, the
   /// hand-off marker, the owning list, and the day a hidden task comes back.
   private var accessibilityDetails: [String] {
     var details = [searchMatch?.additionalTaskDetail].compactMap { $0 }
-    details.append(contentsOf: chips.map(\.title))
+    if let pushedLabel { details.append(pushedLabel) }
     if isBlocked { details.append(TaskDisplayText.blocked) }
     if let delegation = LorvexTaskDelegationMarker(task: task) {
       details.append(TaskDisplayText.delegation(delegation))
@@ -237,7 +199,7 @@ struct LorvexTaskRow: View {
 
   /// Drop a redundant estimate when a saved range already gives its
   /// duration. Keep a different estimate. Today owns its live time label.
-  private var calmMetadata: [String] {
+  private var labels: [String] {
     var parts: [String] = []
     if timeLabel == nil, let minutes = task.estimatedMinutes, minutes != task.plannedTime?.count {
       parts.append(LorvexDurationFormat.minutes(minutes))
@@ -246,80 +208,6 @@ struct LorvexTaskRow: View {
     return parts
   }
 
-  /// Keep the schedule and deadline near the verb. Only estimates and tags
-  /// may drop whole. A narrow inspector must never elide a date or a hand-off.
-  @ViewBuilder
-  private func metadataLine(plan: LorvexTaskRowPlan?) -> some View {
-    let delegation = LorvexTaskDelegationMarker(task: task)
-    let dueLabel =
-      plan == nil
-      ? task.cachedDueRelativeLabel(timeZone: productTimeZone).map(LorvexTaskRowPlan.dueLabel) : nil
-    let hiddenLabel = task.hiddenUntilShortLabel(timeZone: productTimeZone)
-    let calm = calmMetadata
-    let repeats = task.recurrence != nil
-    let hasSchedule =
-      delegation != nil || timeLabel != nil || plan != nil
-      || hiddenLabel != nil || dueLabel != nil || repeats
-    if hasSchedule || !calm.isEmpty {
-      TaskMetadataLayout(spacing: LorvexDesign.Spacing.m) {
-        if hasSchedule {
-          LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xs) {
-            if let delegation { delegationMarker(delegation) }
-            if let plan { LorvexTaskRowPlanLine(plan).labels }
-            if let timeLabel {
-              HStack(spacing: LorvexDesign.Spacing.xs) {
-                Image(systemName: "clock").accessibilityHidden(true)
-                Text(timeLabel).monospacedDigit()
-              }
-              .foregroundStyle(timeIsRunning ? LorvexDesign.Palette.accent : LorvexDesign.Palette.taskMetadata)
-            }
-            if let hiddenLabel {
-              HStack(spacing: LorvexDesign.Spacing.xs) {
-                Image(systemName: "eye.slash").accessibilityHidden(true)
-                Text(TaskDisplayText.hiddenUntil(hiddenLabel)).monospacedDigit()
-              }
-            }
-            if let due = dueLabel {
-              let isDueOverdue = task.isOverdue(timeZone: productTimeZone)
-              let isDueSoon = !isDueOverdue && task.isDueSoon(timeZone: productTimeZone)
-              HStack(spacing: LorvexDesign.Spacing.xs) {
-                Image(systemName: isDueOverdue ? "clock.badge.exclamationmark" : "calendar")
-                  .accessibilityHidden(true)
-                Text(due).monospacedDigit()
-              }
-              .foregroundStyle(
-                isDueOverdue
-                  ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue))
-                  : isDueSoon
-                    ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon))
-                    : AnyShapeStyle(LorvexDesign.Palette.taskMetadata))
-            }
-            if repeats {
-              Image(systemName: "repeat").foregroundStyle(.secondary).accessibilityHidden(true)
-            }
-          }
-        }
-        if !calm.isEmpty {
-          LorvexWholeLabelsLine(calm, leadingSeparator: false, spacing: LorvexDesign.Spacing.sm)
-        }
-      }
-      .font(LorvexDesign.Typography.secondaryText)
-      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
-    }
-  }
-
-  /// The hand-off marker: the sparkles glyph and its words, neutral while the
-  /// assistant holds the task and in the accent once it replied. It keeps its
-  /// own place even when the schedule wraps.
-  private func delegationMarker(_ marker: LorvexTaskDelegationMarker) -> some View {
-    HStack(spacing: LorvexDesign.Spacing.xs) {
-      Image(systemName: LorvexTaskDelegationMarker.systemImage).accessibilityHidden(true)
-      Text(TaskDisplayText.delegation(marker))
-    }
-    .foregroundStyle(marker.tint)
-    .fixedSize(horizontal: false, vertical: true)
-    .accessibilityIdentifier("task.row.delegation")
-  }
 }
 
 /// A task's owning-list label for ``LorvexTaskRow``: the list
@@ -347,8 +235,8 @@ struct TaskRowItem: View {
   var timeLabel: String? = nil
   /// See ``LorvexTaskRow/timeIsRunning``.
   var timeIsRunning: Bool = false
-  /// See ``LorvexTaskRow/chips``.
-  var chips: [LorvexTaskRowChip] = []
+  /// See ``LorvexTaskRow/pushedLabel``.
+  var pushedLabel: String? = nil
   /// The search the list is filtered by. The row quotes the part of the task
   /// the title does not show when it holds a term of this query; empty outside a
   /// search.
@@ -357,6 +245,10 @@ struct TaskRowItem: View {
   var dragPayload: (() -> LorvexTaskRef)? = nil
   /// See ``LorvexTaskRow/dragCount``.
   var dragCount: Int = 1
+  /// See ``TaskReadingLayout/actionsWidth``.
+  var actionsWidth: CGFloat = 0
+  /// See ``TaskReadingLayout/contextInset``.
+  var contextInset: CGFloat = 0
   @Environment(\.undoManager) private var undoManager
 
   var showsSelectionBackground = true
@@ -376,45 +268,14 @@ struct TaskRowItem: View {
       task: task, isSelected: isSelected, showsSelectionBackground: showsSelectionBackground,
       isBlocked: isBlocked,
       owningList: owningListLabel, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
-      chips: chips,
+      pushedLabel: pushedLabel,
       searchQuery: searchQuery,
       searchMatch: task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit),
-      dragPayload: dragPayload, dragCount: dragCount
+      dragPayload: dragPayload, dragCount: dragCount,
+      actionsWidth: actionsWidth, contextInset: contextInset
     ) {
       Task { await store.toggleTaskCompletion(task, undoManager: undoManager) }
     }
-  }
-}
-
-/// One or two children. The schedule wraps first, then estimates and tags
-/// can use what remains. With no schedule the labels have the full width.
-/// Avoid probing every shorter ViewThatFits candidate at zero width when
-/// the full set fits.
-struct TaskMetadataLayout: Layout {
-  let spacing: CGFloat
-
-  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
-    guard let first = subviews.first else { return .zero }
-    let lead = first.sizeThatFits(.init(width: proposal.width, height: nil))
-    guard subviews.count > 1 else { return lead }
-    let tail = subviews[1].sizeThatFits(remainder(of: proposal.width, after: lead.width))
-    guard tail.width > 0 else { return lead }
-    return CGSize(width: lead.width + spacing + tail.width, height: max(lead.height, tail.height))
-  }
-
-  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
-    guard let first = subviews.first else { return }
-    let offer = ProposedViewSize(width: bounds.width, height: nil)
-    first.place(at: bounds.origin, proposal: offer)
-    guard subviews.count > 1 else { return }
-    let width = first.sizeThatFits(offer).width
-    subviews[1].place(
-      at: CGPoint(x: bounds.minX + width + spacing, y: bounds.minY),
-      proposal: remainder(of: bounds.width, after: width))
-  }
-
-  private func remainder(of width: CGFloat?, after lead: CGFloat) -> ProposedViewSize {
-    .init(width: width.map { max(0, $0 - lead - spacing) }, height: nil)
   }
 }
 

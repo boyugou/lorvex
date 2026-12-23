@@ -194,9 +194,9 @@ deep editing. Tab-first with `NavigationStack`.
   in every language. The grid's all-day row is as tall as its pills, up to a
   limit, then scrolls; on a phone on its side each column header puts the
   weekday and the date on one line. ✅
-- The grid draws each day's timed tasks as blocks beside the events — a dashed
-  accent outline with a ring that completes the task, a solid frame while the
-  block is running. A block opens its task; the day's times themselves are
+- The grid draws each day's timed tasks as blocks beside the events — a plain
+  outlined card with the task's priority ring, which completes it, in the accent
+  while the block is running. A block opens its task; the day's times themselves are
   suggested, saved, and cleared on Today. On the Mac a block also moves by
   drag, in 15-minute steps and across days, and a task dropped on a time in a
   day column takes that time, keeping its length; every placement goes through
@@ -238,12 +238,13 @@ deep editing. Tab-first with `NavigationStack`.
   — capture is an action, not a tab. ✅
 - Settings › Data Export exports the events from today through the next 30
   days as an `.ics` file (Export Calendar, then Share Calendar). ✅
-- Task detail lists the set fields as rows (icon, name, value; the same
-  order and symbols as the macOS inspector), each opening that one field's
-  editor, and ends with an Add Detail menu for unset fields, a checklist, and
-  a reminder; the checklist and reminder sections appear once they have an
-  item. Edit sheet for title and notes; create sheets for
-  task/list/habit/event. ✅
+- Task detail is edited where it stands. The circle beside the title
+  completes or reopens the task, a tap on the title or the notes writes in
+  place and leaving the field saves, and each set field is a row (icon, name,
+  value; the same order and symbols as the macOS inspector) that opens its
+  own editor. An Add Detail menu ends the list with the unset fields, notes,
+  a checklist, and a reminder; those sections appear once they have content.
+  Create sheets for task/list/habit/event. ✅
 - Memory opens from a row on the Tasks tab home, alongside Lists; Settings
   opens from a toolbar button on Today. ✅
 - Settings, diagnostics, privacy and acknowledgments, data export/import, and notification toggles. ✅

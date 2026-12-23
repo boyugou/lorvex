@@ -151,7 +151,7 @@ struct InProgressSurfaceMatrixTests {
     #expect(LorvexTaskStatusOption.caseDisplayRepresentations[.inProgress] != nil)
     // The raw-status label resolver returns a mapped title, not the raw fallback.
     let label = LorvexTaskStatusOption.localizedLabel(forRawStatus: "in_progress")
-    #expect(String(localized: label) == "In Progress")
+    #expect(String(localized: label) == "Started")
   }
 
   // MARK: - Store-backed projections (real in-memory core)

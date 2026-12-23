@@ -23,7 +23,7 @@ enum TaskCommand: CaseIterable {
         localized: "task_command.start", defaultValue: "Start Task", table: "Localizable", bundle: LorvexL10n.bundle)
     case .deferToTomorrow:
       String(
-        localized: "task_command.defer_to_tomorrow", defaultValue: "Defer to Tomorrow", table: "Localizable",
+        localized: "task_command.defer_to_tomorrow", defaultValue: "Move to Tomorrow", table: "Localizable",
         bundle: LorvexL10n.bundle)
     case .complete:
       String(

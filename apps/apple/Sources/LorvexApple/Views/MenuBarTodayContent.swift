@@ -14,6 +14,7 @@ struct MenuBarTodayContent: View {
   /// The product day as `yyyy-MM-dd`.
   let logicalDay: String
   let nowMinutes: Int?
+  let now: Date
   /// The habits still open on `logicalDay` (``LorvexHabit/isListed(on:)``) and
   /// not archived, in the catalog's order.
   let habits: [LorvexHabit]
@@ -25,7 +26,7 @@ struct MenuBarTodayContent: View {
 
   var body: some View {
     let sections = MenuBarTodaySections(
-      page: page, events: events, logicalDay: logicalDay, nowMinutes: nowMinutes, isOverdue: isOverdue)
+      page: page, events: events, logicalDay: logicalDay, nowMinutes: nowMinutes, now: now, isOverdue: isOverdue)
     let sectionCount = [
       !sections.schedule.isEmpty, !sections.overdue.isEmpty, !sections.tasks.isEmpty, !habits.isEmpty,
     ].filter { $0 }.count

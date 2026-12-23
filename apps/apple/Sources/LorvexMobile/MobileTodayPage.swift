@@ -141,6 +141,11 @@ struct MobileTodayPage: View {
     .sensoryFeedback(.success, trigger: store.doneTodayCount)
     .toolbar {
       if portion != .tasks, store.isSetupCompleted, !page.items.isEmpty || !store.doneTodayTasks.isEmpty {
+        // Settings is no part of planning the day, so it keeps a capsule of
+        // its own.
+        if #available(iOS 26, macOS 26, *) {
+          ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
         ToolbarItem(placement: .primaryAction) {
           MobileTodayPlanMenu(store: store, openPicker: chooseTask)
         }
@@ -338,18 +343,8 @@ struct MobileTodayPage: View {
           : MobileTodayCalmCopy.timeRange(start: $0.lowerBound, end: $0.upperBound)
       },
       timeIsRunning: item.isRunning && item.time != nil,
-      chips: chips(for: item))
-  }
-
-  private func chips(for item: LorvexCalmToday.Item) -> [LorvexTaskRowChip] {
-    var chips: [LorvexTaskRowChip] = []
-    if item.task.deferCount >= LorvexCalmToday.deferredOftenThreshold {
-      chips.append(
-        LorvexTaskRowChip(
-          id: "pushed", title: MobileTodayCalmCopy.pushedChip(item.task.deferCount),
-          systemImage: "arrow.uturn.forward", tint: LorvexDesign.Palette.neutral))
-    }
-    return chips
+      pushedLabel: item.task.deferCount >= LorvexCalmToday.deferredOftenThreshold
+        ? MobileTodayCalmCopy.pushedLabel(item.task.deferCount) : nil)
   }
 
   /// A new workspace gets inline entry. On a free day offer a task
@@ -610,21 +605,7 @@ struct MobileTodayDoneRow: View {
 
   var body: some View {
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
-      Button {
-        Task { await reopen() }
-      } label: {
-        Image(systemName: "checkmark.circle.fill")
-          .font(.title3)
-          .foregroundStyle(LorvexDesign.Palette.done)
-          .mobileTaskCircleFrame()
-          .padding(MobileTaskCircleFrame.tapOutset)
-          .contentShape(Rectangle())
-          .padding(.top, LorvexDesign.Spacing.xs)
-      }
-      .buttonStyle(.borderless)
-      .padding(-MobileTaskCircleFrame.tapOutset)
-      .disabled(isMutating)
-      .accessibilityLabel(Self.reopenLabel(for: task))
+      MobileTaskCompletionCircle(task: task, isMutating: isMutating, complete: {}, reopen: reopen)
       MobileTaskRow(task: task, showsLeadingCircle: false, timeZone: productTimeZone)
         .equatable()
     }

@@ -42,7 +42,7 @@ final class CaptureVoiceOverTests: XCTestCase {
       let next = try voiceOver.moveForward().utterance
       XCTAssertTrue(next.hasPrefix("Open"), next)
       open.doubleTap()
-      XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 10))
+      XCTAssertTrue(app.showsTask(title, timeout: 10))
     #else
       throw XCTSkip("Run the VoiceOver UI test on an iOS 27 simulator with Xcode 27.")
     #endif

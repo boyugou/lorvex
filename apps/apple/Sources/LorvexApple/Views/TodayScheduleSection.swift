@@ -70,7 +70,7 @@ struct TodayScheduleSection: View {
         task: task, store: store, isBlocked: task.status.isActive && store.isBlocked(task),
         timeLabel: timeLabel(row, isRunning: isRunning),
         timeIsRunning: isRunning,
-        chips: items[task.id].map(TodayColumn.chips(for:)) ?? [],
+        pushedLabel: items[task.id].flatMap(TodayColumn.pushedLabel(for:)),
         workCue: workCue?.taskID == task.id ? workCue : nil
       )
       .id(task.id)
@@ -274,14 +274,15 @@ struct TodayNowLine: View {
   }
 }
 
-/// A section label in Today's main column ("Schedule", "Tasks"), inset to
-/// line up with the rows' circles.
+/// A section label in Today's main column ("Schedule", "Tasks"), on the rows'
+/// text column.
 struct TodayColumnLabel: View {
   let title: String
 
   var body: some View {
     LorvexPageLabel(title)
-      .padding(.horizontal, LorvexDesign.Spacing.s)
+      .padding(.leading, LorvexTaskRow.titleInset)
+      .padding(.trailing, LorvexDesign.Spacing.s)
       .padding(.bottom, LorvexDesign.Spacing.xxs)
   }
 }

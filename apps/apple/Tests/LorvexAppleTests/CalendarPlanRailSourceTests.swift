@@ -45,7 +45,7 @@ func monthGridCellsDragAndAcceptTasks() throws {
   let month = try source("Sources/LorvexApple/Views/CalendarMonthGridView.swift")
 
   #expect(cell.contains(".dropDestination(for: LorvexTaskRef.self)"))
-  #expect(cell.contains("openingAndDraggable(task, open: onOpenTask)"))
+  #expect(cell.contains("base.draggable(LorvexTaskRef(id: task.id, title: task.title))"))
   #expect(cell.contains("if task.status.isActionable"))
   // A task dropped on a month cell keeps its time of day: the cell cannot say
   // which time on the day it meant.

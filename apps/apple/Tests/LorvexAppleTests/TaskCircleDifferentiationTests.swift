@@ -94,8 +94,7 @@ func theCircleViewReadsTheSettingAndComposesTheCoreGlyph() throws {
   let circle = try #require(
     try swiftSources(under: "Sources/LorvexCore/Support").first { $0.path == "LorvexTaskStatusCircle.swift" })
   #expect(circle.text.contains("@LorvexDifferentiateWithoutColor private var differentiateWithoutColor"))
-  #expect(circle.text.contains("task.statusCircleGlyph(differentiatingPriority: differentiateWithoutColor)"))
-  #expect(circle.text.contains("task.statusCircleStyle"))
+  #expect(circle.text.contains("circleGlyph(priority: priority, differentiating: differentiateWithoutColor)"))
 }
 
 @Test

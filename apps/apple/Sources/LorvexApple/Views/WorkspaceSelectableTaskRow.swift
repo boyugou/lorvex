@@ -4,12 +4,15 @@ import SwiftUI
 
 enum WorkspaceSelectableTaskRowMetrics {
   static let batchControlTrailingPadding: CGFloat = 6
-  static let batchControlTopPadding: CGFloat = LorvexDesign.Spacing.m
+  static let batchControlTopPadding: CGFloat = LorvexDesign.Spacing.s + 1
   static let trailingControlSpacing: CGFloat = 4
   static let controlSize: CGFloat = 17
 
+  /// What a batch's selection circle takes at the row's trailing edge.
+  static let batchControlWidth = controlSize + batchControlTrailingPadding
+
   static func reservedWidth(today: Bool) -> CGFloat {
-    batchControlTrailingPadding + controlSize + (today ? 2 * (controlSize + trailingControlSpacing) : 0)
+    batchControlWidth + (today ? 2 * (controlSize + trailingControlSpacing) : 0)
   }
 }
 
@@ -46,8 +49,8 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
   var timeLabel: String? = nil
   /// See ``LorvexTaskRow/timeIsRunning``.
   var timeIsRunning = false
-  /// See ``LorvexTaskRow/chips``.
-  var chips: [LorvexTaskRowChip] = []
+  /// See ``LorvexTaskRow/pushedLabel``.
+  var pushedLabel: String? = nil
   /// See ``TaskRowItem/searchQuery``.
   var searchQuery = ""
 
@@ -60,7 +63,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     toggleBatchSelection: @escaping () -> Void, openTask: @escaping () -> Void,
     isBlocked: Bool = false, showsOwningList: Bool = false, showsTodayActions: Bool = false,
     showsRowStart: Bool = true, timeLabel: String? = nil, timeIsRunning: Bool = false,
-    chips: [LorvexTaskRowChip] = [], searchQuery: String = "",
+    pushedLabel: String? = nil, searchQuery: String = "",
     style: WorkspaceTaskRowStyle = .row,
     @ViewBuilder supplement: () -> Supplement = { EmptyView() }
   ) {
@@ -77,7 +80,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     self.showsRowStart = showsRowStart
     self.timeLabel = timeLabel
     self.timeIsRunning = timeIsRunning
-    self.chips = chips
+    self.pushedLabel = pushedLabel
     self.searchQuery = searchQuery
     self.style = style
     self.supplement = supplement()
@@ -110,6 +113,15 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
       toggle: toggleBatchSelection)
   }
 
+  private func batchButton(isHovering: Bool) -> some View {
+    WorkspaceBatchSelectionButton(
+      isSelected: isBatchSelected && batchIsActive,
+      isVisible: isHovering,
+      accessibilityIdentifier: batchAccessibilityIdentifier,
+      action: toggleBatchSelection
+    )
+  }
+
   private func updateHover(_ inside: Bool) {
     if let listHover {
       listHover.update(hover, inside: inside)
@@ -123,24 +135,28 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
       TaskRowItem(
         store: store, task: task, isBlocked: isBlocked,
         showsOwningList: showsOwningList, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
-        chips: chips, searchQuery: searchQuery,
+        pushedLabel: pushedLabel, searchQuery: searchQuery,
         dragPayload: { store.taskDragPayload(for: task, on: selectionSurface) },
         dragCount: isBatchSelected && batchIsActive
           ? store.taskSelectionCount(on: selectionSurface) : 1,
+        // Every row keeps the same room clear of text, so hover and keyboard
+        // focus never cover or move a title.
+        actionsWidth: WorkspaceSelectableTaskRowMetrics.reservedWidth(today: showsTodayActions),
+        contextInset: batchIsActive ? WorkspaceSelectableTaskRowMetrics.batchControlWidth : 0,
         showsSelectionBackground: false
       )
       .environment(\.lorvexFeaturedTask, style == .featured)
-      // The entire lane reserves the same space, including non-actionable
-      // rows, so hover and keyboard focus never cover or move list names.
-      .padding(.trailing, WorkspaceSelectableTaskRowMetrics.reservedWidth(today: showsTodayActions))
-      .overlay(alignment: .topTrailing) {
-        TaskRowControls(showsActions: showsTodayActions || batchIsActive, hover: hover) { isHovering in
+      .overlay(alignment: Alignment(horizontal: .taskRowActions, vertical: .top)) {
+        TaskRowControls(showsActions: showsTodayActions, hover: hover) { isHovering in
           // Trailing affordances are secondary. Keep them out of the leading scan
           // path so selected rows do not grow a noisy gutter beside the completion
           // circle. Start and defer sit left of batch-select and reveal on hover;
           // batch-select shows only during a batch, since outside one its circle
           // would read as a second completion circle.
           HStack(spacing: WorkspaceSelectableTaskRowMetrics.trailingControlSpacing) {
+            // Outside a batch only the keyboard and assistive technologies
+            // reach this button. It leads, so the others stay beside the name.
+            if !batchIsActive { batchButton(isHovering: false) }
             if showsTodayActions, task.status.isActionable {
               // A task held up by an unfinished one shows no Start: its
               // blocked badge already says why. Every caller that shows these
@@ -153,22 +169,26 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
               }
               WorkspaceRowDeferButton(store: store, task: task, isVisible: isHovering)
             }
-            WorkspaceBatchSelectionButton(
-              isSelected: isBatchSelected && batchIsActive,
-              isVisible: isHovering && batchIsActive,
-              accessibilityIdentifier: batchAccessibilityIdentifier,
-              action: toggleBatchSelection
-            )
           }
           .environment(\.isFocusEffectEnabled, true)
           .padding(.top, WorkspaceSelectableTaskRowMetrics.batchControlTopPadding)
-          .padding(.trailing, WorkspaceSelectableTaskRowMetrics.batchControlTrailingPadding)
+        }
+      }
+      // A batch's circles stand in one column, whatever the list names' widths.
+      .overlay(alignment: .topTrailing) {
+        if batchIsActive {
+          TaskRowControls(showsActions: true, hover: hover) { isHovering in
+            batchButton(isHovering: isHovering)
+              .environment(\.isFocusEffectEnabled, true)
+              .padding(.top, WorkspaceSelectableTaskRowMetrics.batchControlTopPadding)
+              .padding(.trailing, WorkspaceSelectableTaskRowMetrics.batchControlTrailingPadding)
+          }
         }
       }
       supplement
         .environment(\.isFocusEffectEnabled, true)
     }
-    .padding(style.padding)
+    .padding(.vertical, style.padding)
     .background {
       TaskRowBackdrop(
         style: style, isSelected: isSelected, isBatchSelected: isBatchSelected,

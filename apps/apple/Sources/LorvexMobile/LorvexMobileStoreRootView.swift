@@ -136,10 +136,6 @@ public struct LorvexMobileStoreRootView: View {
         MobileStoreCaptureSheet(store: store, showsAsCard: horizontalSizeClass == .regular)
           .onAppear { captureSheetVisible = true }
       }
-      // Last, so the sheets presented from this view (capture, setup) inherit the
-      // accent as the sheets inside the tabs do; without it their Cancel button
-      // draws in the label color while every other sheet's draws in the accent.
-      .tint(.accentColor)
   }
 
   /// The tab bar's selection: one of the store's tabs, or the round + that
@@ -222,7 +218,7 @@ public struct LorvexMobileStoreRootView: View {
         }
       }
 
-      Tab(value: MobileTabBarItem.capture, role: .search) {
+      Tab(value: MobileTabBarItem.capture, role: Self.captureRole) {
         Color.clear
       } label: {
         Label(
@@ -232,6 +228,12 @@ public struct LorvexMobileStoreRootView: View {
       }
       .accessibilityIdentifier("tabBar.capture")
     }
+  }
+
+  /// The role that sets Capture apart from the tabs as a button of its own:
+  /// iOS 26 does so for the search role, iOS 27 for the prominent one.
+  private static var captureRole: TabRole {
+    if #available(iOS 27, macOS 27, *) { .prominent } else { .search }
   }
 
   private func tab<Content: View>(

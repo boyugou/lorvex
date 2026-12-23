@@ -33,9 +33,9 @@ block's right-click menu.
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────────┐
-│ [‹] Jun 1 – Jun 7 [›]  [This Week]        Day | Week | Month              [ + ]  │  window toolbar
+│ [‹] [›] [This Week] [📅]                 Day | Week | Month              [ + ]  │  window toolbar
 ├──────────────────────────────────────────────────────────────────────────────────┤  (navigation · principal · primary action)
-│ 📅 Calendar                                                                       │  CalendarWorkspaceHeader (title only)
+│ 📅 December 2026                                                                  │  CalendarWorkspaceHeader (the period)
 ├──────────────────────────────────────────────────────────────────────────────────┤  Divider
 │                                                                                    │
 │  ── grid (CalendarWeekGridView) ──────────────────────────────────────────────    │
@@ -45,7 +45,7 @@ block's right-click menu.
 │           │     │     │     │ over│     │     │     │   (blank when day is empty)  │
 │           ├─────┼─────┼─────┼─────┼─────┼─────┼─────┤                              │  Divider
 │  all-day  │▐Evt │┊Tsk┊│ +2  │     │     │     │     │   event pill (solid rail),   │  all-day strip
-│           │     │     │     │     │     │     │     │   task pill (dashed), each   │
+│           │     │     │     │     │     │     │     │   task pill (card), each     │
 │           │     │     │     │     │     │     │     │   column's own "+N" pill     │
 │           ├─────┼─────┼─────┼─────┼─────┼─────┼─────┤                              │  Divider
 │  ┌ scroll region (24h, hourHeight=56) ─────────────────────────────────────────┐   │
@@ -63,7 +63,7 @@ block's right-click menu.
 ```
 
 `▐` marks an event block's solid tint fill and colored left rail; `┊ ┊` marks a task
-block's or task pill's hollow dashed "calendar task surface" outline with a leading
+block's or task pill's plain card with a thin outline and a leading
 completion circle. When every visible day is empty, a banner sits over the top of
 the empty grid; see "Empty / unauthorized banner" below.
 
@@ -71,14 +71,14 @@ the empty grid; see "Empty / unauthorized banner" below.
 
 | Region | What it renders | Data source (model field / store prop) | View file |
 |---|---|---|---|
-| Workspace header | The title "Calendar" with a calendar icon. The header only names the surface: the grid shows every event and planned task itself, so a count would restate it | — | `CalendarWorkspaceHeader` in `CalendarWorkspaceNavigationBar.swift` |
+| Workspace header | The period with a calendar icon: the month in Week and Month ("December 2026", or both months of a week that crosses into another), the day in Day ("Tuesday, December 22"), with how full it is underneath | `CalendarPresentationMode.periodTitle`; `AppStore.calendarLoad` | `CalendarWorkspaceHeader` in `CalendarWorkspaceNavigationBar.swift` |
 | Toolbar navigation group | `chevron.left` · range chip · `chevron.right`, plus a "Today / This Week / This Month" jump shown only while not viewing the current period | `anchorDate`, `weekRangeTitle`, `monthRangeTitle`, `isViewingCurrent`, `step(_:)`, `jumpToCurrent()` (`CalendarWorkspaceView.swift`) | `CalendarWorkspaceToolbar` in `CalendarWorkspaceNavigationBar.swift` |
 | Range chip | Week/Month mode: the visible range; Day mode: the anchor date. Opens the month popover; picking a day re-anchors to its period | `LorvexDateChip(style: .toolbar)` | `LorvexDateChip.swift` |
 | Toolbar principal slot | Segmented Day / Week / Month toggle | `mode: CalendarPresentationMode` | `CalendarModePicker` in `CalendarWorkspaceNavigationBar.swift` |
 | Toolbar primary action | `plus` Create Event | `CalendarEventActions.beginCreating(store:)`: the create sheet on `store.newCalendarEventDraft()` | `CalendarWorkspaceToolbar` |
 | Trailing panel | A single fixed-width space for unplanned tasks and event details. Opening an event takes over the pane, and closing it brings back the task rail if it was open | `store.selectedCalendarEvent`, `calendar.workspace.planRail` | `CalendarWorkspaceView.swift`, `CalendarEventInspector.swift`, `CalendarPlanRail.swift` |
 | Day-name header band | Per-column weekday (`EEE`) and day number (today gets a tinted circle), with a workload caption underneath: the day's meeting + task time ("2 hr", "45 min"), or that length plus "over" once it exceeds the working window, in the overdue tint; the line is reserved but blank when the day has nothing planned, so day numbers stay level | `columns: [CalendarGridDay]`; `CalendarWeekDayLoadCaption` (built from `CalendarWeekGridView.weekLoad(_:)`) | `CalendarWeekGridChrome.swift` (header); `CalendarWeekGridDayLoad.swift` (caption + load math) |
-| All-day strip | Per-column event pills (solid tint fill + colored rail) then task pills (dashed "calendar task surface" outline with a leading completion circle). A column shows up to its row cap, three until the person changes it; with more, it shows one fewer and gives the last row to its "+N" pill. The strip is as tall as its busiest column, and the rule under it is its bottom edge: dragging it sets the cap a row at a time, from two up to the busiest column's items while three hours of the grid stay on screen, and a double-click puts back three. The cap is stored per Mac and shared by Day and Week; Today's day rail keeps three | `day.allDayEvents`, `day.scheduledTasks`, `calendar.workspace.allDayRows` | `CalendarWeekGridChrome.swift`, `CalendarWeekGridAllDayRows.swift` |
+| All-day strip | Per-column event pills (solid tint fill + colored rail) then task pills (a plain card with a leading completion circle). A column shows up to its row cap, three until the person changes it; with more, it shows one fewer and gives the last row to its "+N" pill. The strip is as tall as its busiest column, and the rule under it is its bottom edge: dragging it sets the cap a row at a time, from two up to the busiest column's items while three hours of the grid stay on screen, and a double-click puts back three. The cap is stored per Mac and shared by Day and Week; Today's day rail keeps three | `day.allDayEvents`, `day.scheduledTasks`, `calendar.workspace.allDayRows` | `CalendarWeekGridChrome.swift`, `CalendarWeekGridAllDayRows.swift` |
 | All-day overflow pill | A column's own "+N" pill once its all-day events and tasks number more than the row cap; opens a popover listing the hidden events and tasks, each tappable to open | `CalendarAllDayRows.shown(events:tasks:cap:)` | `CalendarWeekGridChrome.swift` |
 | Hour gutter | 24 right-aligned localized hour labels | `hourLabel(_:)` | `CalendarWeekGridChrome.swift` |
 | Opening position | The time axis opens on the anchor hour (one hour before the clock when today is shown, or the content-based anchor for other dates), snapped to the last whole hour a tall window can reach, and follows that hour until the person scrolls | `CalendarGridModel.initialScrollAnchorHour`; `CalendarTimeAxisGeometry`, `CalendarTimeAxisTracker` | `CalendarWeekGridView.swift`; `CalendarWeekGridTimeAxis.swift` |
@@ -87,7 +87,7 @@ the empty grid; see "Empty / unauthorized banner" below.
 | Empty-slot interaction layer | A transparent hit layer beneath the blocks: tap → fit a draft to the gap; drag → create with a custom duration | `createAt(date, minutes, duration)` (from `CalendarWorkspaceView`) | `CalendarWeekGridView.dayColumn`; gestures in `CalendarWeekGridGestures.swift` |
 | Drag-to-create ghost | Translucent dashed preview block with a start–end time label, shown only in the column being dragged | `CalendarWeekGridView.CreateDraft` | `CalendarWeekGridView.dayColumn` |
 | Timed event block | A positioned, colored block (title, and the start time once tall enough) at its lane offset; a small hint icon marks an editable block that cannot be dragged (recurring or multi-day), whose times change only through the edit sheet | `CalendarGridTimedBlock` (`startMin`/`endMin`/`lane`/`laneCount`/`event`) | `CalendarWeekGridEventBlock.swift` |
-| Timed task block | A scheduled task at its time, in the accent tint on the dashed "calendar task surface" outline rather than an event's solid fill and rail, sharing the day's overlap lanes with event blocks; a leading circle completes or reopens it in place | `CalendarGridTaskBlock` (`startMin`/`endMin`/`lane`/`laneCount`/`task`) | `CalendarWeekGridTaskBlock.swift` |
+| Timed task block | A scheduled task at its time, on a plain outlined card rather than an event's color and rail (the accent marks the one running or selected), sharing the day's overlap lanes with event blocks; a leading circle completes or reopens it in place | `CalendarGridTaskBlock` (`startMin`/`endMin`/`lane`/`laneCount`/`task`) | `CalendarWeekGridTaskBlock.swift` |
 | Resize handles (top/bottom) | Drag grips on an editable, single-day, non-recurring timed event block; visible on hover or selection, with an always-live hit area and resize cursor | `event.editable && !allDay && !supportsScopedMutation && !isMultiDay` | `CalendarWeekGridEventBlock.swift` |
 | +N overflow badge | At the first hidden block, open the hidden tasks and events together by time. Every row opens details. | Timed blocks after the third lane | `CalendarWeekGridView.overflowBadge`, `CalendarDayAgenda` |
 | Now guide | A red dot and 1.5pt line on today's column, a faint 1pt guide at the same minute on every other day, ticking once a minute | `TimelineView(.periodic(from: .now, by: 60))` | `CalendarWeekGridChrome.swift` |

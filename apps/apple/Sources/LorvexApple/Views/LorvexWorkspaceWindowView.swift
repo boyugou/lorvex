@@ -1,3 +1,4 @@
+import LorvexCore
 import SwiftUI
 
 struct LorvexWorkspaceWindowView: View {
@@ -6,6 +7,7 @@ struct LorvexWorkspaceWindowView: View {
 
   var body: some View {
     content
+      .background(windowID == .taskDetail ? LorvexDesign.Palette.groupedBackground : LorvexDesign.Palette.card)
       .lorvexRefreshableWindow(windowID, store: store)
       .tint(.accentColor)
       .focusedSceneValue(\.lorvexTaskCommandContext, taskCommandContext)

@@ -18,7 +18,7 @@ public enum MobileTaskReminderStrings {
         localized: "notification.action.complete", defaultValue: "Complete", table: "Localizable",
         bundle: MobileL10n.bundle),
       deferToTomorrow: String(
-        localized: "notification.action.defer_tomorrow", defaultValue: "Defer to Tomorrow",
+        localized: "notification.action.defer_tomorrow", defaultValue: "Move to Tomorrow",
         table: "Localizable", bundle: MobileL10n.bundle),
       snooze: String(
         localized: "notification.action.snooze_hour", defaultValue: "Snooze 1 Hour",

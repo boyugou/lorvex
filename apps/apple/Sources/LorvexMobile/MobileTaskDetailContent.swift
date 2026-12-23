@@ -4,14 +4,18 @@ import SwiftUI
 
 /// A task's detail: the title, actions, notes and the task's fields with an
 /// Add Detail menu for the rest, the tasks it depends on, assistant context,
-/// the checklist and reminders when it has any, and assistant handoff. As
-/// a screen of its own it carries the "Task" title and a More toolbar menu.
-/// A split detail pane places More beside the status transition and Edit.
+/// the checklist and reminders when it has any, and assistant handoff.
+///
+/// Everything is edited where it stands: the circle completes or reopens the
+/// task, a tap on the title or the notes edits them, and each field opens its
+/// own editor. As a screen of its own the page's bar holds a More menu, which
+/// gives way to Done while the person writes, and the task's title once the
+/// headline has scrolled under it. A split's pane has them beside the title.
 ///
 /// `actions` receives whether a task the detail's task waits on is still
 /// unfinished (``LorvexTask/isHeldUp(by:)``), judged from the same resolved
 /// tasks the Waits On rows show. A nil answer means the read is still pending.
-struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
+struct MobileTaskDetailContent<Actions: View>: View {
   let task: LorvexTask
   let timeZone: TimeZone
   /// The product's logical today, `yyyy-MM-dd`, which the reminders' days
@@ -35,13 +39,15 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   let listName: String?
   let editField: (MobileTaskField) -> Void
   let isMutating: Bool
+  let complete: () async -> Void
+  let reopen: () async -> Void
+  let saveTitle: (String) async -> Bool
+  let saveNotes: (String) async -> Bool
   let cancel: () async -> Void
   let cancelRecurring: (RecurringTaskCancelScope) async -> Void
   let deleteTask: () async -> Void
   @ViewBuilder let actions: (_ isHeldUp: Bool?) -> Actions
-  @ViewBuilder let headerActions: () -> HeaderActions
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-  @Environment(\.horizontalSizeClass) private var widthClass
   @Environment(\.mobileDetailPresentation) private var presentation
 
   // A task with no checklist or reminders shows neither section; the Add
@@ -49,6 +55,9 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
   // has items keeps an "Add …" row for the next one.
   @State private var isComposingChecklistItem = false
   @State private var isComposingReminder = false
+  @State private var isWritingNotes = false
+  @FocusState private var writing: MobileTaskWriting?
+  @State private var showsBarTitle = false
   @State private var isConfirmingDelete = false
   @State private var isChoosingCancelScope = false
   /// The tasks this task waits on, as the Waits On section last resolved them.
@@ -81,11 +90,14 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     listName: String?,
     editField: @escaping (MobileTaskField) -> Void,
     isMutating: Bool,
+    complete: @escaping () async -> Void,
+    reopen: @escaping () async -> Void,
+    saveTitle: @escaping (String) async -> Bool,
+    saveNotes: @escaping (String) async -> Bool,
     cancel: @escaping () async -> Void,
     cancelRecurring: @escaping (RecurringTaskCancelScope) async -> Void,
     deleteTask: @escaping () async -> Void,
-    @ViewBuilder actions: @escaping (_ isHeldUp: Bool?) -> Actions,
-    @ViewBuilder headerActions: @escaping () -> HeaderActions
+    @ViewBuilder actions: @escaping (_ isHeldUp: Bool?) -> Actions
   ) {
     self.task = task
     self.timeZone = timeZone
@@ -104,11 +116,14 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     self.listName = listName
     self.editField = editField
     self.isMutating = isMutating
+    self.complete = complete
+    self.reopen = reopen
+    self.saveTitle = saveTitle
+    self.saveNotes = saveNotes
     self.cancel = cancel
     self.cancelRecurring = cancelRecurring
     self.deleteTask = deleteTask
     self.actions = actions
-    self.headerActions = headerActions
   }
 
   var body: some View {
@@ -157,21 +172,14 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
         completeDependency: completeDependency,
         isDependencyMutating: isDependencyMutating)
       if checklistLeads { checklistSection }
-      if !task.notes.isEmpty {
-        Section {
-          taskNotes
-        } header: {
-          Text(
-            String(
-              localized: "task_detail.notes.title", defaultValue: "Notes",
-              table: "Localizable", bundle: MobileL10n.bundle)
-          )
-          .foregroundStyle(Color.primary.opacity(0.72))
-        }
+      if !task.notes.isEmpty || isWritingNotes {
+        MobileTaskNotesSection(
+          notes: task.notes, isWriting: $isWritingNotes, focus: $writing, save: saveNotes)
       }
       MobileTaskPropertiesSection(
         properties: properties,
         edit: editField,
+        addNotes: !task.notes.isEmpty || isWritingNotes ? nil : { isWritingNotes = true },
         addChecklist: showsChecklist || addChecklistItem == nil
           ? nil : { setComposingChecklistItem(true) },
         addReminder: showsReminders || addReminder == nil
@@ -253,63 +261,56 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
         switch MobileTaskDetailDebugState.takeInitialComposer() {
         case .checklist?: isComposingChecklistItem = true
         case .reminder?: isComposingReminder = true
+        case .notes?: isWritingNotes = true
         case nil: break
         }
       }
     #endif
-    // The task's own title is the headline of the content; the generic
-    // navigation title stays small so it does not compete with it.
-    .mobileDetailScreenChrome(
-      title: String(
-        localized: "detail.task", defaultValue: "Task", table: "Localizable",
-        bundle: MobileL10n.bundle),
-      titleDisplayMode: .inline
-    ) {
-      ToolbarItem(placement: .automatic) {
-        moreMenu
-      }
+    .onScrollGeometryChange(for: Bool.self) { page in
+      page.contentOffset.y + page.contentInsets.top > Self.headlineHeight
+    } action: { _, isPast in
+      showsBarTitle = isPast
     }
+    .mobileDetailScreenChrome(title: task.title, titleDisplayMode: .inline) {
+      ToolbarItem(placement: .primaryAction) { barAction }
+    }
+    // Under its headline the bar would say the title twice.
+    .toolbar(removing: presentation == .screen && !showsBarTitle ? .title : nil)
   }
 
-  @ViewBuilder private var titleAndControls: some View {
-    let title = VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      Text(userContent: task.title)
-        .font(LorvexDesign.Typography.detailTitle)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
-      if let statusChip {
-        detailChip(statusChip.text, systemImage: statusChip.icon, tint: statusChip.tint)
-      }
-    }
-    ViewThatFits(in: .horizontal) {
-      if widthClass == .regular && !dynamicTypeSize.isAccessibilitySize {
-        HStack(spacing: LorvexDesign.Spacing.m) {
-          title.fixedSize()
-          Spacer(minLength: 0)
-          titleControls.fixedSize()
+  private static var headlineHeight: CGFloat { 44 }
+
+  private var titleAndControls: some View {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {
+      MobileTaskCompletionCircle(
+        task: task, isMutating: isMutating, complete: complete, reopen: reopen, font: .title2
+      )
+      .accessibilityIdentifier(task.status.isResolved ? "task.detail.reopen" : "task.detail.complete")
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        MobileTaskTitleField(task: task, focus: $writing, save: saveTitle)
+        if let statusChip {
+          detailChip(statusChip.text, systemImage: statusChip.icon, tint: statusChip.tint)
         }
       }
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        title
-        titleControls
-      }.frame(maxWidth: .infinity, alignment: .leading)
+      if presentation == .pane {
+        barAction.labelStyle(.iconOnly).buttonStyle(.bordered)
+      }
     }
   }
 
-  @ViewBuilder private var titleControls: some View {
-    if presentation == .pane { paneControls } else { headerActions() }
+  /// More, or Done while the title or the notes hold the keyboard.
+  @ViewBuilder private var barAction: some View {
+    if writing != nil {
+      Button(MobileTaskFieldCopy.done) { writing = nil }
+        .mobileProminentToolbarButtonStyle()
+        .accessibilityIdentifier("task.detail.writing.done")
+    } else {
+      moreMenu
+    }
   }
 
   private var checklistLeads: Bool {
     task.status == .inProgress && showsChecklist
-  }
-
-  private var taskNotes: some View {
-    Text(userContent: LorvexLinkedText.webAttributed(task.notes))
-      .font(LorvexDesign.Typography.primaryText)
-      .textSelection(.enabled)
-      .foregroundStyle(Color.primary.opacity(0.8))
-      .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private var checklistSection: some View {
@@ -367,19 +368,6 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     !task.reminders.isEmpty || isComposingReminder
   }
 
-  private var paneControls: some View {
-    let layout =
-      dynamicTypeSize.isAccessibilitySize
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.s))
-      : AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.s))
-    return layout {
-      headerActions()
-      moreMenu
-        .labelStyle(.iconOnly)
-        .buttonStyle(.bordered)
-    }
-  }
-
   private var moreMenu: some View {
     Menu {
       shareActions
@@ -410,7 +398,7 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
     } label: {
       Label(
         String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: MobileL10n.bundle),
-        systemImage: "ellipsis.circle")
+        systemImage: "ellipsis")
     }
     .accessibilityIdentifier("task.detail.more")
     .mobileRecurringCancelDialog(isPresented: $isChoosingCancelScope) { scope in
@@ -516,9 +504,13 @@ struct MobileTaskDetailContent<Actions: View, HeaderActions: View>: View {
         }
         if leadsWithReply, let notes = assistantNotes {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-            Text(MobileTaskPropertyCopy.assistantContext)
-              .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
-              .foregroundStyle(.secondary)
+            // Beside a request the two texts need telling apart. Alone, the
+            // section's own heading already says whose words these are.
+            if task.visibleHandoffRequest != nil {
+              Text(MobileTaskPropertyCopy.assistantContext)
+                .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
+                .foregroundStyle(.secondary)
+            }
             assistantText(notes)
           }
         }

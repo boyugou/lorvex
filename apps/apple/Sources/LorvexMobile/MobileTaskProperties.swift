@@ -132,11 +132,12 @@ struct MobileTaskProperties: Equatable {
 /// The rows of ``MobileTaskProperties`` in a grouped list: each row is the
 /// field's icon, its name, and its value at the trailing edge, and opens that
 /// one field's editor. A last "Add Detail" row is a menu of everything the
-/// task does not carry yet: the unset fields, then a checklist and a reminder
-/// when the task has none, which `addChecklist` and `addReminder` unfold.
+/// task does not carry yet: the unset fields, then notes, a checklist and a
+/// reminder when the task has none, which the host unfolds.
 struct MobileTaskPropertiesSection: View {
   let properties: MobileTaskProperties
   let edit: (MobileTaskField) -> Void
+  var addNotes: (() -> Void)?
   var addChecklist: (() -> Void)?
   var addReminder: (() -> Void)?
 
@@ -156,11 +157,13 @@ struct MobileTaskPropertiesSection: View {
         .buttonStyle(.plain)
         .accessibilityIdentifier("task.detail.row.\(row.id)")
       }
-      if !properties.additions.isEmpty || addChecklist != nil || addReminder != nil {
+      if !properties.additions.isEmpty || addsContent {
         addMenu
       }
     }
   }
+
+  private var addsContent: Bool { addNotes != nil || addChecklist != nil || addReminder != nil }
 
   private func rowLabel(_ row: MobileTaskProperties.Row) -> some View {
     let tint = color(row.tint)
@@ -204,8 +207,9 @@ struct MobileTaskPropertiesSection: View {
           edit(field)
         }
       }
-      if addChecklist != nil || addReminder != nil {
-        Divider()
+      if addsContent { Divider() }
+      if let addNotes {
+        Button(MobileTaskNotesSection.title, systemImage: "note.text", action: addNotes)
       }
       if let addChecklist {
         Button(MobileTaskPropertyCopy.checklist, systemImage: "checklist", action: addChecklist)

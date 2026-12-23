@@ -45,7 +45,7 @@ struct LorvexFinalPeriodTests {
     for language in AppLanguage.selectable {
       let locale = Locale(identifier: language.rawValue)
       var values = [5, 45, 60, 75, 120, 660].map {
-        LorvexDurationFormat.hoursAndMinutes($0, locale: locale)
+        LorvexDurationFormat.minutes($0, locale: locale)
       }
       let relative = RelativeDateTimeFormatter()
       relative.locale = locale

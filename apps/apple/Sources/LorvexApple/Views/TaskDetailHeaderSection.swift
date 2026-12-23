@@ -124,7 +124,7 @@ extension TaskDetailView {
             text: String(
               localized: "task_detail.pill.overdue", defaultValue: "Overdue", table: "Localizable",
               bundle: LorvexL10n.bundle),
-            systemImage: "clock.badge.exclamationmark",
+            systemImage: "flag.fill",
             tint: LorvexDesign.Palette.overdue)
         }
         if isBlocked {

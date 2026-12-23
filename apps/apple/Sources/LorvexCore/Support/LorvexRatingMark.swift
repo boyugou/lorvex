@@ -6,12 +6,14 @@ public struct LorvexRatingMark: View {
   let kind: LorvexRatingScale.Illustration
   let level: Int
   let selected: Bool
+  let size: CGFloat
   @Environment(\.colorSchemeContrast) private var contrast
 
-  public init(kind: LorvexRatingScale.Illustration, level: Int, selected: Bool) {
+  public init(kind: LorvexRatingScale.Illustration, level: Int, selected: Bool, size: CGFloat = 26) {
     self.kind = kind
     self.level = level
     self.selected = selected
+    self.size = size
   }
 
   public var body: some View {
@@ -59,14 +61,14 @@ public struct LorvexRatingMark: View {
           var charge = casing.insetBy(dx: 2.5, dy: 2.5)
           charge.size.width *= CGFloat(level - 1) / 4
           let fill = Path(roundedRect: charge, cornerRadius: casingRadius - 2)
-          context.fill(fill, with: .color(ink))
-          if contrast != .increased {
-            context.fill(fill, with: .color(LorvexDesign.Palette.energy.opacity(selected ? 0.60 : 0.44)))
-          }
+          // Its ink edge shows the charge where the yellow alone would fade
+          // into a white card.
+          context.fill(fill, with: .color(contrast == .increased ? ink : LorvexDesign.Palette.energy))
+          context.stroke(fill, with: .color(ink), lineWidth: 0.8)
         }
       }
     }
-    .frame(width: 26, height: 26)
+    .frame(width: size, height: size)
     .accessibilityHidden(true)
   }
 }

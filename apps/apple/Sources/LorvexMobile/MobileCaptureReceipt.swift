@@ -33,7 +33,7 @@ public struct MobileCaptureReceipt: Hashable, Identifiable, Sendable {
       }
       if let deadline, !sharedDay {
         parts.append(
-          LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: deadline, logicalDay: day, position: .inline)))
+          LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.deadline(deadline, logicalDay: day)))
       }
       return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }

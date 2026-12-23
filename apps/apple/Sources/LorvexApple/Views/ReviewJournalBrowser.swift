@@ -51,7 +51,8 @@ struct ReviewJournalBrowser: View {
           .buttonStyle(.link)
           .keyboardShortcut("[", modifiers: .command)
           .accessibilityIdentifier("review.search.back")
-          .padding(.horizontal, LorvexDesign.Spacing.xl)
+          .padding(.leading, ReviewPageLayout.leading)
+          .padding(.trailing, ReviewPageLayout.trailing)
           .padding(.vertical, LorvexDesign.Spacing.s)
           Divider()
           DailyReviewForm(
@@ -132,8 +133,10 @@ struct ReviewJournalBrowser: View {
         }
       }
       .frame(maxWidth: 660, alignment: .leading)
-      .padding(LorvexDesign.Spacing.xl)
-      .frame(maxWidth: .infinity)
+      .padding(.leading, ReviewPageLayout.leading)
+      .padding(.trailing, ReviewPageLayout.trailing)
+      .padding(.vertical, LorvexDesign.Spacing.xl)
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
     .accessibilityIdentifier("review.search.results")
   }

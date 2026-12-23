@@ -199,7 +199,7 @@ func taskSubtitleNamesTheListDueDayAndAnUnusualStatus() {
   filed.status = .inProgress
   #expect(
     CommandPaletteResults.taskSubtitle(filed, listNames: names, now: now, timeZone: calendar.timeZone)
-      == "Apple Native · Due today · In Progress")
+      == "Apple Native · Due today · Started")
 
   // A finished task says so instead of when it was due.
   filed.status = .completed

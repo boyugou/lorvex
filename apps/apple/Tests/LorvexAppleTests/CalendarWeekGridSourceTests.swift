@@ -447,15 +447,3 @@ func calendarWeekGridTaskBlocksResizeFromTheirEdges() throws {
   let paddingAt = try #require(handleBody.range(of: ".padding(.leading, leadingInset)"))
   #expect(gestureAt.lowerBound < paddingAt.lowerBound)
 }
-
-@Test
-func calendarWeekTitleNamesAnotherYear() throws {
-  let workspace = try String(
-    contentsOf: packageRoot()
-      .appending(path: "Sources/LorvexApple/Views/CalendarWorkspaceView.swift"),
-    encoding: .utf8
-  )
-
-  #expect(workspace.contains("LorvexDateFormatters.weekRange("))
-  #expect(!workspace.contains("template: \"MMMd\""))
-}

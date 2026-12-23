@@ -294,9 +294,7 @@ struct MobileAccessibilityStructureTests {
     #expect(Self.follows(".padding(MobileTaskCircleFrame.tapOutset)", circle, in: rows, within: 2500))
     #expect(Self.follows(".padding(-MobileTaskCircleFrame.tapOutset)", circle, in: rows, within: 2500))
     let today = try Self.source("Sources/LorvexMobile/MobileTodayPage.swift")
-    let doneRow = "struct MobileTodayDoneRow"
-    #expect(Self.follows(".padding(MobileTaskCircleFrame.tapOutset)", doneRow, in: today, within: 2500))
-    #expect(Self.follows(".padding(-MobileTaskCircleFrame.tapOutset)", doneRow, in: today, within: 2500))
+    #expect(Self.follows("MobileTaskCompletionCircle(", "struct MobileTodayDoneRow", in: today, within: 600))
     let ring = try Self.source("Sources/LorvexMobile/MobileHabitCompletionRing.swift")
     #expect(ring.contains("max(0, (44 - size) / 2)"))
     #expect(Self.follows(".padding(-tapOutset)", ".padding(tapOutset)", in: ring, within: 400))

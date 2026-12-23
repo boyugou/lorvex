@@ -38,4 +38,19 @@
 
     #expect(try changelogRows() == before)
   }
+
+  @MainActor
+  @Test func aTaskAnAssistantArchivedComesBackToItsList() async throws {
+    let core = try makeInMemoryCore()
+    let task = try await core.createTask(title: "Old idea", notes: "")
+    _ = try await core.archiveTask(id: task.id)
+    let store = AppStore(core: core)
+    await store.loadTaskWorkspace()
+    #expect(store.taskWorkspaceStorage.openTasks.isEmpty)
+
+    await store.restoreArchivedTask(task.id)
+
+    #expect(store.taskWorkspaceStorage.openTasks.map(\.id) == [task.id])
+    #expect(store.errorMessage == nil)
+  }
 #endif

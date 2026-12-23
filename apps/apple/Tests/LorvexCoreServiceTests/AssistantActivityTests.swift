@@ -86,6 +86,26 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertEqual(entry.items.map(\.name), ["Stretch"])
   }
 
+  func testAnArchivedTaskSaysSoUntilItIsRestored() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let task = try await service.createTask(title: "Old idea", notes: "")
+    _ = try await assist("update_task") {
+      try await service.updateTask(.init(id: task.id, title: "Older idea"))
+    }
+    _ = try await assist("archive_task") { try await service.archiveTask(id: task.id) }
+    let entries = try await service.loadAssistantActivity(limit: 2).entries
+    XCTAssertEqual(entries.map(\.action), [.archived, .changed])
+    for entry in entries {
+      XCTAssertEqual(entry.items, [.init(id: task.id, name: "Older idea", isArchived: true)])
+      XCTAssertNil(entry.route(to: entry.items[0]), "no page shows it")
+    }
+
+    _ = try await service.unarchiveTask(id: task.id)
+    let entry = try await newest(service)
+    XCTAssertEqual(entry.action, .archived)
+    XCTAssertEqual(entry.route(to: entry.items[0]), .task(task.id))
+  }
+
   func testAMemoryGoesByItsKey() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     _ = try await assist("write_memory") {

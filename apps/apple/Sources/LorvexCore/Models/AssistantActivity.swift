@@ -22,11 +22,15 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
     public let name: String?
     /// The day to open the Calendar on for an event, `YYYY-MM-DD`.
     public let day: String?
+    /// True for a task an assistant put in the Trash. No list of tasks shows it, so it can only be
+    /// brought back from here or by an assistant.
+    public let isArchived: Bool
 
-    public init(id: String, name: String?, day: String? = nil) {
+    public init(id: String, name: String?, day: String? = nil, isArchived: Bool = false) {
       self.id = id
       self.name = name
       self.day = day
+      self.isArchived = isArchived
     }
   }
 
@@ -61,7 +65,7 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
           id: item.id,
           name: subject == .list
             ? item.name.map { LorvexListNaming.displayName(id: item.id, name: $0) } : item.name,
-          day: item.day)
+          day: item.day, isArchived: item.isArchived)
       },
       isReviewable: subject == .task && ["update", "defer"].contains(row.operation)
         && row.hasBeforeAndAfter && row.items.first?.name != nil && action != .deleted)
@@ -69,9 +73,10 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
 }
 
 extension AssistantActivity {
-  /// Where one of the items can be looked at; nil when it is gone or has no place of its own.
+  /// Where one of the items can be looked at; nil when it is gone, in the Trash or has no place of
+  /// its own.
   public func route(to item: Item) -> LorvexDeepLinkRoute? {
-    guard item.name != nil, action != .deleted else { return nil }
+    guard item.name != nil, !item.isArchived, action != .deleted else { return nil }
     switch subject {
     case .task: return .task(item.id)
     case .list: return .list(item.id)

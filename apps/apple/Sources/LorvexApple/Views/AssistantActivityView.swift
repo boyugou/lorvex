@@ -5,7 +5,8 @@ import SwiftUI
 /// stay beside the main window while an assistant works; the list follows each write.
 ///
 /// A recorded edit of a task opens in place with its values before and after and an undo. A batch
-/// opens to the items it covered.
+/// opens to the items it covered. A task an assistant archived is in no list, so its row brings it
+/// back.
 struct AssistantActivityView: View {
   let store: AppStore
   private static let pageSize = 60
@@ -73,6 +74,11 @@ struct AssistantActivityView: View {
               lorvexAnimated(LorvexDesign.Motion.quick) { openedID = openedID == entry.id ? nil : entry.id }
             } show: { route in
               show(route)
+            } restore: { item in
+              Task {
+                await store.restoreArchivedTask(item.id)
+                reading.changes += 1
+              }
             } review: {
               AssistantEditReview(store: store, entryID: entry.id, isSaving: $isSaving)
             }
@@ -153,6 +159,7 @@ private struct AssistantActivityRow<Review: View>: View {
   let isOpen: Bool
   let toggle: () -> Void
   let show: (LorvexDeepLinkRoute) -> Void
+  let restore: (AssistantActivity.Item) -> Void
   @ViewBuilder let review: () -> Review
 
   private static var trailingWidth: CGFloat { 28 }
@@ -176,8 +183,8 @@ private struct AssistantActivityRow<Review: View>: View {
       } else {
         HStack(spacing: LorvexDesign.Spacing.s) {
           summary.accessibilityElement(children: .combine)
-          if let item = entry.items.first, let route = entry.route(to: item) {
-            showButton(route)
+          if let item = entry.items.first, item.isArchived || entry.route(to: item) != nil {
+            itemButton(item)
           } else {
             Color.clear.frame(width: Self.trailingWidth, height: 1)
           }
@@ -214,8 +221,12 @@ private struct AssistantActivityRow<Review: View>: View {
   @ViewBuilder private var details: some View {
     if entry.isReviewable {
       review()
-      if let item = entry.items.first, let route = entry.route(to: item) {
-        Button(Self.showLabel) { show(route) }
+      if let item = entry.items.first {
+        if item.isArchived {
+          Button(Self.restoreLabel) { restore(item) }
+        } else if let route = entry.route(to: item) {
+          Button(Self.showLabel) { show(route) }
+        }
       }
     } else {
       VStack(alignment: .leading, spacing: 0) {
@@ -225,7 +236,7 @@ private struct AssistantActivityRow<Review: View>: View {
               .font(LorvexDesign.Typography.secondaryText)
               .foregroundStyle(item.name == nil ? .secondary : .primary)
               .frame(maxWidth: .infinity, alignment: .leading)
-            if let route = entry.route(to: item) { showButton(route) }
+            itemButton(item)
           }
           .frame(minHeight: Self.trailingWidth)
         }
@@ -233,11 +244,23 @@ private struct AssistantActivityRow<Review: View>: View {
     }
   }
 
-  private func showButton(_ route: LorvexDeepLinkRoute) -> some View {
-    LorvexIconButton(
-      systemImage: "arrow.up.forward.app", label: Self.showLabel,
-      accessibilityIdentifier: "assistant.activity.show"
-    ) { show(route) }
+  @ViewBuilder private func itemButton(_ item: AssistantActivity.Item) -> some View {
+    if item.isArchived {
+      LorvexIconButton(
+        systemImage: "arrow.uturn.backward", label: Self.restoreLabel,
+        accessibilityIdentifier: "assistant.activity.restore"
+      ) { restore(item) }
+    } else if let route = entry.route(to: item) {
+      LorvexIconButton(
+        systemImage: "arrow.up.forward.app", label: Self.showLabel,
+        accessibilityIdentifier: "assistant.activity.show"
+      ) { show(route) }
+    }
+  }
+
+  private static var restoreLabel: String {
+    String(
+      localized: "habits.row.restore", defaultValue: "Restore", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   private static var showLabel: String {

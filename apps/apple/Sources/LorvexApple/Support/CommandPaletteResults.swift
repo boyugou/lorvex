@@ -97,7 +97,8 @@ enum CommandPaletteResult: Identifiable, Equatable {
   /// Whether the row has a line under its title.
   var hasDetail: Bool {
     switch self {
-    case .openTask(_, let facts, _, _, let excerpt): !facts.isEmpty || excerpt != nil
+    case .openTask(let task, let facts, _, _, let excerpt):
+      !facts.isEmpty || !CommandPaletteResults.taskLabels(task).isEmpty || excerpt != nil
     case .openHabit(_, _, _, _, let cue): cue != nil
     case .createTask(_, let preview): !preview.words.isEmpty
     case .openEvent, .createOriginalTitle: true

@@ -105,7 +105,7 @@ struct MCPToolGapTests {
 
   /// Each of these read a word as a day and answered that there was nothing.
   @Test(
-    "A read refuses what is no day, or a list that does not exist",
+    "A read refuses what is no day and what does not exist",
     arguments: [
       ("get_calendar_timeline", ["from": "2026-12-30", "to": "2026-12-24"], "to"),
       ("get_calendar_timeline", ["from": "tomorrow", "to": "2026-12-24"], "from"),
@@ -117,15 +117,23 @@ struct MCPToolGapTests {
       ("get_habit_completions", ["habit_id": "h", "to": "today"], "to"),
       ("list_tasks", ["list_id": "Work"], "list"),
       ("get_deferred_tasks", ["list_id": "Work"], "list"),
+      ("get_dependency_graph", ["list_id": "Work"], "list"),
+      ("get_dependency_graph", ["task_id": "Report"], "task"),
+      ("get_linked_events_for_task", ["task_id": "Report"], "task"),
+      ("get_habit_completions", ["habit_id": "Walk"], "habit"),
+      ("get_habit_reminder_policies", ["habit_id": "Walk"], "habit"),
       ("create_task", ["title": "Report", "due_date": "tomorrow"], "due_date"),
     ] as [(String, [String: Value], String)])
-  func readsRefuseWhatIsNoDay(tool: String, arguments: [String: Value], field: String) async throws {
+  func readsRefuseWhatIsNotThere(tool: String, arguments: [String: Value], field: String) async throws {
     let result = try await planningCall(try mcpInMemoryRegistry(), tool: tool, arguments: arguments)
     #expect(result.isError == true)
-    let message = mcpTextContent(result)
-    #expect(message.localizedCaseInsensitiveContains(field), "\(message)")
-    #expect(message.contains("\"validation\"") || message.contains("\"not_found\""), "\(message)")
-    #expect(!message.contains("StoreError"), "\(message)")
+    let error = try #require(result.structuredContent?.objectValue)
+    let message = ToolArgumentNormalization.stripFenceTokens(try #require(error["message"]?.stringValue))
+    switch error["code"]?.stringValue {
+    case "validation": #expect(message.hasPrefix(field + " "), "\(message)")
+    case "not_found": #expect(message.localizedCaseInsensitiveContains(field), "\(message)")
+    default: Issue.record("\(error)")
+    }
   }
 
   @Test("A schedule detail without its frequency is refused")

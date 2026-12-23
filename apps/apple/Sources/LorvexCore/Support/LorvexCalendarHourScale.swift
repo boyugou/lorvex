@@ -103,9 +103,7 @@ import SwiftUI
     /// The surrounding hours supply the day period. Keep the local digits,
     /// separator and chosen clock in the space of the regular labels.
     static func shortTime(minutes: Int, locale: Locale = LorvexClockFormat.displayLocale) -> String {
-      var style = Date.FormatStyle.dateTime.hour(.defaultDigits(amPM: .omitted)).minute(.twoDigits).locale(locale)
-      style.timeZone = .gmt
-      return style.format(clockReferenceDate(minutes))
+      clockTimeWithoutPeriod(clockReferenceDate(minutes), locale: locale)
     }
   }
 #endif

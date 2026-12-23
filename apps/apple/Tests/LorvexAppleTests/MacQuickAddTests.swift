@@ -131,7 +131,11 @@ struct MacQuickAddTests {
     #expect(editableField(host) === field)
     #expect(host.fittingSize == blank)
     model.text = "Read tomorrow " + (0..<88).map { "#sample\($0)" }.joined(separator: " ")
-    host.layoutSubtreeIfNeeded()
+    // macOS 15 hands a change to the views in the next turn of the run loop.
+    for _ in 0..<100 where host.fittingSize.height <= blank.height {
+      try await Task.sleep(for: .milliseconds(20))
+      host.layoutSubtreeIfNeeded()
+    }
     let pasted = host.fittingSize
     #expect(pasted.width == blank.width)
     #expect(pasted.height > blank.height)

@@ -16,7 +16,9 @@
     }
 
     private func settle(_ model: CommandPaletteModel, on line: String) async throws {
-      for _ in 0..<300 {
+      // A hosted Mac that runs the whole suite has let a search wait for longer than 3 s.
+      let deadline = ContinuousClock.now + .seconds(60)
+      while ContinuousClock.now < deadline {
         if model.shown.line == line, model.isSettled { return }
         try await Task.sleep(for: .milliseconds(10))
       }

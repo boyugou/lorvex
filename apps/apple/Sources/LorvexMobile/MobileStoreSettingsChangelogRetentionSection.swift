@@ -22,7 +22,7 @@ struct MobileStoreSettingsChangelogRetentionSection: View {
     Section {
       Picker(
         String(
-          localized: "settings.activity.retention.label", defaultValue: "Keep AI activity log",
+          localized: "settings.activity.retention.label", defaultValue: "Keep assistant activity",
           table: "Localizable", bundle: MobileL10n.bundle),
         selection: $selection
       ) {

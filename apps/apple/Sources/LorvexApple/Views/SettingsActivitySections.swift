@@ -103,16 +103,16 @@ struct SettingsAssistantActivitySection: View {
       ) { openWindow(.assistantActivity) }
       .accessibilityIdentifier("settings.assistantActivity")
 
-      Picker(
-        String(
-          localized: "settings.activity.retention.label", defaultValue: "Keep AI activity log",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        selection: $selection
-      ) {
+      Picker(selection: $selection) {
         ForEach(options, id: \.wireValue) { policy in
           Text(Self.label(for: policy)).tag(policy.wireValue)
         }
+      } label: {
+        Label(
+          String(
+            localized: "settings.activity.retention.label", defaultValue: "Keep assistant activity",
+            table: "Localizable", bundle: LorvexL10n.bundle),
+          systemImage: "archivebox")
       }
       .onChange(of: selection) { _, newValue in persist(newValue) }
       .accessibilityIdentifier("settings.activity.retention.picker")

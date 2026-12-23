@@ -132,6 +132,12 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// Empty input returns an empty set.
   func blockedTaskIDs(among taskIDs: [LorvexTask.ID]) async throws -> Set<LorvexTask.ID>
 
+  /// The ids of every task that waits on `taskID`, directly or through other
+  /// tasks, finished and archived ones included. The core refuses to make
+  /// `taskID` wait on any of them, because that would close a circle, so a
+  /// picker of tasks to wait on leaves them out.
+  func taskIDsWaiting(on taskID: LorvexTask.ID) async throws -> Set<LorvexTask.ID>
+
   /// Returns task reminders whose `reminder_at` is before `asOf` (defaults to
   /// now when nil) and have not been dismissed or cancelled.
   func getDueTaskReminders(asOf: String?, limit: Int) async throws -> [TaskReminderWithTask]

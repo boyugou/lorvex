@@ -26,7 +26,8 @@ struct ScopedRefreshTests {
     },
     Write(name: "create a planned task") {
       _ = try await $0.createTask(
-        TaskCreateDraft(title: "Call the caterer", plannedDate: seedInstant(on: today), tags: ["food"]))
+        TaskCreateDraft(
+          title: "Call the caterer", plannedDate: LorvexDateFormatters.utcMidnight(ofDayKey: today), tags: ["food"]))
     },
     Write(name: "move a task") {
       _ = try await $0.moveTask(id: LorvexPreviewSeedID.venueTask, toListID: LorvexPreviewSeedID.appleNativeList)

@@ -1,0 +1,111 @@
+import XCTest
+
+@testable import LorvexCore
+
+/// The list of what assistants did names each item in its own words and says what happened to it,
+/// also after the item is gone.
+final class AssistantActivityTests: XCTestCase {
+  private func assist<Value: Sendable>(
+    _ tool: String, _ write: @Sendable () async throws -> Value
+  ) async throws -> Value {
+    try await SwiftLorvexCoreService.$currentInitiator.withValue(
+      SwiftLorvexCoreService.ChangelogInitiator.assistant
+    ) {
+      try await SwiftLorvexCoreService.$currentMCPTool.withValue(tool) { try await write() }
+    }
+  }
+
+  private func newest(_ service: SwiftLorvexCoreService) async throws -> AssistantActivity {
+    let entries = try await service.loadAssistantActivity(limit: 1).entries
+    return try XCTUnwrap(entries.first)
+  }
+
+  func testNamesTheTaskAndWhatHappenedToIt() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let task = try await assist("create_task") { try await service.createTask(title: "Book the room", notes: "") }
+    var entry = try await newest(service)
+    XCTAssertEqual(entry.subject, .task)
+    XCTAssertEqual(entry.action, .created)
+    XCTAssertEqual(entry.items, [.init(id: task.id, name: "Book the room")])
+    XCTAssertEqual(entry.route(to: entry.items[0]), .task(task.id))
+    XCTAssertFalse(entry.isReviewable)
+
+    _ = try await assist("update_task") {
+      try await service.updateTask(.init(id: task.id, title: "Reserve the room"))
+    }
+    entry = try await newest(service)
+    XCTAssertEqual(entry.action, .changed)
+    XCTAssertTrue(entry.isReviewable)
+    XCTAssertEqual(entry.items.map(\.name), ["Reserve the room"])
+
+    _ = try await assist("complete_task") { try await service.completeTask(id: task.id) }
+    entry = try await newest(service)
+    XCTAssertEqual(entry.action, .completed)
+    XCTAssertFalse(entry.isReviewable)
+
+    let page = try await service.loadAssistantActivity(limit: 2)
+    XCTAssertEqual(page.entries.map(\.action), [.completed, .changed])
+    XCTAssertTrue(page.hasEarlier)
+    // Every row shows the name the task has now.
+    XCTAssertEqual(page.entries.flatMap(\.items).map(\.name), ["Reserve the room", "Reserve the room"])
+  }
+
+  func testLeavesOutWhatThePersonDid() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    _ = try await service.createTask(title: "Mine", notes: "")
+    let page = try await service.loadAssistantActivity(limit: 10)
+    XCTAssertEqual(page, AssistantActivityPage(entries: [], hasEarlier: false))
+  }
+
+  func testABatchHoldsEveryItem() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let first = try await service.createTask(title: "Call Anna", notes: "")
+    let second = try await service.createTask(title: "Buy milk", notes: "")
+    _ = try await assist("batch_complete_tasks") {
+      try await service.batchCompleteTasks(ids: [first.id, second.id])
+    }
+    let entry = try await newest(service)
+    XCTAssertEqual(entry.action, .completed)
+    XCTAssertEqual(Set(entry.items.compactMap(\.name)), ["Call Anna", "Buy milk"])
+  }
+
+  func testADeletedItemKeepsItsName() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let list = try await service.createList(name: "Garden", description: nil)
+    _ = try await assist("delete_list") { try await service.deleteList(id: list.id) }
+    var entry = try await newest(service)
+    XCTAssertEqual(entry.subject, .list)
+    XCTAssertEqual(entry.action, .deleted)
+    XCTAssertEqual(entry.items.map(\.name), ["Garden"])
+    XCTAssertNil(entry.route(to: entry.items[0]))
+
+    let habit = try await service.createHabit(name: "Stretch", cue: nil, targetCount: 1)
+    _ = try await assist("delete_habit") { try await service.deleteHabit(id: habit.id) }
+    entry = try await newest(service)
+    XCTAssertEqual(entry.subject, .habit)
+    XCTAssertEqual(entry.items.map(\.name), ["Stretch"])
+  }
+
+  func testAMemoryGoesByItsKey() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    _ = try await assist("write_memory") {
+      try await service.upsertMemory(key: "user_profile", content: "Works from home on Fridays.")
+    }
+    let entry = try await newest(service)
+    XCTAssertEqual(entry.subject, .memory)
+    XCTAssertEqual(entry.action, .changed)
+    XCTAssertEqual(entry.items.map(\.name), ["user_profile"])
+    XCTAssertEqual(entry.route(to: entry.items[0]), .destination(.memory))
+  }
+
+  func testOperationsReadAsWhatAPersonWouldCallThem() {
+    typealias Action = AssistantActivity.Action
+    XCTAssertEqual(Action(operation: "upsert", subject: .event, tool: "create_calendar_event"), .created)
+    XCTAssertEqual(Action(operation: "upsert", subject: .task, tool: "link_task_to_event"), .changed)
+    XCTAssertEqual(Action(operation: "delete", subject: .task, tool: "unlink_task_from_event"), .changed)
+    XCTAssertEqual(Action(operation: "update", subject: .list, tool: "archive_list"), .archived)
+    XCTAssertEqual(Action(operation: "complete", subject: .habit, tool: "complete_habit"), .checkedIn)
+    XCTAssertEqual(Action(operation: "batch_defer", subject: .task, tool: "batch_defer_tasks"), .rescheduled)
+    XCTAssertEqual(Action(operation: "a_later_operation", subject: .task, tool: nil), .changed)
+  }
+}

@@ -9,12 +9,7 @@ extension SettingsView {
     Group {
       SettingsAssistantConnectSection()
       SettingsAssistantSessionsSection(loadSessions: store.core.loadAssistantSessions)
-      Section {
-        SettingsSheetLinkRow(title: AssistantEditCopy.title, systemImage: "clock.arrow.circlepath") {
-          showingAssistantEdits = true
-        }
-        .accessibilityIdentifier("settings.assistantEdits")
-      }
+      SettingsAssistantActivitySection(store: store)
       SettingsRemoteAccessSection(report: store.cloudSyncStatusReport, queue: store.runtimeDiagnostics?.sync)
       SettingsMCPConnectionPanel(setup: MCPClientSetup.current())
     }

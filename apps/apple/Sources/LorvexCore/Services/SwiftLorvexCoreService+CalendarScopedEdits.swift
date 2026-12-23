@@ -188,7 +188,7 @@ extension SwiftLorvexCoreService {
         db,
         ChangelogEntry(
           operation: SyncNaming.opDelete, entityType: EntityName.calendarEvent, entityId: id,
-          summary: "Deleted calendar event '\(id)'", before: before),
+          summary: Self.deletionSummary("calendar event", id: id, was: eventSnapshot), before: before),
         deviceId: deviceId)
     }
     return deleted

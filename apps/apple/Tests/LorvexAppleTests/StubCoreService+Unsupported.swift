@@ -385,6 +385,9 @@ extension StubCoreService {
   func exportCalendarICS(from: String?, to: String?) async throws -> String {
     throw unsupportedStubCoreOperation()
   }
+  func loadAssistantActivity(limit: Int) async throws -> AssistantActivityPage {
+    try await preview.loadAssistantActivity(limit: limit)
+  }
   func previewAssistantEdit(id: String) async throws -> AssistantTaskEdit {
     try await preview.previewAssistantEdit(id: id)
   }

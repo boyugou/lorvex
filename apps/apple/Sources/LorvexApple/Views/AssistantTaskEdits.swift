@@ -1,15 +1,15 @@
 import LorvexCore
 import SwiftUI
 
+/// The recorded assistant edits of one task, the newest opened for review.
+/// ``AssistantActivityView`` lists what assistants did to everything.
 struct AssistantTaskEdits: View {
   let store: AppStore
-  let taskID: String?
+  let taskID: String
   @Environment(\.dismiss) private var dismiss
   @State private var entries: [AIChangelogEntry]?
   @State private var selected: String?
-  @State private var preview: AssistantTaskEdit?
-  @State private var result: UndoAIChangeResult?
-  @State private var problem: String?
+  @State private var failed = false
   @State private var saving = false
   @State private var reload = 0
 
@@ -47,8 +47,8 @@ struct AssistantTaskEdits: View {
             }
             .padding(.horizontal, LorvexDesign.Spacing.l)
           }
-        } else if let problem {
-          Text(problem)
+        } else if failed {
+          Text(AssistantEditCopy.unavailable)
         } else if entries != nil {
           Text(AssistantEditCopy.empty).foregroundStyle(.secondary)
         } else {
@@ -62,50 +62,30 @@ struct AssistantTaskEdits: View {
     .interactiveDismissDisabled(saving)
     .task(id: reload) {
       selected = nil
-      preview = nil
-      result = nil
       entries = nil
-      problem = nil
+      failed = false
       do {
         let page = try await store.core.recentAssistantTaskEdits(taskID: taskID)
         if !Task.isCancelled {
           entries = page
-          if taskID != nil { selected = page.first?.id }
+          selected = page.first?.id
         }
       } catch {
-        if !Task.isCancelled { problem = Self.unavailable }
+        if !Task.isCancelled { failed = true }
       }
     }
-    .task(id: selected) {
-      guard let selected else { return }
-      do {
-        let edit = try await store.core.previewAssistantEdit(id: selected)
-        if !Task.isCancelled { preview = edit }
-      } catch {
-        if !Task.isCancelled { problem = Self.unavailable }
-      }
-    }
-  }
-
-  private static var unavailable: String {
-    String(
-      localized: "task_detail.dependencies.unavailable", defaultValue: "Unavailable", table: "Localizable",
-      bundle: LorvexL10n.bundle)
   }
 
   private func row(_ entry: AIChangelogEntry) -> some View {
     let expanded = selected == entry.id
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       Button {
-        preview = nil
-        problem = nil
-        result = nil
         lorvexAnimated(LorvexDesign.Motion.quick) { selected = expanded ? nil : entry.id }
       } label: {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
           Image(systemName: expanded ? "chevron.down" : "chevron.forward")
             .imageScale(.small).foregroundStyle(.secondary).frame(width: 12).accessibilityHidden(true)
-          Text(userContent: entry.entityTitle ?? Self.unavailable)
+          Text(userContent: entry.entityTitle ?? AssistantEditCopy.unavailable)
             .font(LorvexDesign.Typography.primaryEmphasis).lineLimit(expanded ? nil : 2)
           Spacer(minLength: 0)
           if let stamp = entry.timestamp, let date = TaskReminderDateTime.instant(from: stamp) {
@@ -119,40 +99,15 @@ struct AssistantTaskEdits: View {
       .buttonStyle(.plain)
       .accessibilityIdentifier("assistant.edit.disclosure")
       if expanded {
-        if let problem {
-          Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(.secondary)
-        } else if let preview, preview.id == entry.id {
-          AssistantEditComparison(edit: preview, result: result) { selection in
-            guard !saving else { return }
-            saving = true
-            Task { await restore(preview, fields: selection) }
+        AssistantEditReview(store: store, entryID: entry.id, isSaving: $saving) { task in
+          entries = entries?.map { entry in
+            var updated = entry
+            updated.entityTitle = task.title
+            return updated
           }
-          .id(preview.id)
-        } else {
-          ProgressView().controlSize(.small)
         }
+        .id(entry.id)
       }
-    }
-  }
-
-  private func restore(_ edit: AssistantTaskEdit, fields: Set<String>) async {
-    defer { saving = false }
-    do {
-      guard !(store.selectedTaskID == edit.current.id && store.selectedTaskHasUnsavedEditorState),
-        let outcome = try await store.core.undoAssistantEdit(edit, fields: fields), !outcome.reverted.isEmpty
-      else { problem = AssistantEditCopy.stale; return }
-      result = outcome
-      entries = entries?.map { entry in
-        var updated = entry
-        if updated.entityId == edit.current.id { updated.entityTitle = outcome.task?.title }
-        return updated
-      }
-      await store.refreshLocalSurfaces()
-      Task { await store.runCloudSyncCycle() }
-    } catch {
-      problem = String(
-        localized: "notification.action.failed", defaultValue: "Couldn’t perform that action.",
-        table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }
 }

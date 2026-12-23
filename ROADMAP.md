@@ -695,8 +695,8 @@ person living with the app, and then a decision.
   an assistant takes back its own task update, deferral, or one-off event
   update from the `ai_changelog` snapshots. Undoing a deferral restores its
   previous schedule, defer count and reason. It checks the paused status and
-  shifted reminders against later edits. On Mac, Assistant Task Edits in
-  Settings or on a task handles individual task updates and deferrals.
+  shifted reminders against later edits. On Mac, the Assistant Activity window
+  and Assistant Task Edits on a task handle individual task updates and deferrals.
   Still open: in-app review of one-off event updates,
   rows of a batch (each batch row records the batch, not
   one task's snapshot), repeating events and series edits (their occurrence
@@ -718,8 +718,7 @@ person living with the app, and then a decision.
     focused text field in the selection highlight (owner's screenshot,
     2026-11-10). Review the outline in an active Mac window before replacing
     it, including with Full Keyboard Access enabled.
-- Polish: Settings > Diagnostics and the activity log show English changelog
-  summaries; German Memory sheet titles truncated at 375 pt (rechecked
+- Polish: German Memory sheet titles truncated at 375 pt (rechecked
   2026-10-12 at 402 pt: "Neuer Gedächtniseintrag" wraps to two lines in the
   title bar's three-step fit, so only a 375 pt device could still show it;
   none is installed here); the Urdu Today medium widget shows one row; in

@@ -61,43 +61,18 @@ extension SwiftLorvexCoreService {
     let startDate = updates.startDate ?? defaultStartDate
     let allDay = updates.allDay ?? row.allDay
     let startTime = allDay ? nil : (updates.startTime ?? row.startTime?.asString)
-    let sourceDaySpan = calendarDaySpan(
-      from: row.startDate.asString, to: row.endDate?.asString)
-    var endDate =
-      updates.endDate != nil
-      ? updates.endDate?.trimmedNilIfEmpty
-      : shiftedEndDate(from: startDate, daySpan: sourceDaySpan)
-    var endTime =
-      allDay
-      ? nil
-      : updates.endTime != nil
-        ? updates.endTime?.trimmedNilIfEmpty : row.endTime?.asString
-
-    let startMoved =
-      updates.startDate != nil || updates.startTime != nil
-      || defaultStartDate != row.startDate.asString
-    if !allDay, startMoved, updates.endDate == nil, updates.endTime == nil,
-      let oldStart = row.startTime, let oldEnd = row.endTime,
-      let startTime, case .success(let newStart) = TimeOfDay.parse(startTime)
-    {
-      let duration =
-        sourceDaySpan * 24 * 60
-        + oldEnd.minutesOfDay - oldStart.minutesOfDay
-      if duration >= 0 {
-        let total = newStart.minutesOfDay + duration
-        endTime = TimeOfDay.fromMinutesSaturating(total % (24 * 60)).asString
-        endDate = shiftedEndDate(from: startDate, daySpan: total / (24 * 60))
-      }
+    if let endDate = updates.endDate {
+      let endTime = updates.endTime ?? row.endTime?.asString
+      return ScopedResolvedTiming(
+        startDate: startDate, startTime: startTime, endDate: endDate.trimmedNilIfEmpty,
+        endTime: allDay ? nil : endTime.trimmedNilIfEmpty, allDay: allDay)
     }
-
+    let end = calendarEventEnd(
+      of: row, startTime: startTime, endTime: updates.endTime, allDay: allDay,
+      keepsDays: updates.datesFollowOccurrence)
     return ScopedResolvedTiming(
       startDate: startDate, startTime: startTime,
-      endDate: endDate, endTime: endTime, allDay: allDay)
-  }
-
-  private static func shiftedEndDate(from start: String, daySpan: Int) -> String? {
-    guard daySpan > 0 else { return nil }
-    return LorvexDateFormatters.ymdUTCAddingDays(start, days: daySpan)
+      endDate: shiftedEndDate(from: startDate, daySpan: end.days), endTime: end.time, allDay: allDay)
   }
 
   private static func replacementPatch<T: Sendable>(_ value: T?) -> Patch<T> {
@@ -391,6 +366,13 @@ extension SwiftLorvexCoreService {
     guard let before = try CalendarEventLoad.loadCalendarEventJSON(db, eventId: master.id) else {
       throw LorvexCoreError.notFound(entity: .calendarSeries, id: master.id)
     }
+    // The app's editors write the end out whenever a time changes.
+    let end =
+      updates.datesFollowOccurrence
+      ? (endDate: Self.patchString(updates.endDate), endTime: Self.patchString(updates.endTime))
+      : Self.calendarEventEndPatches(
+        of: master, startDate: updates.startDate, endDate: updates.endDate, startTime: updates.startTime,
+        endTime: updates.endTime, allDay: updates.allDay)
     let input = CalendarEventUpdateInput(
       id: master.id,
       title: updates.title,
@@ -398,8 +380,8 @@ extension SwiftLorvexCoreService {
       timezone: Self.patchString(updates.timezone),
       startDate: updates.startDate.map(Patch.set) ?? .unset,
       startTime: updates.startTime.map(Patch.set) ?? .unset,
-      endDate: Self.patchString(updates.endDate),
-      endTime: Self.patchString(updates.endTime),
+      endDate: end.endDate,
+      endTime: end.endTime,
       allDay: updates.allDay,
       description: updates.notes.map(Patch.set) ?? .unset,
       location: updates.location.map(Patch.set) ?? .unset,

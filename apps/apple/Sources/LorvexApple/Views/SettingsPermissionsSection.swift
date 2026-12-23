@@ -78,13 +78,15 @@ struct SettingsPermissionsSection: View {
       }
       .accessibilityIdentifier("macSettings.badgeEnabled")
     } footer: {
-      Text(
-        LocalizedStringResource(
-          "settings.permissions.badge_footer",
-          defaultValue: "Shows the number of overdue and due-today open tasks on the Dock icon.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
+      FormFooter {
+        Text(
+          LocalizedStringResource(
+            "settings.permissions.badge_footer",
+            defaultValue: "Shows the number of overdue and due-today open tasks on the Dock icon.",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ))
+      }
     }
 
     Section {
@@ -99,14 +101,16 @@ struct SettingsPermissionsSection: View {
       }
       .accessibilityIdentifier("macSettings.showTaskNotesInNotifications")
     } footer: {
-      Text(
-        LocalizedStringResource(
-          "settings.permissions.show_task_notes_footer",
-          defaultValue:
-            "When off, reminders show only the task title — never your notes — on the lock screen and banners.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
+      FormFooter {
+        Text(
+          LocalizedStringResource(
+            "settings.permissions.show_task_notes_footer",
+            defaultValue:
+              "When off, reminders show only the task title — never your notes — on the lock screen and banners.",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ))
+      }
     }
     .task { showTaskNotesInNotifications = await store.loadShowTaskNotesInNotificationsPreference() }
   }

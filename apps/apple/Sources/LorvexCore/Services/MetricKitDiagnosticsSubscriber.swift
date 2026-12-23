@@ -9,8 +9,8 @@
   ///
   /// Diagnostics: one `error_logs` row per crash / hang / CPU-exception /
   /// disk-write diagnostic, mapped by ``MetricKitDiagnosticMapper``
-  /// (`source`/`level`/`message`) with the diagnostic's own
-  /// `jsonRepresentation()` as `details`.
+  /// (`source`/`level`/`message`) with a ``MetricKitReportDigest`` of the
+  /// diagnostic as `details`.
   ///
   /// Metric payloads: each daily `MXMetricPayload` is reduced to a bounded
   /// ``MetricKitMetricsSummary`` (launch/resume/hang, peak/suspended memory,
@@ -132,8 +132,16 @@
 
     // MARK: - Field extraction
 
-    private static func json(_ diagnostic: MXDiagnostic) -> String? {
-      String(data: diagnostic.jsonRepresentation(), encoding: .utf8)
+    /// The report's digest, or the report itself when its call stack cannot be
+    /// read.
+    private static func details(
+      _ report: MXDiagnostic, stack: MXCallStackTree, exception: String? = nil, memoryRegion: String? = nil
+    ) -> String? {
+      MetricKitReportDigest(
+        callStackTree: stack.jsonRepresentation(), appVersion: report.applicationVersion,
+        build: report.metaData.applicationBuildVersion, os: report.metaData.osVersion,
+        device: report.metaData.deviceType, exception: exception, memoryRegion: memoryRegion)?.json
+        ?? String(data: report.jsonRepresentation(), encoding: .utf8)
     }
 
     private static func fields(from crash: MXCrashDiagnostic) -> MetricKitDiagnosticFields {
@@ -143,21 +151,24 @@
         exceptionCode: crash.exceptionCode?.intValue,
         signal: crash.signal?.intValue,
         terminationReason: crash.terminationReason,
-        details: json(crash))
+        details: details(
+          crash, stack: crash.callStackTree,
+          exception: crash.exceptionReason.map { "\($0.exceptionName): \($0.formatString)" },
+          memoryRegion: crash.virtualMemoryRegionInfo))
     }
 
     private static func fields(from hang: MXHangDiagnostic) -> MetricKitDiagnosticFields {
       MetricKitDiagnosticFields(
         kind: .hang,
         hangDurationSeconds: hang.hangDuration.converted(to: .seconds).value,
-        details: json(hang))
+        details: details(hang, stack: hang.callStackTree))
     }
 
     private static func fields(from cpu: MXCPUExceptionDiagnostic) -> MetricKitDiagnosticFields {
       MetricKitDiagnosticFields(
         kind: .cpuException,
         cpuTimeSeconds: cpu.totalCPUTime.converted(to: .seconds).value,
-        details: json(cpu))
+        details: details(cpu, stack: cpu.callStackTree))
     }
 
     private static func fields(from disk: MXDiskWriteExceptionDiagnostic)
@@ -166,7 +177,7 @@
       MetricKitDiagnosticFields(
         kind: .diskWriteException,
         diskWritesBytes: disk.totalWritesCaused.converted(to: .bytes).value,
-        details: json(disk))
+        details: details(disk, stack: disk.callStackTree))
     }
 
     // MARK: - Metric-payload extraction

@@ -402,7 +402,7 @@ extension SwiftLorvexCoreService {
           db,
           ChangelogEntry(
             operation: SyncNaming.opDelete, entityType: EntityName.habit, entityId: id,
-            summary: "Deleted habit '\(id)'"),
+            summary: Self.deletionSummary("habit", id: id, was: snapshot)),
           deviceId: deviceId)
       }
       return (

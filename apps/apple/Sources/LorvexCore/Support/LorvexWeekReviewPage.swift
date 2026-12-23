@@ -284,7 +284,7 @@ public struct LorvexWeekReviewPage: View {
     @ViewBuilder
     private var activity: some View {
       if days.isEmpty || LorvexWeekReviewSentence.parts(review) != [.quiet] {
-        Text(words.sentence)
+        Text(lorvexNumbersTied(words.sentence))
           .font(LorvexDesign.Typography.primaryText)
           .foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
@@ -321,7 +321,7 @@ public struct LorvexWeekReviewPage: View {
           }
         }
         if !days.isEmpty, LorvexWeekReviewSentence.parts(review) != [.quiet] {
-          Text(words.sentence)
+          Text(lorvexNumbersTied(words.sentence))
             .font(LorvexDesign.Typography.primaryText)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)

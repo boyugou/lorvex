@@ -377,7 +377,8 @@ extension SwiftLorvexCoreService {
   static func dayTimesProposal(
     _ db: Database, _ proposal: DayScheduleProposal.Proposal, sharesEventDetails: Bool
   ) throws -> DayTimesProposal {
-    let ids = proposal.slots.map(\.task.id) + proposal.unscheduled.map(\.id)
+    let carriedOver = proposal.carriedOver.prefix(DayTimesProposal.carriedOverLimit).map(\.id)
+    let ids = proposal.slots.map(\.task.id) + proposal.unscheduled.map(\.id) + carriedOver
     let tasks = try TaskResponse.loadEnrichedTasksJSON(db, taskIds: ids)
       .map(SwiftLorvexTaskDeserializers.task)
     let byID = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
@@ -406,6 +407,8 @@ extension SwiftLorvexCoreService {
           source: source)
       },
       unscheduled: proposal.unscheduled.compactMap { byID[$0.id] })
+    result.carriedOverCount = proposal.carriedOver.count
+    result.carriedOver = carriedOver.compactMap { byID[$0] }
     if let preserved = proposal.keepingTimes {
       result.alternative = .init(
         placements: placements(preserved.slots), unscheduled: preserved.unscheduled.compactMap { byID[$0.id] })

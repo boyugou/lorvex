@@ -68,6 +68,7 @@ seed_xcode_package_lock "$ROOT_DIR" "$PROJECT_PATH"
 
 xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null 2>&1 || sleep 8
+require_ios_sim_launch "$UDID" || exit 1
 clear_ios_sim_seeded_store "$UDID" "$BUNDLE"
 xcrun simctl ui "$UDID" appearance light >/dev/null 2>&1
 xcrun simctl ui "$UDID" content_size large >/dev/null 2>&1

@@ -89,7 +89,7 @@ struct CalendarLinkExtendedTests {
     #expect(returnedTaskID == taskID)
     // Linked events surface under their provider timeline id.
     let events = getResult.structuredContent?.objectValue?["events"]?.arrayValue ?? []
-    #expect(events.contains { $0.objectValue?["id"]?.stringValue == mirroredEventTimelineID })
+    #expect(events.contains { $0.objectValue?["event_id"]?.stringValue == mirroredEventTimelineID })
   }
 
   @Test("link_task_to_provider_event rejects a provider event absent from the mirror")

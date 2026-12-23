@@ -225,6 +225,9 @@ def seed(store: Store, host: Path) -> int:
     def day(offset: int) -> str:
         return (today + datetime.timedelta(days=offset)).isoformat()
 
+    def weekday(offset: int) -> str:
+        return ("MO", "TU", "WE", "TH", "FR", "SA", "SU")[(today + datetime.timedelta(days=offset)).weekday()]
+
     def done_at(offset: int, hour: int) -> str:
         local = datetime.datetime.combine(today + datetime.timedelta(days=offset), datetime.time(hour, 0), zone)
         return local.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
@@ -363,7 +366,7 @@ def seed(store: Store, host: Path) -> int:
         call("update_task", {"id": hiring_plan, "planned_date": day(0)})
         call(
             "set_task_recurrence",
-            {"task_id": ids["Take out recycling"], "recurrence": {"freq": "WEEKLY", "byday": ["TU"]}},
+            {"task_id": ids["Take out recycling"], "recurrence": {"freq": "WEEKLY", "byday": [weekday(1)]}},
         )
         call(
             "set_task_ai_notes",
@@ -381,10 +384,15 @@ def seed(store: Store, host: Path) -> int:
             entry["all_day"] = True
         return entry
 
+    # A weekly event starts on one of its own weekdays.
+    def weekly(title: str, start: str, end: str, weekdays: list[str]) -> dict:
+        first = next(offset for offset in range(7) if weekday(offset) in weekdays)
+        return event(title, first, start, end, recurrence={"freq": "WEEKLY", "byday": weekdays})
+
     events = [
-        event("Team standup", 0, "09:30", "09:45", recurrence={"freq": "WEEKLY", "byday": ["MO", "TU", "WE"]}),
+        weekly("Team standup", "09:30", "09:45", ["MO", "TU", "WE"]),
         event("1:1 with Sam", 0, "14:00", "14:30"),
-        event("School pickup", 0, "17:15", "17:45", recurrence={"freq": "WEEKLY", "byday": ["MO", "WE"]}),
+        weekly("School pickup", "17:15", "17:45", ["MO", "WE"]),
         event("Product review", 1, "10:00", "11:30"),
         event("Lunch with Alex", 1, "12:30", "13:30", location="Tartine"),
         event("Interview: backend candidate (debrief)", 1, "15:00", "15:30"),

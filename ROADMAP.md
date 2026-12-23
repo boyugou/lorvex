@@ -779,7 +779,7 @@ noticed.
     lunch and put the preparation for a meeting after the meeting.
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
-  - The tool list is 126 tools; the `tools/list` result is 164,050 bytes of
+  - The tool list is 126 tools; the `tools/list` result is 170,325 bytes of
     compact JSON (development host, 2026-12-22). Claude Code loads
     it on demand, and a client that loads all of it pays that size in every
     conversation. Whether to offer a smaller default set is open.

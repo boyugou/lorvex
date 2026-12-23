@@ -1,20 +1,14 @@
 #!/usr/bin/env python3
 """Apple source-shape hygiene gate.
 
-Enforces UI/design invariants by scanning the Apple app's own source files for
-required and forbidden literal fragments (typography tokens instead of bare
-SwiftUI text styles, calm empty-state panels instead of default chrome, inline
-header controls, and so on). These are repository-source-hygiene assertions, so
-they live in the verification gate rather than the Swift unit suite: keeping them
-out of ``swift test`` means the Apple test run never has to walk source trees.
-
-One rule additionally scans the shared ``schema`` tree and the core sources to
-confirm a removed capture feature has not returned in any production source. That
-scan skips missing roots with a note so the gate never hard-depends on the
-repository layout.
+Scans the Apple app's own sources for calls it must not make and modifiers that
+must come in pairs: animation outside the Reduce Motion helpers, a tap without a
+keyboard path, a control a widget cannot draw. `source_hygiene_rules.py` holds
+the rules and their reasons. They live in this gate rather than the Swift unit
+suite so ``swift test`` never has to walk source trees.
 
 Exit status: 0 when every invariant holds, 1 otherwise (offending file plus the
-missing/forbidden fragment are printed to stderr).
+fragment are printed to stderr).
 """
 from __future__ import annotations
 
@@ -23,31 +17,18 @@ import re
 import sys
 from pathlib import Path
 
-from source_hygiene_rules import inspectors, navigation, planning, presentation, settings
+from source_hygiene_rules import RULES
 
 ROOT = Path(__file__).resolve().parents[1]   # apps/apple
-REPO = ROOT.parents[1]                         # monorepo root
-
-TOKEN_SCAN_ROOTS = [
-    "apps/apple/Sources",
-    "apps/apple/core/Sources",
-    "schema",
-]
-TOKEN_SCAN_EXTENSIONS = {"swift", "rs", "ts", "tsx", "sql", "json", "ckdb"}
-# Assembled from fragments so this gate file does not itself carry the literal.
-FORBIDDEN_TOKEN = "".join(["sc", "rat", "ch", "pa", "d"])
 
 # Each rule is a tuple. Scopes:
 #   ("file", relpath)            one file, relative to apps/apple
-#   ("join", [relpath, ...])     files concatenated with "\n"
 #   ("dir", reldir, recursive)   applied to each .swift file under a dir
 # Rule kinds:
-#   ("contains", scope, literal)      scope must contain literal
 #   ("absent", scope, literal)        scope must NOT contain literal
 #   ("absent_call", scope, name)      Swift call, excluding comments, strings and longer names
 #   ("absent_except", scope, literal, [relpath, ...])
 #                                     like absent, but the listed files are exempt
-#   ("count_ge", scope, literal, n)   literal occurs at least n times
 #   ("paired", scope, literal, partner, {relpath: n})
 #                                     each file holds at least as many partner
 #                                     fragments as literals, except that the listed
@@ -56,16 +37,6 @@ FORBIDDEN_TOKEN = "".join(["sc", "rat", "ch", "pa", "d"])
 #   ("view_that_fits_no_foreach", scope)
 #                                     no ViewThatFits candidate holds a ForEach, in
 #                                     its own block or through a same-file member
-#   ("order", ("file", p), a, b)      a appears before b in the file
-#   ("file_missing", relpath)         file must NOT exist (relative to apps/apple)
-#   ("tree_absent_token",)            the cross-tree FORBIDDEN_TOKEN scan
-RULES = [
-    *inspectors.RULES,
-    *navigation.RULES,
-    *planning.RULES,
-    *presentation.RULES,
-    *settings.RULES,
-]
 
 _CACHE: dict[str, str | None] = {}
 
@@ -86,14 +57,6 @@ def _scope_texts(scope) -> list[tuple[str, str]]:
         if text is None:
             raise FileNotFoundError(scope[1])
         return [(scope[1], text)]
-    if kind == "join":
-        parts = []
-        for rel in scope[1]:
-            text = _read(rel)
-            if text is None:
-                raise FileNotFoundError(rel)
-            parts.append(text)
-        return [("+".join(scope[1]), "\n".join(parts))]
     if kind == "dir":
         rel, recursive = scope[1], scope[2]
         base = ROOT / rel
@@ -243,32 +206,6 @@ def form_control_failures(files: list[tuple[str, str]]) -> list[str]:
     return failures
 
 
-def token_scan_failures() -> list[str]:
-    failures: list[str] = []
-    for rel in TOKEN_SCAN_ROOTS:
-        base = REPO / rel
-        if not base.is_dir():
-            print(f"note: source-hygiene token scan skips missing root {rel}", file=sys.stderr)
-            continue
-        for path in sorted(base.rglob("*")):
-            if path.is_dir():
-                continue
-            if path.suffix.lstrip(".").lower() not in TOKEN_SCAN_EXTENSIONS:
-                continue
-            relpath = path.relative_to(REPO).as_posix()
-            if FORBIDDEN_TOKEN in relpath.lower():
-                failures.append(f"removed capture feature returned (path): {relpath}")
-                continue
-            try:
-                body = path.read_text(encoding="utf-8")
-            except (UnicodeDecodeError, OSError):
-                continue
-            if FORBIDDEN_TOKEN in body.lower():
-                failures.append(f"removed capture feature returned (content): {relpath}")
-    return failures
-
-
-@lru_cache(maxsize=512)
 def fold_swift_lines(text: str) -> str:
     """Match wrapped calls and expressions without erasing spaces within a line.
 
@@ -292,42 +229,17 @@ def source_hygiene_failures(rules=RULES) -> list[str]:
     for rule in rules:
         kind = rule[0]
         try:
-            if kind == "tree_absent_token":
-                failures.extend(token_scan_failures())
-            elif kind == "file_missing":
-                if (ROOT / rule[1]).exists():
-                    failures.append(f"file must not exist: {rule[1]}")
-            elif kind == "absent_call":
+            if kind == "absent_call":
                 pattern = re.compile(rf"\b{re.escape(rule[2])}\s*\(")
                 for label, text in _scope_texts(rule[1]):
                     if pattern.search(_code_only(text)):
                         failures.append(f"{label}: forbidden call to {rule[2]}")
-            elif kind in {"contains", "absent", "absent_except", "count_ge", "count_eq", "order"}:
+            elif kind in {"absent", "absent_except"}:
                 for label, text in _scope_texts(rule[1]):
                     if kind == "absent_except" and label in rule[3]:
                         continue
-                    fragment = rule[2]
-                    if label.endswith(".swift"):
-                        text = fold_swift_lines(text)
-                        fragment = fold_swift_lines(fragment)
-                    if kind == "contains" and fragment not in text:
-                        failures.append(f"{label}: missing required fragment {rule[2]!r}")
-                    elif kind in {"absent", "absent_except"} and fragment in text:
+                    if fold_swift_lines(rule[2]) in fold_swift_lines(text):
                         failures.append(f"{label}: forbidden fragment present {rule[2]!r}")
-                    elif kind in {"count_eq", "count_ge"}:
-                        got = text.count(fragment)
-                        if got < rule[3] or (kind == "count_eq" and got != rule[3]):
-                            op = "==" if kind == "count_eq" else ">="
-                            failures.append(f"{label}: fragment {rule[2]!r} occurs {got}x, need {op} {rule[3]}")
-                    elif kind == "order":
-                        after = fold_swift_lines(rule[3]) if label.endswith(".swift") else rule[3]
-                        bi, ai = text.find(fragment), text.find(after)
-                        if bi < 0:
-                            failures.append(f"{label}: missing {rule[2]!r}")
-                        elif ai < 0:
-                            failures.append(f"{label}: missing {rule[3]!r}")
-                        elif bi >= ai:
-                            failures.append(f"{label}: {rule[2]!r} must appear before {rule[3]!r}")
             elif kind == "paired":
                 exempt = rule[4]
                 for label, text in _scope_texts(rule[1]):

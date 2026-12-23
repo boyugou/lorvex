@@ -848,16 +848,6 @@ noticed.
   checkout renews them all, so restoring its build folder from a cache saves
   nothing by itself. Look for another way only when waiting for the result holds
   up the work.
-- The tests on a Mac whose language is not English. A contributor's first
-  full run on a Chinese-language Mac failed in tests that assert English
-  text, and passed once the test runner's language was set to English
-  (`AppleLanguages` and `AppleLocale` in the `swiftpm-testing-helper`,
-  `xctest`, and `com.apple.dt.xctest.tool` preference domains). Not
-  reproduced on the development Mac, which runs in English, so which tests
-  fail is not known. First step: run `script/verify_swift.sh` with those
-  domains set to another language and list the failures, then choose between
-  a script that pins the runner's language and assertions that read their
-  expected text from the catalog.
 
 ## Sync and data
 

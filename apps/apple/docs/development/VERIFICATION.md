@@ -75,6 +75,16 @@ To skip the initial layout commit in local blame output, run
   afterward runs the previous test binary. Build with
   `swift build -j 4 --build-tests`, and confirm a new test's name appears in
   the output.
+- The tests compare English text and Gregorian dates, so on a Mac set to another
+  language some fail for that reason alone (on 2026-12-23, 93 checks in German
+  and about 330 in Arabic). This sets the language of the test tools only:
+
+  ```bash
+  for tool in swiftpm-testing-helper xctest com.apple.dt.xctest.tool; do
+    defaults write "$tool" AppleLanguages -array en-US
+    defaults write "$tool" AppleLocale en_US
+  done
+  ```
 - `swift build --product LorvexApple` compiles neither `LorvexMobile`'s
   iOS-only branches nor watchOS code. `#if os(iOS)` test files never compile
   under SwiftPM. Check iOS code with `script/ios_sim_build.sh` and watchOS code

@@ -569,7 +569,7 @@ Check these at the start of a maintenance session. Dates are absolute.
   resolve 7.11.1. Watch the next TestFlight build for database lock errors.
 - **Crash reports.** A tester who taps Share on TestFlight's "Did Lorvex crash?"
   prompt creates a crash submission whose log App Store Connect keeps; it is the
-  only crash log a TestFlight build has. `script/testflight_crashes.py <dir>`
+  only complete crash log a TestFlight build has. `script/testflight_crashes.py <dir>`
   lists them and saves each log (the variable names `ASC_KEY_ID`,
   `ASC_ISSUER_ID`, and `ASC_KEY_PATH` come from `secrets/apple-developer.env`).
   Read the exception and termination lines first: an unfamiliar class is the
@@ -578,6 +578,16 @@ Check these at the start of a maintenance session. Dates are absolute.
   database lock as the process was suspended; builds 129 and later refuse
   database work while the process is suspended
   (`docs/development/ENGINEERING_TRAPS.md`).
+
+  A crash nobody shared is still in the device's own diagnostics (Settings, or
+  `get_recent_logs` with `include_details` on the Mac). Its `details` name the
+  build, the system and the stack of the thread that failed, each frame as
+  `binary+offset`. With the dSYM of that build, whose UUID is under `images`:
+
+  ```bash
+  atos -arch arm64 -o Lorvex.app.dSYM/Contents/Resources/DWARF/LorvexApple \
+    -offset "$(printf 0x%x 110324)"
+  ```
 - **Validation of record.** The hosted `Apple CI` run on the release commit,
   from a clean checkout on a UTC machine
   (`docs/execution/CI_RELEASE_TRIGGER_POLICY.md`), and on this Mac

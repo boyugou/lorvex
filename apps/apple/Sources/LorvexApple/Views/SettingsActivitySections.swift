@@ -75,19 +75,17 @@ private struct SettingsActivityFeed<Rows: View, Empty: View>: View {
   }
 }
 
-/// The AI changelog's group in Settings › Diagnostics: how long the log of
-/// assistant writes is kept, then the log itself as a folded feed, with what
-/// the retention choice does as the group's footer. Keeping the control at
-/// the top of the group it governs leaves it in place however far the
-/// unfolded log runs.
+/// What assistants did, in Settings › Assistant: the way to the window that lists it, and how long
+/// this Mac keeps the log behind it.
 ///
 /// The retention picker writes the virtual `ai_changelog_retention_policy`
 /// preference (``ChangelogRetentionPolicy``). The log never leaves the device, so
 /// the policy is this device's: older entries are trimmed over time, and "Off"
 /// stops recording and purges the entries here. An assistant can read the
 /// policy but not change it; only the user does, in this picker.
-struct SettingsChangelogSection: View {
+struct SettingsAssistantActivitySection: View {
   @Bindable var store: AppStore
+  @Environment(\.openWindow) private var openWindow
 
   @State private var current: ChangelogRetentionPolicy = .maximum
   @State private var selection: String = ChangelogRetentionPolicy.maximum.wireValue
@@ -99,53 +97,25 @@ struct SettingsChangelogSection: View {
 
   var body: some View {
     Section {
-      Picker(
-        String(
-          localized: "settings.activity.retention.label", defaultValue: "Keep AI activity log",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        selection: $selection
-      ) {
+      SettingsSheetLinkRow(
+        title: LorvexWindowID.assistantActivity.title,
+        systemImage: LorvexWindowID.assistantActivity.systemImage
+      ) { openWindow(.assistantActivity) }
+      .accessibilityIdentifier("settings.assistantActivity")
+
+      Picker(selection: $selection) {
         ForEach(options, id: \.wireValue) { policy in
           Text(Self.label(for: policy)).tag(policy.wireValue)
         }
+      } label: {
+        Label(
+          String(
+            localized: "settings.activity.retention.label", defaultValue: "Keep assistant activity",
+            table: "Localizable", bundle: LorvexL10n.bundle),
+          systemImage: "archivebox")
       }
       .onChange(of: selection) { _, newValue in persist(newValue) }
       .accessibilityIdentifier("settings.activity.retention.picker")
-
-      SettingsActivityFeed(
-        count: store.runtimeDiagnostics?.changelog.entries.count ?? 0,
-        accessibilityIdentifier: "settings.activity.changelogToggle"
-      ) {
-        ForEach(store.runtimeDiagnostics?.changelog.entries ?? []) { entry in
-          RuntimeEntryRow(
-            title: entry.summary,
-            subtitle: "\(entry.entityType) · \(entry.operation)",
-            timestamp: entry.timestamp,
-            fallbackDetail: entry.initiatedBy
-          )
-        }
-      } empty: {
-        LorvexEmptyStatePanel(
-          title: String(
-            localized: "settings.activity.no_changelog_entries.title", defaultValue: "No changelog entries",
-            table: "Localizable", bundle: LorvexL10n.bundle),
-          message: String(
-            localized: "settings.activity.no_changelog_entries",
-            defaultValue: "No changelog entries loaded.",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle
-          ),
-          systemImage: "clock.arrow.circlepath",
-          tint: .secondary,
-          style: .inline
-        )
-      }
-    } header: {
-      Text(
-        String(
-          localized: "settings.activity.ai_changelog", defaultValue: "AI Changelog", table: "Localizable",
-          bundle: LorvexL10n.bundle))
     } footer: {
       FormFooter {
         Text(footnote)

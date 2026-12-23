@@ -45,6 +45,14 @@ To skip the initial layout commit in local blame output, run
   launches `LorvexApp`, which passes `-lorvexFreshStore`: the simulator app
   empties its store and settings once for each test, so a test never meets what
   another one wrote. The hosted gate runs all of them on iOS 26.
+  A run that prints nothing for eight minutes is stopped, because a simulator
+  can leave the test process suspended at its launch; if no test had started,
+  the simulator is restarted and the run tried once more.
+  On this Mac, the scripts that run the iPhone app first start Settings in the
+  simulator and stop when it does not start within 90 seconds: the simulator
+  service then starts no app at all until it or the Mac restarts.
+  On a hosted runner a failed test runs once more, and one that passes only then
+  is named as a warning on the run's page. On this Mac a failure stands.
 - `script/verify_swift.sh` is the one command for the whole Swift tree: it runs
   `swift build --build-tests`, `script/compile_xcstrings.sh`, and
   `swift test --skip-build`, passes its arguments to `swift test`, and
@@ -57,6 +65,13 @@ To skip the initial layout commit in local blame output, run
   tests ("1 tasks", a missing `zh-Hans.lproj`). Swift Build, the default in
   Xcode 27, compiles them itself. A failing run of that shape means the compile
   step was skipped, not that the code is wrong.
+- `script/typecheck.py` checks that the changed modules, the modules that use
+  them and the tests that name them compile, against the modules of an earlier
+  build of this checkout or of another worktree. A module that build made from
+  other code is checked as well. It is one process of low
+  priority and does not wait for the queue; `--ios` does the same for the iPhone
+  app and its interface tests. It does not link, run or check the resources, and
+  it does not check the watchOS build.
 - `swift build` does not compile test targets, so `swift test --skip-build`
   afterward runs the previous test binary. Build with
   `swift build -j 4 --build-tests`, and confirm a new test's name appears in

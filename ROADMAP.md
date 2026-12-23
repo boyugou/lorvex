@@ -102,7 +102,7 @@ person living with the app, and then a decision.
   open a task, switch a tab or workspace), the hitch rate while scrolling
   long lists and the calendar, and each animation's duration and curve.
   MetricKit on the owner's Mac has one data point already: a 3.3 s launch
-  against 0.7 to 1.2 s on other days (see "Disk writes and launch time"
+  against 0.7 to 1.2 s on other days (see "Slow launches on the owner's Mac"
   below). Then fix the slowest and the most visible first, and keep the
   measurements as a repeatable script.
 
@@ -695,8 +695,8 @@ person living with the app, and then a decision.
   an assistant takes back its own task update, deferral, or one-off event
   update from the `ai_changelog` snapshots. Undoing a deferral restores its
   previous schedule, defer count and reason. It checks the paused status and
-  shifted reminders against later edits. On Mac, Assistant Task Edits in
-  Settings or on a task handles individual task updates and deferrals.
+  shifted reminders against later edits. On Mac, the Assistant Activity window
+  and Assistant Task Edits on a task handle individual task updates and deferrals.
   Still open: in-app review of one-off event updates,
   rows of a batch (each batch row records the batch, not
   one task's snapshot), repeating events and series edits (their occurrence
@@ -718,8 +718,7 @@ person living with the app, and then a decision.
     focused text field in the selection highlight (owner's screenshot,
     2026-11-10). Review the outline in an active Mac window before replacing
     it, including with Full Keyboard Access enabled.
-- Polish: Settings > Diagnostics and the activity log show English changelog
-  summaries; German Memory sheet titles truncated at 375 pt (rechecked
+- Polish: German Memory sheet titles truncated at 375 pt (rechecked
   2026-10-12 at 402 pt: "Neuer Gedächtniseintrag" wraps to two lines in the
   title bar's three-step fit, so only a 375 pt device could still show it;
   none is installed here); the Urdu Today medium widget shows one row; in
@@ -777,17 +776,12 @@ noticed.
   - Calendar reads. A `get_calendar_timeline` row keeps its recurrence
     identifiers under a narrow `fields` list.
   - Days off. A day off is an all-day calendar event and a line in the
-    routines memory. No read marks a day as one and the defer tools accept
-    it. `get_free_time` lists each day's all-day events beside its openings,
-    so an assistant that asks for them can see one.
-  - `propose_daily_schedule` does not know that one thing comes before another:
-    it put the preparation for a meeting after the meeting. It places a task as
-    one block, and a task holds one time, so an assistant that splits a long
-    task cannot save both parts.
-  - A suggestion for a later day leaves out overdue work that will still be on
-    Today that morning, unless it is planned for the day first.
-  - `batch_defer_tasks` takes one day for all its tasks, so three days are three
-    calls.
+    routines memory. `get_free_time` and the results of the defer tools list a
+    day's all-day events. `update_task` with a `planned_date` does not.
+  - `propose_daily_schedule` puts a task after the ones it waits on. It does not
+    know that a task prepares for a meeting, and put one after its meeting. It
+    places a task as one block, and a task holds one time, so an assistant that
+    splits a long task cannot save both parts.
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
   - The tool list is 126 tools; the `tools/list` result is 172,002 bytes of
@@ -828,17 +822,21 @@ noticed.
   a device's own backups. On the Mac, assistants can compare every
   category with `compare_with_daily_backup` and recreate missing items
   or update changed fields.
-- Disk writes and launch time on a real store. MetricKit on the owner's Mac,
-  whose database is 2.5 MB, reported 28.5 MB written on 2026-11-22 and
-  10.2 MB on 2026-11-14, against 1.2 to 4.1 MB on three other days, and one
-  launch of 3.3 s against 0.7 to 1.2 s. The causes are not established; the
-  rewrite-whole sync caches under "CloudKit traffic and scale" below are the
-  first suspects. First step: attribute the writes on a day of normal use.
-  The day ending 2026-12-09 recorded a launch of 52.9 s while the app used
-  1 s of processor time. That log kept only the mean of MetricKit's launch
-  histogram, in which one launch in a wide bucket and a real slow launch read
-  the same. Later builds record the number of launches and the bounds of the
-  slowest bucket beside it: read those when a slow launch shows again.
+- Slow launches on the owner's Mac. MetricKit reported launches of about 1 s on
+  most days, a few days with a mean above 2 s, and one launch of 52.9 s in which
+  the app used 1 s of processor time. No version is the cause: on 2026-12-23
+  eight releases from 1.0.2 to 1.0.8 each started 24 times on hosted Macs, and
+  the medians after the first launch were between 0.90 and 1.10 s for all of them
+  (`compare` in `mac-release-runtime.yml`). What is left is the Mac itself, which
+  builds several projects at once, or a store larger than a new one. Builds from
+  1.0.8 on record the number of launches and the bounds of the slowest bucket:
+  look again only when they show a slow launch on a quiet Mac.
+- Disk writes on a real store. MetricKit reported 1 to 4 MB on most days and far
+  more on a few.
+  Measured on 2026-12-23 with 500 tasks, one change by an assistant writes 100
+  to 180 KB, opening the store 150 KB, and an idle host nothing, so 29 MB is
+  about 200 changes. The caches of sync append their changes and are
+  not written whole. Nothing to fix here.
 - Hosted CI. `Apple CI` runs on every push to `next` and `main` and answers in
   about 45 minutes, and with the iPhone interface tests in about 90
   ([its jobs and their times](apps/apple/docs/execution/CI_RELEASE_TRIGGER_POLICY.md)).

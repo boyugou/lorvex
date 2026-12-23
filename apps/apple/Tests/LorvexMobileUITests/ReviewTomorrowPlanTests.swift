@@ -55,8 +55,10 @@ final class ReviewTomorrowPlanTests: XCTestCase {
       NSPredicate(format: "identifier BEGINSWITH 'review.plan.task.' AND label CONTAINS 'Q3'")
     ).firstMatch
     let list = app.collectionViews.firstMatch
-    for _ in 0..<6 where !row.isHittable { list.swipeUp() }
+    // A row partly under the button counts as hittable, and a tap on its middle then lands on the button.
+    for _ in 0..<6 where !row.isHittable || row.frame.midY > move.frame.minY { list.swipeUp(velocity: .slow) }
     XCTAssertTrue(row.isHittable)
+    XCTAssertLessThan(row.frame.midY, move.frame.minY)
     XCTAssertFalse(row.isSelected)
     row.tap()
     XCTAssertTrue(row.isSelected)

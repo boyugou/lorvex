@@ -76,19 +76,23 @@ def git(*arguments: str) -> str:
     return subprocess.run(["git", *arguments], cwd=ROOT, check=True, capture_output=True, text=True).stdout
 
 
-def change(base: str = "origin/next") -> tuple[dict[str, tuple[str, str]], dict[str, str]]:
-    """What differs from `base`, and every test file of the package."""
+def change(
+    base: str = "origin/next", with_core: bool = False
+) -> tuple[dict[str, tuple[str, str]], dict[str, str]]:
+    """What differs from `base`, and every test file of the package (`with_core`: also of the core package)."""
+    left_out = ("Tests/LorvexMobileUITests/",) if with_core else ("core/", "Tests/LorvexMobileUITests/")
     base = git("merge-base", base, "HEAD").strip()
     paths = git("diff", "--name-only", "--relative", base, "--", "*.swift").split("\n")
     paths += git("ls-files", "--others", "--exclude-standard", "--", "*.swift").split("\n")
     changed = {
         path: ((ROOT / path).read_text(encoding="utf-8"), git("diff", "--unified=0", base, "--", path))
         for path in paths
-        if path and (ROOT / path).is_file() and not path.startswith(("core/", "Tests/LorvexMobileUITests/"))
+        if path and (ROOT / path).is_file() and not path.startswith(left_out)
     }
     tests = {
         str(path.relative_to(ROOT)): path.read_text(encoding="utf-8")
-        for path in (ROOT / "Tests").rglob("*.swift")
+        for folder in ([ROOT / "Tests", ROOT / "core/Tests"] if with_core else [ROOT / "Tests"])
+        for path in folder.rglob("*.swift")
         if "LorvexMobileUITests" not in path.parts
     }
     return changed, tests

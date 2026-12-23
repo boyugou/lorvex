@@ -17,6 +17,10 @@ struct AssistantActivityRow: View {
   private var changeID: String? { entry.items.count == 1 ? entry.items[0].changeID : nil }
   private var opens: Bool { changeID != nil || entry.items.count > 1 }
 
+  private func route(to item: AssistantActivity.Item) -> LorvexDeepLinkRoute? {
+    entry.route(to: item, today: store.logicalTodayDateString)
+  }
+
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       if opens {
@@ -36,7 +40,7 @@ struct AssistantActivityRow: View {
       } else {
         HStack(spacing: LorvexDesign.Spacing.s) {
           summary.accessibilityElement(children: .combine)
-          if let item = entry.items.first, item.isArchived || entry.route(to: item) != nil {
+          if let item = entry.items.first, item.isArchived || route(to: item) != nil {
             itemButton(item)
           } else {
             Color.clear.frame(width: AssistantActivityLayout.trailingWidth, height: 1)
@@ -77,7 +81,7 @@ struct AssistantActivityRow: View {
       if let item = entry.items.first {
         if item.isArchived {
           Button(Self.restoreLabel) { restore(item) }
-        } else if let route = entry.route(to: item) {
+        } else if let route = route(to: item) {
           Button(Self.showLabel) { show(route) }
         }
       }
@@ -92,7 +96,7 @@ struct AssistantActivityRow: View {
         systemImage: "arrow.uturn.backward", label: Self.restoreLabel,
         accessibilityIdentifier: "assistant.activity.restore"
       ) { restore(item) }
-    } else if let route = entry.route(to: item) {
+    } else if let route = route(to: item) {
       LorvexIconButton(
         systemImage: "arrow.up.forward.app", label: Self.showLabel,
         accessibilityIdentifier: "assistant.activity.show"

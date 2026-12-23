@@ -448,6 +448,9 @@ final class DayScheduleProposalTests: XCTestCase {
     }
 
     XCTAssertEqual(ids(proposal), ["t-later-planned", "t-later-due"])
+    XCTAssertEqual(
+      Set(proposal.carriedOver.map(\.id)), ["t-started", "t-later-started", "t-today", "t-overdue"],
+      "the rest of what that morning's list holds is named and not placed")
   }
 
   func testTodayHoldsTheTodayListWithWorkCarriedFromEarlierDays() throws {
@@ -461,6 +464,7 @@ final class DayScheduleProposalTests: XCTestCase {
     XCTAssertEqual(
       Set(proposal.slots.prefix(2).map(\.task.id)), ["t-started", "t-later-started"],
       "started tasks lead, whatever day they are planned for")
+    XCTAssertEqual(proposal.carriedOver, [], "today's suggestion places the work carried over")
   }
 
   // MARK: - Calendar events

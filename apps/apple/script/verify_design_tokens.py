@@ -143,6 +143,10 @@ BARE_STEPPER = re.compile(
     r'(?:[\w.]+\s*,\s*format:\s*\.number|"\\\([\w.]+\)")\s*\)'
 )
 
+# A section's footer has its small gray, leading look only from macOS 26 on;
+# `FormFooter` brings it to macOS 15. A sheet's footer is its row of buttons.
+BARE_FORM_FOOTER = re.compile(r"\bfooter:\s*\{\s*(?!FormFooter\b|DraftSheetFooter\b)\w")
+
 
 # Match the layout argument rather than every number on its line. In
 # ".padding(.top, lines > 1 ? 4 : 0)" the threshold is geometry, only 4 is
@@ -190,6 +194,10 @@ def scan_file(path: Path, root: Path = ROOT, rules: list | None = None) -> list[
     for match in BARE_STEPPER.finditer(code):
         number = code.count("\n", 0, match.start()) + 1
         failures.append(f"{rel}:{number}: bare stepper value (show the count with its unit)")
+    if rel.startswith("Sources/LorvexApple/"):
+        for match in BARE_FORM_FOOTER.finditer(code):
+            number = code.count("\n", 0, match.start()) + 1
+            failures.append(f"{rel}:{number}: bare section footer (wrap it in FormFooter)")
     for number, line in enumerate(source.splitlines(), start=1):
         stripped = line.strip()
         if stripped.startswith("//") or stripped.startswith("///"):

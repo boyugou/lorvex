@@ -47,8 +47,8 @@ struct MemoryWorkspaceView: View {
     )
     .toolbar {
       // Keep search on the trailing edge when the add action moves into the page.
-      if #available(macOS 26, *), isEmptyWorkspace {
-        ToolbarSpacer(.flexible)
+      if isEmptyWorkspace {
+        ToolbarFlexibleSpace()
       }
       if !isEmptyWorkspace {
         ToolbarItem(placement: .primaryAction) {

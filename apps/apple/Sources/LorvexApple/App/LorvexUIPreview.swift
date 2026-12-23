@@ -457,8 +457,9 @@
           .background(Color(nsColor: .windowBackgroundColor))
           .defaultAppStorage(previewDefaults).lorvexClockLocale()
           .lorvexProductTimeZone(from: store))
-      hostingView.sizingOptions = []
+      // Measured before the options are cleared, as the menu bar panel is.
       let size = hostingView.fittingSize
+      hostingView.sizingOptions = []
       let screen = main.screen?.visibleFrame ?? main.frame
       let origin = NSPoint(
         x: screen.midX - size.width / 2,

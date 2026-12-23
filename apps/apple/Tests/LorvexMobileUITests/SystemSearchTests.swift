@@ -23,10 +23,8 @@ final class SystemSearchTests: XCTestCase {
     let search = XCUIApplication(bundleIdentifier: "com.apple.Spotlight")
     let field = search.textFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10), search.debugDescription)
-    let result = search.descendants(matching: .any).matching(
-      NSPredicate(
-        format: "label CONTAINS %@ AND NOT (elementType == %d)", title, XCUIElement.ElementType.textField.rawValue)
-    ).firstMatch
+    // The rows alone: the field completes what is typed with the same words.
+    let result = search.cells.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
     // The search keeps the words of the last time, and a result that was opened as it read then.
     for name in ["Clear text", "Clear"] {
       let clear = search.buttons[name].firstMatch

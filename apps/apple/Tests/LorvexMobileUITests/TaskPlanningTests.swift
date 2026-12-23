@@ -230,7 +230,7 @@ final class TaskPlanningTests: XCTestCase {
     reading.tap()
     XCTAssertTrue(app.navigationBars["Reading"].waitForExistence(timeout: 8))
     XCTAssertTrue(app.buttons["mobileTasks.list.actions"].exists)
-    app.navigationBars["Reading"].buttons["BackButton"].tap()
+    app.navigationBars["Reading"].backButton.tap()
     XCTAssertTrue(reading.waitForExistence(timeout: 5))
     attach(app, "Returned to search")
     XCTAssertEqual(field.value as? String, "reading")
@@ -522,7 +522,9 @@ final class TaskPlanningTests: XCTestCase {
     app.buttons["Capture"].firstMatch.tap()
     let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10))
-    // Typing from the app exercises the sheet’s initial title focus.
+    // Typing from the app exercises the sheet’s initial title focus. A slow
+    // machine drops the first letter until the keyboard is up.
+    _ = app.keyboards.firstMatch.waitForExistence(timeout: 10)
     app.typeText(title)
     XCTAssertEqual(field.value as? String, String(title))
     app.buttons["mobileCapture.confirm"].tap()
@@ -792,7 +794,7 @@ final class TaskPlanningTests: XCTestCase {
     app.buttons["task.field.done"].tap()
     XCTAssertTrue(when.waitForExistence(timeout: 8))
     XCTAssertTrue(when.label.contains("Today"), when.label)
-    app.navigationBars.buttons["BackButton"].firstMatch.tap()
+    app.navigationBars.firstMatch.backButton.tap()
     XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 5))
     XCTAssertTrue(second.label.contains("Today") && second.label.contains("2:30"), second.label)
     XCTAssertTrue(first.label.contains("9:15"), first.label)
@@ -812,6 +814,7 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(field.waitForExistence(timeout: 10))
     let first = "Pack the notebook"
     let second = "Call the library"
+    _ = app.keyboards.firstMatch.waitForExistence(timeout: 10)
     app.typeText(first)
     // A fresh simulator can show the system's slide-to-type introduction
     // over the keyboard while the Return key already exists underneath.
@@ -840,7 +843,7 @@ final class TaskPlanningTests: XCTestCase {
       row.tap()
       XCTAssertTrue(app.showsTask(title, timeout: 5), title)
       XCTAssertGreaterThanOrEqual(app.taskTitle.frame.minY, app.navigationBars.firstMatch.frame.maxY)
-      app.navigationBars.buttons["BackButton"].firstMatch.tap()
+      app.backButton.tap()
       XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 5))
     }
   }

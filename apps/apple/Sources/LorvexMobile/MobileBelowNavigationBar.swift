@@ -7,13 +7,13 @@ import SwiftUI
 extension View {
   /// Before iOS 27 a screen pushed as a sheet goes away can come up with no
   /// top safe area, so its first rows sit under the bar and the clock. This
-  /// gives such a screen the inset UIKit left out.
+  /// adds the inset UIKit left out.
   @ViewBuilder func belowNavigationBar() -> some View {
     #if os(iOS)
       if #available(iOS 27, *) {
         self
       } else {
-        background(NavigationBarInset())
+        modifier(BelowNavigationBar())
       }
     #else
       self
@@ -22,8 +22,27 @@ extension View {
 }
 
 #if os(iOS)
-  private struct NavigationBarInset: UIViewRepresentable {
-    final class InsetView: UIView {
+  private struct BelowNavigationBar: ViewModifier {
+    @State private var missing: CGFloat = 0
+
+    func body(content: Content) -> some View {
+      // Not `additionalSafeAreaInsets`: on iOS 18 such a screen's insets stay
+      // at zero whatever its controller adds.
+      content
+        .safeAreaPadding(.top, missing)
+        .background(NavigationBarProbe { missing = $0 })
+    }
+  }
+
+  /// Reports how far the navigation bar covers a screen that has no top safe
+  /// area of its own.
+  private struct NavigationBarProbe: UIViewRepresentable {
+    let report: (CGFloat) -> Void
+
+    final class ProbeView: UIView {
+      var report: (CGFloat) -> Void = { _ in }
+      private var reported: CGFloat = 0
+
       override func didMoveToWindow() {
         super.didMoveToWindow()
         guard window != nil else { return }
@@ -37,7 +56,7 @@ extension View {
 
       override func safeAreaInsetsDidChange() {
         super.safeAreaInsetsDidChange()
-        guard screen?.additionalSafeAreaInsets.top ?? 0 > 0 else { return }
+        guard reported > 0 else { return }
         DispatchQueue.main.async { [weak self] in self?.settle() }
       }
 
@@ -59,18 +78,20 @@ extension View {
         else { return }
         let bar = navigation.navigationBar
         let covered = max(0, screen.view.convert(bar.bounds, from: bar).maxY)
-        let given = screen.view.safeAreaInsets.top - screen.additionalSafeAreaInsets.top
-        let missing = given < 1 ? covered : 0
-        if screen.additionalSafeAreaInsets.top != missing { screen.additionalSafeAreaInsets.top = missing }
+        let missing = screen.view.safeAreaInsets.top < 1 ? covered : 0
+        guard missing != reported else { return }
+        reported = missing
+        report(missing)
       }
     }
 
-    func makeUIView(context: Context) -> InsetView {
-      let view = InsetView()
+    func makeUIView(context: Context) -> ProbeView {
+      let view = ProbeView()
       view.isUserInteractionEnabled = false
+      view.report = report
       return view
     }
 
-    func updateUIView(_ view: InsetView, context: Context) {}
+    func updateUIView(_ view: ProbeView, context: Context) {}
   }
 #endif

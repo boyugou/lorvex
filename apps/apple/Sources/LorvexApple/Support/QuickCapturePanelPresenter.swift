@@ -71,10 +71,12 @@ final class QuickCapturePanelPresenter: QuickCapturePresenting {
         .lorvexProductTimeZone(from: store))
     // The window follows the content's reported size (`fit(to:)`); letting the
     // hosting view drive the window as well would feed the two back into each
-    // other.
+    // other. The first size is read before that is turned off: afterwards some
+    // systems, macOS 15 among them, answer zero by zero.
+    let size = hostingView.fittingSize
     hostingView.sizingOptions = []
     let panel = QuickCapturePanel(
-      contentRect: NSRect(origin: .zero, size: hostingView.fittingSize),
+      contentRect: NSRect(origin: .zero, size: size),
       styleMask: [.borderless, .nonactivatingPanel],
       backing: .buffered,
       defer: false)

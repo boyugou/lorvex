@@ -104,13 +104,15 @@ struct CalendarEventFormSections: View {
         referenceTiming: draft.recurrenceTiming,
         idPrefix: idPrefix)
     } footer: {
-      if draft.recurrence != nil || draft.recurrenceIsOpaque {
-        CalendarEventRepeatNotes(
-          recurrence: draft.recurrence,
-          isOpaque: draft.recurrenceIsOpaque,
-          referenceTiming: draft.recurrenceTiming,
-          displayTimeZone: draft.timing.calendar.timeZone,
-          idPrefix: idPrefix)
+      FormFooter {
+        if draft.recurrence != nil || draft.recurrenceIsOpaque {
+          CalendarEventRepeatNotes(
+            recurrence: draft.recurrence,
+            isOpaque: draft.recurrenceIsOpaque,
+            referenceTiming: draft.recurrenceTiming,
+            displayTimeZone: draft.timing.calendar.timeZone,
+            idPrefix: idPrefix)
+        }
       }
     }
 

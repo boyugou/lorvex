@@ -11,7 +11,8 @@
     func editingTheSearchFieldFiltersAndRestoresTheRail() async throws {
       let core = try makeInMemoryCore()
       let target = try await core.createTask(title: "Call the supplier", notes: "Atlas shipment")
-      _ = try await core.createTask(title: "Book the meeting room", notes: "")
+      let others = CalendarPlanRail.glance
+      for number in 1...others { _ = try await core.createTask(title: "Book room \(number)", notes: "") }
       let store = AppStore(
         core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
         widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
@@ -39,7 +40,7 @@
         return view.subviews.lazy.compactMap { editableField(in: $0) }.first
       }
 
-      try await waitForRows(2)
+      try await waitForRows(others + 1)
       host.layoutSubtreeIfNeeded()
       let field = try #require(editableField(in: host))
       try #require(window.makeFirstResponder(field))
@@ -48,7 +49,7 @@
       try await waitForRows(1)
       #expect(store.calendarUnplannedTasks?.first?.id == target.id)
       editor.insertText("", replacementRange: NSRange(location: 0, length: 5))
-      try await waitForRows(2)
+      try await waitForRows(others + 1)
     }
   }
 #endif

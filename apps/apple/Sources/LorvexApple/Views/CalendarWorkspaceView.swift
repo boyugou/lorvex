@@ -206,7 +206,8 @@ struct CalendarWorkspaceView: View {
           dismiss: { calendarOfferDismissed = true }
         )
         .controlSize(.small)
-        .padding(.horizontal, WorkspaceTaskColumns.edge)
+        .padding(.leading, WorkspaceTaskColumns.textLeading)
+        .padding(.trailing, WorkspaceTaskColumns.edge)
         .padding(.vertical, LorvexDesign.Spacing.s)
         Divider()
       }

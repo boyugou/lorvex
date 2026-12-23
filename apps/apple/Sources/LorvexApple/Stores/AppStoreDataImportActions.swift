@@ -18,7 +18,10 @@ extension AppStore {
       throw LorvexDataImporter.BusyError()
     }
     isDataImportRunning = true
-    defer { isDataImportRunning = false }
+    defer {
+      isDataImportRunning = false
+      scheduleEventCopyCatchUp()
+    }
     if cloudSyncMode == .live, let cloudSyncController,
       let report = try? await cloudSyncController.syncNow()
     {
@@ -26,6 +29,8 @@ extension AppStore {
     }
     let summary = await LorvexDataImporter.apply(plan: plan, decoded: decoded, using: core)
     if summary.totalImported > 0 {
+      // A restored event is not a new one: it gets no copy in Apple Calendar.
+      try? await eventKitCoordinator?.forgetEventCopies()
       DatabaseChangeSignal.broadcastCommittedChangeInProcess(origin: self)
     }
     await refreshAndWaitForLatest()

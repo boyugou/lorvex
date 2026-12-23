@@ -158,6 +158,22 @@ protocol EventKitAccessing: Sendable {
     previousDays: [String]
   ) async throws -> EventKitWriteResult
 
+  /// Create the EKEvent for a Lorvex item that has none yet, in the calendar
+  /// named by `target`. The caller has looked for one; this looks only near the
+  /// event's own start, and does nothing when one is there.
+  func createLorvexEvent(
+    _ export: CalendarEventExport, lorvexEventID: String, target: EventKitWriteTarget
+  ) async throws
+
+  /// The Lorvex events that have a copy in some calendar, among those named.
+  /// `days` gives each event the day labels its copy is looked for near. An
+  /// event in `searchedEverywhere` whose copy is not there is also looked for
+  /// in the coming years, as a person may have moved the copy. Empty when read
+  /// access is not granted.
+  func copiedLorvexEventIDs(
+    near days: [String: [String]], searchedEverywhere: Set<String>
+  ) async -> Set<String>
+
   /// Atomically split a mirrored recurring series at `occurrenceDate` and turn
   /// the current-and-future segment into `replacement`. When the original
   /// mirror exists, implementations must mutate that occurrence and persist it

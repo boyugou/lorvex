@@ -13,7 +13,7 @@ import LorvexStore
 actor LiveEventKitAccess: EventKitAccessing {
   static let lorvexCalendarTitle = "Lorvex"
 
-  private let store: any EventKitEventStoring
+  let store: any EventKitEventStoring
   private let loadCalendarID: @Sendable () async -> String?
   private let saveCalendarID: @Sendable (String) async -> Void
   private let authorizationStatusProvider: @Sendable () -> EKAuthorizationStatus
@@ -222,17 +222,6 @@ actor LiveEventKitAccess: EventKitAccessing {
     // non-recurring one, saves as itself with `.thisEvent`.
     let editingSeries = reused?.hasRecurrenceRules == true
     let writeEvent = reused.map { editingSeries ? seriesMaster(for: $0) : $0 }
-    let calendar = try await resolveWriteCalendar(target, reusing: writeEvent)
-    let ekEvent = writeEvent ?? store.makeEvent()
-    ekEvent.title = title
-    // The all-day flag goes first: EventKit normalizes dates against the flag
-    // already set, so a reused all-day event would floor new times to
-    // midnight and stretch a new end to 23:59:59 of its day.
-    ekEvent.isAllDay = isAllDay
-    if isAllDay || timeZone != nil { ekEvent.timeZone = timeZone }
-    ekEvent.startDate = start
-    ekEvent.endDate = end
-    ekEvent.location = location
     let userNotes: String?
     switch notesPatch {
     case .preserve:
@@ -241,11 +230,35 @@ actor LiveEventKitAccess: EventKitAccessing {
     case .replace(let replacement):
       userNotes = replacement
     }
-    ekEvent.notes = Self.notesWithMarker(userNotes: userNotes, lorvexID: lorvexEventID)
+    return try await save(
+      CalendarEventExport(
+        title: title, startDate: start, endDate: end, isAllDay: isAllDay, timeZone: timeZone,
+        location: location, notes: userNotes, recurrence: recurrence),
+      lorvexEventID: lorvexEventID, into: writeEvent, target: target,
+      span: editingSeries ? .futureEvents : .thisEvent)
+  }
+
+  /// Writes `export` into `existing`, or into a new event when that is nil.
+  func save(
+    _ export: CalendarEventExport, lorvexEventID: String, into existing: EKEvent?,
+    target: EventKitWriteTarget, span: EKSpan
+  ) async throws -> EventKitWriteResult {
+    let calendar = try await resolveWriteCalendar(target, reusing: existing)
+    let ekEvent = existing ?? store.makeEvent()
+    ekEvent.title = export.title
+    // The all-day flag goes first: EventKit normalizes dates against the flag
+    // already set, so a reused all-day event would floor new times to
+    // midnight and stretch a new end to 23:59:59 of its day.
+    ekEvent.isAllDay = export.isAllDay
+    if export.isAllDay || export.timeZone != nil { ekEvent.timeZone = export.timeZone }
+    ekEvent.startDate = export.startDate
+    ekEvent.endDate = export.endDate
+    ekEvent.location = export.location
+    ekEvent.notes = Self.notesWithMarker(userNotes: export.notes, lorvexID: lorvexEventID)
     ekEvent.recurrenceRules = try EventKitRecurrenceBridge.rules(
-      from: recurrence, timeZone: timeZone ?? .current)
+      from: export.recurrence, timeZone: export.timeZone ?? .current)
     ekEvent.calendar = calendar
-    try store.save(ekEvent, span: editingSeries ? .futureEvents : .thisEvent, commit: true)
+    try store.save(ekEvent, span: span, commit: true)
     return EventKitWriteResult(providerEventKey: EventKitImport.stableKey(for: ekEvent))
   }
 
@@ -386,6 +399,15 @@ actor LiveEventKitAccess: EventKitAccessing {
     }
     guard let source = store.preferredCalendarSource else {
       throw EventKitAccessError.noWritableSource
+    }
+    // The account may hold the calendar already: another Mac created it, or a
+    // full sync of the account gave it a new identifier.
+    if let existing = store.eventCalendars().first(where: {
+      $0.title == Self.lorvexCalendarTitle && $0.allowsContentModifications
+        && $0.source?.sourceIdentifier == source.sourceIdentifier
+    }) {
+      await saveCalendarID(existing.calendarIdentifier)
+      return existing
     }
     let calendar = store.makeCalendar()
     calendar.title = Self.lorvexCalendarTitle

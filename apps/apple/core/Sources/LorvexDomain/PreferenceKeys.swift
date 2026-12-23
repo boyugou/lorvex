@@ -62,6 +62,9 @@ public enum PreferenceKeys {
   public static let devMcpClientSessions = "mcp_client_sessions"
   /// Unconfirmed assistant suggestions for Today. Never transported as preferences.
   public static let devTaskSuggestions = "task_suggestions_v1"
+  /// Which events this Mac keeps a copy of in the system calendar, and what
+  /// each copy says. Device-local: the copies are this Mac's own.
+  public static let devEventCopies = "event_copies_v1"
 
   // ── classification predicates ──────────────────────────────────────
 

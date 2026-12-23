@@ -49,6 +49,7 @@ extension AppStore {
     // scope fails below; a disabled master switch must never leave write-back
     // enabled just because a local database operation threw.
     eventKitIntegrationEnabled = enabled
+    scheduleEventCopyCatchUp()
     let accessMode = await LorvexAppleBootstrap.effectiveCalendarAiAccessMode(core: core)
     let effectiveEnabled = enabled && accessMode.includesProvider
     if let provider = core as? any EventKitProviderServicing {

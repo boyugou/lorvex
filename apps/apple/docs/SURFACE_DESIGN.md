@@ -478,6 +478,9 @@ A productivity app earns its home screen with more than one widget.
   iPhone/iPad are read-only: they ingest the system calendar for
   display and planning and create Lorvex-native events only — they never write
   to Apple Calendar. ✅
+- The Mac also carries over changes its own window did not make (the assistant,
+  a shortcut, another device): see
+  [the copies in Apple Calendar](../../../docs/design/CALENDAR_BEHAVIOR.md#copies-in-apple-calendar). ✅
 - External provider-owned EventKit events remain read-only mirrors on every
   platform by design. ✅
 - The external EventKit mirror (`provider_calendar_events`) is a device-local,

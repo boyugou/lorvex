@@ -438,6 +438,7 @@ so the text keeps its contrast over any window.
 | `Spacing.hairline` | 1 — optical alignment, dense calendar edges and tightly grouped marks |
 | `Spacing.xxs / xs / sm / s / m / l / xl` | 2 / 4 / 6 / 8 / 14 / 22 / 32 |
 | `Spacing.cardPadding` | 16 |
+| `mobilePageMargins()` | the sides of an iPhone page drawn in a scroll view: the margins of a list at compact width, so cards stay in place between pages; `Spacing.l` at regular width, `Spacing.xl` in a detail pane |
 | `TextColumn.page` | 680 — the widest Today and Review grow on iPad; lists and forms stop at 760 (`mobileReadableWidth`) |
 | `TextColumn.clockTime` | 60 on macOS, 72 on iOS and iPadOS — a column holding the widest clock time in `secondaryText`; views scale it with the text |
 
@@ -2795,7 +2796,7 @@ a menu button, and its tasks had dots that looked like circles but did nothing.
   opened as bare controls.
 - A permission that is granted is drawn in plain ink. Only one that needs
   something is colored.
-- Assistant Task Edits and the remote access details open from the same kinds
+- Assistant Activity and the remote access details open from the same kinds
   of row as the rest of Settings.
 - The button that returns to the current period says "Today" in both reviews.
 - The menu bar's headline and its list are computed for one instant, so
@@ -2903,3 +2904,21 @@ CommandPaletteIntentTests, CommandPaletteModelTests and CaptureChipTests.
 
 Check TaskPlanningTests, HabitDayTests, WeekOverlapTests, CalendarWeekTests and
 FirstRunTests.
+
+### 2026-12-23 · What assistants did, in a window of its own on the Mac
+
+Settings > Diagnostics listed the log as eight English sentences with record
+identifiers in them, and Settings > Assistant had a sheet that knew only task
+edits.
+
+- One window lists every write by day in the app's language: the item's name in
+  primary ink, what happened to it and its kind on a facts line, and the time
+  at the trailing edge. A task is not named as a task, since most rows are one.
+- A row does one thing. It opens in place when there is something to compare
+  or several items to name; otherwise its button shows the item in the main
+  window. An item that is gone keeps its name and has no button.
+- It is a window, so it can stay beside an assistant's own window. The list
+  follows each write.
+- Settings has one row that opens it, with how long the log is kept under it.
+
+Compare `assistant-activity` and `settings-mcpHost`, in both appearances.

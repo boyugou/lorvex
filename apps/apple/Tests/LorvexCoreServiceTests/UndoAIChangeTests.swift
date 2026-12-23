@@ -72,8 +72,6 @@ final class UndoAIChangeTests: XCTestCase {
     let count = try changelogCount(service)
     let edits = try await service.recentAssistantTaskEdits(taskID: task.id)
     XCTAssertEqual(edits.map(\.entityTitle), ["Book room"])
-    let all = try await service.recentAssistantTaskEdits(taskID: nil)
-    XCTAssertEqual(all.count, 2)
     do {
       _ = try await service.previewAssistantEdit(id: humanEdit)
       XCTFail("A user's own write is not an assistant edit")

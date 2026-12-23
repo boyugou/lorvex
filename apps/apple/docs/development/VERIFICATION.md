@@ -48,6 +48,11 @@ To skip the initial layout commit in local blame output, run
   A run that prints nothing for eight minutes is stopped, because a simulator
   can leave the test process suspended at its launch; if no test had started,
   the simulator is restarted and the run tried once more.
+  On this Mac, the scripts that run the iPhone app first start Settings in the
+  simulator and stop when it does not start within 90 seconds: the simulator
+  service then starts no app at all until it or the Mac restarts.
+  On a hosted runner a failed test runs once more, and one that passes only then
+  is named as a warning on the run's page. On this Mac a failure stands.
 - `script/verify_swift.sh` is the one command for the whole Swift tree: it runs
   `swift build --build-tests`, `script/compile_xcstrings.sh`, and
   `swift test --skip-build`, passes its arguments to `swift test`, and

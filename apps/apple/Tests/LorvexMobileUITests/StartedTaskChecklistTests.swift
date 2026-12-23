@@ -5,7 +5,7 @@ final class StartedTaskChecklistTests: XCTestCase {
   @MainActor
   func testTodayChecksOnlyOneStepAndCanUndoWithoutOpeningDetails() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "20:00", "-lorvexPreviewDayState", "checklist",
@@ -45,7 +45,7 @@ final class StartedTaskChecklistTests: XCTestCase {
   @MainActor
   func testAddCompleteAndReopenTheFirstStepOfAStartedTask() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     XCTAssertTrue(app.navigationBars["Today"].waitForExistence(timeout: 15))
@@ -216,7 +216,7 @@ final class StartedTaskChecklistTests: XCTestCase {
   @MainActor
   func testPlanningActionsKeepTheirNamesAndSeparateTargetsInLargeGermanText() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES",
       "-lorvexOpenURL", "lorvex://sheet/capture/Plan%20lesen%20\(UUID().uuidString.prefix(5))",
@@ -297,7 +297,7 @@ final class StartedTaskChecklistTests: XCTestCase {
 
   @MainActor
   private func openSample(_ url: String, textSize: String? = nil) -> XCUIApplication {
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", url,
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",

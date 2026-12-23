@@ -4,7 +4,7 @@ import XCTest
 final class ReviewRecentDayTests: XCTestCase {
   @MainActor func testDailyBlockerReopensInBothPeriodsWithoutAnotherPlanButton() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     openReview(app)
     let marker = String(UUID().uuidString.prefix(5))
@@ -66,7 +66,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testChooseOneDailyBlockerWithLargeText() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
@@ -112,7 +112,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testWeeklyBlockerReopensItsTaskAfterRelaunch() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     openReview(app)
     let marker = String(UUID().uuidString.prefix(5))
@@ -156,7 +156,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testWriteYesterdayAndReturnToToday() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     XCUIDevice.shared.orientation = .portrait
     openReview(app)
@@ -219,7 +219,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testDatePickerCanBrowsePastTheRecentDayMenu() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     openReview(app)
     let header = app.buttons["review.day.date"]
@@ -248,7 +248,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testWeekReviewCanStepToAnOlderPeriodAndBack() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     openReview(app)
     app.buttons["Week"].firstMatch.tap()
@@ -272,7 +272,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testDatedLinkRevealsTheEntryFromWeekAndFromSearch() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     openReview(app)
     app.buttons["Week"].firstMatch.tap()
@@ -295,7 +295,7 @@ final class ReviewRecentDayTests: XCTestCase {
   }
 
   @MainActor func testColdLaunchKeepsTheLinkedDayAfterTodayLoads() throws {
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     openReview(app)
     app.terminate()
@@ -309,7 +309,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testWeekJournalOpensRatingOnlyDay() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -337,7 +337,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testWeekJournalAndPlansFollowWindowWidth() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -368,7 +368,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testOpenFinishedTaskFromDayAndWeek() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
@@ -393,7 +393,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testExpandAndCollapseCompletedTasksFromDayAndWeek() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -433,7 +433,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testWeekAheadExpandsOneDayAndInterleavesScheduledTasks() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -479,7 +479,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testQuietWeekStillOpensEveryDay() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     openReview(app)
     app.buttons["Week"].firstMatch.tap()
@@ -510,7 +510,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testWeeklyJournalAtAccessibilitySize() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
@@ -537,7 +537,7 @@ final class ReviewRecentDayTests: XCTestCase {
 
   @MainActor func testWeekChartOpensTheSelectedDayIncludingZeroCompletions() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]

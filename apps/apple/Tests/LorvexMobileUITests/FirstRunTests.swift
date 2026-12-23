@@ -4,7 +4,7 @@ final class FirstRunTests: XCTestCase {
   @MainActor
   func testDecliningSyncReturnsToWelcomeAndTheCalendarOffersItself() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "NO", "-lorvexSeedSampleData", "-lorvexCalendarOffer",
       "-lorvexOpenURL", "lorvex://tab/calendar/week", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",

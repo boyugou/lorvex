@@ -5,7 +5,7 @@ import XCTest
 final class FirstCatalogActionTests: XCTestCase {
   private func open(_ path: String) -> XCUIApplication {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexOpenURL", "lorvex://\(path)",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",

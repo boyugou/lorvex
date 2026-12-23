@@ -4,7 +4,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   private func launchTasksHome() -> XCUIApplication {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://tab/tasks",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -339,7 +339,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testWideTaskTitleAndBatchSelectionAtLargestTextSize() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
       "-lorvexOpenURL", "lorvex://taskscope/all", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -396,7 +396,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testClearSaveConfirmationOverAllTasksAtLargeType() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
       "-lorvexOpenURL", "lorvex://taskscope/all", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -463,7 +463,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testAllTasksHasAVisibleSearchControl() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://taskscope/all",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -488,7 +488,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testSomedayTaskOffersToMoveItToOpen() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://taskscope/someday",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -514,7 +514,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testPlanAnInboxTaskAndKeepItsDeadline() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let title = "Reserve a reading room " + UUID().uuidString.prefix(6)
@@ -597,7 +597,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testPickClearAndSaveACaptureDay() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let capture = app.buttons["Capture"].firstMatch
@@ -733,7 +733,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testCaptureCancelProtectsTheDraftAndCanDiscardIt() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let capture = app.buttons["Capture"].firstMatch
@@ -766,7 +766,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testSavedTasksWithTheSameTitleKeepTheirOwnTimes() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let capture = app.buttons["Capture"].firstMatch
@@ -807,7 +807,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testSaveOneTaskPerLineFromTheKeyboard() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let capture = app.buttons["Capture"].firstMatch
@@ -854,7 +854,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testWriteTheTitleAndNotesOnTheTaskPage() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let title = captureAndOpen("Review the field notes", in: app)
@@ -903,7 +903,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testAnEmptiedTitleKeepsTheTasksName() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let name = "Sharpen pencils"
@@ -919,7 +919,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testClearingAPlanRemovesItsTimeButKeepsTheDeadline() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
       "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://findtask/Submit%20the%20weekly%20timesheet",
@@ -976,7 +976,7 @@ final class TaskPlanningTests: XCTestCase {
   @MainActor
   func testWorkingHoursFieldEditsMinutes() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
       "-lorvexOpenURL", "lorvex://dest/settings",

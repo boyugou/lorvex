@@ -58,7 +58,7 @@ final class SuggestionReviewTests: XCTestCase {
       ProcessInfo.processInfo.environment["LORVEX_ALERT_FIXTURE"] == "1",
       "Requires a disposable simulator with notification banners")
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewProposalAlert",
@@ -156,7 +156,7 @@ final class SuggestionReviewTests: XCTestCase {
       ProcessInfo.processInfo.environment["LORVEX_SHARED_FIXTURE"] == "1",
       "Requires the dedicated empty shared suggestions fixture")
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewSharedSuggestions", "-lorvexPreviewOffline",
       "-lorvexOpenURL", "lorvex://tab/tasks", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -190,7 +190,7 @@ final class SuggestionReviewTests: XCTestCase {
       ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewSuggestions",
       "-lorvexOpenURL", "lorvex://tab/tasks", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -255,7 +255,7 @@ final class SuggestionReviewTests: XCTestCase {
       ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewSuggestions",
       "-lorvexPreviewSuggestionReview", "-lorvexOpenURL", "lorvex://tab/tasks",
@@ -300,7 +300,7 @@ final class SuggestionReviewTests: XCTestCase {
       ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewSuggestions",
       "-lorvexPreviewSuggestionReview", "-lorvexOpenURL", "lorvex://tab/tasks",
@@ -338,7 +338,7 @@ final class SuggestionReviewTests: XCTestCase {
       ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewSuggestions",
       "-lorvexPreviewSuggestionReview", "-lorvexOpenURL", "lorvex://tab/tasks",

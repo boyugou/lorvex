@@ -1,5 +1,16 @@
 #!/usr/bin/env bash
+# The whole verification gate. With no argument it runs every part; hosted CI runs each
+# part on a machine of its own, so a push is judged in the time of the longest one.
+#
+# Usage: script/verify_all.sh [tests|core|static|package ...]
+#   tests    every product, the app's test suite
+#   core     the core package's own suite
+#   static   the static tier, the localized arguments, the Xcode project, the MCP smoke test
+#   package  the packaged app and what it links and contains
 set -euo pipefail
+# One heavy command at a time on this Mac (script/heavy.sh).
+[[ -n "${HEAVY_LOCK_HELD:-}" || "${CI:-}" == true ]] ||
+  exec "$(dirname "${BASH_SOURCE[0]}")/heavy.sh" "${BASH_SOURCE[0]}" "$@"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/script/app_metadata.sh"
@@ -9,6 +20,15 @@ cd "$ROOT_DIR"
 # The gate builds, launches, and packages the app against the managed store: never on a Mac that
 # holds real Lorvex data (script/verify_static_gates.sh runs the static tier there).
 refuse_on_machine_with_lorvex_data verify_all.sh || exit 78
+
+PARTS=" ${*:-tests core static package} "
+for part in $PARTS; do
+  case "$part" in
+    tests|core|static|package) ;;
+    *) echo "verify_all.sh: no part named '$part' (tests, core, static, package)" >&2; exit 2 ;;
+  esac
+done
+wants() { [[ "$PARTS" == *" $1 "* ]]; }
 
 # The only process this gate ever launches is $APP_NAME, via
 # `build_and_run.sh --verify`'s smoke launch below; $APP_PRODUCT_NAME and
@@ -37,6 +57,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
+if wants tests; then
 swift build --product "$APP_PRODUCT_NAME"
 swift build --product "$MOBILE_APP_NAME"
 swift build --product LorvexWidgetBundle
@@ -58,9 +79,15 @@ swift build --build-tests
 ./script/compile_xcstrings.sh
 # Keep the main actor available to tests exercising real background deadlines.
 swift test --experimental-maximum-parallelization-width "${LORVEX_JOBS:-4}"
+fi
+
+if wants core; then
 # The Swift core package is the parity oracle for the app backend; its tests
 # must pass on every full gate.
 ( cd core && swift test )
+fi
+
+if wants static; then
 # --- static tier: begin ---
 # verify_static_gates.sh also runs this region on machines with real data.
 # The MCP manifest probe runs the helper against a temporary database.
@@ -169,7 +196,9 @@ python3 ./script/verify_core_service_coverage.py
 ./script/generate_apple_platform_manifest.py
 ./script/verify_apple_platform_manifest.py "$ROOT_DIR/dist/lorvex-apple-platform-manifest.json"
 ./script/mcp_stdio_smoke.py
+fi
 
+wants package || exit 0
 # ---------------------------------------------------------------------------
 # Packaging tier, split by credential need.
 #

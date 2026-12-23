@@ -70,7 +70,7 @@ final class ReviewTomorrowPlanTests: XCTestCase {
 
   @MainActor func testTomorrowEventEditsReturnToDayAndWeek() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexScrollReviewToEnd",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -126,7 +126,7 @@ final class ReviewTomorrowPlanTests: XCTestCase {
   }
 
   @MainActor private func openPlanner(arguments: [String] = []) -> XCUIApplication {
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]

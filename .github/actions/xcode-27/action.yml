@@ -1,0 +1,63 @@
+name: Xcode 27
+description: >-
+  Selects the newest Xcode 27 or later, checks that it has the three SDKs the source
+  needs, and installs XcodeGen. The runner ships several Xcode releases and defaults to
+  an older one. The Siri reminder schema requires the version 27 SDKs; the deployment
+  target of each platform is in the project configuration.
+runs:
+  using: composite
+  steps:
+    - name: Select the toolchain
+      shell: bash
+      run: |
+        set -euo pipefail
+        dev_dir=""
+        for candidate in $(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V -r); do
+          version="${candidate##*/Xcode_}"
+          major="${version%%.*}"
+          [[ "$major" =~ ^[0-9]+$ ]] || continue
+          (( major >= 27 )) || continue
+          if [[ -x "$candidate/Contents/Developer/usr/bin/xcodebuild" ]]; then
+            dev_dir="$candidate/Contents/Developer"
+            break
+          fi
+        done
+        if [[ -z "$dev_dir" ]]; then
+          echo "::error::No Xcode 27 or newer found under /Applications; cannot pin the toolchain." >&2
+          ls -d /Applications/Xcode_*.app 2>/dev/null >&2 || true
+          exit 1
+        fi
+        echo "Selected $dev_dir"
+        echo "DEVELOPER_DIR=$dev_dir" >> "$GITHUB_ENV"
+        sudo xcode-select -s "$dev_dir"
+    # Checking every platform separately matters: a single alternation over the SDK list
+    # passes as soon as any one platform matches.
+    - name: Toolchain evidence
+      shell: bash
+      run: |
+        set -euo pipefail
+        xcodebuild -version
+        sdks=$(xcodebuild -showsdks)
+        printf '%s\n' "$sdks"
+        require_sdk() {
+          local label="$1" prefix="$2" version
+          version=$(printf '%s\n' "$sdks" \
+            | sed -n "s/.*-sdk ${prefix}\([0-9][0-9.]*\).*/\1/p" | sort -V | tail -1)
+          if [[ -z "$version" ]]; then
+            echo "::error::The selected toolchain installs no ${label} SDK." >&2
+            exit 1
+          fi
+          if (( ${version%%.*} < 27 )); then
+            echo "::error::${label} SDK ${version} is below the required 27." >&2
+            exit 1
+          fi
+          echo "${label} SDK ${version}"
+        }
+        require_sdk macOS macosx
+        require_sdk iOS iphoneos
+        require_sdk watchOS watchos
+    - name: Install XcodeGen
+      shell: bash
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+      run: command -v xcodegen >/dev/null || brew install xcodegen

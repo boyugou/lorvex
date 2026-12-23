@@ -20,36 +20,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Build the simulator app and its interface tests
-        working-directory: apps/apple
-        env:
-          LORVEX_SIM_GENERIC: "1"
-        run: |
-          set -euo pipefail
-          xcode=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
-          export DEVELOPER_DIR="$xcode/Contents/Developer"
-          xcodebuild -version
-          command -v xcodegen >/dev/null || brew install xcodegen
-          ./script/ios_sim_build.sh
-          source script/lib_xcode_package_lock.sh
-          xcodebuild -project dist/xcode-LorvexMobileApp/LorvexAppleNative.xcodeproj \
-            -scheme LorvexMobileUITests -destination "generic/platform=iOS Simulator" \
-            -derivedDataPath dist/DerivedData-LorvexMobileApp "${XCODE_PINNED_RESOLUTION_FLAGS[@]}" \
-            ARCHS=arm64 build-for-testing > "$RUNNER_TEMP/tests-build.log" 2>&1 \
-            || { grep -E "error:|FAILED" "$RUNNER_TEMP/tests-build.log" | head -20; exit 1; }
-          products=dist/DerivedData-LorvexMobileApp/Build/Products
-          mkdir -p "$RUNNER_TEMP/Products/Debug-iphonesimulator"
-          cp "$products"/*.xctestrun "$RUNNER_TEMP/Products/"
-          for app in "$products"/Debug-iphonesimulator/*.app; do
-            ditto "$app" "$RUNNER_TEMP/Products/Debug-iphonesimulator/$(basename "$app")"
-          done
-          ditto -c -k --keepParent "$RUNNER_TEMP/Products" "$RUNNER_TEMP/Products.zip"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ios-simulator-products
-          path: ${{ runner.temp }}/Products.zip
-          retention-days: 2
-          compression-level: 0
+      - uses: ./.github/actions/xcode-27
+      - uses: ./.github/actions/iphone-products
 
   run:
     needs: build

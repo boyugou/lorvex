@@ -18,6 +18,9 @@
 # It starts no app and reads or writes no Lorvex data. The exit status is the first
 # failing stage's.
 set -euo pipefail
+# One heavy command at a time on this Mac (script/heavy.sh).
+[[ -n "${HEAVY_LOCK_HELD:-}" || "${CI:-}" == true ]] ||
+  exec "$(dirname "${BASH_SOURCE[0]}")/heavy.sh" "${BASH_SOURCE[0]}" "$@"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
@@ -27,7 +30,7 @@ if [[ "${1:-}" == "--core" ]]; then
   RUN_CORE=1
   shift
 fi
-JOBS="${LORVEX_JOBS:-4}"
+JOBS="${LORVEX_JOBS:-${JOBS:-4}}"
 
 swift build -j "$JOBS" --build-tests
 ./script/compile_xcstrings.sh

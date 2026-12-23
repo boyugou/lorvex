@@ -3,7 +3,7 @@ import XCTest
 final class ReviewJournalSearchTests: XCTestCase {
   @MainActor func testEditingAWeekSearchResultCanRemoveItsMatch() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let tab = app.buttons["Review"].firstMatch
@@ -50,7 +50,7 @@ final class ReviewJournalSearchTests: XCTestCase {
   @MainActor func testFindAndEditYesterdaysEntryFromToday() throws {
     continueAfterFailure = false
     XCUIDevice.shared.orientation = .portrait
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let review = app.buttons["Review"].firstMatch

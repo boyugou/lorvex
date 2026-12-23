@@ -4,7 +4,7 @@ import XCTest
 final class WeekOverlapTests: XCTestCase {
   @MainActor func testChooseShortMeetingAndToggleTaskInCrowdedWeek() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
       "-calendar.week.prefersAgenda", "NO", "-lorvexOpenURL", "lorvex://tab/calendar/week",

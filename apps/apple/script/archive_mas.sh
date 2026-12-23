@@ -38,6 +38,9 @@
 # require_schema_freeze_gate.sh.
 
 set -Eeuo pipefail
+# One heavy command at a time on this Mac (script/heavy.sh).
+[[ -n "${HEAVY_LOCK_HELD:-}" || "${CI:-}" == true ]] ||
+  exec "$(dirname "${BASH_SOURCE[0]}")/heavy.sh" "${BASH_SOURCE[0]}" "$@"
 # A step that fails silently (a pipeline ended by pipefail, say) would otherwise
 # leave nothing in the release log to say where.
 trap 'echo "archive_mas.sh: line $LINENO failed: $BASH_COMMAND" >&2' ERR

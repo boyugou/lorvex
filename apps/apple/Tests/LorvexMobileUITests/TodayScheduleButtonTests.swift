@@ -3,7 +3,7 @@ import XCTest
 final class TodayScheduleButtonTests: XCTestCase {
   @MainActor func testAfternoonWorkPrecedesMorningRoutine() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "15:40",
       "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -22,7 +22,7 @@ final class TodayScheduleButtonTests: XCTestCase {
       ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
       "Requires the dedicated suggestions fixture")
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "15:40",
       "-lorvexPreviewSuggestions", "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale",
@@ -38,7 +38,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testMorningRoutineStaysInReachForUndo() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "07:45",
       "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -150,7 +150,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testKeepScheduledTimesSwitchComparesBothDrafts() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "08:00", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
@@ -185,7 +185,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testCompareSurvivesTaskInspection() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "08:00", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
@@ -223,7 +223,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testSuggestedScheduleDistinguishesSavedHandoffFromReply() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "10:00", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
@@ -281,7 +281,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor private func exercisePlanTomorrow(besideTasks: Bool = false) {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "21:50", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
@@ -344,7 +344,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testSuggestedTimesKeepConfirmationReachableWhileInspectingOverflow() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     // A late clock leaves room for one task even when a previous test
     // already populated the sample workspace and seeding is a no-op.
     app.launchArguments = [
@@ -413,7 +413,7 @@ final class TodayScheduleButtonTests: XCTestCase {
   }
 
   @MainActor private func openScheduleFromSeed() -> XCUIApplication {
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexPreviewNow", "11:20", "-lorvexOpenURL", "lorvex://tab/today",
@@ -429,7 +429,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testCompletedTimedTaskRemainsReachableFromToday() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexPreviewNow", "11:20",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -461,7 +461,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testHandoffUsesTheTaskDetailInsteadOfStartingForTheAssistant() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "11:20",
       "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -520,7 +520,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testHandoffAtAccessibilitySizeKeepsBothChoicesReachable() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexOpenURL", "lorvex://findtask/Reply%20to%20the%20investor%20update%20email",
@@ -553,7 +553,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testCancelThenHandOffWithInstructionsAndTakeBack() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexOpenURL", "lorvex://findtask/Review%20the%20Q3%20planning%20doc",
@@ -603,7 +603,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testUpcomingPersonalBlockOpensWithoutStartingAndYieldsToMeetingWhenDone() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "10:00",
       "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -648,7 +648,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testFocusCardSeparatesAppointmentFromStart() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     // The planning review belongs to the person. The later block is delegated.
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "10:00",
@@ -678,7 +678,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor func testOpenTaskFromWorkload() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "11:20",
       "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -719,7 +719,7 @@ final class TodayScheduleButtonTests: XCTestCase {
 
   @MainActor private func checkSchedule(arguments: [String] = []) {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments =
       [
         "-setupCompleted", "YES", "-lorvexSeedSampleData",

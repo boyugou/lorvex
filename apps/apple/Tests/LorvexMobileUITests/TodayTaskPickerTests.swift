@@ -5,7 +5,7 @@ final class TodayTaskPickerTests: XCTestCase {
   @MainActor
   func testPlanFromEmptyTodayCancelUndoAndReopen() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let title = "Read the field notes " + UUID().uuidString.prefix(5)
@@ -84,7 +84,7 @@ final class TodayTaskPickerTests: XCTestCase {
   @MainActor
   func testNewTaskForTodayAndUndatedCapture() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
@@ -126,7 +126,7 @@ final class TodayTaskPickerTests: XCTestCase {
   @MainActor
   func testKeepPlanningAfterTheFirstTaskAndUndoTogether() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "NO", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let first = app.textFields["today.firstTask.title"].firstMatch

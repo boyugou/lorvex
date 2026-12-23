@@ -174,16 +174,17 @@ extension MobileStore {
   }
 
   /// Push a list's screen onto the active tab's stack rather than switching
-  /// tabs. Only the Tasks and Today stacks show lists; on the other tabs the
-  /// push is skipped.
+  /// tabs.
   public func openListRouteOnCurrentStack(_ id: LorvexList.ID) {
+    openTasksScopeOnCurrentStack(.list(id))
+  }
+
+  /// Push a page of tasks onto the active tab's stack. Only the Tasks and Today
+  /// stacks show lists; on the other tabs the push is skipped.
+  func openTasksScopeOnCurrentStack(_ scope: MobileTasksScope) {
     switch selectedTab {
-    case .today:
-      routePath.append(.tasksScope(.list(id)))
-    case .tasks:
-      tasksRoutePath.append(.tasksScope(.list(id)))
-    case .calendar, .review:
-      break
+    case .today, .tasks: pushOnCurrentStack(.tasksScope(scope))
+    case .calendar, .review: break
     }
   }
 

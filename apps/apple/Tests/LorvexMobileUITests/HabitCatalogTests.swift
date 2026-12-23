@@ -105,6 +105,25 @@ final class CatalogBatchSearchTests: XCTestCase {
 
   func testMemoryBatchFollowsSearch() { checkBatch(tab: "memory", prefix: "mobileMemory") }
 
+  /// One tap opens one page, so one Back returns to the list.
+  func testAMemoryOpensOnce() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://dest/memory",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let select = app.buttons["mobileMemory.batch.toggle"]
+    XCTAssertTrue(select.waitForExistence(timeout: 15))
+    let entry = app.cells.buttons.firstMatch
+    XCTAssertTrue(entry.waitForExistence(timeout: 5), app.debugDescription)
+    entry.tap()
+    XCTAssertTrue(select.waitForNonExistence(timeout: 8), app.debugDescription)
+    app.navigationBars.firstMatch.backButton.tap()
+    XCTAssertTrue(select.waitForExistence(timeout: 8), app.debugDescription)
+  }
+
   private func checkBatch(tab: String, prefix: String) {
     continueAfterFailure = false
     let app = LorvexApp()

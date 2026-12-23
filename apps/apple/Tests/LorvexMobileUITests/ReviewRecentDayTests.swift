@@ -414,8 +414,16 @@ final class ReviewRecentDayTests: XCTestCase {
       XCTAssertEqual(
         XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: expanded, object: disclosure)], timeout: 8),
         .completed)
-      for _ in 0..<8 where !disclosure.isHittable { app.swipeUp() }
-      let extra = try XCTUnwrap(rows.allElementsBoundByIndex.last { !preview.contains($0.identifier) && $0.isHittable })
+      // The added rows can reach under the tab bar, and one full swipe can carry them past the top.
+      func added() -> XCUIElement? {
+        rows.allElementsBoundByIndex.last { !preview.contains($0.identifier) && $0.isHittable }
+      }
+      var visible = added()
+      for _ in 0..<4 where visible == nil {
+        app.swipeUp(velocity: .slow)
+        visible = added()
+      }
+      let extra = try XCTUnwrap(visible)
       let extraID = extra.identifier
       let title = extra.label
       capture("Expanded finished tasks in the \(scope) review")

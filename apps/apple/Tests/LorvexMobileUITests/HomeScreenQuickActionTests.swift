@@ -60,7 +60,8 @@ final class TabContinuityTests: XCTestCase {
     ]
     app.launch()
     let inbox = app.navigationBars["Inbox"]
-    XCTAssertTrue(app.buttons["mobileCalendar.toolbarCreate"].firstMatch.waitForExistence(timeout: 15))
+    // A hosted runner has taken 11 seconds to draw the first screen.
+    XCTAssertTrue(app.buttons["mobileCalendar.toolbarCreate"].firstMatch.waitForExistence(timeout: 40))
     let tasks = app.buttons["Tasks"].firstMatch
     XCTAssertTrue(tasks.waitForExistence(timeout: 5))
     tasks.tap()

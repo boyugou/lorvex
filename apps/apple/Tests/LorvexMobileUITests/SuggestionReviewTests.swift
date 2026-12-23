@@ -152,9 +152,6 @@ final class SuggestionReviewTests: XCTestCase {
 
   @MainActor
   func testOfflineApprovalShowsRetryAndRecovers() throws {
-    try XCTSkipUnless(
-      ProcessInfo.processInfo.environment["LORVEX_SHARED_FIXTURE"] == "1",
-      "Requires the dedicated empty shared suggestions fixture")
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = [
@@ -186,9 +183,6 @@ final class SuggestionReviewTests: XCTestCase {
   /// Run on a clean simulator. The sample loader deliberately skips a populated database.
   @MainActor
   func testReviewAndClearSuggestionsFromTasks() throws {
-    try XCTSkipUnless(
-      ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
-      "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = [
@@ -251,9 +245,6 @@ final class SuggestionReviewTests: XCTestCase {
 
   @MainActor
   func testAdjustReminderBeforeAddingSuggestion() throws {
-    try XCTSkipUnless(
-      ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
-      "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = [
@@ -296,9 +287,6 @@ final class SuggestionReviewTests: XCTestCase {
 
   @MainActor
   func testOpeningAnAcceptedSuggestionProtectsTheNextEdit() throws {
-    try XCTSkipUnless(
-      ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
-      "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = [
@@ -334,9 +322,6 @@ final class SuggestionReviewTests: XCTestCase {
 
   @MainActor
   func testReviewBatchAtLargestTextSize() throws {
-    try XCTSkipUnless(
-      ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
-      "Requires the dedicated empty suggestions fixture")
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = [

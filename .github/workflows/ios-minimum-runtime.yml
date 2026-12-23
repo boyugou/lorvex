@@ -80,6 +80,8 @@ jobs:
             TaskPlanningTests/testPlanAnInboxTaskAndKeepItsDeadline
             TaskPlanningTests/testSaveOneTaskPerLineFromTheKeyboard
             TaskPlanningTests/testCaptureCancelProtectsTheDraftAndCanDiscardIt
+            TaskPlanningTests/testWriteTheTitleAndNotesOnTheTaskPage
+            TaskPlanningTests/testAnEmptiedTitleKeepsTheTasksName
             HabitDayTests/testBackfillDoesNotChangeToday
             TodayScheduleButtonTests/testOpenTaskFromWorkload
             TodayScheduleButtonTests/testTaskReturnsToExpandedSchedule

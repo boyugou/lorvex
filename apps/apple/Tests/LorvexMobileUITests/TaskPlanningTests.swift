@@ -354,7 +354,18 @@ final class TaskPlanningTests: XCTestCase {
         format: "identifier BEGINSWITH %@", prefix)
     ).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 15))
-    let id = String(row.identifier.dropFirst(prefix.count))
+    // The long tasks are added after the regular day and can take the first
+    // place from it.
+    var first = row.identifier
+    var isSettled = false
+    for _ in 0..<10 where !isSettled {
+      RunLoop.current.run(until: Date().addingTimeInterval(1))
+      let next = row.exists ? row.identifier : ""
+      isSettled = !next.isEmpty && next == first
+      first = next
+    }
+    XCTAssertTrue(isSettled)
+    let id = String(first.dropFirst(prefix.count))
     let circle = app.buttons["mobile.task.complete." + id]
     XCTAssertTrue(circle.isHittable)
     attach(app, "Largest task title")

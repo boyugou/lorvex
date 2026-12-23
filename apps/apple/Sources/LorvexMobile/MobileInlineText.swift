@@ -44,11 +44,16 @@ struct MobileInlineText: Equatable {
   /// A one-paragraph field after the text changed from `old` to `new`:
   /// a typed Return ends the editing and leaves the words alone, and the line
   /// breaks of a paste become spaces.
+  ///
+  /// iOS 18 types the Return into the text, sometimes in one change with the
+  /// letters before it or with the word it corrects, so a single line break at
+  /// the end is a Return as well.
   static func paragraph(from old: String, to new: String) -> (text: String, returned: Bool) {
     guard new.contains(where: \.isNewline) else { return (new, false) }
-    let returned = new.count == old.count + 1 && new.filter { !$0.isNewline } == old
+    if new.count == old.count + 1, new.filter({ !$0.isNewline }) == old { return (old, true) }
     let joined = new.split(whereSeparator: \.isNewline).joined(separator: " ")
-    return (returned ? old : joined, returned)
+    let endsInReturn = new.last?.isNewline == true && !new.dropLast().contains(where: \.isNewline)
+    return (joined, endsInReturn)
   }
 
   private static func trimmed(_ text: String) -> String {

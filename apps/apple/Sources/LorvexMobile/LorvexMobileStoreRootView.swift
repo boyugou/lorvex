@@ -237,10 +237,14 @@ public struct LorvexMobileStoreRootView: View {
       }
       .accessibilityIdentifier("tabBar.capture")
     }
+    #if os(iOS)
+      .mobileCaptureTabTap { store.openCaptureFromCurrentScope() }
+    #endif
   }
 
   /// The role that sets Capture apart from the tabs as a button of its own:
-  /// iOS 26 does so for the search role, iOS 27 for the prominent one.
+  /// iOS 26 does so for the search role, iOS 27 for the prominent one. A tap on
+  /// the search one is answered in `mobileCaptureTabTap`.
   private static var captureRole: TabRole {
     if #available(iOS 27, macOS 27, *) { .prominent } else { .search }
   }

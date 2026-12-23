@@ -30,17 +30,18 @@ final class ReviewRatingTests: XCTestCase {
     let mood = app.buttons["review.daily.mood"]
     let energy = app.buttons["review.daily.energy"]
     XCTAssertTrue(mood.waitForExistence(timeout: 12))
-    XCTAssertGreaterThanOrEqual(mood.frame.height, 44)
-    XCTAssertGreaterThanOrEqual(energy.frame.height, 44)
-    XCTAssertGreaterThanOrEqual(energy.frame.minY, mood.frame.maxY)
+    // A frame computed from other frames can miss a whole point by a rounding error.
+    XCTAssertGreaterThanOrEqual(mood.frame.height, 43.9)
+    XCTAssertGreaterThanOrEqual(energy.frame.height, 43.9)
+    XCTAssertGreaterThanOrEqual(energy.frame.minY, mood.frame.maxY - 0.1)
     for level in 1...5 {
       let face = app.buttons["review.daily.mood.quick.\(level)"]
       let charge = app.buttons["review.daily.energy.quick.\(level)"]
       XCTAssertTrue(face.exists && charge.exists)
       XCTAssertEqual(face.frame.midX, charge.frame.midX, accuracy: 1)
       for shortcut in [face, charge] {
-        XCTAssertGreaterThanOrEqual(shortcut.frame.width, 44)
-        XCTAssertGreaterThanOrEqual(shortcut.frame.height, 44)
+        XCTAssertGreaterThanOrEqual(shortcut.frame.width, 43.9)
+        XCTAssertGreaterThanOrEqual(shortcut.frame.height, 43.9)
       }
     }
 
@@ -123,20 +124,8 @@ final class ReviewRatingTests: XCTestCase {
     let field = app.textFields["review.daily.wins"]
     let note = app.textFields["review.daily.summary"]
     XCTAssertTrue(note.waitForExistence(timeout: 10))
-    // Other UI tests can leave entries on the simulator. Only an empty day
-    // offers to start an entry; a day with even a single rating has its own row.
     let start = app.buttons["review.week.openToday"]
     let week = app.buttons["Week"].firstMatch
-    let hasOtherContent =
-      (note.value as? String).map { !$0.isEmpty && $0 != note.placeholderValue } == true
-      || app.textFields["review.daily.blockers"].exists || app.textFields["review.daily.learnings"].exists
-      || (app.buttons["review.daily.mood"].value as? String) != "Select"
-      || (app.buttons["review.daily.energy"].value as? String) != "Select"
-    if field.exists {
-      clearJournalText(field, in: app)
-      note.tap()
-    }
-    let hadBlocker = app.textFields["review.daily.blockers"].exists
     XCTAssertTrue(add.waitForExistence(timeout: 5))
     XCTAssertGreaterThanOrEqual(add.frame.height, 44)
     add.tap()
@@ -149,7 +138,7 @@ final class ReviewRatingTests: XCTestCase {
     XCTAssertTrue(field.waitForExistence(timeout: 8))
     XCTAssertEqual(field.value as? String, "Walk")
     XCTAssertFalse(add.exists)
-    XCTAssertEqual(app.textFields["review.daily.blockers"].exists, hadBlocker)
+    XCTAssertFalse(app.textFields["review.daily.blockers"].exists)
     capture(app, "A saved win visible on returning to today")
     week.tap()
     // The entry's own row opens it, including when only an optional field is filled.
@@ -166,23 +155,22 @@ final class ReviewRatingTests: XCTestCase {
     clearJournalText(field, in: app)
     note.tap()
     XCTAssertTrue(add.waitForExistence(timeout: 5))
-    XCTAssertTrue(saved.waitForExistence(timeout: 8))
+    // Nothing is left of the entry, so the page has nothing to call saved. The
+    // week offers to start one again once the emptied entry is stored.
+    week.tap()
+    XCTAssertTrue(start.waitForExistence(timeout: 8))
+    XCTAssertFalse(todayRow.exists)
     launchReview(app)
     XCTAssertTrue(add.waitForExistence(timeout: 8))
     XCTAssertFalse(field.exists)
     week.tap()
-    if !hasOtherContent {
-      XCTAssertTrue(start.waitForExistence(timeout: 8))
-      XCTAssertFalse(todayRow.exists)
-      XCTAssertGreaterThanOrEqual(start.frame.height, 44)
-      capture(app, "Start today's journal from the week")
-      start.tap()
-      XCTAssertTrue(note.waitForExistence(timeout: 8))
-      XCTAssertFalse(app.buttons["review.day.returnToday"].exists)
-    } else {
-      XCTAssertTrue(todayRow.waitForExistence(timeout: 8))
-      XCTAssertFalse(start.exists)
-    }
+    XCTAssertTrue(start.waitForExistence(timeout: 8))
+    XCTAssertFalse(todayRow.exists)
+    XCTAssertGreaterThanOrEqual(start.frame.height, 43.9)
+    capture(app, "Start today's journal from the week")
+    start.tap()
+    XCTAssertTrue(note.waitForExistence(timeout: 8))
+    XCTAssertFalse(app.buttons["review.day.returnToday"].exists)
   }
 
   @MainActor func testSwitchJournalFieldsWhileWritingALongNote() throws {

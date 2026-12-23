@@ -25,9 +25,9 @@ Add `-lorvexPreviewQueued` as well to open directly on a waiting approval.
 The simulator sample server lasts only until exit. It cannot receive
 proposals from a Mac.
 
-Run the following `SuggestionReviewTests` individually on empty simulators.
-Use `TEST_RUNNER_LORVEX_SUGGESTION_FIXTURE=1` for local review and
-`TEST_RUNNER_LORVEX_SHARED_FIXTURE=1` for the interrupted approval.
+`SuggestionReviewTests` covers local review and the interrupted approval.
+Each test starts with an empty store, so they run with the other interface
+tests; only those that need a system notification are skipped there.
 The mobile store tests exercise stale revisions, competing responses,
 preserved edits, duplicate checks and foreground recovery. A queued
 decision can be canceled. Once sending starts, only retry is available.

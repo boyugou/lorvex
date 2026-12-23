@@ -170,7 +170,7 @@ final class TodayTaskPickerTests: XCTestCase {
     add.tap()
     let undo = app.buttons["mobile.undo.button"]
     XCTAssertTrue(undo.waitForExistence(timeout: 8))
-    attach(app, "Added together")
+    // The offer leaves after six seconds, which a picture can use up on a slow machine.
     undo.tap()
     XCTAssertTrue(undo.waitForNonExistence(timeout: 8))
     plan.tap()

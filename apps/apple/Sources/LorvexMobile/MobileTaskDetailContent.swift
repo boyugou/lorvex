@@ -57,7 +57,6 @@ struct MobileTaskDetailContent<Actions: View>: View {
   @State private var isComposingReminder = false
   @State private var isWritingNotes = false
   @FocusState private var writing: MobileTaskWriting?
-  @State private var showsBarTitle = false
   @State private var isConfirmingDelete = false
   @State private var isChoosingCancelScope = false
   /// The tasks this task waits on, as the Waits On section last resolved them.
@@ -266,19 +265,10 @@ struct MobileTaskDetailContent<Actions: View>: View {
         }
       }
     #endif
-    .onScrollGeometryChange(for: Bool.self) { page in
-      page.contentOffset.y + page.contentInsets.top > Self.headlineHeight
-    } action: { _, isPast in
-      showsBarTitle = isPast
-    }
-    .mobileDetailScreenChrome(title: task.title, titleDisplayMode: .inline) {
+    .mobileDetailScreenChrome(title: task.title) {
       ToolbarItem(placement: .primaryAction) { barAction }
     }
-    // Under its headline the bar would say the title twice.
-    .toolbar(removing: presentation == .screen && !showsBarTitle ? .title : nil)
   }
-
-  private static var headlineHeight: CGFloat { 44 }
 
   private var titleAndControls: some View {
     HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {

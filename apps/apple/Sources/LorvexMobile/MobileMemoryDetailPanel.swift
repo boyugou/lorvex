@@ -1,9 +1,9 @@
 import LorvexCore
 import SwiftUI
 
-/// A memory entry's detail: its title, the note's text, when it was last
-/// updated, and the edit and delete actions. Delete asks first, with a
-/// confirmation that points at its button. The panel fills the width it is
+/// A memory entry's detail: its title, the note's text and when it was last
+/// updated. Edit and Delete are in the navigation bar of a screen, or at the
+/// end of a pane's header. Delete asks first. The panel fills the width it is
 /// given: a split's detail pane as it is, and a pushed screen inset to the
 /// enclosing screen's readable margin, which a scroll view only honors when it
 /// applies the margin itself.
@@ -13,19 +13,18 @@ struct MobileMemoryDetailPanel: View {
   let edit: () -> Void
   /// Deletes the entry once the confirmation is accepted.
   let delete: () -> Void
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+  @Environment(\.mobileDetailPresentation) private var presentation
   @State private var isConfirmingDelete = false
 
   var body: some View {
     ScrollView {
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xl) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
         header
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
           content
           updatedCaption
             .padding(.horizontal, LorvexDesign.Spacing.l)
         }
-        actions
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .mobileDetailPanelPadding()
@@ -33,17 +32,29 @@ struct MobileMemoryDetailPanel: View {
     .mobileReadableScrollMargins()
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(LorvexDesign.Palette.groupedBackground)
+    .mobileDetailScreenChrome(title: entry.displayTitle) {
+      ToolbarItemGroup(placement: .primaryAction) {
+        editAction
+        moreActions
+      }
+    }
     .accessibilityIdentifier("mobileMemory.detailPanel")
   }
 
   private var header: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-      MobileIconTile(symbol: "sparkles", size: 56)
-
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {
       Text(userContent: entry.displayTitle)
         .font(LorvexDesign.Typography.detailTitle)
+        .fixedSize(horizontal: false, vertical: true)
         .textSelection(.enabled)
         .accessibilityAddTraits(.isHeader)
+      if presentation == .pane {
+        Spacer(minLength: 0)
+        MobileDetailPaneActions {
+          editAction
+          moreActions
+        }
+      }
     }
   }
 
@@ -81,26 +92,17 @@ struct MobileMemoryDetailPanel: View {
       .map { LorvexDateFormatters.dayAndClockTime($0) } ?? entry.updatedAt
   }
 
-  /// Edit and Delete side by side, stacked at accessibility text sizes so
-  /// neither label breaks mid-word.
-  private var actions: some View {
-    let layout =
-      dynamicTypeSize.isAccessibilitySize
-      ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.m))
-      : AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.m))
-    return layout {
-      Button {
-        edit()
-      } label: {
-        Label(
-          String(
-            localized: "common.edit", defaultValue: "Edit", table: "Localizable",
-            bundle: MobileL10n.bundle), systemImage: "pencil")
-      }
-      .buttonStyle(.borderedProminent)
-      .disabled(isSaving)
-      .accessibilityIdentifier("mobileMemory.detail.edit")
+  private var editAction: some View {
+    Button(
+      String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle),
+      action: edit
+    )
+    .disabled(isSaving)
+    .accessibilityIdentifier("mobileMemory.detail.edit")
+  }
 
+  private var moreActions: some View {
+    Menu {
       Button(role: .destructive) {
         isConfirmingDelete = true
       } label: {
@@ -109,16 +111,19 @@ struct MobileMemoryDetailPanel: View {
             localized: "common.delete", defaultValue: "Delete", table: "Localizable",
             bundle: MobileL10n.bundle), systemImage: "trash")
       }
-      .buttonStyle(.bordered)
-      .mobileDestructiveBorderedStyle()
-      .disabled(isSaving)
       .accessibilityIdentifier("mobileMemory.detail.delete")
-      .mobileDeleteConfirmation(
-        isPresented: $isConfirmingDelete,
-        title: MobileMemoryDeleteCopy.title(for: entry),
-        message: MobileMemoryDeleteCopy.message,
-        delete: delete
-      )
+    } label: {
+      Label(
+        String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: MobileL10n.bundle),
+        systemImage: "ellipsis")
     }
+    .disabled(isSaving)
+    .accessibilityIdentifier("mobileMemory.detail.more")
+    .mobileDeleteConfirmation(
+      isPresented: $isConfirmingDelete,
+      title: MobileMemoryDeleteCopy.title(for: entry),
+      message: MobileMemoryDeleteCopy.message,
+      delete: delete
+    )
   }
 }

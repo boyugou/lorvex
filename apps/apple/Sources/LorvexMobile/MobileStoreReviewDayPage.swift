@@ -69,10 +69,10 @@ struct MobileStoreReviewDayPage: View {
           dailyReviewFields(reader)
         }
       }
+      .frame(maxWidth: LorvexDesign.TextColumn.page, alignment: .leading)
       .padding(.horizontal, LorvexDesign.Spacing.l)
       .padding(.top, LorvexDesign.Spacing.s)
       .padding(.bottom, LorvexDesign.Spacing.xl)
-      .frame(maxWidth: 640, alignment: .leading)
       .frame(maxWidth: .infinity)
     }
     .scrollDismissesKeyboard(.interactively)
@@ -109,7 +109,7 @@ struct MobileStoreReviewDayPage: View {
           .accessibilityIdentifier("review.daily.keyboardDone")
         }
         .buttonStyle(.borderless)
-        .frame(maxWidth: 640)
+        .frame(maxWidth: LorvexDesign.TextColumn.page)
         .padding(.horizontal, LorvexDesign.Spacing.l)
         .frame(maxWidth: .infinity)
         .background(.bar)

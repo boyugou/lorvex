@@ -653,9 +653,9 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertEqual(top, field.frame.minY, accuracy: 2)
     XCTAssertEqual(field.value as? String, "Read #Inbox tomorrow")
     attach(app, "Typed details")
-    XCTAssertTrue(app.staticTexts["Adds “Read”"].exists)
     let literal = app.switches["capture.keepOriginalTitle"]
     XCTAssertTrue(literal.waitForExistence(timeout: 5))
+    XCTAssertTrue(literal.label.contains("Adds “Read”"), literal.label)
     literal.tap()
     XCTAssertTrue(list.waitForExistence(timeout: 6))
     XCTAssertTrue(app.buttons["mobileCapture.day"].exists)
@@ -694,28 +694,31 @@ final class TaskPlanningTests: XCTestCase {
     app.typeText(sentence)
     let intro = app.buttons["Continue"].firstMatch
     if intro.exists, intro.isHittable { intro.tap() }
-    let saved = app.staticTexts["Adds “Read”"]
-    XCTAssertTrue(saved.waitForExistence(timeout: 5), app.debugDescription)
-    XCTAssertTrue(app.staticTexts["20 min"].exists)
+    let literal = app.switches["capture.keepOriginalTitle"]
+    XCTAssertTrue(literal.waitForExistence(timeout: 5), app.debugDescription)
+    let recognized = literal.label
+    XCTAssertTrue(recognized.contains("Adds “Read”"), recognized)
+    let length = app.staticTexts["20 min"]
+    XCTAssertTrue(length.exists)
     XCTAssertEqual(title.value as? String, sentence)
     let preview = app.buttons["mobileCapture.preview"].firstMatch
     XCTAssertFalse(preview.exists)
     attach(app, "Recognized sentence")
-    let literal = app.switches["capture.keepOriginalTitle"]
     let notes = app.descendants(matching: .any).matching(identifier: "mobileCapture.notes").firstMatch
     XCTAssertTrue(literal.isHittable)
     XCTAssertTrue(notes.exists)
-    XCTAssertLessThan(saved.frame.maxY, literal.frame.minY)
+    XCTAssertLessThan(length.frame.maxY, literal.frame.minY)
     XCTAssertLessThan(literal.frame.maxY, notes.frame.minY)
     literal.tap()
-    XCTAssertTrue(saved.waitForNonExistence(timeout: 5))
-    XCTAssertFalse(app.staticTexts["20 min"].exists)
+    XCTAssertTrue(length.waitForNonExistence(timeout: 5))
+    XCTAssertFalse(literal.label.contains("Read"), literal.label)
     XCTAssertEqual(title.value as? String, sentence)
     literal.tap()
-    XCTAssertTrue(saved.waitForExistence(timeout: 5))
+    XCTAssertTrue(length.waitForExistence(timeout: 5))
+    XCTAssertEqual(literal.label, recognized)
     app.typeText("\nCall every Wednesday")
     XCTAssertTrue(preview.waitForExistence(timeout: 5))
-    XCTAssertFalse(saved.exists)
+    XCTAssertFalse(literal.label.contains("Read"), literal.label)
     attach(app, "Batch summary")
     preview.tap()
     let second = app.descendants(matching: .any).matching(

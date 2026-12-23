@@ -1,29 +1,47 @@
 import LorvexCore
 import SwiftUI
 
-/// The two destinations sit between the title and notes. Their labels wrap
-/// independently of the text fields, including when a list has a long name.
+/// One detail of the task being captured, between its title and its notes. The
+/// list and the day open an editor and end in a chevron; a detail read out of
+/// the sentence is changed there and has none.
 struct MobileCaptureOption: View {
   let title: String
-  var icon: String?
-  let fallback: String
+  let symbol: String?
   let tint: Color
+  var opensEditor = true
+
+  init(title: String, icon: String? = nil, fallback: String, tint: Color) {
+    self.title = title
+    self.symbol = LorvexSymbol.name(for: icon, fallback: fallback)
+    self.tint = tint
+  }
+
+  init(_ word: LorvexCapturePreview.Word) {
+    title = word.label
+    symbol = word.systemImage
+    tint = word.tint
+    opensEditor = false
+  }
 
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
-      Image(systemName: LorvexSymbol.name(for: icon, fallback: fallback))
-        .font(.subheadline.weight(.medium))
-        .foregroundStyle(tint)
-        .accessibilityHidden(true)
+      if let symbol {
+        Image(systemName: symbol)
+          .font(.subheadline.weight(.medium))
+          .foregroundStyle(tint)
+          .accessibilityHidden(true)
+      }
       Text(userContent: title)
         .font(.subheadline.weight(.medium))
         .foregroundStyle(.primary)
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-      Image(systemName: "chevron.down")
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(Color.primary.opacity(0.72))
-        .accessibilityHidden(true)
+      if opensEditor {
+        Image(systemName: "chevron.down")
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(Color.primary.opacity(0.72))
+          .accessibilityHidden(true)
+      }
     }
     .padding(.horizontal, LorvexDesign.Spacing.m)
     .padding(.vertical, LorvexDesign.Spacing.s)

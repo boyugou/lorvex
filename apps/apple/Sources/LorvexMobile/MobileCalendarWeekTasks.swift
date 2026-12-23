@@ -119,55 +119,22 @@ struct MobileCalendarWeekTaskRow: View {
   let store: MobileStore
   let task: LorvexTask
   let dayKey: String
-  var time: String? = nil
   let open: (LorvexTask) -> Void
+  @Environment(\.lorvexProductTimeZone) private var productTimeZone
 
   var body: some View {
-    let done = task.status == .completed
-    let overdue = LorvexTaskSections.isOverdue(task, logicalDay: store.logicalTodayString)
-    let action = MobileTaskActionCopy.completionToggle(isDone: done)
-    return HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
-      Button {
-        Task { await store.toggleTaskCompletion(task) }
-      } label: {
-        LorvexTaskStatusCircle(task: task, isCompleting: false)
-          .font(.title3)
-          .frame(minWidth: 44, minHeight: 44)
-          .contentShape(Rectangle())
-      }
-      .buttonStyle(.borderless)
-      .disabled(store.taskIsMutating(task.id))
-      .accessibilityLabel("\(action), \(task.title)")
+    let toggle: () async -> Void = { await store.toggleTaskCompletion(task) }
+    HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
+      MobileTaskCompletionCircle(
+        task: task, isMutating: store.taskIsMutating(task.id), complete: toggle, reopen: toggle
+      )
       .accessibilityIdentifier("mobileCalendar.week.toggle.\(task.id)")
 
       Button {
         open(task)
       } label: {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-          Text(userContent: task.title)
-            .font(LorvexDesign.Typography.primaryEmphasis)
-            .strikethrough(done)
-            .foregroundStyle(done ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-            .fixedSize(horizontal: false, vertical: true)
-          if let time {
-            Text(time)
-              .font(LorvexDesign.Typography.secondaryText)
-              .foregroundStyle(.secondary)
-          }
-          if overdue, let due = task.dueDate {
-            let phrase = LorvexDayPhrase.deadline(due, logicalDay: store.logicalTodayString)
-            Label(LorvexTaskRowPlan.dueLabel(phrase), systemImage: "flag.fill")
-              .font(LorvexDesign.Typography.secondaryText)
-              .foregroundStyle(LorvexDesign.Palette.overdue.mix(with: .primary, by: 0.32))
-          } else if time == nil, let subtitle = MobileCalendarAgendaTaskRow.subtitle(for: task, dayKey: dayKey) {
-            Text(subtitle)
-              .font(LorvexDesign.Typography.secondaryText)
-              .foregroundStyle(.secondary)
-          }
-        }
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-        .contentShape(Rectangle())
+        MobileTaskRowContent(task: task, showsLeadingCircle: false, timeZone: productTimeZone, rowDay: dayKey)
+          .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
       .accessibilityIdentifier("mobileCalendar.week.open.\(task.id)")

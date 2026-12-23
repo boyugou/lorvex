@@ -16,13 +16,8 @@ extension View {
   /// content margin set above a `ScrollView` does not reach it, so a screen
   /// rooted in one applies the same margin itself with
   /// ``mobileReadableScrollMargins()``.
-  ///
-  /// A tab's root screen passes `inlineTitleAtRegularWidth` so its large title
-  /// does not sit at the window's edge beside the centered column; the
-  /// floating tab bar already names the tab. Pushed screens leave it off, since
-  /// switching the title mode rebuilds the screen when the window resizes.
-  func mobileReadableWidth(_ maxWidth: CGFloat = 760, inlineTitleAtRegularWidth: Bool = false) -> some View {
-    modifier(MobileReadableWidth(maxWidth: maxWidth, inlineTitle: inlineTitleAtRegularWidth))
+  func mobileReadableWidth(_ maxWidth: CGFloat = 760) -> some View {
+    modifier(MobileReadableWidth(maxWidth: maxWidth))
   }
 
   /// Insets this scroll view's content by the enclosing screen's readable
@@ -62,10 +57,7 @@ private struct MobileReadableScrollMargins: ViewModifier {
 
 private struct MobileReadableWidth: ViewModifier {
   let maxWidth: CGFloat
-  let inlineTitle: Bool
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
-
-  private var isRegular: Bool { horizontalSizeClass == .regular }
 
   /// The inset an inset-grouped list keeps on its own. A centering margin
   /// smaller than this would only take inset away, so it is not applied.
@@ -75,7 +67,7 @@ private struct MobileReadableWidth: ViewModifier {
   /// and so does a regular-width view too narrow for centering to add
   /// anything beyond it, such as the detail pane of a list+detail split.
   private func margin(for width: CGFloat) -> CGFloat? {
-    guard isRegular else { return nil }
+    guard horizontalSizeClass == .regular else { return nil }
     let centering = (width - maxWidth) / 2
     return centering > Self.systemInset ? centering : nil
   }
@@ -87,21 +79,12 @@ private struct MobileReadableWidth: ViewModifier {
     // margin; a navigation transition, which sizes the incoming screen by that
     // ideal, then grew the two against each other every frame and the push
     // never landed.
-    let margined = GeometryReader { proxy in
+    GeometryReader { proxy in
       let margin = margin(for: proxy.size.width)
       content
         .contentMargins(.horizontal, margin, for: .scrollContent)
         .environment(\.mobileReadableMargin, margin)
         .frame(width: proxy.size.width, height: proxy.size.height)
     }
-    #if os(iOS)
-      if inlineTitle && isRegular {
-        margined.toolbarTitleDisplayMode(.inline)
-      } else {
-        margined
-      }
-    #else
-      margined
-    #endif
   }
 }

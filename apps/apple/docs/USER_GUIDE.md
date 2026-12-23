@@ -221,9 +221,10 @@ calendar. To remove a chosen day, tap its name and choose **No Date**.
 A time needs a day, so “Call at 3pm” uses today unless you pick another day.
 The planned day leaves the deadline alone.
 
-When Lorvex recognizes details, check the title it will save just below
-the list and day. For example, “Read tomorrow 20 min” shows “Read” with
-a duration of 20 minutes. Tap the list or day to change it. A repeating
+When Lorvex recognizes details, they appear beside the list and the day, and
+the title it will save appears below them. For example, “Read tomorrow
+20 min” shows a duration of 20 minutes and adds “Read”. Tap the list or day to
+change it, and change the sentence to correct the rest. A repeating
 task shows its first occurrence and schedule in place of the day picker.
 
 Paste one task per line to use the same choices for several tasks. A day,
@@ -3524,8 +3525,8 @@ date. On the first day of a daily habit, the next milestone appears below
 the check-in controls. The charts appear once you record a check-in or
 skip a day. Tap **Add Reminder** to choose a time.
 
-Tap **Edit** beside the habit name to change its schedule. Open **More**
-(…) to archive the habit or delete it. Deleting a habit also removes its
+Tap **Edit** at the top of the page to change the habit's schedule. Open
+**More** (…) to archive the habit or delete it. Deleting a habit also removes its
 history. Lorvex asks you to confirm before deleting.
 
 On Mac, iPhone and iPad, **Last 30 Days** shows how many scheduled

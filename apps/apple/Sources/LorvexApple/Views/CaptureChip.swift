@@ -25,22 +25,7 @@ struct CaptureChip: View {
   }
 
   init(_ word: LorvexCapturePreview.Word, opensEditor: Bool = false) {
-    self.init(word.label, symbol: Self.symbol(for: word.id), tint: word.tint, opensEditor: opensEditor)
-  }
-
-  /// The symbol of a recognized detail: the calendar for the planned day and the
-  /// flag for the deadline, as in a task row. A tag's label brings its own mark.
-  static func symbol(for wordID: String) -> String? {
-    switch wordID {
-    case "when": "calendar"
-    case "time": "clock"
-    case "length": "hourglass"
-    case "repeats": "repeat"
-    case "due": "flag"
-    case "list": "folder"
-    case "priority": "exclamationmark.circle"
-    default: nil
-    }
+    self.init(word.label, symbol: word.systemImage, tint: word.tint, opensEditor: opensEditor)
   }
 
   var body: some View {

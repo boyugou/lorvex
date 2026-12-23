@@ -33,10 +33,10 @@
 
     @Test("The calendar marks the planned day and the flag the deadline, as in a task row")
     func symbols() {
-      #expect(CaptureChip.symbol(for: "when") == "calendar")
-      #expect(CaptureChip.symbol(for: "due") == "flag")
-      // Each word's kind is known to the chip; a tag's label brings its own mark.
-      let bare = words.filter { CaptureChip.symbol(for: $0.id) == nil }
+      #expect(words.first { $0.id == "when" }?.systemImage == "calendar")
+      #expect(words.first { $0.id == "due" }?.systemImage == "flag")
+      // Every kind of word has a symbol; a tag's label brings its own mark.
+      let bare = words.filter { $0.systemImage == nil }
       #expect(!bare.isEmpty)
       #expect(bare.allSatisfy { $0.label.hasPrefix("#") })
     }

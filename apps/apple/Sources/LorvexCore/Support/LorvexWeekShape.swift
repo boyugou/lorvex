@@ -95,7 +95,12 @@ public struct LorvexWeekShapeStrip: View {
 
   @ScaledMetric(relativeTo: .footnote) private var barHeight: CGFloat = 28
   @ScaledMetric(relativeTo: .footnote) private var barWidth: CGFloat = 12
-  @ScaledMetric(relativeTo: .footnote) private var maxStripWidth: CGFloat = 540
+  #if os(macOS)
+    @ScaledMetric(relativeTo: .footnote) private var maxStripWidth: CGFloat = 540
+  #else
+    /// As wide as the journal's cards under it.
+    private let maxStripWidth = CGFloat.infinity
+  #endif
 
   public init(
     shape: LorvexWeekShape, words: Words, today: String? = nil, journalDates: Set<String> = [],

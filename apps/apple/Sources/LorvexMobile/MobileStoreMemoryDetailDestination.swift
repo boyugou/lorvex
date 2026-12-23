@@ -21,6 +21,7 @@ struct MobileStoreMemoryDetailDestination: View {
         List {
           MobileDetailSkeleton()
         }
+        .navigationTitle(MobileDestination.memory.title)
       } else if let entry = currentEntry {
         MobileMemoryDetailPanel(
           entry: entry,
@@ -34,11 +35,9 @@ struct MobileStoreMemoryDetailDestination: View {
           message: UserFacingError.Copy.standard.itemNoLongerExists
         )
         .detailPlaceholder()
+        .navigationTitle(MobileDestination.memory.title)
       }
     }
-    // The entry's own title is the headline of the content; the generic
-    // navigation title stays small so it does not compete with it.
-    .navigationTitle(MobileDestination.memory.title)
     .toolbarTitleDisplayMode(.inline)
     .task {
       if store.memory == nil {

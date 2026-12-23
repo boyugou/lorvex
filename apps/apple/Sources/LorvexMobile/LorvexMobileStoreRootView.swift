@@ -204,14 +204,14 @@ public struct LorvexMobileStoreRootView: View {
         // destinations; the scoped task list it pushes does not re-declare them.
         NavigationStack(path: $store.tasksRoutePath) {
           MobileStoreTasksHomeView(store: store)
-            .mobileReadableWidth(inlineTitleAtRegularWidth: true)
+            .mobileReadableWidth()
         }
       }
 
       tab(.review) {
         NavigationStack(path: $store.reviewRoutePath) {
           MobileStoreReviewView(store: store)
-            .mobileReadableWidth(inlineTitleAtRegularWidth: true)
+            .mobileReadableWidth()
             .navigationDestination(for: MobileRoute.self) { route in
               MobileStoreRouteView(route: route, store: store)
             }

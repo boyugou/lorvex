@@ -120,7 +120,7 @@ struct MobileStoreReviewWeekPage: View {
         controls
       }
     }
-    .frame(maxWidth: 640, alignment: .leading)
+    .frame(maxWidth: LorvexDesign.TextColumn.page, alignment: .leading)
   }
 
   private func periodButton(label: String, symbol: String, identifier: String, step: Int) -> some View {

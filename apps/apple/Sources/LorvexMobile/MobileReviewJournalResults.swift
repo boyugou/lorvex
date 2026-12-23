@@ -168,7 +168,7 @@ private struct MobileJournalReader: View {
                 table: "Localizable", bundle: MobileL10n.bundle))
           }
         }
-        .frame(maxWidth: 640, alignment: .leading)
+        .frame(maxWidth: LorvexDesign.TextColumn.page, alignment: .leading)
         .padding(LorvexDesign.Spacing.l)
         .frame(maxWidth: .infinity)
       }

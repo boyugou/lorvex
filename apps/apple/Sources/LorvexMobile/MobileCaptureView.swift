@@ -7,7 +7,6 @@ struct MobileCaptureSections<Destinations: View>: View {
   let preview: LorvexCapturePreview
   let lines: [String]
   let previewLine: (String) -> LorvexCapturePreview
-  let showsDayPicker: Bool
   @ViewBuilder let destinations: () -> Destinations
   let onSubmit: (() async -> Void)?
   @FocusState private var focusedField: Field?
@@ -26,8 +25,8 @@ struct MobileCaptureSections<Destinations: View>: View {
         Divider().padding(.top, LorvexDesign.Spacing.xs)
         if !preview.title.isEmpty || lines.count > 1 || draft.keepsOriginalTitle {
           MobileCaptureSummary(
-            lines: lines, preview: preview, showsDayPicker: showsDayPicker,
-            previewLine: previewLine, keepsOriginalTitle: $draft.keepsOriginalTitle
+            lines: lines, preview: preview, previewLine: previewLine,
+            keepsOriginalTitle: $draft.keepsOriginalTitle
           )
           .padding(.top, LorvexDesign.Spacing.xs)
           Divider()

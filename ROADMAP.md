@@ -787,11 +787,11 @@ noticed.
   - `reopen_task` takes no `planned_date`, so reopening a task for a day takes
     two calls.
   - The reasons `defer_task` takes in `structured_reason` have none for an illness.
-  - `propose_daily_schedule` puts a task after the ones it waits on. It does not
-    know that a task prepares for a meeting, and put one after its meeting. It
-    places a task as one block, and a task holds one time, so an assistant that
-    splits a long task cannot save both parts. It cannot keep one task inside a
-    part of the day, such as "after 3".
+  - `propose_daily_schedule` puts a task after the ones it waits on, and since
+    2026-12-23 it keeps a task in the part of the day given in `task_windows`. It
+    does not know by itself that a task prepares for a meeting: the assistant has
+    to say so. It places a task as one block, and a task holds one time, so an
+    assistant that splits a long task cannot save both parts.
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
   - The tool list is 126 tools; the `tools/list` result is 174,071 bytes of

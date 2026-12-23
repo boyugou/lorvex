@@ -4,17 +4,8 @@ import LorvexDomain
 import MCP
 
 extension CoreBridgeClient {
-  func proposeDayTimes(
-    date: String,
-    workingHoursStart: String?,
-    workingHoursEnd: String?,
-    includeCalendarEvents: Bool?,
-    keepFree: [Range<Int>]
-  ) async throws -> Value {
-    Self.dayTimesProposalValue(
-      from: try await service.proposeDayTimes(
-        date: date, workingHoursStart: workingHoursStart, workingHoursEnd: workingHoursEnd,
-        includeCalendarEvents: includeCalendarEvents, keepFree: keepFree))
+  func proposeDayTimes(date: String, options: DayTimesOptions) async throws -> Value {
+    Self.dayTimesProposalValue(from: try await service.proposeDayTimes(date: date, options: options))
   }
 
   /// The `keep_free` entries (`{start_time, end_time}`) of a suggestion.
@@ -28,6 +19,40 @@ extension CoreBridgeClient {
     return try entries.enumerated().map { index, entry in
       try timeRange(of: entry, field: "keep_free[\(index)]", expected: "an object {start_time, end_time}")
     }
+  }
+
+  /// The `task_windows` entries (`{task_id, start_time, end_time}`, one of the times at least) of a
+  /// suggestion.
+  static func taskWindows(from value: Value?) throws -> [LorvexTask.ID: Range<Int>] {
+    guard let value, value != .null else { return [:] }
+    let expected = "an object {task_id, start_time, end_time}"
+    guard let entries = value.arrayValue else {
+      throw ValidationError.invalidFormat(
+        field: "task_windows", expected: "an array, each entry \(expected)",
+        actual: StrictArgumentArray.describe(value))
+    }
+    var windows: [LorvexTask.ID: Range<Int>] = [:]
+    for (index, entry) in entries.enumerated() {
+      let field = "task_windows[\(index)]"
+      guard let object = entry.objectValue else {
+        throw ValidationError.invalidFormat(
+          field: field, expected: expected, actual: StrictArgumentArray.describe(entry))
+      }
+      let id = try StrictScalarArguments.string(object["task_id"], field: "\(field).task_id", default: "")
+      let start = try StrictScalarArguments.optionalString(object["start_time"], field: "\(field).start_time")
+      let end = try StrictScalarArguments.optionalString(object["end_time"], field: "\(field).end_time")
+      guard !id.isEmpty, windows[id] == nil else {
+        throw ValidationError.invalidFormat(
+          field: "\(field).task_id", expected: "a task named once", actual: id.isEmpty ? "none" : id)
+      }
+      guard start != nil || end != nil else {
+        throw ValidationError.invalidFormat(field: field, expected: "start_time, end_time or both", actual: "neither")
+      }
+      windows[id] = try clockRange(
+        start: start ?? "00:00", end: end ?? "24:00", startField: "\(field).start_time",
+        endField: "\(field).end_time")
+    }
+    return windows
   }
 
   /// The `start_time` and `end_time` of one entry of an array argument.

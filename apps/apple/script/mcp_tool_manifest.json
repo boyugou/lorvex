@@ -943,6 +943,7 @@
       "date": "string",
       "include_calendar_events": "boolean",
       "keep_free": "array<object{end_time:string,start_time:string}required[end_time,start_time]>",
+      "task_windows": "array<object{end_time:string,start_time:string,task_id:string}required[task_id]>",
       "working_hours_end": "string",
       "working_hours_start": "string"
     },

@@ -1,5 +1,30 @@
 import Foundation
 
+/// What one suggestion of a day's times does differently from the stored settings. Times of the day
+/// are minutes since midnight.
+public struct DayTimesOptions: Sendable, Equatable {
+  /// The working hours (`HH:MM`) for this suggestion, each side by itself; nil for the stored one.
+  public var workingHoursStart: String?
+  public var workingHoursEnd: String?
+  /// False suggests as if the calendar were empty.
+  public var includesCalendarEvents: Bool
+  /// Times that take no task.
+  public var keepFree: [Range<Int>]
+  /// The part of the day a task belongs in.
+  public var taskWindows: [LorvexTask.ID: Range<Int>]
+
+  public init(
+    workingHoursStart: String? = nil, workingHoursEnd: String? = nil, includesCalendarEvents: Bool = true,
+    keepFree: [Range<Int>] = [], taskWindows: [LorvexTask.ID: Range<Int>] = [:]
+  ) {
+    self.workingHoursStart = workingHoursStart
+    self.workingHoursEnd = workingHoursEnd
+    self.includesCalendarEvents = includesCalendarEvents
+    self.keepFree = keepFree
+    self.taskWindows = taskWindows
+  }
+}
+
 /// A day's tasks' times.
 ///
 /// Which tasks a day holds is set through the task services (a planned date,
@@ -17,19 +42,7 @@ public protocol LorvexDayPlanningServicing: Sendable {
   /// today and future days in the workspace time zone.
   func proposeDayTimes(date: String) async throws -> DayTimesProposal
 
-  /// A suggestion with per-call options: `workingHoursStart` and
-  /// `workingHoursEnd` (`HH:MM`) override the stored working hours for this
-  /// suggestion only, each falling back to the stored value independently,
-  /// `includeCalendarEvents: false` suggests as if the calendar were empty, and
-  /// `keepFree` lists times of the day, in minutes since midnight, that take no
-  /// task.
-  func proposeDayTimes(
-    date: String,
-    workingHoursStart: String?,
-    workingHoursEnd: String?,
-    includeCalendarEvents: Bool?,
-    keepFree: [Range<Int>]
-  ) async throws -> DayTimesProposal
+  func proposeDayTimes(date: String, options: DayTimesOptions) async throws -> DayTimesProposal
 
   /// The openings of at least `minimumMinutes` in the working hours of each day
   /// from `start` (today or later) through `end`, six days after `start` when

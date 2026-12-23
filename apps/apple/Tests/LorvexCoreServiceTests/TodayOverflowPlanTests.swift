@@ -60,8 +60,7 @@ func scheduleAroundAssistantReservations() async throws {
 
   func suggest() async throws -> DayTimesProposal {
     try await core.proposeDayTimes(
-      date: target, workingHoursStart: "09:00", workingHoursEnd: "10:00",
-      includeCalendarEvents: false, keepFree: [])
+      date: target, options: .init(workingHoursStart: "09:00", workingHoursEnd: "10:00", includesCalendarEvents: false))
   }
   let proposal = try await suggest()
   #expect(proposal.placements.map(\.id) == [booked.id, own.id])

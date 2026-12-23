@@ -29,7 +29,8 @@ extension CoreBridgeClient {
         rows.map { row in
           slimTaskSummaryValue(
             id: row.id, title: row.title, status: row.status,
-            listID: row.listID, priority: nil, dueDate: row.dueDate, plannedDate: nil,
+            listID: row.listID, priority: row.priority, dueDate: row.dueDate,
+            plannedDate: row.plannedDate,
             extra: [
               "completed_at": row.completedAt.map(Value.string) ?? .null,
               "defer_count": .int(row.deferCount),

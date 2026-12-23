@@ -21,7 +21,7 @@
   },
   {
     "id": "capture",
-    "message": "A few things to add. Remind me to call the landlord on Wednesday at 10am. I need to water the plants every 3 days, starting today. And put 'renew passport' on my home list, due mid-December, with the steps as a checklist.",
+    "message": "A few things to add. Remind me to call the landlord on Wednesday at 10am. I need to water the plants every 3 days, starting today. And put 'renew passport' on my home list, due the middle of next month, with the steps as a checklist.",
     "look_for": "One task with a reminder at 10:00 on the person's clock, one recurring task, one task with a checklist on the Home list; no question it could have answered itself."
   },
   {

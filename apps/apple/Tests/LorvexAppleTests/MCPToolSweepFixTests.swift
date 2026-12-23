@@ -59,7 +59,7 @@ struct MCPToolSweepFixTests {
     // stays untouched (a free-text note is not a structured reason).
     let expectedNote = SecurityFencing.fence("Deferred: Waiting for the design review" as String)
     #expect(object["defer_note"]?.stringValue == expectedNote)
-    #expect(object["last_defer_reason"] == .null)
+    #expect(object["last_defer_reason"] == nil)
   }
 
   @Test("get_task returns defer_history newest-first with the persisted note + structured reason")
@@ -269,7 +269,7 @@ struct MCPToolSweepFixTests {
       registry,
       tool: "set_task_ai_notes",
       arguments: ["task_id": .string(id), "notes": .string("")])
-    #expect(cleared.structuredContent?.objectValue?["ai_notes"] == .null)
+    #expect(cleared.structuredContent?.objectValue?["ai_notes"] == nil)
   }
 
   @Test("set_task_ai_notes sanitizes invisible-only context to null")
@@ -285,7 +285,7 @@ struct MCPToolSweepFixTests {
       arguments: ["task_id": .string(id), "notes": .string("\u{200B}\u{200D}")])
 
     #expect(result.isError != true)
-    #expect(result.structuredContent?.objectValue?["ai_notes"] == .null)
+    #expect(result.structuredContent?.objectValue?["ai_notes"] == nil)
   }
 
   @Test("set_task_ai_notes rejects over-limit context")

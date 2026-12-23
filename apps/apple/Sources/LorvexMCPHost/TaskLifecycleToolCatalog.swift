@@ -53,7 +53,7 @@ extension TaskMutationToolCatalog {
     name: "reopen_task",
     title: "Reopen Task",
     description:
-      "Reopen a completed, cancelled, or someday task (set back to open status). An open task is unchanged, and an in-progress task is un-started, as with pause_task. A completed task keeps its planned_date, planned time, and defer_count, so undoing a completion puts it back where it was; a cancelled or someday task starts fresh, with its planned_date, planned time, last_deferred_at, and defer_count cleared. For completed recurring tasks, also cancels the successor it spawned; the reopen is refused when that successor has since been finished or has later occurrences. Cancelled reminders stay cancelled. Returns the full updated task object.",
+      "Reopen a completed, cancelled, or someday task (set back to open status). An open task is unchanged, and an in-progress task is un-started, as with pause_task. A completed task keeps its planned_date, planned time, and defer_count, so undoing a completion puts it back where it was; a cancelled or someday task starts fresh, with its planned_date, planned time, last_deferred_at, and defer_count cleared. For completed recurring tasks, also cancels the successor it spawned; the reopen is refused when that successor has since been finished or has later occurrences. Cancelled reminders stay cancelled. Returns the updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -106,7 +106,7 @@ extension TaskMutationToolCatalog {
     name: "pause_task",
     title: "Pause Task",
     description:
-      "Remove the in-progress marker (status in_progress → open), the un-start / mis-click recovery. It leaves no residue — planned_date and defer_count are preserved, so start then pause is a metadata no-op. Only an in-progress task can be paused; calling it on an already-open task is a no-op. Pausing does not cancel or defer the task; it stays actionable, and it stays on today's list only when its day (planned_date, else due_date) is today or earlier. To move a started task to a later day, call defer_task, which pauses it too. Returns the full updated task object.",
+      "Remove the in-progress marker (status in_progress → open), the un-start / mis-click recovery. It leaves no residue — planned_date and defer_count are preserved, so start then pause is a metadata no-op. Only an in-progress task can be paused; calling it on an already-open task is a no-op. Pausing does not cancel or defer the task; it stays actionable, and it stays on today's list only when its day (planned_date, else due_date) is today or earlier. To move a started task to a later day, call defer_task, which pauses it too. Returns the updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -160,7 +160,8 @@ extension TaskMutationToolCatalog {
             .string("needs_breakdown"), .string("needs_info"),
           ]),
           "description": .string(
-            "Optional structured defer reason. Recorded in the task's last_defer_reason field for pattern tracking."),
+            "Why the task moves, for spotting patterns. Leave it out when none of these is the reason, such as illness: a deferral without one clears last_defer_reason."
+          ),
         ]),
         IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
       ]),
@@ -178,7 +179,7 @@ extension TaskMutationToolCatalog {
     name: "set_task_someday",
     title: "Set Task Someday",
     description:
-      "Park a task in the GTD Someday/Maybe bucket (status=someday). Use for low-priority backlog the user wants tracked but not actionable now; the assistant can resurface it when free time appears. The task keeps its list, due date, and other fields — status is orthogonal to list membership. Reopen it later with reopen_task. Returns the full updated task object.",
+      "Park a task in the GTD Someday/Maybe bucket (status=someday). Use for low-priority backlog the user wants tracked but not actionable now; the assistant can resurface it when free time appears. The task keeps its list, due date, and other fields — status is orthogonal to list membership. Reopen it later with reopen_task. Returns the updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

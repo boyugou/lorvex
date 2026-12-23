@@ -329,7 +329,7 @@ struct MCPRecreateToolsTests {
         "completed_at": .string(completed),
       ])
     #expect(result.isError != true)
-    let object = result.structuredContent?.objectValue
+    let object = try await rcall(registry, "get_task", ["id": .string(taskID)]).structuredContent?.objectValue
     #expect(object?["id"]?.stringValue == taskID)
     #expect(object?["status"]?.stringValue == "completed")
     #expect(object?["created_at"]?.stringValue == created)

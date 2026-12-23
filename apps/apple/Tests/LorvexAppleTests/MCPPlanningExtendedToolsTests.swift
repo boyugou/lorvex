@@ -495,7 +495,7 @@ struct MCPDependencyUpcomingExtendedToolsTests {
       ]
     )
     #expect(removed.isError != true)
-    #expect(removed.structuredContent?.objectValue?["reminders"]?.arrayValue?.isEmpty == true)
+    #expect(removed.structuredContent?.objectValue?["reminders"] == nil)
   }
 
   /// The pending reminders of a task result, as `[reminder_at, local_time, timezone]`.

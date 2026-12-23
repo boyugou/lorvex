@@ -34,7 +34,8 @@ enum SwiftLorvexReviewDeserializers {
         WeeklyReviewBriefModel.TaskItem(
           id: row.id, title: row.title, listID: row.listId, status: row.status,
           completedAt: row.completedAt, dueDate: row.dueDate?.asString,
-          deferCount: Int(row.deferCount))
+          deferCount: Int(row.deferCount), priority: row.priority,
+          plannedDate: row.plannedDate?.asString)
       }
     }
     func entry(_ meta: WeeklyReview.BriefSectionEntry) -> WeeklyReviewBriefModel.SectionEntry {

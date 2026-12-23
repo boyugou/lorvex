@@ -46,5 +46,5 @@ enum CalendarEventRowCopy {
     " id identifies the row; event_id is its source's stable address. Pass a canonical one to the event tools, or a provider one as provider_event_id with provider_source to the provider-link tools."
 
   static let cache =
-    " eventkit_cache says which days of the Apple calendars this device has read; treat the others as unknown."
+    " eventkit_cache says which days of the Apple calendars this device has read; treat the others as unknown. With status unavailable, reason says why: not_shared (the user turned off sharing them), not_connected (Lorvex has no access to them here) or read_failed."
 }

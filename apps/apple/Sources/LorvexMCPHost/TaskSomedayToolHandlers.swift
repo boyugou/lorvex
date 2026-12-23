@@ -3,7 +3,7 @@ import MCP
 extension ToolRegistry {
   /// Parks a task in the GTD Someday/Maybe bucket (`status = someday`). One
   /// tool per lifecycle transition, mirroring complete/cancel/reopen. Returns
-  /// the full updated task; the user-controlled fields it echoes back match the
+  /// the updated task; the user-controlled fields it echoes back match the
   /// fencing posture of the sibling lifecycle write tools.
   func setTaskSomedayResult(arguments: [String: Value]) async throws -> CallTool.Result {
     let id: String

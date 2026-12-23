@@ -94,6 +94,7 @@ public struct TaskReminderWithTask: Identifiable, Equatable, Sendable {
   public let taskPriority: Int?
   /// The zone the reminder's wall time was recorded in, when one was.
   public let originalTz: String?
+  public let taskListID: String
 
   public init(
     id: String,
@@ -107,7 +108,8 @@ public struct TaskReminderWithTask: Identifiable, Equatable, Sendable {
     taskDueDate: String?,
     taskPlannedDate: String? = nil,
     taskPriority: Int?,
-    originalTz: String? = nil
+    originalTz: String? = nil,
+    taskListID: String
   ) {
     self.id = id
     self.taskID = taskID
@@ -121,5 +123,6 @@ public struct TaskReminderWithTask: Identifiable, Equatable, Sendable {
     self.taskPlannedDate = taskPlannedDate
     self.taskPriority = taskPriority
     self.originalTz = originalTz
+    self.taskListID = taskListID
   }
 }

@@ -29,6 +29,7 @@ extension CoreBridgeClient {
       // whenever `completions_today` is above zero.
       "skipped_today": .bool(habit.isSkipped),
       "total_completions": .int(habit.totalCompletions),
+      "period_progress": habitPeriodProgressValue(from: habit),
       "archived": .bool(habit.archived),
     ]
     // Milestone standing: `milestone_metric` says which reading `milestone_value`
@@ -42,12 +43,39 @@ extension CoreBridgeClient {
     return .object(fields)
   }
 
-  /// The habit object for a completion response: the full habit plus
+  /// How far a habit counted by the week or month is through the period of the
+  /// day it was loaded for: `{period, completed, required}` in days, the same
+  /// count its dial shows. Null for a habit counted by the day, where
+  /// `completions_today` against `target_count` says it.
+  private static func habitPeriodProgressValue(from habit: LorvexHabit) -> Value {
+    let period: String
+    switch HabitPeriodProgress.period(for: habit) {
+    case .day: return .null
+    case .week: period = "week"
+    case .month: period = "month"
+    }
+    let progress = HabitPeriodProgress.current(habit: habit)
+    return .object([
+      "period": .string(period),
+      "completed": .int(progress.completed),
+      "required": .int(progress.required),
+    ])
+  }
+
+  /// The habit a check-in tool returns, with the `date` it changed, which its
+  /// `completions_today` counts.
+  static func habitDayValue(from habit: LorvexHabit, date: String) -> Value {
+    guard case .object(var dict) = habitValue(from: habit) else { return habitValue(from: habit) }
+    dict["date"] = .string(date)
+    return .object(dict)
+  }
+
+  /// The habit a completion returns: ``habitDayValue(from:date:)`` plus
   /// `reached_milestone` — the milestone this completion just crossed, or null
   /// when it crossed none. Carried from the model's `milestone.justReached`,
   /// which the completion op stamps.
-  static func habitCompletionValue(from habit: LorvexHabit) -> Value {
-    guard case .object(var dict) = habitValue(from: habit) else { return habitValue(from: habit) }
+  static func habitCompletionValue(from habit: LorvexHabit, date: String) -> Value {
+    guard case .object(var dict) = habitDayValue(from: habit, date: date) else { return habitValue(from: habit) }
     dict["reached_milestone"] = habit.milestone?.justReached.map(Value.int) ?? .null
     return .object(dict)
   }

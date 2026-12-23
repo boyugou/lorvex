@@ -94,11 +94,11 @@ final class DayScheduleProposalTests: XCTestCase {
   /// A suggestion for `date` on a day whose today is ``day``.
   private func propose(
     _ db: Database, date: String = day, accessMode: CalendarAiAccessMode = .fullDetails,
-    notBefore: String? = nil
+    keepFree: [Range<Int64>] = [], notBefore: String? = nil
   ) throws -> DayScheduleProposal.Proposal {
     try DayScheduleProposal.propose(
       db, date: date, today: Self.day, anchorTimezone: "UTC", accessMode: accessMode,
-      notBefore: try notBefore.map { try TimeOfDay.parse($0).get() })
+      keepFree: keepFree, notBefore: try notBefore.map { try TimeOfDay.parse($0).get() })
   }
 
   private func hhmm(_ minutes: Int64) -> String { TimeOfDay.rangeBoundString(Int(minutes)) }
@@ -129,6 +129,23 @@ final class DayScheduleProposalTests: XCTestCase {
   }
 
   // MARK: - Packing
+
+  func testHoursKeptFreeTakeNoTaskAndAreNotAvailable() throws {
+    let store = try TestSupport.freshStore()
+    let proposal = try store.writer.write { db in
+      try self.seedWorkingHoursPreference(db, #""09:00-18:00""#)
+      try self.seedTask(db, "t-long", "Slides", estimatedMinutes: 120)
+      try self.seedTask(db, "t-short", "Call", estimatedMinutes: 30)
+      try self.seedCalendarFixture(
+        db, CalendarFixture(source: .canonical, id: "e", title: "Review", start: "10:00", end: "12:15"))
+      // Lunch overlaps the meeting; the school run lasts past the working hours.
+      return try self.propose(db, keepFree: [17 * 60..<19 * 60, 12 * 60..<13 * 60])
+    }
+    XCTAssertEqual(starts(proposal), ["09:00", "13:00"])
+    XCTAssertEqual(proposal.slots.map(\.task.id), ["t-short", "t-long"])
+    XCTAssertEqual(proposal.totalMinutesAvailable, 60 + 4 * 60)
+    XCTAssertEqual(proposal.events.map(\.title), ["Review"], "the hours kept free are not events")
+  }
 
   func testADayWithNoOpenTasksPlacesNothingAndStillListsItsEvents() throws {
     let store = try TestSupport.freshStore()

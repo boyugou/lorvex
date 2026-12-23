@@ -108,7 +108,7 @@ enum TaskBatchOpsToolCatalog {
     name: "append_to_task_body",
     title: "Append To Task Body",
     description:
-      "Append plain text to a task's body/notes without replacing existing content. Added after a blank-line separator. The body is plain text that the app shows exactly as written, so write sentences rather than Markdown syntax. Use for observations, context, or quick notes without overwriting existing body content. Prefer set_task_ai_notes for assistant-maintained context that should be visually distinct; that block is rendered as Markdown. Returns the full updated task object.",
+      "Append plain text to a task's body/notes without replacing existing content. Added after a blank-line separator. The body is plain text that the app shows exactly as written, so write sentences rather than Markdown syntax. Use for observations, context, or quick notes without overwriting existing body content. Prefer set_task_ai_notes for assistant-maintained context that should be visually distinct; that block is rendered as Markdown. Returns the updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -136,7 +136,7 @@ enum TaskBatchOpsToolCatalog {
     name: "set_task_reminders",
     title: "Set Task Reminders",
     description:
-      "Replace all pending reminders for a task in one call (atomic: removes existing reminders, adds the new set). Pass an empty array to clear all reminders. Each entry is a time in the forms add_task_reminder accepts: the date and time on the user's clock, YYYY-MM-DDTHH:MM, or an RFC 3339 timestamp with Z or an offset. Use instead of calling add_task_reminder + remove_task_reminder when setting multiple reminders at once. Returns the full updated task.",
+      "Replace all pending reminders for a task in one call (atomic: removes existing reminders, adds the new set). Pass an empty array to clear all reminders. Each entry is a time in the forms add_task_reminder accepts: the date and time on the user's clock, YYYY-MM-DDTHH:MM, or an RFC 3339 timestamp with Z or an offset. Use instead of calling add_task_reminder + remove_task_reminder when setting multiple reminders at once. Returns the updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

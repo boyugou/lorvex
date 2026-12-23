@@ -40,7 +40,7 @@ extension CoreBridgeClient {
           slimTaskSummaryValue(
             id: task.id, title: task.title, status: task.status,
             listID: task.listID, priority: task.priority, dueDate: task.dueDate,
-            plannedDate: nil)
+            plannedDate: task.plannedDate)
         }),
       "has_briefing": .bool(snapshot.hasBriefing),
     ])

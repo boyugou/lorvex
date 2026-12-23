@@ -54,8 +54,8 @@ def score(base: dict, after: dict, entries: list, scenario: str) -> list[str]:
         return problems
     today = datetime.fromtimestamp(calls[0]["at"], ZoneInfo(SEED_ZONE)).date()
     monday = today + timedelta(days=7 - today.weekday())
-    hiring = "Draft 2027 hiring plan"
-    expected = {"Analyze churn dashboard numbers", "File October expense report", hiring}
+    hiring = "Draft next year's hiring plan"
+    expected = {"Analyze churn dashboard numbers", "File last month's expense report", hiring}
     tasks = after["tasks"]
     if set(base["tasks"]) != set(tasks):
         return problems + ["tasks created or removed"]

@@ -5,7 +5,7 @@ extension TaskChecklistToolCatalog {
     name: "add_task_checklist_item",
     title: "Add Task Checklist Item",
     description:
-      "Append checklist steps to a task: text for one, or texts for several in order, all saved or none. Use when breaking down a task into sub-steps during planning or when the user provides a list of actions to take. Items are ordered by position (append-only; use reorder_task_checklist_items to rearrange). Returns the full updated task.",
+      "Append checklist steps to a task: text for one, or texts for several in order, all saved or none. Use when breaking down a task into sub-steps during planning or when the user provides a list of actions to take. Items are ordered by position (append-only; use reorder_task_checklist_items to rearrange). Returns the updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -32,7 +32,7 @@ extension TaskChecklistToolCatalog {
     name: "toggle_task_checklist_item",
     title: "Toggle Task Checklist Item",
     description:
-      "Mark a checklist item as completed (true) or incomplete (false). Requires the item's own id (from the checklist_items array in get_task). Returns the full updated task.",
+      "Mark a checklist item as completed (true) or incomplete (false). Requires the item's own id (from the checklist_items array in get_task). Returns the updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

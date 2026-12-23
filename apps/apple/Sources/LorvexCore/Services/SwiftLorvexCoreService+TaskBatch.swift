@@ -205,10 +205,22 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  public func createTaskRecord(_ spec: TaskRecordCreateSpec) async throws -> LorvexTask {
+  public func createTaskRecordForMcp(
+    _ spec: TaskRecordCreateSpec
+  ) async throws -> (task: LorvexTask, similar: [SimilarTask]) {
     try withWrite { db, hlc, deviceId in
-      try self.createTaskRecordInTx(db, hlc: hlc, deviceId: deviceId, spec: spec)
+      let task = try self.createTaskRecordInTx(db, hlc: hlc, deviceId: deviceId, spec: spec)
+      let existing = try SimilarTasks(db, excluding: [task.id])
+      return (task, Self.similarTasks(to: task, from: spec, in: existing))
     }
+  }
+
+  /// The tasks already there that say the same as a new one. A task written back
+  /// from an export, or one already over, is not a new thing to do and has none.
+  private static func similarTasks(
+    to task: LorvexTask, from spec: TaskRecordCreateSpec, in existing: SimilarTasks
+  ) -> [SimilarTask] {
+    spec.originalID == nil && task.status.isActive ? existing.matches(task.title) : []
   }
 
   public func batchCreateTaskRecordsForMcp(
@@ -222,7 +234,7 @@ extension SwiftLorvexCoreService {
           let task = try StoreTransactions.withSavepoint(db, "batch_create_task_record") { db in
             try self.createTaskRecordInTx(db, hlc: hlc, deviceId: deviceId, spec: spec)
           }
-          outcomes.append(.created(task: task, advice: []))
+          outcomes.append(.created(task: task, similar: [], advice: []))
         } catch  where Self.isWriteFunnelControlFlow(error) {
           // Not a per-row failure: the whole transaction is stale/refused and
           // `withWrite` owns the cutover/LWW retry. The same errors were
@@ -233,18 +245,17 @@ extension SwiftLorvexCoreService {
           outcomes.append(.failed(reference: spec.reference, error: error))
         }
       }
-      guard includeAdvice else { return outcomes }
-      return try outcomes.map { outcome in
-        switch outcome {
-        case .created(let task, _):
-          let taskJSON = try TaskResponse.loadEnrichedTaskJSON(
-            db, taskId: TaskId(trusted: task.id))
-          let advice = try TaskCreateAdvice.buildTaskIntakeAdvice(db, task: taskJSON)
-            .compactMap(Self.taskIntakeAdviceItem(from:))
-          return .created(task: task, advice: advice)
-        case .failed:
-          return outcome
-        }
+      let created = Set(outcomes.compactMap { if case .created(let task, _, _) = $0 { task.id } else { nil } })
+      let existing = try SimilarTasks(db, excluding: created)
+      return try zip(specs, outcomes).map { spec, outcome in
+        guard case .created(let task, _, _) = outcome else { return outcome }
+        let advice =
+          includeAdvice
+          ? TaskCreateAdvice.buildTaskIntakeAdvice(
+            task: try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: task.id))
+          ).compactMap(Self.taskIntakeAdviceItem(from:)) : []
+        return .created(
+          task: task, similar: Self.similarTasks(to: task, from: spec, in: existing), advice: advice)
       }
     }
   }

@@ -35,7 +35,9 @@ Call these Lorvex tools, in parallel where possible:
 - `get_calendar_timeline` with `from` and `to` set to today: the meetings the
   day has to fit around.
 - `propose_daily_schedule`: its `available_minutes` is the working time
-  today's meetings leave free, counted from now. It saves nothing.
+  today's meetings leave free, counted from now. It saves nothing. Once the
+  memory is read, pass the hours the user keeps for something else, such as
+  lunch or the school run, as `keep_free`.
 - `read_memory` with `keys: ["user_profile", "routines",
   "behavioral_patterns", "pending_followups"]`: energy patterns, the rules the
   user plans by, estimation habits, and promises from earlier sessions.
@@ -64,16 +66,17 @@ it:
 1. `batch_update_tasks` (or `update_task`) with `planned_date` set to today for
    the tasks you add to the day.
 2. `batch_defer_tasks` (or `defer_task`) for the work that moves, with a
-   `structured_reason` such as `not_today` or `low_energy` when one applies.
-   Deferrals are counted, and the weekly review uses them.
+   `structured_reason` such as `not_today` or `low_energy` when one applies,
+   and none when none does, such as on a sick day. Deferrals are counted, and
+   the weekly review uses them.
 3. `set_daily_briefing` with two or three sentences on the shape of the day:
    what matters and why, and what you moved.
 4. Only when the user wants a timetable: call `propose_daily_schedule` again
-   now that the day's list is settled. For today it starts no earlier than now
-   and returns tasks that no longer fit as unscheduled; name them. Save with
-   `save_daily_schedule` only after the user accepts the times. To time a
-   single task, use `update_task` with `planned_start_time` and
-   `planned_end_time`.
+   with the same `keep_free` now that the day's list is settled. For today it
+   starts no earlier than now and returns tasks that no longer fit as
+   unscheduled; name them. Save with `save_daily_schedule` only after the user
+   accepts the times. To time a single task, use `update_task` with
+   `planned_start_time` and `planned_end_time`.
 
 ## 4. Close
 

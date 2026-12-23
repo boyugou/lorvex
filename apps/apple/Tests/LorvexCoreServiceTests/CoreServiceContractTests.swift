@@ -423,7 +423,7 @@ struct CoreServiceContractTests {
     // the requested opening and the response reports the applied hours.
     let custom = try await service.proposeDayTimes(
       date: plannedDay, workingHoursStart: "10:00", workingHoursEnd: "12:00",
-      includeCalendarEvents: false)
+      includeCalendarEvents: false, keepFree: [])
     #expect(custom.workingHours == 600..<720)
     #expect(custom.placements.first?.task.id == created.id)
     #expect(custom.placements.first?.time == 600..<660)
@@ -432,7 +432,7 @@ struct CoreServiceContractTests {
     await #expect(throws: (any Error).self) {
       _ = try await service.proposeDayTimes(
         date: plannedDay, workingHoursStart: "25:99", workingHoursEnd: nil,
-        includeCalendarEvents: nil)
+        includeCalendarEvents: nil, keepFree: [])
     }
   }
 

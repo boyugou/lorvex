@@ -22,7 +22,7 @@ extension CoreBridgeClient {
     // `changedTasks` is enriched inside the defer transaction, so a concurrent
     // delete cannot drop a deferred task from `results`.
     return .object([
-      "results": Self.taskValues(from: result.changedTasks, options: .filled),
+      "results": Self.writtenTaskValues(result.changedTasks),
       "count": .int(result.changedTasks.count),
       "skipped": Self.skippedObjects(
         result.skipped, reason: "not found or already completed/cancelled"),
@@ -32,7 +32,7 @@ extension CoreBridgeClient {
 
   func moveTaskToList(id: String, listID: String) async throws -> Value {
     let task = try await service.moveTask(id: id, toListID: listID)
-    return Self.taskValue(from: task)
+    return Self.writtenTaskValue(task)
   }
 
   func batchCreateTasks(tasks taskInputs: [Value], includeAdvice: Bool) async throws -> Value {
@@ -46,7 +46,7 @@ extension CoreBridgeClient {
     // savepoint per row, so a keyed call's idempotency claim is exact — a crash
     // before commit applies nothing and frees the key, a crash after commit
     // applied the whole batch.
-    var created: [LorvexTask] = []
+    var created: [Value] = []
     var skipped: [Value] = []
     var specs: [TaskRecordCreateSpec] = []
     var adviceRows: [Value] = []
@@ -77,8 +77,8 @@ extension CoreBridgeClient {
       specs, includeAdvice: includeAdvice)
     {
       switch outcome {
-      case .created(let task, let advice):
-        created.append(task)
+      case .created(let task, let similar, let advice):
+        created.append(Self.createdTaskValue(task, similar: similar))
         if includeAdvice {
           adviceRows.append(
             .object([
@@ -96,7 +96,7 @@ extension CoreBridgeClient {
     // the new task objects, `count` their number, and `skipped` the per-item
     // failures as `[{id, reason}]`.
     return .object([
-      "results": Self.taskValues(from: created, options: .filled),
+      "results": .array(created),
       "count": .int(created.count),
       "skipped": .array(skipped),
       "advice": adviceValue,
@@ -117,15 +117,11 @@ extension CoreBridgeClient {
   }
 
   private static func adviceValue(from item: TaskIntakeAdviceItem) -> Value {
-    var object: [String: Value] = [
+    .object([
       "code": .string(item.code),
       "severity": .string(item.severity),
       "message": .string(item.message),
-    ]
-    if !item.relatedTaskIDs.isEmpty {
-      object["related_task_ids"] = .array(item.relatedTaskIDs.map(Value.string))
-    }
-    return .object(object)
+    ])
   }
 
   func batchUpdateTasks(updates: [Value]) async throws -> Value {
@@ -152,17 +148,13 @@ extension CoreBridgeClient {
         throw LorvexCoreError.unsupportedOperation("Every update requires an id.")
       }
       let title = try Self.optionalNonEmptyTitle(from: object, key: "title")
-      if object["list_id"] == .null {
-        throw LorvexCoreError.validation(
-          field: "list_id", message: "Choose a destination list, or omit list_id to keep the current list.")
-      }
       return TaskUpdateDraft(
         id: id,
         title: title,
         notes: object.keys.contains("notes")
           ? (try StrictScalarArguments.optionalString(object["notes"], field: "notes") ?? "")
           : nil,
-        listID: try StrictScalarArguments.optionalString(object["list_id"], field: "list_id"),
+        listID: try Self.destinationList(from: object),
         priority: try Self.priority(from: object["priority"]),
         estimatedMinutes: try Self.intPatch(from: object, key: "estimated_minutes"),
         dueDate: try Self.datePatch(from: object, key: "due_date"),
@@ -179,7 +171,7 @@ extension CoreBridgeClient {
     // the patched task objects, `count` their number, `skipped` the entries that
     // were not applied, each with its reason.
     return .object([
-      "results": Self.taskValues(from: updated, options: .filled),
+      "results": Self.writtenTaskValues(updated),
       "count": .int(updated.count),
       "skipped": .array(skipped),
     ])

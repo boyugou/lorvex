@@ -159,8 +159,10 @@ Reads:
 2. get_upcoming_tasks({ days: 3 }) →  what is coming up from tomorrow on
 3. get_daily_schedule()            →  whether today already has saved times
 4. get_calendar_timeline({ from: <today>, to: <today> })  →  today's meetings
-5. propose_daily_schedule()        →  available_minutes: the working time the
-                                      day's events leave free; saves nothing
+5. propose_daily_schedule({ keep_free: [{ start_time: "12:00",
+     end_time: "13:00" }] })       →  available_minutes: the working time the
+                                      day's events and the lunch hour from the
+                                      routines memory leave; saves nothing
 
 Reasoning:
 - Seven tasks in today's pool, two of them overdue.

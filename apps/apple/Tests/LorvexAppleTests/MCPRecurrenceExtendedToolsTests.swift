@@ -128,9 +128,9 @@ struct TaskRecurrenceExtendedTests {
     #expect(result.isError != true)
     let object = result.structuredContent?.objectValue
     #expect(object?["id"]?.stringValue == taskID)
-    #expect(object?["recurrence"] == .null)
+    #expect(object?["recurrence"] == nil)
     // An exception-free task serializes recurrence_exceptions as null.
-    #expect(object?["recurrence_exceptions"] == .null)
+    #expect(object?["recurrence_exceptions"] == nil)
   }
 
   @Test("set_task_recurrence accepts a multi-day bymonthday array")

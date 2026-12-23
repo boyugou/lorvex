@@ -69,6 +69,7 @@ struct MCPSyncHealthTests {
     try await service.recordCloudSyncAppReport(report)
     let replayed = try await write()
     #expect(first["id"] != nil && replayed["id"] == first["id"])
-    #expect(replayed["sync_advisory"]?.objectValue?["state"] == .string("local_only"))
+    #expect(
+      replayed["sync_advisory"] == ["state": .string("local_only"), "reason": .string("sync_disabled")])
   }
 }

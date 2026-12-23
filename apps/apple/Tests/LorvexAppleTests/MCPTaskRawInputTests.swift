@@ -49,7 +49,7 @@ struct MCPTaskRawInputTests {
     let created = try await mcpRegistryCall(
       fixture.registry, tool: "create_task", arguments: ["title": .string("No capture text")])
     #expect(created.isError != true)
-    #expect(rawInput(created) == .null)
+    #expect(rawInput(created) == nil)
   }
 
   @Test("update_task sets raw_input")
@@ -118,7 +118,7 @@ struct MCPTaskRawInputTests {
       tool: "update_task",
       arguments: ["id": .string(taskID), "raw_input": .null])
     #expect(cleared.isError != true)
-    #expect(rawInput(cleared) == .null)
+    #expect(rawInput(cleared) == nil)
   }
 
   @Test("raw_input is user content and is fenced")

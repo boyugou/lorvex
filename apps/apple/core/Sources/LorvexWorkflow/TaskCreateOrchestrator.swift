@@ -102,7 +102,7 @@ public enum TaskCreate {
       db, taskIds: newlyUnblockedIds)
     let advice: [JSONValue] =
       includeAdvice
-      ? try TaskCreateAdvice.buildTaskIntakeAdvice(db, task: task) : []
+      ? TaskCreateAdvice.buildTaskIntakeAdvice(task: task) : []
     let summary = try TaskCreatePrepared.buildCreateSummary(
       db, prepared: prepared, completed: shouldComplete)
     let payload: JSONValue = .object([

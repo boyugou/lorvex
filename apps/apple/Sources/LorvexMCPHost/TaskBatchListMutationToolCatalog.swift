@@ -30,7 +30,7 @@ extension TaskMutationToolCatalog {
             .string("needs_breakdown"), .string("needs_info"),
           ]),
           "description": .string(
-            "Optional category: not_today, blocked, low_energy, needs_breakdown, or needs_info. Recorded in each task's last_defer_reason field for pattern tracking."
+            "Why the tasks move, for spotting patterns, kept in each task's last_defer_reason. Leave it out when none of these is the reason, such as illness: a deferral without one clears it."
           ),
         ]),
         IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,

@@ -118,4 +118,36 @@ struct HabitMilestoneToolTests {
     #expect(stats["next_milestone"]?.intValue == 30)
     #expect(stats["progress_to_next"] != nil)
   }
+
+  @Test("a habit counted by the week says how many of its days are done, for the day it was read")
+  func weeklyHabitSaysItsPeriod() async throws {
+    let (registry, _, cleanup) = mcpOnDiskRegistry()
+    defer { cleanup() }
+    let run = try await createHabit(
+      registry, name: "Run",
+      arguments: ["frequency_type": .string("times_per_week"), "per_period_target": .int(3)])
+    let read = try await createHabit(registry, name: "Read")
+
+    // Monday and Wednesday of one week.
+    for (day, done) in [("2026-06-29", 1), ("2026-07-01", 2)] {
+      let result = try await mcpRegistryCall(
+        registry, tool: "complete_habit", arguments: ["id": .string(run), "date": .string(day)])
+      let row = try #require(result.structuredContent?.objectValue)
+      #expect(row["date"]?.stringValue == day)
+      #expect(row["completions_today"]?.intValue == 1)
+      #expect(
+        row["period_progress"]
+          == .object(["period": .string("week"), "completed": .int(done), "required": .int(3)]))
+    }
+    let cleared = try await mcpRegistryCall(
+      registry, tool: "uncomplete_habit",
+      arguments: ["id": .string(run), "date": .string("2026-07-01")])
+    #expect(cleared.structuredContent?.objectValue?["date"]?.stringValue == "2026-07-01")
+
+    let habits = try await mcpRegistryCall(
+      registry, tool: "get_habits", arguments: ["date": .string("2026-07-05")])
+    let progress = try #require(habit(in: habits, id: run))["period_progress"]?.objectValue
+    #expect(progress?["completed"]?.intValue == 1)
+    #expect(try #require(habit(in: habits, id: read))["period_progress"] == .null)
+  }
 }

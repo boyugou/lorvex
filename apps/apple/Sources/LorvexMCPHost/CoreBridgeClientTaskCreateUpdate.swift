@@ -5,11 +5,16 @@ import MCP
 
 extension CoreBridgeClient {
   func createTask(arguments: [String: Value], title: String) async throws -> Value {
-    Self.taskValue(from: try await createTaskModel(arguments: arguments, title: title))
+    let spec = try taskRecordSpec(arguments: arguments, title: title, reference: title)
+    let created = try await mcpMutations.createTaskRecordForMcp(spec)
+    return Self.createdTaskValue(created.task, similar: created.similar)
   }
 
-  /// Create one task from raw MCP `arguments`, shared by `create_task` and each
-  /// row of `batch_create_tasks`.
+  /// Parse one `create_task`-shaped argument object, a call's own or a row of
+  /// `batch_create_tasks`, into a complete ``TaskRecordCreateSpec``. Every field
+  /// is validated here: a malformed row fails before any service call, which is
+  /// what lets `batch_create_tasks` report it in `skipped` while the valid rows
+  /// land.
   ///
   /// When `original_id` is supplied the task is restored id-preserving through
   /// the native importer's atomic skip-if-present/tombstoned record path, so
@@ -21,30 +26,10 @@ extension CoreBridgeClient {
   /// historical `created_at` / `completed_at` timestamps, and the ordered
   /// initial `checklist` are all part of the same record create: the whole row —
   /// create, lifecycle transition, timestamps, checklist — commits in one
-  /// service-side transaction (``LorvexNativeImportServicing/createTaskRecord(_:)``),
+  /// service-side transaction (``LorvexMcpMutationServicing/createTaskRecordForMcp(_:)``),
   /// so neither a crash nor a refused field leaves a task with a partial
   /// checklist or an unapplied requested status behind a consumed idempotency
   /// claim.
-  func createTaskModel(arguments: [String: Value], title: String) async throws -> LorvexTask {
-    let spec = try taskRecordSpec(arguments: arguments, title: title, reference: title)
-    return try await taskRecordService().createTaskRecord(spec)
-  }
-
-  /// The backend's transactional record-create surface. Every production
-  /// backend is `SwiftLorvexCoreService`, which conforms; the throw mirrors the
-  /// record surface's other capability guards.
-  func taskRecordService() throws -> any LorvexNativeImportServicing {
-    guard let recordService = service as? any LorvexNativeImportServicing else {
-      throw LorvexCoreError.unsupportedOperation(
-        "This backend does not support transactional task record creation.")
-    }
-    return recordService
-  }
-
-  /// Parse one `create_task`-shaped argument object into a complete
-  /// ``TaskRecordCreateSpec``. Every field is validated here — a malformed row
-  /// fails before any service call, which is what lets `batch_create_tasks`
-  /// report it in `skipped` while the valid rows land.
   func taskRecordSpec(
     arguments: [String: Value], title: String, reference: String
   ) throws -> TaskRecordCreateSpec {
@@ -182,6 +167,16 @@ extension CoreBridgeClient {
       actual: value.stringValue.map { "\"\($0)\"" } ?? "a non-string value")
   }
 
+  /// The list an update moves its task to; nil when the caller omitted it. A
+  /// task always has a list, so null is refused rather than read as "clear".
+  static func destinationList(from arguments: [String: Value]) throws -> String? {
+    if arguments["list_id"] == .null {
+      throw LorvexCoreError.validation(
+        field: "list_id", message: "Choose a destination list, or omit list_id to keep the current list.")
+    }
+    return try StrictScalarArguments.optionalString(arguments["list_id"], field: "list_id")
+  }
+
   /// Applies a partial task update, preserving fields the caller omitted.
   ///
   /// Builds a per-field ``Patch`` draft straight from the raw tool `arguments`
@@ -221,6 +216,7 @@ extension CoreBridgeClient {
       notes: arguments.keys.contains("notes")
         ? (try StrictScalarArguments.optionalString(arguments["notes"], field: "notes") ?? "")
         : nil,
+      listID: try Self.destinationList(from: arguments),
       priority: resolvedPriority,
       estimatedMinutes: try Self.intPatch(from: arguments, key: "estimated_minutes"),
       dueDate: try Self.datePatch(from: arguments, key: "due_date"),
@@ -231,6 +227,6 @@ extension CoreBridgeClient {
       dependsOn: dependsOn,
       rawInput: try Self.stringPatch(from: arguments, key: "raw_input"))
     let task = try await service.updateTask(draft)
-    return Self.taskValue(from: task)
+    return Self.writtenTaskValue(task)
   }
 }

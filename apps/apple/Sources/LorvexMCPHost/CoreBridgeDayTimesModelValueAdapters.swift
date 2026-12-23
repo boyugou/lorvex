@@ -15,6 +15,7 @@ extension CoreBridgeClient {
         "end": .string(TimeOfDay.rangeBoundString(proposal.workingHours.upperBound)),
       ]),
       "available_minutes": .int(proposal.availableMinutes),
+      "longest_free_minutes": .int(proposal.longestFreeMinutes),
       "eventkit_cache": eventKitCacheValue(proposal.eventKitCache),
       "placements": .array(
         proposal.placements.map { placement in

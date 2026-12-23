@@ -151,7 +151,7 @@ extension CoreBridgeClient {
       "delivery_state": .string(row.deliveryState),
       "task": slimTaskSummaryValue(
         id: row.taskID, title: row.taskTitle, status: row.taskStatus,
-        listID: nil, priority: row.taskPriority, dueDate: row.taskDueDate,
+        listID: row.taskListID, priority: row.taskPriority, dueDate: row.taskDueDate,
         plannedDate: row.taskPlannedDate),
     ]
     fields.merge(

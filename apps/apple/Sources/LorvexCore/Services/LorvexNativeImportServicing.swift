@@ -224,13 +224,6 @@ public protocol LorvexNativeImportServicing: Sendable {
     creationWitness: ImportedTaskRecordCreationWitness
   ) async throws -> ImportedTaskRecordFinalizeResult
 
-  /// Create one task record — id-preserving import or plain create, plus its
-  /// requested lifecycle transition, historical timestamps, and initial
-  /// checklist — in one `BEGIN IMMEDIATE` transaction. A refused record throws
-  /// out of that transaction, so nothing of it lands and a keyed MCP call's
-  /// idempotency claim is given back with it: the same key works for a retry.
-  func createTaskRecord(_ spec: TaskRecordCreateSpec) async throws -> LorvexTask
-
   /// Restore an exported task's exact lifecycle state after all task identities
   /// and dependency edges have materialized. This import-only funnel preserves a
   /// legal `in_progress` task that later acquired an unresolved dependency;

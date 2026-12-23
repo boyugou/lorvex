@@ -1,21 +1,14 @@
-import Foundation
-import GRDB
 import LorvexDomain
 import LorvexStore
 
 /// Task-intake advice generator.
 ///
 /// Inspects a freshly-loaded enriched task row and emits lightweight nudges
-/// (missing estimate, missing planned date, likely-duplicate title) the
-/// assistant surfaces back to the user. Pure read-only — no schema mutations.
+/// (missing estimate, missing planned date) the assistant surfaces back to the
+/// user. Tasks with a similar title are reported apart (``SimilarTasks``).
 public enum TaskCreateAdvice {
-  public static func buildTaskIntakeAdvice(
-    _ db: Database, task: JSONValue
-  ) throws -> [JSONValue] {
+  public static func buildTaskIntakeAdvice(task: JSONValue) -> [JSONValue] {
     guard case let .object(fields) = task else { return [] }
-    guard case let .string(taskId) = fields["id"] ?? .null else { return [] }
-    let title: String
-    if case let .string(t) = fields["title"] ?? .null { title = t } else { title = "task" }
     let status: String
     if case let .string(s) = fields["status"] ?? .null { status = s } else { status = StatusName.open }
 
@@ -49,47 +42,6 @@ public enum TaskCreateAdvice {
           "severity": .string("medium"),
           "message": .string(
             "Set a planned_date when you know which day you intend to work on this."),
-        ]))
-    }
-
-    // Likely-duplicate-title lookup: same lowercased title, different id,
-    // not archived, status in (open, someday). Limit 3.
-    let sql =
-      "SELECT id, title, status, list_id "
-      + "FROM tasks "
-      + "WHERE LOWER(title) = ?1 "
-      + "  AND id != ?2 "
-      + "  AND archived_at IS NULL "
-      + "  AND status IN (\(StatusName.activeStatusSqlList)) "
-      + "ORDER BY created_at DESC, id ASC "
-      + "LIMIT ?3"
-    let rows = try Row.fetchAll(
-      db, sql: sql,
-      arguments: [
-        title.lowercased(), taskId, 3,
-      ])
-    var duplicates: [JSONValue] = []
-    for row in rows {
-      let id: String = row[0]
-      let dupTitle: String = row[1]
-      let dupStatus: String = row[2]
-      let listId: String? = row[3]
-      duplicates.append(
-        .object([
-          "id": .string(id),
-          "title": .string(dupTitle),
-          "status": .string(dupStatus),
-          "list_id": listId.map(JSONValue.string) ?? .null,
-        ]))
-    }
-    if !duplicates.isEmpty {
-      advice.append(
-        .object([
-          "code": .string("likely_duplicate_title"),
-          "severity": .string("low"),
-          "message": .string(
-            "A task with the same title is already active."),
-          "related_tasks": .array(duplicates),
         ]))
     }
     return advice

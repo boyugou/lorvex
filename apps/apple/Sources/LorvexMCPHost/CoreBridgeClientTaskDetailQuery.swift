@@ -10,7 +10,7 @@ extension CoreBridgeClient {
   func loadTask(id: String) async throws -> Value {
     let task = try await service.loadTask(id: id)
     let history = try await service.deferHistory(taskID: id, limit: Self.deferHistoryLimit)
-    var object = taskValue(task).objectValue ?? [:]
+    var object = Self.taskValue(from: task).objectValue ?? [:]
     object["defer_history"] = Self.deferHistoryValue(history)
     return .object(object)
   }

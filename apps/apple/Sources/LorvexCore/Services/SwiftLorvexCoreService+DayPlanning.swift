@@ -25,14 +25,15 @@ extension SwiftLorvexCoreService {
 
   public func proposeDayTimes(date: String) async throws -> DayTimesProposal {
     try await proposeDayTimes(
-      date: date, workingHoursStart: nil, workingHoursEnd: nil, includeCalendarEvents: nil)
+      date: date, workingHoursStart: nil, workingHoursEnd: nil, includeCalendarEvents: nil, keepFree: [])
   }
 
   public func proposeDayTimes(
     date: String,
     workingHoursStart: String?,
     workingHoursEnd: String?,
-    includeCalendarEvents: Bool?
+    includeCalendarEvents: Bool?,
+    keepFree: [Range<Int>]
   ) async throws -> DayTimesProposal {
     let day = try Self.canonicalDay(date)
     return try read { db in
@@ -47,6 +48,7 @@ extension SwiftLorvexCoreService {
         db, date: day, today: today, anchorTimezone: anchorTimezone, accessMode: accessMode,
         workingHoursStart: workingHoursStart, workingHoursEnd: workingHoursEnd,
         includeCalendarEvents: includesEvents,
+        keepFree: keepFree.map { Int64($0.lowerBound)..<Int64($0.upperBound) },
         notBefore: Self.proposalStartFloor(date: day, timezoneName: anchorTimezone, now: now),
         compareKeepingTimes: true)
       var result = try Self.dayTimesProposal(db, proposal, sharesEventDetails: accessMode.includesDetails)
@@ -391,6 +393,7 @@ extension SwiftLorvexCoreService {
       date: proposal.date.asString,
       workingHours: workingStart..<workingEnd,
       availableMinutes: Int(proposal.totalMinutesAvailable),
+      longestFreeMinutes: Int(proposal.longestFreeMinutes),
       placements: placements(proposal.slots),
       events: proposal.events.compactMap { event in
         guard event.end > event.start else { return nil }

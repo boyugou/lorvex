@@ -6,7 +6,7 @@ enum BatchTaskToolCatalog {
       name: "batch_create_tasks",
       title: "Batch Create Tasks",
       description:
-        "Create multiple Lorvex tasks in one call for brain dumps, imports, and related task batches. Each task accepts create_task's fields, including raw_input (the user's verbatim capture text), original_id (id-preserving re-create), status, historical created_at/completed_at, an ordered checklist, reminders, and recurrence. Validates and creates each row independently: a bad row is reported and the rest still land. Returns {results, count, skipped} where results is the new tasks without their empty fields, count is their number, and skipped is per-item failures as [{id, reason}].",
+        "Create multiple Lorvex tasks in one call for brain dumps, imports, and related task batches. Each task accepts create_task's fields, including raw_input (the user's verbatim capture text), original_id (id-preserving re-create), status, historical created_at/completed_at, an ordered checklist, reminders, and recurrence. Validates and creates each row independently: a bad row is reported and the rest still land. Returns {results, count, skipped} where results is the new tasks without their empty fields, each with create_task's similar_tasks when there are any, count is their number, and skipped is per-item failures as [{id, reason}].",
       inputSchema: .object([
         "type": .string("object"),
         "properties": .object([
@@ -80,7 +80,9 @@ enum BatchTaskToolCatalog {
                 ]),
                 "reminders": TaskMutationToolCatalog.newTaskReminders,
                 "recurrence": RecurrenceRuleSchema.taskRuleProperty(
-                  description: "How the task repeats, the same rule set_task_recurrence takes."),
+                  description:
+                    "How the task repeats, the same rule set_task_recurrence takes. The series starts on due_date, or without one on planned_date or today."
+                ),
                 "original_id": .object([
                   "type": .string("string"),
                   "description": .string(

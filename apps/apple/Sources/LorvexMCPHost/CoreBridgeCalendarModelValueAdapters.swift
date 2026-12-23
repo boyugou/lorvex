@@ -195,6 +195,9 @@ extension CoreBridgeClient {
   }
 
   static func eventKitCacheValue(_ coverage: EventKitCacheCoverage) -> Value {
+    if let gap = coverage.gap {
+      return .object(["status": .string(coverage.status.rawValue), "reason": .string(gap.rawValue)])
+    }
     let format = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
     return .object([
       "status": .string(coverage.status.rawValue),

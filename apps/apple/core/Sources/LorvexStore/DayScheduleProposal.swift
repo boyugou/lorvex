@@ -66,8 +66,12 @@ public enum DayScheduleProposal {
   public struct Proposal: Sendable, Equatable {
     public var date: LorvexDate
     public var workingHours: WorkingHours
-    /// Working minutes left free by the events, from the suggestion's start.
+    /// Working minutes left free by the events and the hours kept free, from
+    /// the suggestion's start.
     public var totalMinutesAvailable: Int64
+    /// The longest uninterrupted part of ``totalMinutesAvailable``, before any
+    /// task takes its time: a task that needs more has no place on this day.
+    public var longestFreeMinutes: Int64
     /// The placed tasks, in start order.
     public var slots: [Slot]
     /// The events inside the working window, in start order.
@@ -94,22 +98,17 @@ public enum DayScheduleProposal {
     Int64(value.minutesOfDay)
   }
 
-  /// Provenance-free union used only by the task packer, so overlapping
-  /// canonical and provider events are never collapsed into one fabricated
-  /// event.
-  private struct OccupancyRange {
-    var start: Int64
-    var end: Int64
-  }
-
-  private static func mergedOccupancy(_ sortedEvents: [Event]) -> [OccupancyRange] {
-    var merged: [OccupancyRange] = []
-    merged.reserveCapacity(sortedEvents.count)
-    for event in sortedEvents {
-      if let lastIndex = merged.indices.last, event.start <= merged[lastIndex].end {
-        merged[lastIndex].end = max(merged[lastIndex].end, event.end)
+  /// The union of the events and the hours to keep free, in start order. It has
+  /// no provenance and only the task packer reads it, so overlapping canonical
+  /// and provider events are never collapsed into one fabricated event.
+  private static func mergedOccupancy(_ ranges: [Range<Int64>]) -> [Range<Int64>] {
+    var merged: [Range<Int64>] = []
+    merged.reserveCapacity(ranges.count)
+    for range in ranges.sorted(by: { $0.lowerBound < $1.lowerBound }) {
+      if let last = merged.last, range.lowerBound <= last.upperBound {
+        merged[merged.count - 1] = last.lowerBound..<max(last.upperBound, range.upperBound)
       } else {
-        merged.append(OccupancyRange(start: event.start, end: event.end))
+        merged.append(range)
       }
     }
     return merged
@@ -145,6 +144,8 @@ public enum DayScheduleProposal {
   /// working-hours preference for this suggestion only; each side falls back
   /// to the preference independently. `includeCalendarEvents: false` skips the
   /// day's blocking ranges, suggesting as if the calendar were empty.
+  /// `keepFree` holds times of the day, in minutes since midnight, that take no
+  /// task and do not count as available: the lunch hour, or the way home.
   ///
   /// `notBefore` is the earliest time of day work may be placed, which a
   /// caller suggesting the rest of today sets to the current time. Tasks pack
@@ -164,6 +165,7 @@ public enum DayScheduleProposal {
     workingHoursStart: String? = nil,
     workingHoursEnd: String? = nil,
     includeCalendarEvents: Bool = true,
+    keepFree: [Range<Int64>] = [],
     notBefore: TimeOfDay? = nil,
     compareKeepingTimes: Bool = false
   ) throws -> Proposal {
@@ -225,16 +227,11 @@ public enum DayScheduleProposal {
           source: range.source == .canonical ? .canonical : .provider))
     }
     events.sort(by: eventPrecedes)
-    // An event under way occupies only what is left of it.
+    // What is under way occupies only what is left of it.
+    let window = windowStart..<max(windowStart, endMinutes)
     let occupancy = mergedOccupancy(
-      events.map { event in
-        var remaining = event
-        remaining.start = max(event.start, windowStart)
-        return remaining
-      })
-    let totalEventMinutes = occupancy.reduce(Int64(0)) { partial, range in
-      partial + (range.end - range.start)
-    }
+      (events.map { $0.start..<$0.end } + keepFree).map { $0.clamped(to: window) }.filter { !$0.isEmpty })
+    let occupiedMinutes = occupancy.reduce(Int64(0)) { $0 + Int64($1.count) }
 
     // The saved time the user is working through right now stays put.
     var underWay: (task: Task, start: Int64, end: Int64)?
@@ -279,7 +276,8 @@ public enum DayScheduleProposal {
     return Proposal(
       date: parsedDate,
       workingHours: workingHours,
-      totalMinutesAvailable: endMinutes - windowStart - totalEventMinutes,
+      totalMinutesAvailable: endMinutes - windowStart - occupiedMinutes,
+      longestFreeMinutes: free.longestStretch,
       slots: flexible.slots, events: events, unscheduled: flexible.unscheduled,
       keepingTimes: keepingTimes)
   }
@@ -326,16 +324,18 @@ public enum DayScheduleProposal {
 
     /// The window `[start, end)` less `occupied`, which is merged and in start
     /// order.
-    init(from start: Int64, until end: Int64, occupied: [OccupancyRange]) {
+    init(from start: Int64, until end: Int64, occupied: [Range<Int64>]) {
       var ranges: [Range<Int64>] = []
       var cursor = start
-      for range in occupied where range.end > cursor {
-        if range.start > cursor { ranges.append(cursor..<min(range.start, end)) }
-        cursor = range.end
+      for range in occupied where range.upperBound > cursor {
+        if range.lowerBound > cursor { ranges.append(cursor..<min(range.lowerBound, end)) }
+        cursor = range.upperBound
       }
       if cursor < end { ranges.append(cursor..<end) }
       self.ranges = ranges.filter { !$0.isEmpty }
     }
+
+    var longestStretch: Int64 { ranges.map { $0.upperBound - $0.lowerBound }.max() ?? 0 }
 
     /// The start of the earliest free range that holds `duration` minutes.
     func earliestStart(holding duration: Int64) -> Int64? {

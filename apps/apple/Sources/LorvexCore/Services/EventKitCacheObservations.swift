@@ -46,16 +46,20 @@ enum EventKitCacheObservations {
   static func coverage(
     _ db: Database, from: String, to: String, timezone: String, includesProvider: Bool
   ) throws -> EventKitCacheCoverage {
-    guard includesProvider,
-      try String.fetchOne(
-        db,
-        sql: """
-          SELECT availability_state FROM provider_scope_runtime_state
-          WHERE provider_kind = ? AND provider_scope = ?
-          """,
-        arguments: [ProviderKind.eventkit, SwiftLorvexCoreService.eventKitScope]
-      ) == AvailabilityState.enabled
-    else { return EventKitCacheCoverage(status: .unavailable) }
+    guard includesProvider else { return EventKitCacheCoverage(status: .unavailable, gap: .notShared) }
+    let availability = try String.fetchOne(
+      db,
+      sql: """
+        SELECT availability_state FROM provider_scope_runtime_state
+        WHERE provider_kind = ? AND provider_scope = ?
+        """,
+      arguments: [ProviderKind.eventkit, SwiftLorvexCoreService.eventKitScope])
+    switch availability {
+    case AvailabilityState.enabled: break
+    case nil, AvailabilityState.disabled, AvailabilityState.permissionDenied:
+      return EventKitCacheCoverage(status: .unavailable, gap: .notConnected)
+    default: return EventKitCacheCoverage(status: .unavailable, gap: .readFailed)
+    }
     guard
       let request = PlannedDayBridge.instantRange(
         fromLogicalDay: from, throughLogicalDay: to, timezoneName: timezone),

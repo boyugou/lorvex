@@ -58,6 +58,7 @@ public enum WeeklyReview {
     public let deferCount: Int64
     /// The priority tier 1 to 3, or `nil` for a task without one.
     public let priority: Int?
+    public let plannedDate: LorvexDate?
   }
 
   public struct StalledList: Sendable, Equatable {
@@ -191,7 +192,7 @@ public enum WeeklyReview {
            AND created_at < ?2
     """
   static let completedItemsSQL = """
-    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority
+    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority, planned_date
          FROM tasks
          WHERE status = 'completed'
            AND tasks.archived_at IS NULL
@@ -223,7 +224,7 @@ public enum WeeklyReview {
         )
     """
   static let overdueItemsSQL = """
-    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority
+    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority, planned_date
          FROM tasks
          WHERE status IN (\(StatusName.actionableStatusSqlList))
            AND due_date IS NOT NULL
@@ -233,7 +234,7 @@ public enum WeeklyReview {
          LIMIT ?2
     """
   static let somedayItemsSQL = """
-    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority
+    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority, planned_date
          FROM tasks
          WHERE status = 'someday' AND tasks.archived_at IS NULL
          ORDER BY created_at DESC, id ASC
@@ -242,7 +243,7 @@ public enum WeeklyReview {
 
   static func deferredItemsSQL() -> String {
     """
-    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority
+    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority, planned_date
              FROM tasks
              WHERE status IN (\(StatusName.actionableStatusSqlList)) AND tasks.archived_at IS NULL AND defer_count >= ?1
              ORDER BY defer_count DESC, \(TaskRepo.taskOrderBy)
@@ -286,13 +287,13 @@ public enum WeeklyReview {
   }
 
   static func taskItemFromRow(_ row: Row) -> TaskItem {
-    let rawDue: String? = row[5]
-    let due: LorvexDate? = rawDue.flatMap {
-      if case .success(let d) = LorvexDate.parse($0) { return d } else { return nil }
+    func day(_ raw: String?) -> LorvexDate? {
+      guard let raw, case .success(let day) = LorvexDate.parse(raw) else { return nil }
+      return day
     }
     return TaskItem(
       id: row[0], title: row[1], listId: row[2], status: row[3], completedAt: row[4],
-      dueDate: due, deferCount: row[6], priority: row[7])
+      dueDate: day(row[5]), deferCount: row[6], priority: row[7], plannedDate: day(row[8]))
   }
 
   static func loadTaskItems(_ db: Database, _ sql: String, _ args: StatementArguments) throws

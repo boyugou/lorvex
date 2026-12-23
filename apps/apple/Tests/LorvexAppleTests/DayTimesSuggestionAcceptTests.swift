@@ -449,7 +449,7 @@ struct DayScheduleCommitTests {
     func suggest() async throws -> DayTimesProposal {
       try await core.proposeDayTimes(
         date: date, workingHoursStart: "08:00",
-        workingHoursEnd: "10:00", includeCalendarEvents: false)
+        workingHoursEnd: "10:00", includeCalendarEvents: false, keepFree: [])
     }
     let early = try await suggest()
     #expect(!early.canCompareKeepingTimes)
@@ -482,7 +482,7 @@ struct DayScheduleCommitTests {
     let separate = try await core.createTask(.init(title: "Read", estimatedMinutes: 30, plannedDate: today))
     var draft = try await core.proposeDayTimes(
       date: date, workingHoursStart: "14:00",
-      workingHoursEnd: "15:00", includeCalendarEvents: false)
+      workingHoursEnd: "15:00", includeCalendarEvents: false, keepFree: [])
     #expect(!draft.keepsScheduledTimes)
     draft.keepScheduledTimes(true)
     #expect(draft.placements.map(\.id) == [fixed.id])

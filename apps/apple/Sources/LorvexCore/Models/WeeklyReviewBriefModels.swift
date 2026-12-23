@@ -23,10 +23,12 @@ public struct WeeklyReviewBriefModel: Equatable, Sendable {
     public var completedAt: String?
     public var dueDate: String?
     public var deferCount: Int
+    public var priority: Int?
+    public var plannedDate: String?
 
     public init(
       id: String, title: String, listID: String, status: String,
-      completedAt: String?, dueDate: String?, deferCount: Int
+      completedAt: String?, dueDate: String?, deferCount: Int, priority: Int?, plannedDate: String?
     ) {
       self.id = id
       self.title = title
@@ -35,6 +37,8 @@ public struct WeeklyReviewBriefModel: Equatable, Sendable {
       self.completedAt = completedAt
       self.dueDate = dueDate
       self.deferCount = deferCount
+      self.priority = priority
+      self.plannedDate = plannedDate
     }
   }
 

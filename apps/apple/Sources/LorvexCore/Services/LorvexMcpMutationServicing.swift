@@ -1,4 +1,5 @@
 import Foundation
+import LorvexDomain
 
 /// A deletion result captured under the same SQLite writer transaction that
 /// removed the row. MCP uses the pre-delete value for its rich response; a
@@ -75,7 +76,9 @@ public struct McpHabitBatchCompletionReceipt: Sendable {
 /// a concurrent delete/edit cannot turn a committed mutation into a response
 /// failure or make the response describe a later database state.
 public enum McpTaskRecordCreateOutcome: Sendable {
-  case created(task: LorvexTask, advice: [TaskIntakeAdviceItem])
+  /// `similar` holds the unfinished tasks from before the call whose titles say
+  /// nearly the same.
+  case created(task: LorvexTask, similar: [SimilarTask], advice: [TaskIntakeAdviceItem])
   case failed(reference: String, error: any Error)
 }
 
@@ -120,6 +123,15 @@ public protocol LorvexMcpMutationServicing: Sendable {
   func batchCreateCalendarEventsForMcp(
     _ specs: [McpCalendarEventCreateSpec]
   ) async throws -> [McpCalendarEventCreateOutcome]
+  /// Create one task record (an id-preserving restore or a plain create, with its
+  /// requested lifecycle transition, historical timestamps and checklist) in one
+  /// `BEGIN IMMEDIATE` transaction. A refused record throws out of that
+  /// transaction, so nothing of it lands and a keyed call's idempotency claim is
+  /// given back with it: the same key works for a retry. `similar` is that of
+  /// ``McpTaskRecordCreateOutcome/created(task:similar:advice:)``.
+  func createTaskRecordForMcp(
+    _ spec: TaskRecordCreateSpec
+  ) async throws -> (task: LorvexTask, similar: [SimilarTask])
   func batchCreateTaskRecordsForMcp(
     _ specs: [TaskRecordCreateSpec], includeAdvice: Bool
   ) async throws -> [McpTaskRecordCreateOutcome]

@@ -7,18 +7,20 @@ extension DayPlanningToolCatalog {
     description:
       "Suggest times for a day's tasks without saving anything. Today uses the Today list; another day "
       + "uses the open tasks planned for it or, with no planned date, due on it, so move work to a day "
-      + "before asking for its suggestion. Each personal task, started ones first and then by priority and "
-      + "due date, takes the earliest free working time that holds it around calendar events and the breaks "
-      + "of ten minutes between tasks. A task without an estimate takes 30 minutes. Today starts at the "
-      + "current time: a task whose time is under way keeps it, one whose time passed unfinished is placed "
-      + "again, and what no longer fits is in unscheduled. Work the assistant holds keeps its saved slot, "
-      + "which belongs in the saved day, and is left out when it has none. Returns {date, working_hours: "
-      + "{start, end}, eventkit_cache, available_minutes, placements: [{task, start_time, end_time}], "
-      + "events: [{start_time, end_time, title, event_id, source}], unscheduled}. An event's title is null "
-      + "when the calendar setting shares only busy time. available_minutes is the working time the day's "
-      + "events leave free, from now on for today: compare it with the day's estimates to judge whether the "
-      + "day is realistic. Most people never time their day. Offer times when the user asks for a timetable, "
-      + "then call save_daily_schedule with the ones they accept."
+      + "before asking for its suggestion. A started task is only on Today. Each personal task, started "
+      + "ones first and then by priority and due date, takes the earliest free working time that holds "
+      + "it around calendar events, with a ten-minute break after it when it fits. A task without an "
+      + "estimate takes 30 minutes. Today starts at the current time: a task whose time is under way "
+      + "keeps it, one whose time passed unfinished is placed again, and what no longer fits is in "
+      + "unscheduled. Work the assistant holds keeps its exact saved slot and is left out when it has "
+      + "none. Include these slots when saving the whole day: saving clears the time of every unfinished "
+      + "task it does not list. Returns {date, working_hours: {start, end}, eventkit_cache, "
+      + "available_minutes, placements: [{task, start_time, end_time}], events: [{start_time, end_time, "
+      + "title, event_id, source}], unscheduled}. An event's title is null when the calendar setting "
+      + "shares only busy time. available_minutes is the working time the day's events leave free, from "
+      + "now on for today: compare it with the day's estimates to judge whether the day is realistic. "
+      + "Most people never time their day. Offer times when the user asks for a timetable, then call "
+      + "save_daily_schedule with the ones they accept and the assistant's slots."
       + CalendarEventRowCopy.cache,
     inputSchema: .object([
       "type": .string("object"),
@@ -64,7 +66,7 @@ extension DayPlanningToolCatalog {
       + "timed on that date loses its time and stays on the day. Finished tasks keep their times "
       + "as the day's record. An empty times array clears the day's times. Returns {date, "
       + "timed_tasks, cleared_tasks}: every task timed on the date in start order, and the tasks "
-      + "the save took a time from.",
+      + "the save took a time from, without their empty fields.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

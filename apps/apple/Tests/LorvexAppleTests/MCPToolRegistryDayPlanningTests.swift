@@ -66,7 +66,7 @@ struct DayPlanningToolTests {
     #expect(clearedTasks.count == 1)
     #expect(clearedTask["id"]?.stringValue == taskID)
     #expect(clearedTask["planned_date"]?.stringValue == date)
-    #expect(clearedTask["planned_start_time"] == .null)
+    #expect(clearedTask["planned_start_time"] == nil)
     #expect(try await timedTaskIDs(registry, date: date).isEmpty)
   }
 

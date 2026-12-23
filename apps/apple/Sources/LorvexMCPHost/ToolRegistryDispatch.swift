@@ -61,7 +61,9 @@ extension ToolRegistry {
         // app may have synced, stopped or recovered since that commit.
         guard result.isError != true else { return Self.delivering(result, for: params) }
         // Also on replay, where the list may have a new name since the write.
-        let named = await coreBridge.namingLists(in: result)
+        // A comparison with a backup shows only what the two records hold.
+        let named =
+          params.name == "compare_with_daily_backup" ? result : await coreBridge.namingLists(in: result)
         return Self.delivering(
           named, for: params, syncAdvisory: await coreBridge.syncAdvisory(for: params.name))
       }

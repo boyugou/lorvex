@@ -509,6 +509,7 @@ struct MCPDurableIdempotencyTests {
       // The durable receipt excludes the observation made at delivery time.
       var receipt = try #require(first.structuredContent?.objectValue)
       #expect(receipt.removeValue(forKey: "sync_advisory") != nil)
+      #expect(receipt.removeValue(forKey: "list_name") != nil)
       #expect(replay.structuredContent as? Value == Value.object(receipt))
     } else {
       Issue.record("Expected .hit, got \(outcome)")

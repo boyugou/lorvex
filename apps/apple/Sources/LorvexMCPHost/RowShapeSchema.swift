@@ -5,12 +5,12 @@ import MCP
 enum RowShapeSchema {
   static let task = properties(
     fields: TaskValueOptions.fieldNames, include: TaskValueOptions.includeValues,
-    fieldsNote: "Return only these fields, and id.")
+    fieldsNote: "Return only these fields, and id. list_id brings list_name.")
 
   static let event = properties(
     fields: CalendarEventValueOptions.fieldNames, include: CalendarEventValueOptions.includeValues,
     fieldsNote:
-      "Return only these fields, id and event_id. A recurring canonical row adds its recurrence address, and a time adds time_context and timezone."
+      "Return only these fields, id and event_id. A recurring canonical row adds its recurrence address, and a clock its timezone."
   )
 
   private static func properties(
@@ -32,7 +32,7 @@ enum RowShapeSchema {
       ]),
       "include_nulls": .object([
         "type": .string("boolean"),
-        "description": .string("Keep fields without a value. Defaults to false for compact and true for full."),
+        "description": .string("Include explicit null values. Defaults to false for compact and true for full."),
       ]),
       "fields": names(fields, fieldsNote),
       "include": names(include, "Fields or groups of fields to add to compact rows."),

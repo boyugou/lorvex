@@ -589,6 +589,6 @@ struct PatchInputStrictnessTests {
     // `raw_input` is user-controlled text, so responses fence it (Rule 6).
     let captured = results[0].objectValue?["raw_input"]?.stringValue
     #expect(captured?.contains("remind me to call the hotel before Friday") == true)
-    #expect(results[1].objectValue?["raw_input"] == .null)
+    #expect(results[1].objectValue?["raw_input"] == nil)
   }
 }

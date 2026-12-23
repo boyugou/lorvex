@@ -18,7 +18,7 @@ enum IdempotencyKeySchema {
     "maxLength": .int(ToolRegistry.maxIdempotencyKeyBytes),
     "pattern": .string(#"\S"#),
     "description": .string(
-      "Fresh opaque key for this write."
+      "Fresh opaque key for this write. If it times out, retry with the same key and arguments within 24h."
     ),
   ])
 

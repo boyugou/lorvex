@@ -166,7 +166,10 @@ product zone; source-definition reads such as canonical search and write echoes
 name the stored source zone. All-day/date-only rows have no clock zone, and
 floating clocks never acquire an inferred absolute instant.
 
-Response-only `time_context` accompanies temporal/recurrence fields:
+Response-only `time_context` accompanies temporal/recurrence fields. A compact
+row leaves it out where the row's own clock and timezone say everything: an
+all-day event, or one shown in the zone it was made in that takes its time from
+the day. A day on which the clocks change always has it. Its fields:
 
 - `kind`: `zoned`, `floating`, `all_day`, `date_only`, or `unresolved`.
 - `clock_basis`: `display` for projected instants, `source` for unprojected
@@ -181,7 +184,7 @@ Response-only `time_context` accompanies temporal/recurrence fields:
   rows are read-only and omit this editing payload.
 
 Explicit `fields` selection still limits returned event data. Selected clocks
-receive `timezone` and time context automatically; date-only selections do not
+receive `timezone`, and time context where it is needed, automatically; date-only selections do not
 reveal clock values through instants, and title-only selections have no time
 context. Null policy applies inside the context and source timing; a selected
 clock's absent timezone is explicit. The input field enums remain unchanged.

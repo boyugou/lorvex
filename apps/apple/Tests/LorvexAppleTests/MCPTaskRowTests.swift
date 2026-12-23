@@ -71,7 +71,7 @@ struct MCPTaskRowTests {
   func compactRowsAreSlim() async throws {
     let registry = try mcpInMemoryRegistry()
     _ = try await call(
-      registry, "create_task", ["title": "Plan the week", "priority": 1, "checklist_items": ["Calendar"]])
+      registry, "create_task", ["title": "Plan the week", "priority": 1, "checklist": ["Calendar"]])
 
     let row = try firstRow(await call(registry, "list_tasks", ["include": ["checklist"]]))
     #expect(row["priority"] == 1)
@@ -90,6 +90,9 @@ struct MCPTaskRowTests {
 
     let full = try firstRow(await call(registry, "list_tasks", ["shape": "full"]))
     #expect(Set(full.keys).isSuperset(of: TaskValueOptions.fieldNames))
+    let sparse = try firstRow(await call(registry, "list_tasks", ["shape": "full", "include_nulls": false]))
+    #expect(sparse["due_date"] == nil && sparse["created_at"] != nil)
+    #expect(sparse["checklist_items"]?.arrayValue?.first?.objectValue?["task_id"] == full["id"])
     let fullItem = try #require(full["checklist_items"]?.arrayValue?.first?.objectValue)
     #expect(fullItem["task_id"] == full["id"] && fullItem["completed_at"] == .null)
   }

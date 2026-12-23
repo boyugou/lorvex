@@ -13,17 +13,25 @@ struct TaskValueOptions: Sendable, Equatable {
   var includeNulls: Bool
   var fields: Set<String>?
   var include: Set<String>
-  /// Leave out every field without a value (null, an empty string, or an empty
-  /// array) and the row's bookkeeping. A row then carries what the task has and
-  /// nothing else.
+  /// Leave out every field without a value: null, an empty string, or an empty
+  /// array.
   var omitsEmptyValues = false
+  /// Leave out what an assistant rarely needs in a list of tasks: `priority`
+  /// said again in words, when the row was written, and a deferral count of zero.
+  var omitsBookkeeping = false
 
   static let full = TaskValueOptions(shape: .full, includeNulls: true)
   static let compact = TaskValueOptions(shape: .compact, includeNulls: false)
-  /// Everything the task says.
+  /// Every field of the task that has a value.
   static let filled: TaskValueOptions = {
     var options = TaskValueOptions(shape: .full, includeNulls: false)
     options.omitsEmptyValues = true
+    return options
+  }()
+  /// What the task says, for a list read whole.
+  static let said: TaskValueOptions = {
+    var options = TaskValueOptions.filled
+    options.omitsBookkeeping = true
     return options
   }()
 
@@ -76,15 +84,14 @@ struct TaskValueOptions: Sendable, Equatable {
     if let requested = fields {
       return key == "id" || requested.contains(key)
     }
-    if omitsEmptyValues { return !Self.bookkeepingFields.contains(key) }
-    if shape == .full { return true }
+    if shape == .full { return !(omitsBookkeeping && Self.bookkeepingFields.contains(key)) }
     return Self.compactDefaultFields.contains(key)
       || include.contains(Self.group(for: key))
       || include.contains(key)
   }
 
   private func shouldDrop(_ value: Value, key: String) -> Bool {
-    if key == "defer_count", value == .int(0), fields == nil, shape == .compact || omitsEmptyValues {
+    if key == "defer_count", value == .int(0), fields == nil, shape == .compact || omitsBookkeeping {
       return !include.contains(key) && !include.contains(Self.group(for: key))
     }
     if omitsEmptyValues {
@@ -112,8 +119,6 @@ struct TaskValueOptions: Sendable, Equatable {
     }
   }
 
-  /// What an assistant rarely needs in a list of tasks: `priority` said again
-  /// in words, and when the row was written.
   private static let bookkeepingFields: Set<String> = ["priority_label", "created_at", "updated_at"]
 
   /// A compact row drops null values, so `delegation` shows only on a task
@@ -226,7 +231,7 @@ extension CoreBridgeClient {
       "tags": .array(task.tags.map(Value.string)),
       "depends_on": .array(task.dependsOn.map(Value.string)),
       "checklist_items": .array(
-        task.checklistItems.map { checklistItemValue(from: $0, slim: !options.includeNulls) }),
+        task.checklistItems.map { checklistItemValue(from: $0, options: options) }),
       "reminders": .array(task.reminders.map(reminderValue(from:))),
     ]
     fields["planned_start_time"] =
@@ -309,18 +314,19 @@ extension CoreBridgeClient {
     return .array(exceptions.map(Value.string))
   }
 
-  /// A checklist item. A `slim` one leaves out the task it is already in and,
-  /// while it is open, its completion time.
-  private static func checklistItemValue(from item: TaskChecklistItem, slim: Bool) -> Value {
+  private static func checklistItemValue(
+    from item: TaskChecklistItem, options: TaskValueOptions
+  ) -> Value {
     var fields: [String: Value] = [
       "id": .string(item.id),
       "position": .int(item.position),
       "text": .string(item.text),
     ]
-    if !slim || item.completedAt != nil {
+    if options.includeNulls || item.completedAt != nil {
       fields["completed_at"] = item.completedAt.map(Value.string) ?? .null
     }
-    if !slim { fields["task_id"] = .string(item.taskID) }
+    // The item is already inside its task.
+    if options.shape == .full, !options.omitsBookkeeping { fields["task_id"] = .string(item.taskID) }
     return .object(fields)
   }
 

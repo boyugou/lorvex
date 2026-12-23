@@ -6,8 +6,8 @@ extension CoreBridgeClient {
   func loadOverview() async throws -> CoreBridgeOverview {
     let overview = try await service.loadOverviewTaskList()
     // The day's list is read whole, and most rows fill a third of their
-    // fields, so a row carries the fields that have a value.
-    let rows = TaskValueOptions.filled
+    // fields, so a row carries only what the task says.
+    let rows = TaskValueOptions.said
     return CoreBridgeOverview(
       date: overview.logicalDay,
       localChangeSequence: overview.localChangeSequence,

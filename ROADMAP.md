@@ -705,8 +705,12 @@ person living with the app, and then a decision.
   bookkeeping is not a field restore), and habits and lists. A record whose
   snapshot exceeds the 4000-byte log cap (long notes) cannot be undone from
   the log alone.
-- Locale follow-ups: weekday and Siri list joins, a few English strings
-  outside the catalogs, and the week's first day.
+- Locale follow-ups: weekday and Siri list joins, and the week's first day.
+  On 2026-12-23 a scan of the sources found no interface text outside the
+  catalogs. The core's own validation sentences are English: those a person
+  can cause from the app have a translated one
+  (`UserFacingError+Reason.swift`); give any other the same when someone
+  meets it.
 - Calendar:
   - Calendar availability uses this device’s cache. MCP timeline and schedule
     results now show which instants were observed. Fetching a date on demand

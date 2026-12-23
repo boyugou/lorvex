@@ -265,6 +265,27 @@ extension TaskRepo {
       return try rows.map(TaskRepo.rowToTaskRow)
     }
 
+    /// The ids of every task that waits on `taskID`, directly or through other
+    /// tasks. Making `taskID` wait on one of them would close a circle.
+    ///
+    /// It follows the same rows as the check that refuses such a change
+    /// (`DependencyValidation.validateNoDependencyCycle`), so finished and
+    /// archived tasks count too. `UNION` drops an id already found, which ends
+    /// the walk even in a store that holds a circle.
+    public static func taskIDsWaiting(_ db: Database, on taskID: String) throws -> Set<String> {
+      try String.fetchSet(
+        db,
+        sql: """
+          WITH RECURSIVE waiting(id) AS ( \
+          SELECT task_id FROM task_dependencies WHERE depends_on_task_id = ?1 \
+          UNION \
+          SELECT td.task_id FROM task_dependencies td \
+          JOIN waiting ON td.depends_on_task_id = waiting.id) \
+          SELECT id FROM waiting
+          """,
+        arguments: [taskID])
+    }
+
     /// The columns glance counts read for an actionable task: its id, status,
     /// list, and the days it is due and planned.
     public struct WidgetCountRow: Sendable, Equatable {

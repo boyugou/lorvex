@@ -74,6 +74,7 @@ func appStoreIndexesListsOnRefresh() async throws {
   )
 
   await store.refresh()
+  await store.systemSearchUpdate?.value
 
   let expectedIDs = store.lists?.lists.map(\.id) ?? []
   #expect(!expectedIDs.isEmpty)
@@ -91,6 +92,7 @@ func appStoreIndexesActiveHabitsOnRefresh() async throws {
   )
 
   await store.refresh()
+  await store.systemSearchUpdate?.value
 
   let activeHabitIDs = (store.habits?.habits ?? []).filter { !$0.archived }.map(\.id)
   #expect(!activeHabitIDs.isEmpty)
@@ -108,6 +110,7 @@ func appStoreIndexesDailyReviewOnRefresh() async throws {
   )
 
   await store.refresh()
+  await store.systemSearchUpdate?.value
 
   #expect(await contentIndexer.reviewCallCount() == 1)
 }
@@ -126,6 +129,7 @@ func appStoreIndexesCalendarEventsOnRefresh() async throws {
   )
 
   await store.refresh()
+  await store.systemSearchUpdate?.value
 
   let expectedIDs = try await store.calendarEventsForSpotlight().map(\.eventID)
   #expect(!expectedIDs.isEmpty)

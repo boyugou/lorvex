@@ -520,20 +520,18 @@ extension AppStore {
       let dirtyTaskDraftIDToPreserve = dirtyTaskIDToPreserve(after: taskDetailReload)
       reconcileSelectedTaskAfterRefresh(preservingDirtyTaskID: dirtyTaskDraftIDToPreserve)
       // The Apple system surfaces run in parallel, each from its own read, so a
-      // failed read leaves only that surface as it was: the content index
-      // (lists, habits, review, calendar), the task index (every searchable
-      // task), the reminder re-plan (the delivery-aware reminder query), and
-      // the widget snapshot, whose uncapped source also gives the badge its
-      // actionable tasks. Task and habit reminders share that one budgeted
+      // failed read leaves only that surface as it was: the system's search, which
+      // nothing here waits for, the reminder re-plan (the delivery-aware reminder
+      // query), and the widget snapshot, whose uncapped source also gives the badge
+      // its actionable tasks. Task and habit reminders share that one budgeted
       // re-plan so they compete for the OS notification cap by earliest-due
       // instead of racing two passes. The widget is best-effort: a failed
       // publish never wipes the freshly loaded primary UI or raises a modal.
-      async let contentIndex: Void = reindexContentForSpotlight()
-      async let taskIndex: Void = reindexTasksForSpotlight()
+      updateSystemSearch([.tasks, .content])
       async let reminderSchedule: Void = rescheduleReminders()
       async let widgetAndBadge: Void = publishWidgetSnapshotAndUpdateBadge()
-      _ = await (contentIndex, taskIndex, reminderSchedule, widgetAndBadge)
-      // Re-evaluate after the indexing/scheduling awaits: the user may have
+      _ = await (reminderSchedule, widgetAndBadge)
+      // Re-evaluate after the scheduling awaits: the user may have
       // started typing after the earlier reconciliation. A clean inspector must
       // force-adopt peer changes even when its draft is already bound to the same
       // task id; the ordinary non-force sync deliberately no-ops in that case.

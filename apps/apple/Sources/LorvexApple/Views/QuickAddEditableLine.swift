@@ -29,8 +29,9 @@ extension AppStore {
   }
 }
 
-/// Menus replace their facts in place. A cleared plan remains a control
-/// even when the sentence has no other metadata.
+/// A chip for each recognized detail, wrapping as one group. The day and the
+/// list are changed in place from their chips. A cleared day keeps its chip even
+/// when the sentence has no other detail.
 struct QuickAddEditableLine: View {
   let reading: QuickAddReading
   @Binding var corrections: LorvexCaptureCorrections
@@ -38,25 +39,15 @@ struct QuickAddEditableLine: View {
   let embedsCalendar: Bool
 
   var body: some View {
-    LorvexFlowLayout(spacing: LorvexDesign.Spacing.s, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
-      Text(reading.preview.addsLine)
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
-        .lineLimit(1)
-        .truncationMode(.middle)
-        .frame(minHeight: 24)
+    LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
       if reading.canChooseDay {
         dayButton
       }
       ForEach(reading.preview.words) { word in
         if word.id == "list" {
-          listMenu(word.label)
+          listMenu(word)
         } else if word.id != "when" || !reading.canChooseDay {
-          Text(verbatim: word.label)
-            .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-            .foregroundStyle(word.role == .plan ? Color.secondary : LorvexDesign.Palette.textTint(word.tint))
-            .lineLimitUnlessAccessibilitySize(1)
-            .frame(minHeight: 24)
+          CaptureChip(word)
         }
       }
     }
@@ -73,7 +64,9 @@ struct QuickAddEditableLine: View {
     let button = Button {
       editingDay.toggle()
     } label: {
-      control(title, symbol: "calendar", tint: reading.day == nil ? .secondary : .accentColor)
+      CaptureChip(
+        title, symbol: CaptureChip.symbol(for: "when"),
+        tint: reading.day == nil ? LorvexDesign.Palette.neutral : LorvexDesign.Palette.accent, opensEditor: true)
     }
     .buttonStyle(.plain)
     .accessibilityLabel(TaskDetailSentenceCopy.addWhen)
@@ -88,7 +81,7 @@ struct QuickAddEditableLine: View {
     }
   }
 
-  private func listMenu(_ title: String) -> some View {
+  private func listMenu(_ word: LorvexCapturePreview.Word) -> some View {
     Menu {
       Picker(
         TaskDetailSentenceCopy.addList,
@@ -104,29 +97,16 @@ struct QuickAddEditableLine: View {
       }
       .pickerStyle(.inline)
     } label: {
-      control(title, symbol: "tray", tint: .primary)
+      CaptureChip(word, opensEditor: true)
     }
     .menuStyle(.button)
     .buttonStyle(.plain)
     .menuIndicator(.hidden)
     .accessibilityLabel(TaskDetailSentenceCopy.addList)
-    .accessibilityValue(Text(userContent: title))
+    .accessibilityValue(Text(userContent: word.label))
     .accessibilityIdentifier("workspace.quickAdd.list")
   }
 
-  private func control(_ title: String, symbol: String, tint: Color) -> some View {
-    HStack(spacing: LorvexDesign.Spacing.xs) {
-      Image(systemName: symbol)
-      Text(userContent: title).lineLimit(1).truncationMode(.middle)
-      Image(systemName: "chevron.down").imageScale(.small)
-    }
-    .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-    .foregroundStyle(tint)
-    .padding(.horizontal, LorvexDesign.Spacing.s)
-    .frame(minHeight: 24)
-    .background(tint.opacity(0.07), in: Capsule())
-    .contentShape(Capsule())
-  }
 }
 
 /// Keep the nonactivating Quick Capture panel key by expanding its

@@ -69,6 +69,11 @@ struct LorvexTaskFactsTests {
     #expect(facts[2].tone == .accent)
     #expect(facts[3].text?.hasPrefix("Yesterday · ") == true)
     #expect(LorvexTaskFact.row(task(), plan: nil, words: words, timeZone: zone).isEmpty)
+
+    row = task()
+    row.recurrence = TaskRecurrenceRule(freq: .weekly)
+    #expect(
+      LorvexTaskFact.row(row, plan: nil, words: words, list: "Travel", timeZone: zone).map(\.kind) == [.list, .repeats])
   }
 
   @Test("Under a heading that names the day, a saved time is all a plan adds")
@@ -99,6 +104,22 @@ struct LorvexTaskFactsTests {
     #expect(facts().map(\.text) == ["Due yesterday"])
     row.plannedTime = 540..<585
     #expect(facts().map(\.kind) == [.planned, .due])
+  }
+
+  @Test("A review says where unfinished work has moved, and a finished task's deadline is no longer urgent")
+  func review() {
+    func facts(status: String = "open", planned: String?, tomorrow: String? = "2026-12-23") -> [LorvexTaskFact] {
+      ReviewTaskSummary(
+        id: "t", title: "Book the venue", status: status, deferCount: 0, dueDate: "2026-12-21", plannedDate: planned
+      ).facts(today: "2026-12-22", tomorrow: tomorrow)
+    }
+    let overdue = LorvexTaskFact(.due, symbol: "flag.fill", text: "Due yesterday", tone: .overdue)
+    #expect(facts(planned: nil) == [overdue])
+    #expect(facts(planned: "2026-12-22") == [overdue], "today's plan is why the task is on the page")
+    #expect(
+      facts(planned: "2026-12-23") == [LorvexTaskFact(.planned, symbol: "calendar", text: "Tomorrow"), overdue])
+    #expect(facts(planned: "2026-12-23", tomorrow: nil) == [overdue])
+    #expect(facts(status: "completed", planned: nil).map(\.tone) == [.quiet])
   }
 
   @Test("A task another one waits on says that it is started and when it is due, until it is done")

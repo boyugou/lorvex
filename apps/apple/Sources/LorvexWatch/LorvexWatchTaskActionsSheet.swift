@@ -1,5 +1,8 @@
 import LorvexCore
 import SwiftUI
+#if os(watchOS)
+  import WatchKit
+#endif
 
 /// Identifies the task whose actions sheet is open. The sheet reads the task
 /// back from the store by id, so a started or paused task shows its current
@@ -8,10 +11,10 @@ struct LorvexWatchTaskReference: Identifiable, Hashable {
   let id: LorvexTask.ID
 }
 
-/// A task's actions on the wrist, under its title: Start or Pause, Tomorrow,
-/// and Cancel. While the task waits on an unfinished task, Start cannot be
-/// used and a line under the actions says why. The sheet closes after an
-/// action, and as soon as the task leaves Today by any other path.
+/// A task's actions on the wrist, under its title: Complete, Start or Pause,
+/// Tomorrow, and Cancel. While the task waits on an unfinished task, Start
+/// cannot be used and a line under the actions says why. The sheet closes after
+/// an action, and as soon as the task leaves Today by any other path.
 struct LorvexWatchTaskActionsSheet: View {
   @Bindable var store: LorvexWatchStore
   let taskID: LorvexTask.ID
@@ -30,25 +33,30 @@ struct LorvexWatchTaskActionsSheet: View {
           }
         }
         .listRowBackground(Color.clear)
-        if task.delegation?.state == .assistant {
-          Button {
-            Task {
-              await store.completeTask(id: task.id)
-              dismiss()
-            }
-          } label: {
-            Label(
-              String(
-                localized: "common.complete", defaultValue: "Complete",
-                table: "Localizable", bundle: WatchL10n.bundle),
-              systemImage: "checkmark.circle")
+        Button {
+          Task {
+            await store.completeTask(id: task.id)
+            #if os(watchOS)
+              WKInterfaceDevice.current().play(store.error == nil ? .success : .failure)
+            #endif
+            dismiss()
           }
-          .buttonStyle(.bordered)
-          .disabled(!store.canMutateTasks)
-          .accessibilityLabel(LorvexWatchCalmCopy.complete(task.title))
-          .accessibilityIdentifier("watch.task.actions.complete")
-          .listRowBackground(Color.clear)
+        } label: {
+          Label(
+            String(
+              localized: "common.complete", defaultValue: "Complete",
+              table: "Localizable", bundle: WatchL10n.bundle),
+            systemImage: "checkmark.circle"
+          )
+          .font(.headline)
+          .foregroundStyle(store.canMutateTasks ? LorvexDesign.Palette.done : Color.secondary)
         }
+        .buttonStyle(.bordered)
+        .tint(LorvexDesign.Palette.done)
+        .disabled(!store.canMutateTasks)
+        .accessibilityLabel(LorvexWatchCalmCopy.complete(task.title))
+        .accessibilityIdentifier("watch.task.actions.complete")
+        .listRowBackground(Color.clear)
         LorvexWatchStartPauseButton(store: store, task: task, isBlocked: isBlocked) { dismiss() }
           .listRowBackground(Color.clear)
         LorvexWatchDeferButton(store: store, task: task) { dismiss() }

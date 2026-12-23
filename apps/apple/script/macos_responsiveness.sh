@@ -50,7 +50,7 @@ OUT="$(cd "$OUT" && pwd)"
 cd "$ROOT_DIR"
 
 if [[ "$BUILD" -eq 1 ]]; then
-  swift build -c debug -Xswiftc -O --product LorvexApple --scratch-path "$BUILD_DIR" -j "$JOBS"
+  script/heavy.sh swift build -c debug -Xswiftc -O --product LorvexApple --scratch-path "$BUILD_DIR" -j "$JOBS"
 fi
 APP="$(swift build -c debug --scratch-path "$BUILD_DIR" --show-bin-path)/LorvexApple"
 if [[ ! -x "$APP" ]]; then

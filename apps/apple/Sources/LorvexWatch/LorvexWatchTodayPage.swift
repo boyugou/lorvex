@@ -6,8 +6,9 @@ import SwiftUI
 /// When the lead task's saved time is running, the lead heads the page: its
 /// title, "Until" and the time its time ends, and its ring, which fills as the
 /// time passes and completes the task when tapped. A task held by the
-/// assistant keeps its time but moves quick actions into its sheet. Tapping a task's title opens its actions (Start
-/// or Pause, Tomorrow, Cancel); a row's swipes reach the ones the phone's do,
+/// assistant keeps its time but moves quick actions into its sheet. Tapping a
+/// task's title opens its actions (Complete, Start or Pause, Tomorrow, Cancel);
+/// a row's swipes reach the ones the phone's do,
 /// leading Start or Pause and trailing Tomorrow. A task that waits on an
 /// unfinished one reads "Blocked" and offers no Start. An action that failed
 /// to save shows above the list, and once the phone's copy is hours old a

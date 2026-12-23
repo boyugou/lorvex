@@ -113,6 +113,10 @@ enum LorvexWatchCalmCopy {
       bundle: WatchL10n.bundle)
   }
 
+  static var captureTitle: String {
+    String(localized: "watch.capture.submit", defaultValue: "Capture", table: "Localizable", bundle: WatchL10n.bundle)
+  }
+
   static var habitsLabel: String {
     String(localized: "watch.section.habits", defaultValue: "Habits", table: "Localizable", bundle: WatchL10n.bundle)
   }

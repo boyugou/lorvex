@@ -1,3 +1,4 @@
+import Foundation
 import LorvexCore
 import MCP
 import Testing
@@ -168,7 +169,9 @@ struct MCPTaskRowTests {
   func summariesCarryWhatTheyName() async throws {
     let registry = try mcpInMemoryRegistry()
     let home = try await list(registry, "Home")
-    let day = seedToday(addingDays: 1)
+    // The registry's own today: the Mac's zone can be a day ahead of the seed's.
+    let today = try #require(try await call(registry, "get_session_context")["date"]?.stringValue)
+    let day = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: 1))
     let id = try #require(
       try await call(
         registry, "create_task",
@@ -176,8 +179,9 @@ struct MCPTaskRowTests {
     for _ in 0..<3 {
       _ = try await call(registry, "defer_task", ["id": id, "until_date": .string(day)])
     }
-    _ = try await call(
-      registry, "add_task_reminder", ["task_id": id, "reminder_at": .string("\(day)T09:00:00Z")])
+    // Within the hours that the reminders ahead cover, whatever the time now is.
+    let soon = Date(timeIntervalSinceNow: 3_600).formatted(.iso8601)
+    _ = try await call(registry, "add_task_reminder", ["task_id": id, "reminder_at": .string(soon)])
 
     let top = try #require(
       try await call(registry, "get_overview")["top_tasks"]?.arrayValue?.compactMap(\.objectValue)

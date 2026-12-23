@@ -119,6 +119,24 @@ extension LorvexWatchStore {
     }
   }
 
+  /// Creates an inbox task from a title the person has just confirmed, and
+  /// says whether it was saved. Another action or a refresh may be running when
+  /// the input sheet closes; the title waits for it instead of being dropped.
+  /// A title that could not be saved stays in ``captureTitle``, where the
+  /// capture page shows it with its button.
+  public func addTask(titled title: String) async -> Bool {
+    let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !title.isEmpty else { return false }
+    captureTitle = title
+    let clock = ContinuousClock()
+    let limit = clock.now + .seconds(10)
+    while isLoading, clock.now < limit {
+      do { try await clock.sleep(for: .milliseconds(50)) } catch { return false }
+    }
+    await captureTask()
+    return captureTitle.isEmpty
+  }
+
   /// Creates an inbox task from the watch quick-capture draft.
   public func captureTask() async {
     let trimmedTitle = captureTitle.trimmingCharacters(in: .whitespacesAndNewlines)

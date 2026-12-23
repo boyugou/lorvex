@@ -171,6 +171,31 @@ struct LorvexWatchStoreMutationForwardingTests {
     #expect(!store.isLoading)
   }
 
+  /// The plus button's input sheet can close while another action is being
+  /// journaled. Its text exists nowhere else, so it waits instead of being
+  /// dropped.
+  @Test("a title from the plus button waits for the action in flight")
+  func addedTitleWaitsForTheActionInFlight() async {
+    let forwarder = BlockingMutationForwarder()
+    let store = LorvexWatchStore(
+      snapshotURL: URL(fileURLWithPath: "/tmp/test-snapshot-add-waits.json"),
+      mutationForwarder: forwarder)
+    store.captureTitle = "First"
+    let first = Task { await store.captureTask() }
+    await forwarder.waitUntilForwardStarted()
+
+    let second = Task { await store.addTask(titled: "  Second ") }
+    await forwarder.release()
+    await first.value
+
+    #expect(await second.value)
+    #expect(
+      await forwarder.forwardedMutations() == [
+        .captureTask(title: "First"), .captureTask(title: "Second"),
+      ])
+    #expect(store.captureTitle.isEmpty)
+  }
+
   /// The root view shows its spinner only until `hasLoaded`. On a day with no
   /// tasks left an action being journaled must not bring the spinner back: it
   /// would take the pages down and rebuild them under the finger.

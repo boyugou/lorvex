@@ -40,7 +40,8 @@ enum SystemWidgetLayout {
 /// rows are as many as the height left holds, and the ones that give way (to
 /// the briefing or to a larger text size) are counted by the foot line's "N
 /// more today" instead of the foot line being clipped. Medium keeps one
-/// calendar event beside the most relevant tasks. Large lists the day's
+/// calendar event beside the most relevant tasks, and lists more events where
+/// fewer than two tasks need the room. Large lists the day's
 /// calendar events still ahead and prioritizes the first two task rows.
 struct SystemWidgetView: View {
   let model: WidgetRenderModel
@@ -92,6 +93,9 @@ struct SystemWidgetView: View {
               .lineLimit(3)
               .fixedSize(horizontal: false, vertical: true)
               .privacySensitive()
+              // The lead's ring is taller than its text, so without this it
+              // would touch the note's last line.
+              .padding(.bottom, lead == nil ? 0 : LorvexDesign.Spacing.xs)
           }
         }
       }
@@ -111,7 +115,13 @@ struct SystemWidgetView: View {
       let events = model.eventRows.count
       ViewThatFits(in: .vertical) {
         if events > 0, layout == .medium {
-          nextRowsAndFoot(showing: min(rowCount, 2), events: 1)
+          nextRowsAndFoot(showing: min(rowCount, 2), events: events)
+          if events > 2 {
+            nextRowsAndFoot(showing: rowCount, events: 2)
+          }
+          if events > 1 {
+            nextRowsAndFoot(showing: rowCount, events: 1)
+          }
           if rowCount > 1 {
             nextRowsAndFoot(showing: 1, events: 1)
           }

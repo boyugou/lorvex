@@ -21,10 +21,6 @@ struct LorvexWatchHabitsPage: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        Text(LorvexWatchCalmCopy.habitsLabel)
-          .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-          .foregroundStyle(.secondary)
-          .accessibilityAddTraits(.isHeader)
         if let failure = store.actionFailureText {
           LorvexWatchActionFailureLine(text: failure)
         }
@@ -40,6 +36,7 @@ struct LorvexWatchHabitsPage: View {
       }
       .padding(.horizontal, LorvexDesign.Spacing.s)
     }
+    .navigationTitle(LorvexWatchCalmCopy.habitsLabel)
     .accessibilityIdentifier("watch.habits")
   }
 

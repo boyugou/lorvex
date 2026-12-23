@@ -131,9 +131,9 @@ if [[ "$BUILD_CONFIGURATION" == release ]]; then
 fi
 
 # `${array[@]+...}` expands an empty array under `set -u` on bash 3.2 too.
-swift build -c "$BUILD_CONFIGURATION" --product "$APP_PRODUCT_NAME" ${SWIFT_BUILD_FLAGS[@]+"${SWIFT_BUILD_FLAGS[@]}"}
-swift build -c "$BUILD_CONFIGURATION" --product "LorvexWidgetBundle" ${SWIFT_BUILD_FLAGS[@]+"${SWIFT_BUILD_FLAGS[@]}"}
-swift build -c "$BUILD_CONFIGURATION" --product "$MCP_HOST_PRODUCT" ${SWIFT_BUILD_FLAGS[@]+"${SWIFT_BUILD_FLAGS[@]}"}
+script/heavy.sh swift build -c "$BUILD_CONFIGURATION" --product "$APP_PRODUCT_NAME" ${SWIFT_BUILD_FLAGS[@]+"${SWIFT_BUILD_FLAGS[@]}"}
+script/heavy.sh swift build -c "$BUILD_CONFIGURATION" --product "LorvexWidgetBundle" ${SWIFT_BUILD_FLAGS[@]+"${SWIFT_BUILD_FLAGS[@]}"}
+script/heavy.sh swift build -c "$BUILD_CONFIGURATION" --product "$MCP_HOST_PRODUCT" ${SWIFT_BUILD_FLAGS[@]+"${SWIFT_BUILD_FLAGS[@]}"}
 SWIFT_BIN_PATH="$(swift build -c "$BUILD_CONFIGURATION" --show-bin-path ${SWIFT_BUILD_FLAGS[@]+"${SWIFT_BUILD_FLAGS[@]}"})"
 BUILD_BINARY="$SWIFT_BIN_PATH/$APP_PRODUCT_NAME"
 WIDGET_BUILD_BINARY="$SWIFT_BIN_PATH/LorvexWidgetBundle"

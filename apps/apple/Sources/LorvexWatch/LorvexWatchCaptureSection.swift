@@ -3,9 +3,10 @@ import SwiftUI
   import WatchKit
 #endif
 
-/// Quick capture: a title field, submitted from the keyboard or dictation's
-/// Done or with the button under it. The section has no header, since the
-/// button already names the action.
+/// Quick capture: a title field, submitted by the keyboard's or dictation's
+/// Done. A title that could not be saved stays in the field, and only then does
+/// a button under it offer to save it again. The section has no header, since
+/// the field already names the action.
 struct LorvexWatchCaptureSection: View {
   @Bindable var store: LorvexWatchStore
 
@@ -28,26 +29,23 @@ struct LorvexWatchCaptureSection: View {
       )
       .accessibilityIdentifier("watch.capture.title")
 
-      Button(action: capture) {
-        Label(
-          store.isLoading
-            ? String(
-              localized: "watch.capture.capturing", defaultValue: "Capturing",
-              table: "Localizable", bundle: WatchL10n.bundle)
-            : String(
+      if store.canCaptureTask {
+        Button(action: capture) {
+          Label(
+            String(
               localized: "watch.capture.submit", defaultValue: "Capture",
               table: "Localizable", bundle: WatchL10n.bundle),
-          systemImage: "plus.circle.fill"
+            systemImage: "plus.circle.fill"
+          )
+          .font(.headline)
+        }
+        .accessibilityLabel(
+          String(
+            localized: "watch.capture.submit.a11y", defaultValue: "Capture task",
+            table: "Localizable", bundle: WatchL10n.bundle)
         )
-        .font(.headline)
+        .accessibilityIdentifier("watch.capture.submit")
       }
-      .disabled(!store.canCaptureTask)
-      .accessibilityLabel(
-        String(
-          localized: "watch.capture.submit.a11y", defaultValue: "Capture task",
-          table: "Localizable", bundle: WatchL10n.bundle)
-      )
-      .accessibilityIdentifier("watch.capture.submit")
 
       if let title = store.pendingCaptureTitle {
         Label(title, systemImage: "clock.arrow.circlepath")

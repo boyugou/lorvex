@@ -106,7 +106,7 @@ func previewGetUpcomingTasksReturnsTasksWithDueDateInWindow() async throws {
     notes: "",
     priority: .p1,
     estimatedMinutes: nil,
-    plannedDate: tomorrow,
+    plannedDate: PlannedDayBridge.storageDate(forLocalInstant: tomorrow),
     tags: [],
     dependsOn: []
   )
@@ -124,7 +124,7 @@ func previewGetUpcomingTasksExcludesTasksBeyondWindow() async throws {
     notes: "",
     priority: .p1,
     estimatedMinutes: nil,
-    plannedDate: farFuture,
+    plannedDate: PlannedDayBridge.storageDate(forLocalInstant: farFuture),
     tags: [],
     dependsOn: []
   )

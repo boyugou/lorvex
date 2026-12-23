@@ -6,12 +6,14 @@ this Mac (`script/heavy.sh`). This only checks types, one module at a time, agai
 of the last build, so it does not wait and takes about a minute. It finds what the compiler
 would refuse. It links nothing and runs nothing: the tests still need a build.
 
-Of the package's tests it checks the files that differ and those that name something that
-differs (`script/changed_suites.py`); all of them would take several minutes.
+Of the package's tests it checks the files that differ and those that name a declaration that
+differs (`script/changed_suites.py`); all of them would take several minutes. With `--since` it
+looks only at what differs from a later commit, for work on top of changes that were checked.
 
 Usage:
   script/typecheck.py                    the modules that differ from `next`, and those that use them
   script/typecheck.py LorvexApple        only the modules named
+  script/typecheck.py --since HEAD       the tests that what is not committed yet can break
   script/typecheck.py --ios              for the iPhone, with the interface tests
 
 The modules of the last build come from this checkout, or from another worktree of this
@@ -31,7 +33,7 @@ import sys
 import time
 from pathlib import Path
 
-from changed_suites import change, files_to_test
+from changed_suites import change, files_to_check
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTS = {
@@ -154,6 +156,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("modules", nargs="*")
     parser.add_argument("--ios", action="store_true")
+    parser.add_argument("--since", default="origin/next")
     arguments = parser.parse_args()
 
     known = modules(arguments.ios)
@@ -190,7 +193,7 @@ def main() -> int:
     options = package_options(products)
     plugins = developer / "Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing"
 
-    selected = {str(ROOT / path) for path in files_to_test(*change(with_core=True))}
+    selected = {str(ROOT / path) for path in files_to_check(*change(arguments.since, with_core=True))}
     for name in chosen:
         folder, _ = known[name]
         files = [str(path) for path in sorted(folder.rglob("*.swift"))]

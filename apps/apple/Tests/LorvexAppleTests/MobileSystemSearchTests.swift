@@ -5,6 +5,13 @@ import Testing
 
 @testable import LorvexMobile
 
+/// The system's search on a phone that is busy with something else.
+private struct SilentSearch: TaskSearchIndexing {
+  func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
+    try await Task.sleep(for: .seconds(3600))
+  }
+}
+
 private actor SearchRecorder: TaskSearchIndexing, ContentSearchIndexing {
   private(set) var tasks: [String] = []
   private(set) var lists: [String] = []
@@ -50,6 +57,17 @@ struct MobileSystemSearchTests {
     #expect(await recorder.events == ["Dentist"])
     #expect(await recorder.habits == ["Stretch"])
     #expect(await !recorder.lists.isEmpty)
+  }
+
+  @Test("A change shows without waiting for the system's search", .timeLimit(.minutes(1)))
+  func readingAChangeDoesNotWaitForTheSearch() async throws {
+    let store = MobileStore(core: try SwiftLorvexCoreService.inMemory(), taskSearchIndexer: SilentSearch())
+    _ = try await store.core.createTask(
+      TaskCreateDraft(
+        title: "Book the ferry", plannedDate: LorvexDateFormatters.ymdUTC.date(from: store.logicalTodayString)))
+    _ = await store.refreshAfterDatabaseChange()
+    #expect(store.snapshot.today.tasks.map(\.title) == ["Book the ferry"])
+    await store.reloadInboundDomains([.tasks, .lists, .habits, .calendar])
   }
 
   @Test("Erasing this device's data empties the system's search too")

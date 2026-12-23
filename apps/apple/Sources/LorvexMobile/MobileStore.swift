@@ -302,8 +302,6 @@ public final class MobileStore {
   @ObservationIgnored let reminderReplanFlight = RefreshSingleFlight<Void>()
 
   @ObservationIgnored let systemSearchFlight = RefreshSingleFlight<Void>()
-  /// What the next pass of ``updateSystemSearch(after:)`` has to write.
-  @ObservationIgnored var staleSearchDomains: Set<InboundReloadDomain> = []
 
   /// Coalesces the best-effort surfaces a habit write refreshes once it has
   /// committed: the widget snapshot and the reminder plan. A write that lands

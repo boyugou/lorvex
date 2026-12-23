@@ -4,6 +4,24 @@ import LorvexWidgetKitSupport
 import LorvexCloudSync
 
 extension AppStore {
+  enum SearchedPart { case tasks, content }
+
+  /// Brings the system's search up to date beside the work that changed something in it. The system
+  /// can take many seconds to answer while it is busy, so no reload, reminder or badge waits for it.
+  func updateSystemSearch(_ parts: Set<SearchedPart>) {
+    staleSearchParts.formUnion(parts)
+    guard systemSearchUpdate == nil else { return }
+    systemSearchUpdate = Task {
+      while !staleSearchParts.isEmpty {
+        let parts = staleSearchParts
+        staleSearchParts = []
+        if parts.contains(.tasks) { await reindexTasksForSpotlight() }
+        if parts.contains(.content) { await reindexContentForSpotlight() }
+      }
+      systemSearchUpdate = nil
+    }
+  }
+
   /// Replaces the Spotlight task index with every task that is neither
   /// cancelled nor in the Trash, so any task, not just today's, is findable and
   /// deep-links back. The read (`loadSearchIndexTasks`) is uncapped; the index

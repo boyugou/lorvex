@@ -122,6 +122,5 @@ extension MobileStore {
     if InboundReloadScope.recomputesBadge(domains) {
       await updateBadge()
     }
-    await updateSystemSearch(after: domains)
   }
 }

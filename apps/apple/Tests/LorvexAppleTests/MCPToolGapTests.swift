@@ -1,7 +1,9 @@
 import Foundation
-import LorvexCore
+import GRDB
 import MCP
 import Testing
+
+@testable import LorvexCore
 
 @testable import LorvexMCPHost
 
@@ -83,6 +85,22 @@ struct MCPToolGapTests {
     let refused = try await planningCall(
       registry, tool: "get_due_task_reminders", arguments: ["as_of": .string("yesterday")])
     #expect(refused.isError == true)
+  }
+
+  @Test("A day bounds the log at its start where the person is")
+  func aDayBoundsTheLogWhereThePersonIs() async throws {
+    let (registry, service) = try mcpInMemoryRegistryWithService()
+    _ = try await service.setPreference(key: "timezone", value: "Asia/Shanghai")
+    _ = try await planningCall(registry, tool: "create_task", arguments: ["title": .string("Early bird")])
+    // 7 am on Wednesday in Shanghai is Tuesday evening in UTC.
+    try service.write { db in
+      try db.execute(sql: "UPDATE ai_changelog SET timestamp = '2026-12-22T23:00:00.000Z'")
+    }
+    for (since, expected) in [("2026-12-23", 1), ("2026-12-24", 0)] {
+      let result = try await planningCall(
+        registry, tool: "get_ai_changelog", arguments: ["since": .string(since), "entity_type": .string("task")])
+      #expect(result.structuredContent?.objectValue?["entries"]?.arrayValue?.count == expected, "\(since)")
+    }
   }
 
   @Test("A schedule detail without its frequency is refused")

@@ -18,6 +18,11 @@ extension ToolRegistry {
     return try await coreBridge.service.getSessionContext().date
   }
 
+  /// The time zone the person's days run in.
+  func personTimeZone() async throws -> TimeZone {
+    TimeZone(identifier: try await coreBridge.service.getSessionContext().timezone) ?? .current
+  }
+
   /// Resolve the target task id for a task-scoped tool from its `task_id`
   /// argument. Returns nil when it is absent or an empty string, so the caller
   /// emits its own `task_id` validation error.

@@ -33,14 +33,22 @@ enum StrictScalarArguments {
   }
 
   /// Absent/null → nil; an ISO 8601 timestamp with any offset, or a date for
-  /// its first moment in UTC → the canonical UTC form the store compares as
+  /// its first moment in `zone` → the canonical UTC form the store compares as
   /// text; anything else throws.
-  static func optionalTimestamp(_ value: Value?, field: String) throws -> String? {
+  static func optionalTimestamp(_ value: Value?, field: String, zone: () async throws -> TimeZone) async throws
+    -> String?
+  {
     guard let text = try optionalString(value, field: field)?.trimmingCharacters(in: .whitespacesAndNewlines),
       !text.isEmpty
     else { return nil }
-    let isDate = text.count == 10 && LorvexDateFormatters.ymdUTC.date(from: text) != nil
-    guard let timestamp = SyncTimestamp.parse(anyOffset: isDate ? text + "T00:00:00Z" : text) else {
+    if text.count == 10, LorvexDateFormatters.ymdUTC.date(from: text) != nil {
+      let zone = try await zone()
+      if let day = PlannedDayBridge.displayDate(forLogicalDay: text, timeZone: zone) {
+        let start = LorvexDateFormatters.gregorianCalendar(timeZone: zone).startOfDay(for: day)
+        return SyncTimestampFormat.formatSyncTimestamp(start)
+      }
+    }
+    guard let timestamp = SyncTimestamp.parse(anyOffset: text) else {
       throw ValidationError.invalidFormat(
         field: field, expected: "an ISO 8601 timestamp such as 2026-06-01T09:00:00Z", actual: "\"\(text)\"")
     }

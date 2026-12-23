@@ -3476,7 +3476,8 @@ suggestion to move extra work to tomorrow. After **Assistant replied** or
 Tasks are placed in Today's order, each at the
 earliest free time long enough for it, so a short task can fill the gap before
 a meeting that a longer one did not fit, and a ten-minute break follows each
-task when there is room. On iPhone, tap **Schedule** on Today, then **Suggest Times** to
+task when there is room. A task that waits on another one of the day comes
+after it. On iPhone, tap **Schedule** on Today, then **Suggest Times** to
 open the full preview. On iPad and Mac, look for **Suggested Times** in
 Today's schedule.
 

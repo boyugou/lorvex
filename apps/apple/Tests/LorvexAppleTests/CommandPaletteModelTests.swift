@@ -171,8 +171,8 @@
 
     @Test("The panel fits its rows and scrolls past a limit, and the field never moves")
     func thePanelGrowsDownwards() async throws {
-      let (store, _) = try await palette()
-      let host = NSHostingView(rootView: CommandPaletteView(store: store))
+      let (_, model) = try await palette()
+      let host = NSHostingView(rootView: CommandPaletteView(model: model))
       let panel = PaletteTestPanel(
         contentRect: NSRect(origin: .zero, size: host.fittingSize), styleMask: [.borderless, .nonactivatingPanel],
         backing: .buffered, defer: false)
@@ -186,23 +186,12 @@
       }
       let editor = try #require(field.currentEditor() as? NSTextView)
       let place = field.convert(field.bounds, to: host)
-      let launcher = scrollView(host)?.frame.height ?? 0
       var heights: [String: CGFloat] = [:]
       for line in ["offsite", "zzzz", "e"] {
         editor.insertText(line, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
-        // The search answers whenever it does; wait for the panel it gives.
-        for _ in 0..<200 {
-          try await Task.sleep(for: .milliseconds(20))
-          host.layoutSubtreeIfNeeded()
-          let height = scrollView(host)?.frame.height ?? 0
-          let settled =
-            switch line {
-            case "offsite": height != launcher
-            case "zzzz": height < heights["offsite", default: 0]
-            default: height == CommandPaletteMetrics.listLimit
-            }
-          if settled { break }
-        }
+        // The panel shows its New Task row alone while an answer is late, so a
+        // new height does not say that the search has answered.
+        try await settle(model, on: line)
         try await Task.sleep(for: .milliseconds(200))
         host.layoutSubtreeIfNeeded()
         #expect(host.fittingSize == size)
@@ -227,8 +216,11 @@
         backing: .buffered, defer: false)
       panel.contentView = host
       defer { panel.contentView = nil }
-      try await Task.sleep(for: .milliseconds(400))
-      host.layoutSubtreeIfNeeded()
+      try await layOut(host) {
+        first(CommandPaletteSheetWindow.Probe.self, in: host).map {
+          $0.bounds.height > 0 && $0.bounds.height < CommandPaletteMetrics.sheetHeight / 2
+        } ?? false
+      }
       let probe = try #require(first(CommandPaletteSheetWindow.Probe.self, in: host))
       let field = try #require(paletteField(host))
       #expect(probe.bounds.width == CommandPaletteMetrics.width)
@@ -240,6 +232,17 @@
       #expect(probe.isOutsidePanel(NSPoint(x: 4, y: inField.y), in: panel))
       #expect(!probe.isOutsidePanel(.zero, in: NSWindow()))
       #expect(!probe.isOutsidePanel(.zero, in: nil))
+    }
+
+    /// Lays `host` out until `condition` holds. The search answers whenever it
+    /// does, seconds later on a busy Mac; what the panel should then show is
+    /// for the caller to check.
+    private func layOut(_ host: NSView, until condition: () -> Bool) async throws {
+      let deadline = ContinuousClock.now + .seconds(30)
+      repeat {
+        try await Task.sleep(for: .milliseconds(20))
+        host.layoutSubtreeIfNeeded()
+      } while !condition() && ContinuousClock.now < deadline
     }
 
     private func scrollView(_ view: NSView) -> NSScrollView? { first(NSScrollView.self, in: view) }

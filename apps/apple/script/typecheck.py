@@ -24,6 +24,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -140,7 +141,9 @@ def main() -> int:
     ).stdout.strip()
     frameworks = Path(sdk).parents[1]
     output = ROOT / ".build" / f"typecheck-{platform}"
-    output.mkdir(parents=True, exist_ok=True)
+    # Modules of an earlier run can be from another branch.
+    shutil.rmtree(output, ignore_errors=True)
+    output.mkdir(parents=True)
     options = package_options(products)
     plugins = developer / "Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing"
 
@@ -177,6 +180,8 @@ def main() -> int:
             print(problem.replace(f"{ROOT}/", ""))
         print(f"{name}: {'failed' if result.returncode else 'ok'} ({time.monotonic() - started:.0f} s)", flush=True)
         if result.returncode:
+            built = time.strftime("%Y-%m-%d %H:%M", time.localtime((products / "GRDB.swiftmodule").stat().st_mtime))
+            print(f"Modules that do not differ from next are from the build of {built} in {products}.")
             return 1
     return 0
 

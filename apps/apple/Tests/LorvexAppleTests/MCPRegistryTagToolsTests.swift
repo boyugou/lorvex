@@ -68,7 +68,6 @@ struct TagToolTests {
     let fencedTitle: String = SecurityFencing.fence("Tagged preview task")
     #expect(task.objectValue?["title"]?.stringValue == fencedTitle)
     #expect(task.objectValue?["priority"]?.intValue != nil)
-    #expect(task.objectValue?["priority_label"]?.stringValue != nil)
     #expect(task.objectValue?["list_id"] != nil)
     let fencedRenamedTag: String = SecurityFencing.fence("swift-preview")
     #expect(

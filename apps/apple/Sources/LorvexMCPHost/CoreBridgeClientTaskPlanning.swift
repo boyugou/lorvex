@@ -22,7 +22,7 @@ extension CoreBridgeClient {
     // `changedTasks` is enriched inside the defer transaction, so a concurrent
     // delete cannot drop a deferred task from `results`.
     return .object([
-      "results": Self.taskValues(from: result.changedTasks),
+      "results": Self.taskValues(from: result.changedTasks, options: .filled),
       "count": .int(result.changedTasks.count),
       "skipped": Self.skippedObjects(
         result.skipped, reason: "not found or already completed/cancelled"),
@@ -96,7 +96,7 @@ extension CoreBridgeClient {
     // the new task objects, `count` their number, and `skipped` the per-item
     // failures as `[{id, reason}]`.
     return .object([
-      "results": Self.taskValues(from: created),
+      "results": Self.taskValues(from: created, options: .filled),
       "count": .int(created.count),
       "skipped": .array(skipped),
       "advice": adviceValue,
@@ -179,7 +179,7 @@ extension CoreBridgeClient {
     // the patched task objects, `count` their number, `skipped` the entries that
     // were not applied, each with its reason.
     return .object([
-      "results": Self.taskValues(from: updated),
+      "results": Self.taskValues(from: updated, options: .filled),
       "count": .int(updated.count),
       "skipped": .array(skipped),
     ])

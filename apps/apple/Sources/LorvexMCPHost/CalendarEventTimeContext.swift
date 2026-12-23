@@ -6,7 +6,7 @@ import MCP
 /// never widens a date-only or title-only projection into timestamp disclosure.
 enum CalendarEventTimeContext {
   static let readDescription =
-    " Clock fields use each row's timezone. time_context identifies zoned/floating/all_day/date_only/unresolved values, their display/source/civil clock_basis, the source_timezone for recurrence, and known UTC start_at/end_at instants. time_context.leaves_time_free is true on an event that takes no time from the day (marked free, canceled or declined). Full rows or include=[time] expose canonical source_timing for edits. Source definitions omit unknown instants."
+    " Clock fields use the row's timezone. A compact row carries time_context only where its times need explaining. time_context says whether a time is zoned, floating, all_day, date_only or unresolved, the clock_basis it is shown in, a series' source_timezone, and start_at/end_at in UTC when known. Its leaves_time_free marks an event that takes no time from the day (marked free, canceled or declined). include=[time] adds the source_timing an edit needs."
 
   static let writeDescription =
     " Timing patches use source civil coordinates. Use time_context.source_timing from full/time-detail reads to preserve an occurrence's frame. Whole-series edits use the stored master from search_calendar_events; a later occurrence's date is not the series anchor. For content-only edits, omit timing fields."
@@ -73,7 +73,30 @@ enum CalendarEventTimeContext {
       if !options.includeNulls { timing = timing.filter { $0.value != .null } }
       context["source_timing"] = .object(timing)
     }
+    if options.shape == .compact, !options.includeNulls, context["source_timing"] == nil,
+      isPlain(event, kind: kind, fields: fields)
+    {
+      return
+    }
     fields["time_context"] = .object(context)
+  }
+
+  /// Whether a row's own fields already say everything about its time: an
+  /// all-day event, or one shown in the time zone it was made in, that takes
+  /// its time from the day. A day on which the clocks change is never plain,
+  /// since an hour can happen twice.
+  private static func isPlain(
+    _ event: CalendarTimelineEvent, kind: String, fields: [String: Value]
+  ) -> Bool {
+    guard !event.leavesTimeFree else { return false }
+    if kind == "all_day" { return fields["all_day"] != nil }
+    guard kind == "zoned", let projection = event.projection,
+      sourceTimezone(for: event) == projection.timezone,
+      let zone = TimeZone(identifier: projection.timezone)
+    else { return false }
+    let day: TimeInterval = 86_400
+    return zone.secondsFromGMT(for: projection.start - day)
+      == zone.secondsFromGMT(for: (projection.end ?? projection.start) + day)
   }
 
   private static func kind(of event: CalendarTimelineEvent) -> String {

@@ -77,7 +77,12 @@ extension TaskMutationToolCatalog {
     name: "start_task",
     title: "Start Task",
     description:
-      "Mark a task as in progress (status=in_progress) — the 'started' marker that marks it as started, so Today lists it ahead of the day's other untimed tasks, with a Started badge. A started task is on today's list whatever its dates, until it is paused, deferred, or finished. Use it when the user resumes or begins active work; pause_task removes the marker. Only an open task can be started (reopen a completed/cancelled/someday task first); calling it on an already-started task is a no-op. Starting a task whose dependencies are unfinished is rejected, naming the blockers. in_progress surfaces everywhere open does; it does not stop reminders or advance recurrence. There is no started_at column — to answer \"how long has this been in progress\", read the timestamp of the most recent 'start' transition in get_ai_changelog, which holds only assistant writes, so a start made in the app does not appear there. Returns the full updated task object.",
+      "Mark a task as in progress when the user begins or resumes it. Today lists started tasks first, "
+      + "whatever their dates, until they are paused (pause_task), deferred or finished. Only an open task "
+      + "can be started: reopen a completed, cancelled or someday one first. A task waiting on unfinished "
+      + "tasks is refused, and the answer names them. Starting a started task changes nothing. Reminders and "
+      + "recurrence are unaffected. For how long a task has been in progress, read its last 'start' in "
+      + "get_ai_changelog, which holds only what assistants did. Returns the updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -125,7 +130,12 @@ extension TaskMutationToolCatalog {
     name: "defer_task",
     title: "Defer Task",
     description:
-      "Move a task to a later day (until_date): it leaves today's list and is back on until_date. Sets planned_date to until_date, pauses the task when it was started, clears the planned time, moves pending reminders by the same number of days, and records the push. due_date is unchanged, so a task whose deadline has passed still reads as late on the day it moved to. To merely hide a task until a date without rescheduling, set available_from instead (that does not count as a deferral). Increments defer_count and, when structured_reason is supplied, records it in the task's last_defer_reason field for pattern tracking. Any free-text reason is persisted onto this defer's changelog entry (read it back via get_task's read-only defer_history), not into ai_notes. Returns the full updated task object, including defer_count, last_defer_reason, and a defer_note echoing the free-text reason.",
+      "Move a task to a later day: it leaves today's list and is back on until_date. Sets planned_date, "
+      + "pauses a started task, clears the planned time, moves pending reminders by as many days and adds "
+      + "one to defer_count. due_date stays, so a task past its deadline still reads as late. To hide a task "
+      + "until a date without counting a deferral, set available_from instead. structured_reason is kept in "
+      + "last_defer_reason. A free-text reason is kept in this defer's history (get_task's defer_history), "
+      + "not in ai_notes. Returns the updated task with a defer_note echoing that reason.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

@@ -35,51 +35,21 @@ extension TaskToolCatalog {
       "Return the unfinished tasks whose day falls in the N days after today (tomorrow through today+N). A task's day is its planned_date when it has one, else its due_date, so a task whose due_date has passed is here once it is planned for a later day. Tasks on today or earlier are not here: they are today's list (get_overview with shape=full). Returns {from, to, days_requested, tasks, by_date} with the paging fields: from and to are the first and last day of the window, tasks is the page in day order (same row shape as list_tasks), and by_date maps each day to the ids of its tasks in that order. Use when the user asks about their week, when checking for deadline clusters, or during weekly review to identify upcoming load. Default task rows are compact; use shape=full, fields, or include to request heavier detail.",
     inputSchema: .object([
       "type": .string("object"),
-      "properties": .object([
-        "days": .object([
-          "type": .string("integer"),
-          "description": .string("Number of days ahead to look, capped at 3650. Default 7."),
-        ]),
-        "limit": .object([
-          "type": .string("integer"),
-          "description": .string("Maximum tasks to return, capped at 500. Defaults to 100."),
-        ]),
-        "offset": .object([
-          "type": .string("integer"),
-          "description": .string("Zero-based pagination offset. Defaults to 0."),
-        ]),
-        "shape": .object([
-          "type": .string("string"),
-          "enum": .array([.string("compact"), .string("full")]),
-          "description": .string(
-            "Task row shape. compact is the default and omits null/empty heavy fields; full preserves the complete task row."
-          ),
-        ]),
-        "include_nulls": .object([
-          "type": .string("boolean"),
-          "description": .string(
-            "Include explicit null values in task rows. Defaults to false for compact and true for full."),
-        ]),
-        "fields": .object([
-          "type": .string("array"),
-          "items": .object([
-            "type": .string("string"),
-            "enum": .array(TaskValueOptions.fieldNames.map(Value.string)),
+      "properties": .object(
+        RowShapeSchema.task.merging([
+          "days": .object([
+            "type": .string("integer"),
+            "description": .string("Number of days ahead to look, capped at 3650. Default 7."),
           ]),
-          "description": .string(
-            "Exact task fields to return. id is always included. Overrides the compact/full field set."),
-        ]),
-        "include": .object([
-          "type": .string("array"),
-          "items": .object([
-            "type": .string("string"),
-            "enum": .array(TaskValueOptions.includeValues.map(Value.string)),
+          "limit": .object([
+            "type": .string("integer"),
+            "description": .string("Maximum tasks to return, capped at 500. Defaults to 100."),
           ]),
-          "description": .string(
-            "Additional field groups or field names to include with compact rows: notes, ai_notes, scheduling, lifecycle, tags, dependencies, checklist, reminders, recurrence, defer, lateness."
-          ),
-        ]),
-      ]),
+          "offset": .object([
+            "type": .string("integer"),
+            "description": .string("Zero-based pagination offset. Defaults to 0."),
+          ]),
+        ]) { _, own in own }),
     ]),
     annotations: .init(readOnlyHint: true, openWorldHint: false)
   )

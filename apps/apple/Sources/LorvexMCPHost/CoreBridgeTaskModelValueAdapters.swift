@@ -13,13 +13,14 @@ struct TaskValueOptions: Sendable, Equatable {
   var includeNulls: Bool
   var fields: Set<String>?
   var include: Set<String>
-  /// Leave out every field without a value: null, an empty string, or an
-  /// empty array. A row then carries what the task has and nothing else.
+  /// Leave out every field without a value (null, an empty string, or an empty
+  /// array) and the row's bookkeeping. A row then carries what the task has and
+  /// nothing else.
   var omitsEmptyValues = false
 
   static let full = TaskValueOptions(shape: .full, includeNulls: true)
   static let compact = TaskValueOptions(shape: .compact, includeNulls: false)
-  /// Every field of the task that has a value.
+  /// Everything the task says.
   static let filled: TaskValueOptions = {
     var options = TaskValueOptions(shape: .full, includeNulls: false)
     options.omitsEmptyValues = true
@@ -75,6 +76,7 @@ struct TaskValueOptions: Sendable, Equatable {
     if let requested = fields {
       return key == "id" || requested.contains(key)
     }
+    if omitsEmptyValues { return !Self.bookkeepingFields.contains(key) }
     if shape == .full { return true }
     return Self.compactDefaultFields.contains(key)
       || include.contains(Self.group(for: key))
@@ -82,6 +84,9 @@ struct TaskValueOptions: Sendable, Equatable {
   }
 
   private func shouldDrop(_ value: Value, key: String) -> Bool {
+    if key == "defer_count", value == .int(0), fields == nil, shape == .compact || omitsEmptyValues {
+      return !include.contains(key) && !include.contains(Self.group(for: key))
+    }
     if omitsEmptyValues {
       switch value {
       case .null: return true
@@ -107,12 +112,16 @@ struct TaskValueOptions: Sendable, Equatable {
     }
   }
 
+  /// What an assistant rarely needs in a list of tasks: `priority` said again
+  /// in words, and when the row was written.
+  private static let bookkeepingFields: Set<String> = ["priority_label", "created_at", "updated_at"]
+
   /// A compact row drops null values, so `delegation` shows only on a task
   /// handed to the assistant: the rows an assistant scans for.
   private static let compactDefaultFields: Set<String> = [
-    "id", "title", "priority", "priority_label", "status", "list_id", "estimated_minutes",
+    "id", "title", "priority", "status", "list_id", "estimated_minutes",
     "due_date", "planned_date", "planned_start_time", "planned_end_time", "available_from",
-    "tags", "defer_count", "last_defer_reason", "last_deferred_at", "created_at", "updated_at",
+    "tags", "defer_count", "last_defer_reason", "last_deferred_at",
     "completed_at", "delegation",
   ]
 
@@ -216,7 +225,8 @@ extension CoreBridgeClient {
       "recurrence_exceptions": recurrenceExceptionsValue(task.recurrenceExceptions),
       "tags": .array(task.tags.map(Value.string)),
       "depends_on": .array(task.dependsOn.map(Value.string)),
-      "checklist_items": .array(task.checklistItems.map(checklistItemValue(from:))),
+      "checklist_items": .array(
+        task.checklistItems.map { checklistItemValue(from: $0, slim: !options.includeNulls) }),
       "reminders": .array(task.reminders.map(reminderValue(from:))),
     ]
     fields["planned_start_time"] =
@@ -299,14 +309,19 @@ extension CoreBridgeClient {
     return .array(exceptions.map(Value.string))
   }
 
-  private static func checklistItemValue(from item: TaskChecklistItem) -> Value {
-    .object([
+  /// A checklist item. A `slim` one leaves out the task it is already in and,
+  /// while it is open, its completion time.
+  private static func checklistItemValue(from item: TaskChecklistItem, slim: Bool) -> Value {
+    var fields: [String: Value] = [
       "id": .string(item.id),
-      "task_id": .string(item.taskID),
       "position": .int(item.position),
       "text": .string(item.text),
-      "completed_at": item.completedAt.map(Value.string) ?? .null,
-    ])
+    ]
+    if !slim || item.completedAt != nil {
+      fields["completed_at"] = item.completedAt.map(Value.string) ?? .null
+    }
+    if !slim { fields["task_id"] = .string(item.taskID) }
+    return .object(fields)
   }
 
   private static func reminderValue(from reminder: TaskReminder) -> Value {

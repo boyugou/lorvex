@@ -760,15 +760,16 @@ noticed.
   chose different steps, so only the size of the same call compares
   directly: `get_overview` with `shape` `full` went from 17,725 to 9,376
   bytes, `get_upcoming_tasks` for seven days from 10,416 to 5,603, and
-  `get_session_context` from 241 to 154. Run the set again after a change to
-  the tools an assistant reads first. What the runs left open:
+  `get_session_context` from 241 to 154. On 2026-12-22 the same week, with the
+  list's name now on every row, went from 9,443 to 7,417 bytes for the full
+  overview, from 13,434 to 10,379 for `list_tasks`, and from 7,122 to 5,106
+  for a week of `get_calendar_timeline`; the seven requests were not run
+  again. Run the set after a change to the tools an assistant reads first.
+  What the runs left open:
   - Status changes use separate lifecycle tools, one call for each kind of
     change.
-  - A write returns every changed task in full: 3,298 bytes for one field
-    changed on four tasks.
-  - Calendar reads. A `get_calendar_timeline` row keeps `time_context` and
-    its recurrence identifiers under a narrow `fields` list (2,999 bytes
-    for six days of titles and times).
+  - Calendar reads. A `get_calendar_timeline` row keeps its recurrence
+    identifiers under a narrow `fields` list.
   - Days off. A day off is an all-day calendar event and a line in the
     routines memory. No read marks a day as one and the defer tools accept
     it. `get_free_time` lists each day's all-day events beside its openings,
@@ -776,12 +777,10 @@ noticed.
   - `propose_daily_schedule` reads the calendar and the working hours, not
     the routines kept in memory: it placed a task across the person's
     lunch and put the preparation for a meeting after the meeting.
-  - Task rows name their list by id, so reading them takes a `get_lists`
-    call (1,761 bytes).
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
-  - The tool list is 122 tools; the `tools/list` result is 165,447 bytes of
-    compact JSON (development host, 2026-11-23). Claude Code loads
+  - The tool list is 126 tools; the `tools/list` result is 164,050 bytes of
+    compact JSON (development host, 2026-12-22). Claude Code loads
     it on demand, and a client that loads all of it pays that size in every
     conversation. Whether to offer a smaller default set is open.
 

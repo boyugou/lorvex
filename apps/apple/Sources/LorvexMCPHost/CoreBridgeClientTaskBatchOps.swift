@@ -16,7 +16,7 @@ extension CoreBridgeClient {
     // concurrent process deleted the row in the gap).
     let result = try await service.batchCompleteTasks(ids: taskIDs)
     return .object([
-      "results": Self.taskValues(from: result.changedTasks),
+      "results": Self.taskValues(from: result.changedTasks, options: .filled),
       "count": .int(result.changedTasks.count),
       "skipped": Self.skippedObjects(
         result.skipped,
@@ -27,7 +27,7 @@ extension CoreBridgeClient {
   func batchReopenTasks(taskIDs: [String]) async throws -> Value {
     let result = try await service.batchReopenTasks(ids: taskIDs)
     return .object([
-      "results": Self.taskValues(from: result.changedTasks),
+      "results": Self.taskValues(from: result.changedTasks, options: .filled),
       "count": .int(result.changedTasks.count),
       "skipped": Self.skippedObjects(
         result.skipped,
@@ -49,7 +49,7 @@ extension CoreBridgeClient {
       return nil
     }
     return .object([
-      "results": Self.taskValues(from: result.moved),
+      "results": Self.taskValues(from: result.moved, options: .filled),
       "count": .int(result.moved.count),
       "list_id": .string(listID),
       "skipped": .array(unmoved),
@@ -59,7 +59,7 @@ extension CoreBridgeClient {
   func batchCancelTasks(taskIDs: [String], cancelSeries: Bool) async throws -> Value {
     let result = try await service.batchCancelTasks(ids: taskIDs, cancelSeries: cancelSeries)
     return .object([
-      "results": Self.taskValues(from: result.cancelled),
+      "results": Self.taskValues(from: result.cancelled, options: .filled),
       "count": .int(result.cancelled.count),
       "skipped": Self.skippedObjects(
         result.skipped,
@@ -75,7 +75,7 @@ extension CoreBridgeClient {
     let cancelled = try await service.batchCancelTasksInList(
       listID: listID, statuses: statuses, cancelSeries: cancelSeries)
     return .object([
-      "results": Self.taskValues(from: cancelled),
+      "results": Self.taskValues(from: cancelled, options: .filled),
       "count": .int(cancelled.count),
       "list_id": .string(listID),
       "skipped": .array([]),

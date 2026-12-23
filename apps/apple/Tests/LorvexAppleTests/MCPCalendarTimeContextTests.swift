@@ -56,6 +56,36 @@ struct MCPCalendarTimeContextTests {
       endpoint["time_context"]?.objectValue?["end_at"]?.stringValue == "2026-11-01T06:15:00.000Z")
   }
 
+  /// An ordinary meeting's own clock and timezone say it all. Another zone, a
+  /// day on which the clocks change, and a caller who asks get the context.
+  @Test(
+    arguments: [
+      ("2026-11-10", "America/New_York", [:], false),
+      ("2026-11-10", "America/New_York", ["fields": ["start_time"]], false),
+      ("2026-11-10", "America/New_York", ["shape": "full"], true),
+      ("2026-11-10", "America/New_York", ["include": ["time"]], true),
+      ("2026-11-10", "Europe/Paris", [:], true),
+      ("2026-11-01", "America/New_York", [:], true),
+    ] as [(String, String, [String: Value], Bool)])
+  func aCompactRowExplainsOnlyATimeThatNeedsIt(
+    day: String, zone: String, extra: [String: Value], isExplained: Bool
+  ) async throws {
+    let (registry, service) = try mcpInMemoryRegistryWithService()
+    _ = try await service.setPreference(key: "timezone", value: "America/New_York")
+    let created = try await mcpRegistryCall(
+      registry, tool: "create_calendar_event",
+      arguments: [
+        "title": "Lunch", "start_date": .string(day), "start_time": "12:00", "end_time": "13:00",
+        "timezone": .string(zone),
+      ])
+    #expect(created.isError != true)
+    let result = try await timeline(
+      registry, extra: extra.merging(["from": .string(day), "to": .string(day)]) { own, _ in own })
+    let row = try #require(result["events"]?.arrayValue?.first?.objectValue)
+    #expect(row["timezone"] == "America/New_York")
+    #expect((row["time_context"] != nil) == isExplained)
+  }
+
   @Test func sourceTimingRoundTripsWithoutChangingTheMeeting() async throws {
     let (registry, service) = try mcpInMemoryRegistryWithService()
     _ = try await service.setPreference(key: "timezone", value: "America/New_York")

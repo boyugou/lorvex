@@ -95,57 +95,30 @@ enum CalendarLinksToolCatalog {
     name: "search_calendar_events",
     title: "Search Calendar Events",
     description:
-      "Search calendar events by words in their title, notes, or location (word-prefix match, accent-insensitive) across Lorvex-owned events plus provider/EventKit mirror events. Provider events are matched only at the caller's fullDetails calendar AI-access privacy tier; busyOnly and off omit them entirely (searching redacted busy blocks would leak the detail the tier withholds), leaving only Lorvex-native events. Optionally filter by date range (from/to in YYYY-MM-DD). Default event rows are compact; use shape=full, fields, or include to request heavier detail. id uniquely identifies the rendered row; event_id is the stable source address. Use a canonical event_id with canonical mutation/link tools, or a provider event_id as provider_event_id together with provider_source for the device-local provider-link tool. Returns {events} plus the shared pagination envelope (total_matching is the exact count on the last page; it is null while truncated is true and on an empty page past the end, since the merged result has no cheap count); page with limit/offset following next_offset while truncated is true."
-      + CalendarEventTimeContext.readDescription
-      + " Canonical hits are stored source definitions; recurring provider hits represent their first cached observation.",
+      "Search events by words in their title, notes or location (the start of a word matches, accents do "
+      + "not matter), optionally between from and to (YYYY-MM-DD). Lorvex's own events are always searched. "
+      + "Events mirrored from other calendars are searched only when the user's calendar setting is "
+      + "fullDetails. Returns {events} and the paging fields; total_matching is exact on the last page and "
+      + "null before it. A Lorvex event is its stored definition, and a recurring mirrored event is its "
+      + "first cached occurrence."
+      + CalendarEventRowCopy.identity
+      + CalendarEventTimeContext.readDescription,
     inputSchema: .object([
       "type": .string("object"),
-      "properties": .object([
-        "query": .object(["type": .string("string")]),
-        "from": .object(["type": .string("string")]),
-        "to": .object(["type": .string("string")]),
-        "limit": .object([
-          "type": .string("integer"),
-          "description": .string("Maximum events to return, capped at 500. Default 50."),
-        ]),
-        "offset": .object([
-          "type": .string("integer"),
-          "description": .string("Zero-based pagination offset. Defaults to 0."),
-        ]),
-        "shape": .object([
-          "type": .string("string"),
-          "enum": .array([.string("compact"), .string("full")]),
-          "description": .string(
-            "Event row shape. compact is the default and omits null/heavy fields; full preserves complete event rows."
-          ),
-        ]),
-        "include_nulls": .object([
-          "type": .string("boolean"),
-          "description": .string(
-            "Include explicit null values in event rows. Defaults to false for compact and true for full."
-          ),
-        ]),
-        "fields": .object([
-          "type": .string("array"),
-          "items": .object([
-            "type": .string("string"),
-            "enum": .array(CalendarEventValueOptions.fieldNames.map(Value.string)),
+      "properties": .object(
+        RowShapeSchema.event.merging([
+          "query": .object(["type": .string("string")]),
+          "from": .object(["type": .string("string")]),
+          "to": .object(["type": .string("string")]),
+          "limit": .object([
+            "type": .string("integer"),
+            "description": .string("Maximum events to return, capped at 500. Default 50."),
           ]),
-          "description": .string(
-            "Exact event fields to return. id and event_id are always included. Recurring canonical rows also include recurrence-address metadata automatically. Selected time fields carry time_context, and clocks carry timezone. Overrides the compact/full field set."
-          ),
-        ]),
-        "include": .object([
-          "type": .string("array"),
-          "items": .object([
-            "type": .string("string"),
-            "enum": .array(CalendarEventValueOptions.includeValues.map(Value.string)),
+          "offset": .object([
+            "type": .string("integer"),
+            "description": .string("Zero-based pagination offset. Defaults to 0."),
           ]),
-          "description": .string(
-            "Additional event field groups or field names to include with compact rows: details, attendees, recurrence, time, metadata."
-          ),
-        ]),
-      ]),
+        ]) { _, own in own }),
       "required": .array([.string("query")]),
     ]),
     annotations: .init(readOnlyHint: true, openWorldHint: false)
@@ -235,47 +208,19 @@ enum CalendarLinksToolCatalog {
     name: "get_linked_events_for_task",
     title: "Get Linked Events for Task",
     description:
-      "Return all calendar events associated with a task: Lorvex-owned events plus provider/EventKit mirror links subject to the caller's calendar AI-access privacy tier: fullDetails returns the event's location, color, and recurrence (a provider event's notes, attendees, and url come from get_calendar_timeline), busyOnly returns opaque busy blocks, off omits provider events (only Lorvex-native items remain). Default event rows are compact; use shape=full, fields, or include to request heavier detail. id uniquely identifies the rendered row; event_id is the stable canonical-series or provider source address. Returns {events}."
-      + CalendarEventTimeContext.readDescription
-      + " Canonical rows are stored source definitions; recurring provider rows represent their first cached observation under the stable source id.",
+      "Return {events}: the calendar events linked to a task, Lorvex's own and those mirrored from other "
+      + "calendars. The user's calendar setting decides what a mirrored event shows: fullDetails its "
+      + "location, color and recurrence (its notes, attendees and url come from get_calendar_timeline), "
+      + "busyOnly an opaque busy block, off nothing. A Lorvex event is its stored definition, and a "
+      + "recurring mirrored event is its first cached occurrence."
+      + CalendarEventRowCopy.identity
+      + CalendarEventTimeContext.readDescription,
     inputSchema: .object([
       "type": .string("object"),
-      "properties": .object([
-        "task_id": .object(["type": .string("string")]),
-        "shape": .object([
-          "type": .string("string"),
-          "enum": .array([.string("compact"), .string("full")]),
-          "description": .string(
-            "Event row shape. compact is the default and omits null/heavy fields; full preserves complete event rows."
-          ),
-        ]),
-        "include_nulls": .object([
-          "type": .string("boolean"),
-          "description": .string(
-            "Include explicit null values in event rows. Defaults to false for compact and true for full."
-          ),
-        ]),
-        "fields": .object([
-          "type": .string("array"),
-          "items": .object([
-            "type": .string("string"),
-            "enum": .array(CalendarEventValueOptions.fieldNames.map(Value.string)),
-          ]),
-          "description": .string(
-            "Exact event fields to return. id and event_id are always included. Recurring canonical rows also include recurrence-address metadata automatically. Selected time fields carry time_context, and clocks carry timezone. Overrides the compact/full field set."
-          ),
-        ]),
-        "include": .object([
-          "type": .string("array"),
-          "items": .object([
-            "type": .string("string"),
-            "enum": .array(CalendarEventValueOptions.includeValues.map(Value.string)),
-          ]),
-          "description": .string(
-            "Additional event field groups or field names to include with compact rows: details, attendees, recurrence, time, metadata."
-          ),
-        ]),
-      ]),
+      "properties": .object(
+        RowShapeSchema.event.merging([
+          "task_id": .object(["type": .string("string")])
+        ]) { _, own in own }),
       "required": .array([.string("task_id")]),
     ]),
     annotations: .init(readOnlyHint: true, openWorldHint: false)

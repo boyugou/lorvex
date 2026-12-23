@@ -132,13 +132,8 @@ extension StubCoreService {
     await dayTimesProposalResultGate?()
     return proposal
   }
-  func proposeDayTimes(
-    date: String, workingHoursStart: String?, workingHoursEnd: String?,
-    includeCalendarEvents: Bool?, keepFree: [Range<Int>]
-  ) async throws -> DayTimesProposal {
-    try await preview.proposeDayTimes(
-      date: date, workingHoursStart: workingHoursStart, workingHoursEnd: workingHoursEnd,
-      includeCalendarEvents: includeCalendarEvents, keepFree: keepFree)
+  func proposeDayTimes(date: String, options: DayTimesOptions) async throws -> DayTimesProposal {
+    try await preview.proposeDayTimes(date: date, options: options)
   }
   func commitDayTimes(_ edit: DayTimesEdit) async throws -> DayTimesCommit {
     try await beforeDayTimesWrite?()

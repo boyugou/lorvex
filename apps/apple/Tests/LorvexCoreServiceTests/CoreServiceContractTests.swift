@@ -422,8 +422,8 @@ struct CoreServiceContractTests {
     // The override moves the whole suggestion window: the first task starts at
     // the requested opening and the response reports the applied hours.
     let custom = try await service.proposeDayTimes(
-      date: plannedDay, workingHoursStart: "10:00", workingHoursEnd: "12:00",
-      includeCalendarEvents: false, keepFree: [])
+      date: plannedDay,
+      options: .init(workingHoursStart: "10:00", workingHoursEnd: "12:00", includesCalendarEvents: false))
     #expect(custom.workingHours == 600..<720)
     #expect(custom.placements.first?.task.id == created.id)
     #expect(custom.placements.first?.time == 600..<660)
@@ -431,8 +431,7 @@ struct CoreServiceContractTests {
     // An invalid override is rejected, not silently ignored.
     await #expect(throws: (any Error).self) {
       _ = try await service.proposeDayTimes(
-        date: plannedDay, workingHoursStart: "25:99", workingHoursEnd: nil,
-        includeCalendarEvents: nil, keepFree: [])
+        date: plannedDay, options: .init(workingHoursStart: "25:99"))
     }
   }
 

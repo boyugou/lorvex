@@ -81,7 +81,10 @@ it:
 3. `set_daily_briefing` with two or three sentences on the shape of the day:
    what matters and why, and what you moved.
 4. Only when the user wants a timetable: call `propose_daily_schedule` again
-   with the same `keep_free` now that the day's list is settled. For today it
+   with the same `keep_free` now that the day's list is settled. Say in
+   `task_windows` which tasks belong in a part of the day: what prepares a
+   meeting ends before it, and a call the user wants to make after three does
+   not start earlier. For today it
    starts no earlier than now and returns tasks that no longer fit as
    unscheduled; name them. Save with `save_daily_schedule` only after the user
    accepts the times. To time a single task, use `update_task` with

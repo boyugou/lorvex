@@ -12,9 +12,10 @@ extension DayPlanningToolCatalog {
       + "will be on that day's list too unless it is finished or moved first, so leave room or say so. "
       + "Each personal task, started ones first and then by priority and due date, takes the earliest "
       + "free working time that holds it around calendar events, with a ten-minute break after it when "
-      + "it fits. A task that waits on others of the day comes after them. A task without an "
+      + "it fits. A task that waits on others of the day comes after them. Give a task its part of the day "
+      + "in task_windows, such as before a meeting it prepares or after 15:00. A task without an "
       + "estimate takes 30 minutes. Today starts at the current time: a task whose time is under way "
-      + "keeps it, one whose time passed unfinished is placed again, and what no longer fits is in "
+      + "keeps it unless task_windows puts it elsewhere, one whose time passed unfinished is placed again, and what no longer fits is in "
       + "unscheduled. Work the assistant holds keeps its exact saved slot and is left out when it has "
       + "none. Include these slots when saving the whole day: saving clears the time of every unfinished "
       + "task it does not list. Returns {date, working_hours: {start, end}, eventkit_cache, "
@@ -69,6 +70,26 @@ extension DayPlanningToolCatalog {
               ]),
             ]),
             "required": .array([.string("start_time"), .string("end_time")]),
+          ]),
+        ]),
+        "task_windows": .object([
+          "type": .string("array"),
+          "maxItems": .int(MCPBatchLimits.maxItems),
+          "description": .string(
+            "The part of the day a task belongs in, one entry per task. Give start_time, end_time or both. A task with an end_time chooses its time first. One that has no room there is in unscheduled."
+          ),
+          "items": .object([
+            "type": .string("object"),
+            "properties": .object([
+              "task_id": .object(["type": .string("string")]),
+              "start_time": .object([
+                "type": .string("string"), "description": .string("Not before, HH:MM (24-hour)."),
+              ]),
+              "end_time": .object([
+                "type": .string("string"), "description": .string("Done by, HH:MM."),
+              ]),
+            ]),
+            "required": .array([.string("task_id")]),
           ]),
         ]),
       ]),

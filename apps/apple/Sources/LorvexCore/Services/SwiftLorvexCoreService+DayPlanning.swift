@@ -24,17 +24,10 @@ extension SwiftLorvexCoreService {
   }
 
   public func proposeDayTimes(date: String) async throws -> DayTimesProposal {
-    try await proposeDayTimes(
-      date: date, workingHoursStart: nil, workingHoursEnd: nil, includeCalendarEvents: nil, keepFree: [])
+    try await proposeDayTimes(date: date, options: DayTimesOptions())
   }
 
-  public func proposeDayTimes(
-    date: String,
-    workingHoursStart: String?,
-    workingHoursEnd: String?,
-    includeCalendarEvents: Bool?,
-    keepFree: [Range<Int>]
-  ) async throws -> DayTimesProposal {
+  public func proposeDayTimes(date: String, options: DayTimesOptions) async throws -> DayTimesProposal {
     let day = try Self.canonicalDay(date)
     return try read { db in
       let now = self.wallClock()
@@ -43,12 +36,13 @@ extension SwiftLorvexCoreService {
       // device calendar events, in the app and to the assistant alike. A
       // malformed tier fails the read instead of sharing more than it allows.
       let accessMode = try DeviceStateRepo.readCalendarAiAccessMode(db)
-      let includesEvents = includeCalendarEvents ?? true
+      let includesEvents = options.includesCalendarEvents
       let proposal = try DayScheduleProposal.propose(
         db, date: day, today: today, anchorTimezone: anchorTimezone, accessMode: accessMode,
-        workingHoursStart: workingHoursStart, workingHoursEnd: workingHoursEnd,
+        workingHoursStart: options.workingHoursStart, workingHoursEnd: options.workingHoursEnd,
         includeCalendarEvents: includesEvents,
-        keepFree: keepFree.map { Int64($0.lowerBound)..<Int64($0.upperBound) },
+        keepFree: options.keepFree.map { Int64($0.lowerBound)..<Int64($0.upperBound) },
+        taskWindows: options.taskWindows.mapValues { Int64($0.lowerBound)..<Int64($0.upperBound) },
         notBefore: Self.proposalStartFloor(date: day, timezoneName: anchorTimezone, now: now),
         compareKeepingTimes: true)
       var result = try Self.dayTimesProposal(db, proposal, sharesEventDetails: accessMode.includesDetails)

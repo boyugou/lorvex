@@ -177,6 +177,8 @@ public final class MobileStore {
   /// the month grid shows). The mode's view clears it once it has opened
   /// there.
   var calendarPendingDayKey: String?
+  /// Words the Tasks home takes over as its search when it next appears.
+  var pendingTaskSearch: String?
   /// The event a link opened, shown over the calendar until it is closed.
   var calendarLinkedEvent: CalendarTimelineEvent?
   public var calendarDraft: MobileCalendarDraft
@@ -298,6 +300,8 @@ public final class MobileStore {
   @ObservationIgnored let reminderReplanFlight = RefreshSingleFlight<Void>()
 
   @ObservationIgnored let systemSearchFlight = RefreshSingleFlight<Void>()
+  /// What the next pass of ``updateSystemSearch(after:)`` has to write.
+  @ObservationIgnored var staleSearchDomains: Set<InboundReloadDomain> = []
 
   /// Coalesces the best-effort surfaces a habit write refreshes once it has
   /// committed: the widget snapshot and the reminder plan. A write that lands

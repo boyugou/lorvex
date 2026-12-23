@@ -28,6 +28,9 @@ public struct MobileSystemEntrypointsModifier: ViewModifier {
         .onContinueUserActivity(CSSearchableItemActionType) { activity in
           store.continueSearchResultActivity(activity)
         }
+        .onContinueUserActivity(CSQueryContinuationActionType) { activity in
+          if let words = activity.userInfo?[CSSearchQueryString] as? String { store.openTaskSearch(for: words) }
+        }
       #endif
   }
 }

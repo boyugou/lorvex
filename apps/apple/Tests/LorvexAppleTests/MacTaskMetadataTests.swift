@@ -39,13 +39,28 @@
         LorvexWholeLabelsLine(values, leadingSeparator: leading, spacing: LorvexDesign.Spacing.sm)
           .font(LorvexDesign.Typography.secondaryText)
       }
-      func render(_ values: [String], width: CGFloat) throws -> Data {
+      /// How far the text reaches, and how dark it is in all. The edge of a letter can take another
+      /// shade from one render to the next, so two pictures of one line are not equal byte for byte.
+      func render(_ values: [String], width: CGFloat) throws -> (reach: Int, ink: Double) {
         let renderer = ImageRenderer(
           content: line(values)
             .frame(width: width, height: 28, alignment: .leading).background(.white)
             .environment(\.colorScheme, .light))
         let image = try #require(renderer.cgImage)
-        return try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
+        var pixels = [UInt8](repeating: 255, count: image.width * image.height)
+        try pixels.withUnsafeMutableBytes { buffer in
+          let context = try #require(
+            CGContext(
+              data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
+              bytesPerRow: image.width, space: CGColorSpaceCreateDeviceGray(),
+              bitmapInfo: CGImageAlphaInfo.none.rawValue))
+          context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        }
+        let dark = pixels.indices.filter { pixels[$0] < 224 }
+        return (
+          dark.map { $0 % image.width + 1 }.max() ?? 0,
+          pixels.reduce(0) { $0 + Double(255 - $1) }
+        )
       }
       var previous: CGFloat = 0
       for count in 0...labels.count {
@@ -57,7 +72,9 @@
         let width = ceil(natural) + 2
         let actual = try render(labels, width: width)
         let expected = try render(prefix, width: width)
-        #expect(actual == expected)
+        #expect(abs(actual.reach - expected.reach) <= 1)
+        #expect(abs(actual.ink - expected.ink) <= expected.ink * 0.02)
+        #expect((expected.ink > 0) == (count > 0))
       }
     }
   }

@@ -10,12 +10,8 @@ struct ListsWorkspaceView: View {
   /// target reads clearly — mirrors the sidebar list rows' drop affordance.
   @State private var dropTargetedListID: LorvexList.ID?
   @Environment(\.undoManager) private var undoManager
-  /// Each list's first open tasks, previewed on its card.
+  /// Each list's first open tasks, previewed under its row.
   @State private var listPreviews: [LorvexList.ID: [LorvexTask]] = [:]
-
-  private enum OverviewMetrics {
-    static let rowMaxWidth: CGFloat = 760
-  }
 
   private var listsEmptyState: LorvexEmptyStateModel? {
     if store.lists?.lists.isEmpty == true {
@@ -101,12 +97,13 @@ struct ListsWorkspaceView: View {
   private var listOverview: some View {
     LorvexScrollView {
       WorkspaceDashboardLane {
-        LazyVStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        LazyVStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
           ForEach(Array(filteredCatalogLists.enumerated()), id: \.element.id) { index, list in
             ListCatalogRow(
               list: list,
               previewTasks: listPreviews[list.id] ?? [],
               openTask: { store.openTaskInListScope($0, listID: list.id) },
+              completeTask: { id in Task { await store.completeTask(id: id, undoManager: undoManager) } },
               select: {
                 openListScope(list.id)
               },
@@ -127,7 +124,6 @@ struct ListsWorkspaceView: View {
             .taskDropTarget(list.id, targeted: $dropTargetedListID) { ids in
               Task { await store.moveTasks(ids: ids, toListID: list.id, undoManager: undoManager) }
             }
-            .frame(maxWidth: OverviewMetrics.rowMaxWidth, alignment: .leading)
           }
         }
         .padding(.horizontal, WorkspaceTaskColumns.edge)
@@ -143,7 +139,7 @@ struct ListsWorkspaceView: View {
     }
   }
 
-  /// Loads the cards' previews. A load the lists have moved past is cancelled
+  /// Loads the rows' previews. A load the lists have moved past is cancelled
   /// and throws, so it never overwrites the newer load's previews.
   private func reloadListPreviews() async {
     guard let previews = try? await store.loadListPreviews(ids: store.orderedLists.map(\.id))

@@ -1,3 +1,4 @@
+import Foundation
 import LorvexCore
 
 /// What the menu bar panel's Today body lists, in its order: the lead task,
@@ -45,7 +46,7 @@ struct MenuBarTodaySections: Equatable {
   ///     which events have ended.
   ///   - isOverdue: whether a task without a time lists under Overdue.
   init(
-    page: LorvexCalmToday, events: [CalendarTimelineEvent], logicalDay: String, nowMinutes: Int?,
+    page: LorvexCalmToday, events: [CalendarTimelineEvent], logicalDay: String, nowMinutes: Int?, now: Date? = nil,
     isOverdue: (LorvexTask) -> Bool
   ) {
     let personal = page.personalLead(nowMinutes: nowMinutes)
@@ -54,7 +55,7 @@ struct MenuBarTodaySections: Equatable {
     let times = itemsByID.compactMapValues(\.time)
     schedule = LorvexTodayTimeline.build(
       day: logicalDay, events: events, tasks: page.items.map(\.task), times: times,
-      nowMinutes: nowMinutes
+      nowMinutes: nowMinutes, now: now
     ).compactMap { row -> Entry? in
       switch row.kind {
       case .task(let task):

@@ -43,7 +43,8 @@ struct MenuBarStatusView: View {
   var body: some View {
     TimelineView(.everyMinute) { _ in
       let nowMinutes = store.nowMinutesInProductDay
-      panel(store.calmToday(nowMinutes: nowMinutes), nowMinutes: nowMinutes)
+      let now = store.todayInstant()
+      panel(store.calmToday(nowMinutes: nowMinutes, now: now), nowMinutes: nowMinutes, now: now)
     }
     .frame(width: 340)
     .tint(.accentColor)
@@ -65,7 +66,7 @@ struct MenuBarStatusView: View {
     }
   }
 
-  private func panel(_ page: LorvexCalmToday, nowMinutes: Int?) -> some View {
+  private func panel(_ page: LorvexCalmToday, nowMinutes: Int?, now: Date) -> some View {
     let weekDays = LorvexAgendaDay.build(
       todayKey: store.logicalTodayDateString,
       events: store.calendarTimeline?.events ?? [],
@@ -91,7 +92,7 @@ struct MenuBarStatusView: View {
             case .today:
               MenuBarTodayContent(
                 page: page, events: store.todayScheduleEvents, logicalDay: store.logicalTodayDateString,
-                nowMinutes: nowMinutes,
+                nowMinutes: nowMinutes, now: now,
                 habits: store.habits?.habits.filter { !$0.archived }.listed(on: store.logicalTodayDateString) ?? [],
                 isOverdue: { store.isOverdue($0) },
                 complete: { task in

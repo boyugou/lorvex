@@ -210,7 +210,7 @@ struct MacAccessibilityStructureTests {
     #expect(
       Self.follows(".accessibilityLabel(label)", ".accessibilityElement(children: .ignore)", in: block, within: 200))
     #expect(block.contains(".accessibilityAction { openTask(block.task) }"))
-    #expect(block.contains(".accessibilityAction(named: taskCompletionLabel(isDone: block.isDone))"))
+    #expect(block.contains(".accessibilityAction(named: CalendarTaskCompletionCircle.label(isDone: block.isDone))"))
     #expect(block.contains("dayIndex: dayIndex, totalDays: totalDays, startMinutes: block.startMin"))
     #expect(block.contains("on: day, totalDays: totalDays)"))
   }
@@ -221,7 +221,7 @@ struct MacAccessibilityStructureTests {
     #expect(Self.occurrences(of: ".accessibilityElement(children: .ignore)", in: chrome) == 2)
     #expect(chrome.contains(".accessibilityAction { selectEvent(event) }"))
     #expect(chrome.contains(".accessibilityAction { openTask(task) }"))
-    #expect(chrome.contains(".accessibilityAction(named: taskCompletionLabel(isDone: isDone))"))
+    #expect(chrome.contains(".accessibilityAction(named: CalendarTaskCompletionCircle.label(isDone: isDone))"))
     #expect(Self.follows(".accessibilityHidden(true)", "LorvexCalendarHourScale(", in: chrome, within: 300))
     #expect(
       Self.follows(

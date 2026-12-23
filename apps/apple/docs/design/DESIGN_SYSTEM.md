@@ -2770,3 +2770,28 @@ and iPad bar was blue, and Capture, the one that matters, looked like the rest.
 
 Compare `calendar-week`, `habits`, `memory`, `lists` and `today` on iPad and
 iPhone, in both appearances.
+
+### 2026-12-22 · Lists, Settings and the menu bar on the Mac, finished
+
+A list's card carried a tile, a name, a sentence of counts, a progress bar and
+a menu button, and its tasks had dots that looked like circles but did nothing.
+
+- A list is its icon, name, description and how many tasks are open. The
+  counts sentence and the bar are gone, and "…" appears under the pointer. The
+  previewed tasks have the working circle and the facts line of every other
+  task row.
+- The assistant's note on a task is a panel like the rest of the inspector,
+  under the assistant's symbol. It was a tinted card that outranked the
+  person's own notes.
+- The Repeat, Reminder and Waits on editors open under their own title. They
+  opened as bare controls.
+- A permission that is granted is drawn in plain ink. Only one that needs
+  something is colored.
+- Assistant Task Edits and the remote access details open from the same kinds
+  of row as the rest of Settings.
+- The button that returns to the current period says "Today" in both reviews.
+- The menu bar's headline and its list are computed for one instant, so
+  they cannot disagree about which events are over.
+
+Compare `lists`, `tasks-inspector-assistant`, `settings-mcpHost`,
+`settings-permissions`, `reviews-weekly` and `menubar`, in both appearances.

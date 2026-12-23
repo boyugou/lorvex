@@ -260,7 +260,7 @@ private struct PermissionStatusRow: View {
       // "Not Set" label would, so the status shows only once there is one.
       if !(status == .notDetermined && requestAction != nil) {
         Text(status.displayTitle)
-          .foregroundStyle(status.color)
+          .foregroundStyle(status.ink)
           .font(LorvexDesign.Typography.secondaryText)
       }
       recoveryControl
@@ -331,12 +331,12 @@ extension PermissionRowStatus {
     }
   }
 
-  fileprivate var color: Color {
+  /// Color marks only an access that needs the person's attention.
+  fileprivate var ink: Color {
     switch self {
-    case .authorized: return LorvexDesign.Palette.success
-    case .writeOnly: return LorvexDesign.Palette.warning
-    case .denied: return LorvexDesign.Palette.error
-    default: return LorvexDesign.Palette.neutral
+    case .writeOnly: LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning)
+    case .denied: LorvexDesign.Palette.textTint(LorvexDesign.Palette.error)
+    default: LorvexDesign.Palette.taskMetadata
     }
   }
 }

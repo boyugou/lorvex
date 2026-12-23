@@ -38,7 +38,6 @@ struct ReviewsNavigationState: Equatable {
 struct ReviewDateHistory: Equatable {
   let through: Date
   let mode: ReviewMode
-  var currentLabel: String { mode.currentPeriodLabel }
   var previousDate: Date? {
     LorvexDateFormatters.gregorianCalendar(timeZone: .gmt).date(byAdding: lookback, to: through)
   }
@@ -61,6 +60,13 @@ struct ReviewDateHistory: Equatable {
       from: format.string(from: range.lowerBound),
       to: format.string(from: end), limit: 42)
     return Set(entries.lazy.filter(\.hasJournalContent).compactMap { format.date(from: $0.date) })
+  }
+
+  /// The way back to the latest review in both modes. A weekly review covers the
+  /// seven days ending today, so "This Week" would name other days here than
+  /// it does in Calendar.
+  static var currentLabel: String {
+    String(localized: "calendar.nav.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   func previousLabel(locale: Locale) -> String {
@@ -92,7 +98,7 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
         availableWidth: toolbarLayout?.navigationWidth,
         previousTitle: previousLabel,
         nextTitle: nextLabel,
-        currentTitle: mode.currentPeriodLabel,
+        currentTitle: ReviewDateHistory.currentLabel,
         identifierPrefix: "reviews.nav",
         currentIdentifier: "reviews.nav.current",
         isViewingCurrent: state.isViewingCurrent,
@@ -162,15 +168,6 @@ struct ReviewsWorkspaceToolbar: ToolbarContent {
         localized: "calendar.nav.next_day", defaultValue: "Next day", table: "Localizable", bundle: LorvexL10n.bundle)
       : String(
         localized: "calendar.nav.next_week", defaultValue: "Next week", table: "Localizable", bundle: LorvexL10n.bundle)
-  }
-}
-
-extension ReviewMode {
-  var currentPeriodLabel: String {
-    self == .daily
-      ? String(localized: "calendar.nav.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle)
-      : String(
-        localized: "calendar.nav.this_week", defaultValue: "This Week", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 }
 

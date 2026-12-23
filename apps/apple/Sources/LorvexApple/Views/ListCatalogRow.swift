@@ -6,22 +6,22 @@ private enum ListCatalogRowMetrics {
   static let iconFontSize: CGFloat = 15
   static let cornerRadius: CGFloat = 7
   static let horizontalPadding: CGFloat = LorvexDesign.Spacing.s
-  static let verticalPadding: CGFloat = 9
-  static let progressMaxWidth: CGFloat = 76
+  static let verticalPadding: CGFloat = LorvexDesign.Spacing.s
 }
 
-/// One list in the Lists catalog as a card: its icon, name, description (a
-/// line, when the list has one, as the iPhone's Lists row shows it), counts, and
-/// progress, then its first open tasks in the canonical order with a count of
-/// the rest, so the catalog shows what each list holds next. Clicking the card
-/// opens the list's Tasks scope; clicking a previewed task opens that task
-/// there. The menu beside the name holds the list commands. The Inbox can
-/// be edited, but cannot be archived or deleted.
+/// One list in the Lists catalog: its icon and name, its open tasks counted at
+/// the trailing edge, as the sidebar and the iPhone count them, and its
+/// description. Under it stand its first open tasks in the canonical order and
+/// a count of the rest, so the catalog shows what each list holds next.
+/// Clicking the row opens the list; clicking a task opens it there, and its
+/// circle completes it. The pointer brings up a menu with the list commands.
+/// The Inbox can be edited, but cannot be archived or deleted.
 struct ListCatalogRow: View {
   let list: LorvexList
-  /// The list's first open tasks; empty shows the counts alone.
+  /// The list's first open tasks; empty shows the list alone.
   var previewTasks: [LorvexTask] = []
   var openTask: (LorvexTask.ID) -> Void = { _ in }
+  var completeTask: (LorvexTask.ID) -> Void = { _ in }
   let select: () -> Void
   let edit: () -> Void
   let delete: () -> Void
@@ -89,18 +89,21 @@ struct ListCatalogRow: View {
         header
           .allowsHitTesting(false)
           .accessibilityHidden(true)
-        actionsMenu
+        actionsMenu.opacity(isHovering ? 1 : 0)
+        openCount
       }
       if !previewTasks.isEmpty {
         VStack(alignment: .leading, spacing: 0) {
           ForEach(previewTasks) { task in
-            ListCatalogPreviewTaskRow(task: task) { openTask(task.id) }
+            ListCatalogPreviewTaskRow(
+              task: task, open: { openTask(task.id) }, complete: { completeTask(task.id) })
           }
           if list.openCount > previewTasks.count {
             Text(moreText(list.openCount - previewTasks.count))
               .font(LorvexDesign.Typography.tertiaryText)
               .foregroundStyle(.secondary)
               .padding(.vertical, LorvexDesign.Spacing.xxs)
+              .padding(.leading, ListCatalogPreviewTaskRow.titleInset)
               .allowsHitTesting(false)
           }
         }
@@ -117,65 +120,46 @@ struct ListCatalogRow: View {
   }
 
   private var header: some View {
-    HStack(alignment: .center, spacing: LorvexDesign.Spacing.m) {
+    HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
       LorvexListIconView(
         icon: list.icon,
         tint: tint,
         size: ListCatalogRowMetrics.iconSize,
-        font: .system(size: ListCatalogRowMetrics.iconFontSize, weight: .medium),
-        background: .roundedSquare(
-          size: ListCatalogRowMetrics.iconSize,
-          opacity: 0.07,
-          cornerRadius: LorvexDesign.Radius.s
-        )
-      )
+        font: .system(size: ListCatalogRowMetrics.iconFontSize, weight: .medium))
 
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      VStack(alignment: .leading, spacing: 0) {
         Text(list.displayName)
           .font(LorvexDesign.Typography.primaryEmphasis)
           .foregroundStyle(.primary)
           .lineLimit(1)
+          .frame(minHeight: ListCatalogRowMetrics.iconSize)
 
         if let description = list.description, !description.isEmpty {
           Text(userContent: description)
-            .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(.secondary)
+            .font(LorvexDesign.Typography.secondaryText)
+            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
             .lineLimit(1)
         }
-
-        listProgress
       }
 
       Spacer(minLength: LorvexDesign.Spacing.m)
     }
   }
 
-  private var rowBackground: AnyShapeStyle {
-    if isHovering {
-      return AnyShapeStyle(LorvexDesign.Palette.hoverFill)
+  @ViewBuilder
+  private var openCount: some View {
+    if list.openCount > 0 {
+      Text(list.openCount, format: .number)
+        .font(LorvexDesign.Typography.secondaryText.monospacedDigit())
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+        .frame(minHeight: ListCatalogRowMetrics.iconSize)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
-    return AnyShapeStyle(Color.clear)
   }
 
-  @ViewBuilder
-  private var listProgress: some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      Text(countSummaryText)
-        .font(LorvexDesign.Typography.tertiaryText)
-        .foregroundStyle(.secondary)
-        .lineLimit(1)
-        .fixedSize(horizontal: true, vertical: false)
-
-      // Only once something is done. An empty bar restates "N open · N total"
-      // in a vaguer form and, being a flat tinted capsule, reads as a loading
-      // placeholder; the bar earns its place when it shows a proportion the
-      // count line cannot show at a glance.
-      if let fraction = list.progressFraction, fraction > 0 {
-        LorvexProgressBar(value: fraction, tint: tint)
-          .frame(maxWidth: ListCatalogRowMetrics.progressMaxWidth)
-          .accessibilityHidden(true)
-      }
-    }
+  private var rowBackground: AnyShapeStyle {
+    isHovering ? AnyShapeStyle(LorvexDesign.Palette.hoverFill) : AnyShapeStyle(Color.clear)
   }
 
   private var openList: some View {
@@ -211,6 +195,25 @@ struct ListCatalogRow: View {
           ) {
             isShowingDeleteConfirmation = true
           }
+        }
+        // The menu is drawn only under the pointer, so VoiceOver finds the
+        // rest of its commands here.
+        Button(
+          String(
+            localized: "list_row.open_new_window", defaultValue: "Open in New Window", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        ) { openWindow(value: list.id) }
+        if canMoveUp {
+          Button(
+            String(
+              localized: "list_row.move_up", defaultValue: "Move Up", table: "Localizable", bundle: LorvexL10n.bundle),
+            action: moveUp)
+        }
+        if canMoveDown {
+          Button(
+            String(
+              localized: "list_row.move_down", defaultValue: "Move Down", table: "Localizable",
+              bundle: LorvexL10n.bundle), action: moveDown)
         }
       }
       .accessibilityIdentifier("list.row.\(list.id)")
@@ -305,19 +308,6 @@ struct ListCatalogRow: View {
       )
       .accessibilityIdentifier("list.action.delete")
     }
-  }
-
-  /// The line under the name: the open and total counts, or "No tasks" for a
-  /// list that holds no task at all.
-  private var countSummaryText: String {
-    guard list.totalCount > 0 else {
-      return String(
-        localized: "list_row.no_tasks", defaultValue: "No tasks", table: "Localizable", bundle: LorvexL10n.bundle)
-    }
-    return String(
-      localized: "list_row.counts",
-      defaultValue: "\(list.openCount) open · \(list.totalCount) total",
-      table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   private var deleteDialogTitle: String {

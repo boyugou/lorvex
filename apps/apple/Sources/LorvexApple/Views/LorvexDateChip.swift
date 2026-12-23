@@ -221,7 +221,7 @@ struct LorvexDateChipPopover: View {
 
   @ViewBuilder
   private func historyButtons(_ history: ReviewDateHistory) -> some View {
-    Button(history.currentLabel) { onSet(history.through) }
+    Button(ReviewDateHistory.currentLabel) { onSet(history.through) }
     if let previous = history.previousDate {
       Button(history.previousLabel(locale: locale)) { onSet(previous) }
     }

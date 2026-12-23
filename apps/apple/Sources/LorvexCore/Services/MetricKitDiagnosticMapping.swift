@@ -5,8 +5,8 @@ import Foundation
 /// diagnostic populates: `source` classifies the diagnostic kind
 /// (`metrickit.crash` / `.hang` / `.cpu_exception` / `.disk_write`), `level` is
 /// `error` for crashes and hangs and `warn` for the resource exceptions,
-/// `message` is a one-line human summary, and `details` carries the raw
-/// per-diagnostic `jsonRepresentation()` payload (or `nil`).
+/// `message` is a one-line human summary, and `details` carries the report's
+/// ``MetricKitReportDigest`` as JSON (or `nil`).
 public struct MetricKitLogRecord: Sendable, Equatable {
   public let source: String
   public let level: String
@@ -48,8 +48,8 @@ public struct MetricKitDiagnosticFields: Sendable, Equatable {
   public var cpuTimeSeconds: Double?
   /// Disk-write exception: bytes of disk writes attributed to the app.
   public var diskWritesBytes: Double?
-  /// The diagnostic's `jsonRepresentation()` decoded as UTF-8, stored verbatim
-  /// in the `error_logs.details` column.
+  /// The ``MetricKitReportDigest`` as JSON, stored in the `error_logs.details`
+  /// column.
   public var details: String?
 
   public init(

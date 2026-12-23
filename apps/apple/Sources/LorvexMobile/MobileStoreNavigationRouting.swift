@@ -30,7 +30,7 @@ extension MobileStore {
     guard !isPresentingCapture else { return }
     if !captureDraft.hasContent {
       let path = selectedTab == .tasks ? tasksRoutePath : selectedTab == .today ? routePath : []
-      if case .tasksScope(.list(let id))? = path.last,
+      if case .tasksScope(let scope)? = path.last, let id = scope.listID,
         lists?.lists.contains(where: { $0.id == id && !$0.isArchived && !$0.isInbox }) == true
       {
         captureDraft.defaultListID = id
@@ -139,6 +139,21 @@ extension MobileStore {
     } else {
       pushOnCurrentStack(.capturedTasks(receipt))
     }
+  }
+
+  /// The task list nearest the top of the visible stack. A list's page stays
+  /// under the page of its completed tasks, and only one of them may show and
+  /// change the task that is selected.
+  var frontmostTasksScope: MobileTasksScope? {
+    let path =
+      switch selectedTab {
+      case .today: routePath
+      case .tasks: tasksRoutePath
+      case .calendar: calendarRoutePath
+      case .review: reviewRoutePath
+      }
+    for case .tasksScope(let scope) in path.reversed() { return scope }
+    return nil
   }
 
   private func pushOnCurrentStack(_ route: MobileRoute) {

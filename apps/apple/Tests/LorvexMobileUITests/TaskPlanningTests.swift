@@ -1010,6 +1010,29 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue((start.value as? String)?.contains(choice) == true)
   }
 
+  /// A list's page ends with what else the list holds, a page above it.
+  @MainActor
+  func testAListOpensItsCompletedTasksAndComesBack() {
+    let app = launchTasksHome()
+    let inbox = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobileTasks.list.' AND label BEGINSWITH 'Inbox'")
+    ).firstMatch
+    XCTAssertTrue(inbox.waitForExistence(timeout: 10))
+    inbox.tap()
+    let completed = app.buttons["mobileTasks.listHistory.completed"]
+    openInboxRow(completed, in: app)
+    XCTAssertTrue(app.navigationBars["Completed"].waitForExistence(timeout: 8))
+    let sent = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS 'Send the weekly status update'")
+    ).firstMatch
+    XCTAssertTrue(sent.waitForExistence(timeout: 8))
+    attach(app, "Completed tasks of a list")
+    app.navigationBars["Completed"].backButton.tap()
+    XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 8))
+    XCTAssertTrue(completed.exists)
+  }
+
   @MainActor
   private func openInboxRow(_ row: XCUIElement, in app: XCUIApplication) {
     let inbox = app.navigationBars["Inbox"]

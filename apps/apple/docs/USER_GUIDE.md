@@ -3734,7 +3734,9 @@ than normal after the task's title.
   tabs, not in Today.
 - **Mobile Lists:** On iPhone and iPad, lists live in the **Tasks** tab. The
   Tasks home lists them as rows below the smart collections; tap one to open its
-  task list, which shows the list's description under its name. Edit or delete
+  task list, which shows the list's description under its name. After its open
+  tasks come **Someday**, **Completed** and **Cancelled** with their numbers;
+  tap one to see those tasks of the list. Edit or delete
   a list from the **⋯** menu on its screen, or swipe its row on the Tasks home.
   You can only delete an empty list, and the Inbox is permanent.
   To add a task without opening the list, swipe right on its row or touch and

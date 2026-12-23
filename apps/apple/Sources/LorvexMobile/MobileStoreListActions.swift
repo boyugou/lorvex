@@ -171,11 +171,13 @@ extension MobileStore {
   /// Pops every screen of list `id` from every tab's stack, so a deleted
   /// list's screen closes wherever it was open.
   private func removeRoutes(toList id: LorvexList.ID) {
-    let route = MobileRoute.tasksScope(.list(id))
-    routePath.removeAll { $0 == route }
-    tasksRoutePath.removeAll { $0 == route }
-    calendarRoutePath.removeAll { $0 == route }
-    reviewRoutePath.removeAll { $0 == route }
+    func belongs(_ route: MobileRoute) -> Bool {
+      if case .tasksScope(let scope) = route { scope.listID == id } else { false }
+    }
+    routePath.removeAll(where: belongs)
+    tasksRoutePath.removeAll(where: belongs)
+    calendarRoutePath.removeAll(where: belongs)
+    reviewRoutePath.removeAll(where: belongs)
   }
 
   /// Moves every task in `ids` to list `listID` in one core call; the lists'

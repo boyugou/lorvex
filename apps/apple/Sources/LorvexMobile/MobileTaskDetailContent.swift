@@ -283,7 +283,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
         }
       }
       if presentation == .pane {
-        barAction.labelStyle(.iconOnly).buttonStyle(.bordered)
+        MobileDetailPaneActions { barAction }
       }
     }
   }

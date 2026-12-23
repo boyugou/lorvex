@@ -47,6 +47,7 @@ struct MobileMemoryDetailPanel: View {
         .font(LorvexDesign.Typography.detailTitle)
         .fixedSize(horizontal: false, vertical: true)
         .textSelection(.enabled)
+        .mobileDetailHeadline()
         .accessibilityAddTraits(.isHeader)
       if presentation == .pane {
         Spacer(minLength: 0)

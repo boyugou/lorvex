@@ -108,21 +108,13 @@ struct MobileCalendarAgendaTaskRow: View {
   var isBlocked = false
   let actions: MobileTaskRowActions
   let open: () -> Void
-  @Environment(\.lorvexProductTimeZone) private var productTimeZone
 
   var body: some View {
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
       MobileTaskCompletionCircle(task: task, isMutating: isMutating, complete: actions.complete)
 
-      Button(action: open) {
-        MobileTaskRowContent(
-          task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeZone: productTimeZone, rowDay: dayKey
-        )
-        .contentShape(Rectangle())
-      }
-      .buttonStyle(.plain)
-      .accessibilityElement(children: .combine)
-      .accessibilityIdentifier("mobileCalendar.agendaTaskRow.\(task.id)")
+      MobileCalendarTaskButton(task: task, isBlocked: isBlocked, dayKey: dayKey, open: open)
+        .accessibilityIdentifier("mobileCalendar.agendaTaskRow.\(task.id)")
     }
     .padding(.vertical, LorvexDesign.Spacing.xs)
     // Dropped on a day of the calendar beside or above the agenda, the task
@@ -132,5 +124,30 @@ struct MobileCalendarAgendaTaskRow: View {
     .taskRowActions(
       task: task, actions: actions, isMutating: isMutating, isBatchSelecting: false,
       isHeldUp: isBlocked)
+  }
+}
+
+/// A calendar list's task beside its circle, which opens the task's page. A
+/// button takes touches on its label alone, so a title without facts reaches
+/// past its line to a full target and gives the space back.
+struct MobileCalendarTaskButton: View {
+  let task: LorvexTask
+  let isBlocked: Bool
+  /// The day the list names, as `yyyy-MM-dd`.
+  let dayKey: String
+  let open: () -> Void
+  @Environment(\.lorvexProductTimeZone) private var productTimeZone
+
+  var body: some View {
+    let content = MobileTaskRowContent(
+      task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeZone: productTimeZone, rowDay: dayKey)
+    Button(action: open) {
+      content
+        .padding(.vertical, LorvexDesign.Spacing.s)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .padding(.vertical, -LorvexDesign.Spacing.s)
+    .accessibilityLabel(content.spokenLabel)
   }
 }

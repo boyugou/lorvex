@@ -78,9 +78,10 @@ public func taskDependencyAccessibilityValue(_ task: LorvexTask, timeZone: TimeZ
 /// counted from today in `timeZone`; `nil` for a task without a due day. The
 /// words are the row's, except that a passed deadline always says how long ago
 /// it was, since a listener does not see the flag's color beside a date.
-public func taskDueAccessibilityPhrase(_ task: LorvexTask, timeZone: TimeZone) -> String? {
+public func taskDueAccessibilityPhrase(
+  _ task: LorvexTask, now: Date = Date(), timeZone: TimeZone
+) -> String? {
   guard let due = task.dueDate else { return nil }
-  let now = Date()
   if task.isOverdue(now: now, timeZone: timeZone) {
     let day = LorvexDateFormatters.relativeDays(
       PlannedDayBridge.dayOffset(from: now, toStorageDate: due, timeZone: timeZone))

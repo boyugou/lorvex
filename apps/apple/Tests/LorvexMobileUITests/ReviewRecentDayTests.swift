@@ -377,8 +377,9 @@ final class ReviewRecentDayTests: XCTestCase {
       if scope == "week" { app.buttons["Week"].firstMatch.tap() }
       let row = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "review.\(scope).moved."))
         .firstMatch
-      XCTAssertTrue(row.waitForExistence(timeout: 10))
-      for _ in 0..<8 where !row.isHittable { app.swipeUp() }
+      // The list is lazy, so its rows exist only once they are near the screen.
+      for _ in 0..<8 where !(row.waitForExistence(timeout: 2) && row.isHittable) { app.swipeUp() }
+      XCTAssertTrue(row.isHittable)
       capture("Finished tasks in the \(scope) review")
       let title = row.label
       XCTAssertFalse(title.isEmpty)

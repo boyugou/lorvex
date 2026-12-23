@@ -88,6 +88,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
 
   @Environment(\.taskListHover) private var listHover
   @State private var hover = TaskRowHover()
+  @FocusState private var batchButtonIsFocused: Bool
   private var isSelected: Bool { store.selectedTaskID == task.id }
 
   /// More than one task is selected. A plain click selects the task it opens,
@@ -118,7 +119,14 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
       isSelected: isBatchSelected && batchIsActive,
       isVisible: isHovering,
       accessibilityIdentifier: batchAccessibilityIdentifier,
-      action: toggleBatchSelection
+      focus: $batchButtonIsFocused,
+      action: {
+        let hadFocus = batchButtonIsFocused
+        toggleBatchSelection()
+        // The first and last choice of a batch move the button, which would
+        // drop the keyboard's place.
+        if hadFocus { Task { batchButtonIsFocused = true } }
+      }
     )
   }
 

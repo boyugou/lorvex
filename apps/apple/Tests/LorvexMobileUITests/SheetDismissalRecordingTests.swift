@@ -111,10 +111,4 @@ final class SheetDismissalRecordingTests: XCTestCase {
     let app = launch(opening: "lorvex://memorycomposer/filled")
     markAndTap(app, element(app, "mobileMemory.save"))
   }
-
-  @MainActor
-  func testEditTaskSave() {
-    let app = launch(opening: "lorvex://firsttask/edit")
-    markAndTap(app, app.navigationBars.buttons["Save"].firstMatch)
-  }
 }

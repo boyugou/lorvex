@@ -13,10 +13,10 @@ struct WorkspaceBatchSelectionButton: View {
   let isSelected: Bool
   let isVisible: Bool
   let accessibilityIdentifier: String
-  let action: () -> Void
   /// Keyboard focus reveals the control even without a pointer hover, so
   /// Full Keyboard Access users can reach batch selection.
-  @FocusState private var isButtonFocused: Bool
+  let focus: FocusState<Bool>.Binding
+  let action: () -> Void
 
   private var accessibilityValue: String {
     if isSelected {
@@ -39,12 +39,12 @@ struct WorkspaceBatchSelectionButton: View {
         .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
-    .focused($isButtonFocused)
+    .focused(focus)
     .frame(
       width: WorkspaceBatchSelectionButtonMetrics.size,
       height: WorkspaceBatchSelectionButtonMetrics.size
     )
-    .opacity((isSelected || isVisible || isButtonFocused) ? 1 : 0)
+    .opacity((isSelected || isVisible || focus.wrappedValue) ? 1 : 0)
     .help(
       String(
         localized: "tasks.row.batch_select", defaultValue: "Select for batch actions", table: "Localizable",

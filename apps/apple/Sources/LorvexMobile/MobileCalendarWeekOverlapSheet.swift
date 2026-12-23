@@ -64,7 +64,7 @@ struct MobileCalendarWeekOverlapSheet: View {
     }
     // Room for the date, section header and up to five rows, including
     // a wrapped title. Larger groups scroll or expand to full height.
-    .mobileCompactEditorSheetPresentation(cardHeight: 130 + 76 * CGFloat(min(5, group.entries.count)))
+    .mobileCompactEditorSheetPresentation(cardHeight: 130 + 84 * CGFloat(min(5, group.entries.count)))
   }
 
   private func eventRow(_ block: CalendarGridTimedBlock) -> some View {

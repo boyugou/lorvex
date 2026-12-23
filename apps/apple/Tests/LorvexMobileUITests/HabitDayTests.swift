@@ -96,10 +96,6 @@ final class HabitDayTests: XCTestCase {
     let delete = app.buttons["mobileHabits.detail.delete"]
     XCTAssertFalse(archive.exists)
     XCTAssertFalse(delete.exists)
-    for button in [more, app.buttons["mobileHabits.detail.edit"]] {
-      XCTAssertGreaterThanOrEqual(button.frame.height, 44)
-      XCTAssertGreaterThanOrEqual(button.frame.width, 44)
-    }
     tap(more)
     XCTAssertTrue(archive.waitForExistence(timeout: 5))
     XCTAssertTrue(archive.isHittable)

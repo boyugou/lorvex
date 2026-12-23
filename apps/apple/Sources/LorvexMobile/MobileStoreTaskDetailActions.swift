@@ -53,6 +53,20 @@ extension MobileStore {
     MobileTaskEditDraft(task: task, defaultDay: logicalTodayPickerDate)
   }
 
+  /// Saves words typed on the task's own page. The keyboard can leave while a
+  /// completion or another field of the task is still being saved, so this
+  /// waits its turn and starts from the task as it is then. Words the task
+  /// cannot hold are the core's to refuse, which tells the person why.
+  func saveTaskWriting(
+    _ task: LorvexTask, _ change: (inout MobileTaskEditDraft) -> Void
+  ) async -> Bool {
+    await waitUntilTaskMutationsSettle()
+    var draft = taskEditDraft(for: resolveTask(task.id) ?? task)
+    change(&draft)
+    let update = draft.coreUpdateDraft
+    return await mutateTaskReturningTask(id: task.id) { try await core.updateTask(update) }
+  }
+
   public func saveTaskEditDraft(_ draft: MobileTaskEditDraft) async -> Bool {
     guard draft.canSave else { return false }
     return await mutateTaskReturningTask(id: draft.id) {

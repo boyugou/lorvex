@@ -639,7 +639,8 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertEqual(app.buttons[currentID].label, currentAction)
     let complete = app.buttons["Complete \(title)"]
     XCTAssertTrue(complete.waitForExistence(timeout: 8), app.debugDescription)
-    if !complete.isHittable { app.swipeUp() }
+    // Rows pass under the floating tab bar, where a tap would reach the bar.
+    if complete.frame.maxY > app.buttons["Capture"].firstMatch.frame.minY { app.swipeUp() }
     complete.tap()
     XCTAssertTrue(next.waitForNonExistence(timeout: 10))
     XCTAssertTrue(app.buttons["today.appointment"].waitForExistence(timeout: 8))

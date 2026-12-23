@@ -52,8 +52,8 @@ struct MobileStoreTaskDetailView: View {
       listName: listName,
       editField: edit,
       isMutating: isMutating, complete: actions.complete, reopen: reopen,
-      saveTitle: { title in await saveWriting { $0.title = title } },
-      saveNotes: { notes in await saveWriting { $0.notes = notes } },
+      saveTitle: { title in await store.saveTaskWriting(task) { $0.title = title } },
+      saveNotes: { notes in await store.saveTaskWriting(task) { $0.notes = notes } },
       cancel: cancel, cancelRecurring: cancelRecurring,
       // The page pops before the task leaves the lists, so it slides away
       // intact and its row then disappears from the list beneath it. A split's
@@ -138,9 +138,4 @@ struct MobileStoreTaskDetailView: View {
 
   /// Saves words written on the page itself. The patch holds only what
   /// `change` sets, so a field changed elsewhere meanwhile keeps its value.
-  private func saveWriting(_ change: (inout MobileTaskEditDraft) -> Void) async -> Bool {
-    var draft = store.taskEditDraft(for: task)
-    change(&draft)
-    return await saveEditDraft(draft)
-  }
 }

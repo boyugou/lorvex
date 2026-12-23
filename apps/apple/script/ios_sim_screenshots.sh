@@ -36,7 +36,7 @@
 #         capture-filled capture-repeat
 #         task-detail-repeat task-detail-repeat-editor task-detail-depends memory-composer
 #         memory-composer-filled tasks-search-empty habits-search-empty
-#         sheet-newlist sheet-editlist sheet-newhabit task-edit
+#         sheet-newlist sheet-editlist sheet-newhabit
 #         sheet-newlist-appearance sheet-editlist-appearance sheet-newhabit-appearance
 #         event-detail
 #         widgets widgets-large widgets-lock widgets-more, or any raw

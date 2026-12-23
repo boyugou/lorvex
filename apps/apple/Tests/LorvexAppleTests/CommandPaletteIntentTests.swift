@@ -110,4 +110,11 @@ struct CommandPaletteIntentTests {
     #expect(
       groups("ative", tasks, lists: [paletteList("Apple Native")]).map(\.title) == ["Tasks", "Lists", "New Task"])
   }
+
+  @Test("A place whose name only holds the line never comes before one it begins")
+  func begunPlacesComeFirst() {
+    #expect(groups("al", []).first?.results.map(\.localizedTitle).first == "Go to All Tasks")
+    #expect(
+      groups("le", [], lists: [paletteList("Learning")]).prefix(2).map(\.title) == ["Lists", "Navigation"])
+  }
 }

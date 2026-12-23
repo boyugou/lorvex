@@ -236,7 +236,12 @@ enum CommandPaletteResults {
       ].compactMap { $0 }
     }
 
-    let foundDestinations = destinations.filter { names(of: $0).contains { $0.containsSearchTerm(query) } }
+    let namedDestinations = destinations.filter { names(of: $0).contains { $0.containsSearchTerm(query) } }
+    let begins = { (destination: SidebarSelection) in
+      names(of: destination).contains { beginsNameOrWord($0, query: query) }
+    }
+    let begunDestinations = namedDestinations.filter(begins)
+    let foundDestinations = begunDestinations + namedDestinations.filter { !begins($0) }
     let foundLists = lists.filter { !$0.isArchived && $0.displayName.containsSearchTerm(query) }
     let foundTasks = tasks.filter { $0.matchesSearch(query) }.prefix(taskResultLimit)
     let foundHabits = habits.filter {
@@ -247,17 +252,16 @@ enum CommandPaletteResults {
 
     let begunLists = foundLists.filter { beginsNameOrWord($0.displayName, query: query) }
     let otherLists = foundLists.filter { !beginsNameOrWord($0.displayName, query: query) }
-    let places = [
-      group("Navigation", foundDestinations.map { .navigate($0) }),
-      group(
-        "Lists",
-        (begunLists + otherLists).prefix(listResultLimit).map {
-          .openList(id: $0.id, name: $0.displayName, icon: $0.icon, colorHex: $0.color)
-        }),
-    ]
-    let placesLead =
-      !begunLists.isEmpty
-      || foundDestinations.contains { names(of: $0).contains { beginsNameOrWord($0, query: query) } }
+    let navigation = group("Navigation", foundDestinations.map { .navigate($0) })
+    let listPlaces = group(
+      "Lists",
+      (begunLists + otherLists).prefix(listResultLimit).map {
+        .openList(id: $0.id, name: $0.displayName, icon: $0.icon, colorHex: $0.color)
+      })
+    // A place whose name the line only occurs in never leads one it begins.
+    let listsLead = begunDestinations.isEmpty && !begunLists.isEmpty
+    let places = listsLead ? [listPlaces, navigation] : [navigation, listPlaces]
+    let placesLead = !begunLists.isEmpty || !begunDestinations.isEmpty
 
     let listNames = Dictionary(lists.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
     let labels = Dictionary(
@@ -362,11 +366,15 @@ enum CommandPaletteResults {
     case .completed, .cancelled:
       parts.append(task.status.localizedName)
     case .open, .inProgress, .someday:
+      // The row shows a deadline missed long ago as a date beside a red flag.
+      let missed =
+        task.isOverdue(now: now, timeZone: timeZone)
+        ? taskDueAccessibilityPhrase(task, now: now, timeZone: timeZone) : nil
       if let plan = LorvexTaskRowPlan(task, now: now, timeZone: timeZone) {
         parts.append(plan.work)
-        if let deadline = plan.deadline { parts.append(deadline) }
+        if let deadline = plan.deadline { parts.append(missed ?? deadline) }
       } else if let due = LorvexTaskFact.due(task.dueDate, isActive: true, now: now, timeZone: timeZone)?.text {
-        parts.append(due)
+        parts.append(missed ?? due)
       }
       if task.status != .open {
         parts.append(task.status.localizedName)

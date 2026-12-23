@@ -99,7 +99,9 @@ final class CommandPaletteModel {
     searching = Task {
       let late = Task {
         try? await Task.sleep(for: Self.lateSearch)
-        guard !Task.isCancelled else { return }
+        // A read that is under way ignores its cancellation, so a line typed
+        // over can still be waiting here.
+        guard !Task.isCancelled, line == self.line else { return }
         // The rows check the tasks against the line themselves.
         events = events.filter { LorvexCatalogSearch.matches(line, fields: [$0.title, $0.location, $0.notes]) }
         show(line)

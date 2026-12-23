@@ -120,7 +120,7 @@ struct MobileCalendarWeekTaskRow: View {
   let task: LorvexTask
   let dayKey: String
   let open: (LorvexTask) -> Void
-  @Environment(\.lorvexProductTimeZone) private var productTimeZone
+  @State private var isBlocked = false
 
   var body: some View {
     let toggle: () async -> Void = { await store.toggleTaskCompletion(task) }
@@ -130,14 +130,13 @@ struct MobileCalendarWeekTaskRow: View {
       )
       .accessibilityIdentifier("mobileCalendar.week.toggle.\(task.id)")
 
-      Button {
-        open(task)
-      } label: {
-        MobileTaskRowContent(task: task, showsLeadingCircle: false, timeZone: productTimeZone, rowDay: dayKey)
-          .contentShape(Rectangle())
-      }
-      .buttonStyle(.plain)
+      MobileCalendarTaskButton(
+        task: task, isBlocked: isBlocked, dayKey: dayKey, open: { open(task) }
+      )
       .accessibilityIdentifier("mobileCalendar.week.open.\(task.id)")
+    }
+    .task(id: store.taskWorkspaceRevision) {
+      isBlocked = await !store.blockedTaskIDs(in: [task]).isEmpty
     }
   }
 }

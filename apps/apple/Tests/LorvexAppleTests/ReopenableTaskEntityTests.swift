@@ -58,3 +58,21 @@ func reopenableTaskEntityQueryUsesFullCorpusInsteadOfTodaySnapshot() async throw
   #expect(matches.map(\.id).contains(cancelled.id))
   #expect(!matches.map(\.id).contains(deferred.id))
 }
+
+@Test
+func theReopenPickerFindsATaskFinishedLastAmongManyOthers() async throws {
+  let core = try SwiftLorvexCoreService.inMemory()
+  let urgent = try await core.batchCreateTasks(
+    (1...55).map { TaskCreateDraft(title: "Report \($0)", notes: "", listID: nil, priority: .p1) })
+  let last = try await core.createTask(TaskCreateDraft(title: "Report for Ana", notes: "", listID: nil, priority: .p3))
+  _ = try await core.batchCompleteTasks(ids: urgent.map(\.id))
+  try await Task.sleep(for: .milliseconds(5))
+  _ = try await core.completeTask(id: last.id)
+  _ = try await core.batchCreateTasks(
+    (1...55).map { TaskCreateDraft(title: "Report draft \($0)", notes: "", listID: nil, priority: .p1) })
+
+  let suggested = try await LorvexReopenableTaskEntityQuery.suggestedEntities(core: core)
+  #expect(suggested.first?.id == last.id)
+  let matches = try await LorvexReopenableTaskEntityQuery.entities(matching: "report", core: core)
+  #expect(matches.count == 50, "unfinished matches take no places")
+}

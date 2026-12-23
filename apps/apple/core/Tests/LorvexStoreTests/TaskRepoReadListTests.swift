@@ -354,6 +354,27 @@ final class TaskRepoReadListTests: XCTestCase {
     XCTAssertEqual(ids(result), ["p1", "p2", "px"])
   }
 
+  func testFinishedAtOrdersByCompletionAndByLastChangeWithoutOne() throws {
+    let store = try TestSupport.freshStore()
+    let result = try store.writer.write { db -> TaskRepo.ListTasksResult in
+      for (id, priority) in [("early", 1), ("cancelled", 1), ("late", 3)] as [(String, Int64)] {
+        try self.insertTask(db, id, id, id == "cancelled" ? "cancelled" : "completed", priority: priority)
+      }
+      try db.execute(
+        sql: """
+          UPDATE tasks SET updated_at = '2026-12-09T00:00:00.000Z', completed_at = CASE id
+            WHEN 'early' THEN '2026-12-01T09:00:00.000Z' WHEN 'late' THEN '2026-12-03T09:00:00.000Z' END
+          """)
+      try db.execute(sql: "UPDATE tasks SET updated_at = '2026-12-02T09:00:00.000Z' WHERE id = 'cancelled'")
+      var q = TaskRepo.ListTasksQuery()
+      q.status = .all
+      q.sortBy = .finishedAt
+      q.sortDirection = .desc
+      return try TaskRepo.Read.listTasks(db, query: q)
+    }
+    XCTAssertEqual(ids(result), ["late", "cancelled", "early"])
+  }
+
   // MARK: - datetime range widening (ports the inline `datetime_range_tests`)
 
   /// Mirrors the Rust `run(range)` — drives the real production

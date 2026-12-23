@@ -106,11 +106,14 @@ extension SwiftLorvexCoreService {
       // Upper-bound the offset so the UInt32 narrowing below can never trap on a
       // hostile/huge `offset` from an MCP client (saturates instead of crashing).
       let clampedOffset = min(max(0, offset), Int(UInt32.max))
+      let latestFirst = TaskListQueryRequest.finishedStatuses.contains(status)
       let query = TaskRepo.ListTasksQuery(
         listId: listID,
         status: Self.statusListFilter(status),
         priority: priority.map { UInt8(max(1, min(3, $0))) },
         text: text,
+        sortBy: latestFirst ? .finishedAt : .priorityDue,
+        sortDirection: latestFirst ? .desc : .asc,
         limit: UInt32(clampedLimit),
         offset: UInt32(clampedOffset))
       let result = try TaskRepo.Read.listTasks(db, query: query)

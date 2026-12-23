@@ -6,7 +6,7 @@ import SwiftUI
 /// the deadline.
 public struct LorvexTaskFact: Equatable, Sendable {
   public enum Kind: String, Sendable {
-    case started, blocked, handoff, time, planned, hidden, pushed, due, list, repeats
+    case started, blocked, handoff, time, finished, planned, hidden, pushed, due, list, repeats
   }
 
   public enum Tone: Sendable { case quiet, accent, dueSoon, overdue }
@@ -82,6 +82,17 @@ public struct LorvexTaskFact: Equatable, Sendable {
       text: LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.deadline(dueDate, storageToday: today)), tone: tone)
   }
 
+  /// The day a task was completed, or `nil` for one that is not.
+  public static func finished(_ task: LorvexTask, now: Date = Date(), timeZone: TimeZone) -> Self? {
+    task.completionDay(timeZone: timeZone).map {
+      .init(
+        .finished, symbol: "checkmark",
+        text: LorvexDayPhrase.phrase(
+          for: $0, storageToday: PlannedDayBridge.storageDate(forLocalInstant: now, timeZone: timeZone),
+          position: .leading))
+    }
+  }
+
   /// How often a task has been put off ("Pushed 3 times").
   public static func pushed(_ label: String) -> Self {
     .init(.pushed, symbol: "arrow.uturn.forward", text: label)
@@ -95,26 +106,35 @@ public struct LorvexTaskFact: Equatable, Sendable {
 
   /// What a task row says, in reading order: the state that explains the row,
   /// then when, then where. `plan` is the row's own, so a page that names the
-  /// day leaves it out.
+  /// day leaves it out. A completed task says the day it was completed in place
+  /// of its plan and its deadline, unless that is the `dayInHeading`.
   public static func row(
     _ task: LorvexTask, plan: LorvexTaskRowPlan?, words: LorvexTaskFactWords, isBlocked: Bool = false,
     timeLabel: String? = nil, timeIsRunning: Bool = false, pushedLabel: String? = nil, list: String? = nil,
-    now: Date = Date(), timeZone: TimeZone
+    dayInHeading: String? = nil, now: Date = Date(), timeZone: TimeZone
   ) -> [Self] {
     var facts: [Self] = []
+    let finishedDay = task.completionDay(timeZone: timeZone).map(LorvexDateFormatters.ymdUTC.string(from:))
     if task.status == .inProgress { facts.append(.started(words)) }
     if isBlocked { facts.append(.blocked(words)) }
     if let marker = LorvexTaskDelegationMarker(task: task) {
       facts.append(.handoff(marker, label: words.handoff(marker)))
     }
     if let timeLabel { facts.append(.time(timeLabel, isRunning: timeIsRunning)) }
+    if finishedDay != nil, finishedDay != dayInHeading,
+      let finished = finished(task, now: now, timeZone: timeZone)
+    {
+      facts.append(finished)
+    }
     // One day is said once: the deadline names it when the plan adds no time.
-    if let plan, !(plan.sharesDeadline && plan.isDayOnly) { facts.append(.planned(plan)) }
+    if finishedDay == nil, let plan, !(plan.sharesDeadline && plan.isDayOnly) { facts.append(.planned(plan)) }
     if !task.status.isResolved, let day = task.hiddenUntilShortLabel(now: now, timeZone: timeZone) {
       facts.append(.hidden(day, words))
     }
     if let pushedLabel { facts.append(.pushed(pushedLabel)) }
-    if let due = due(task.dueDate, isActive: task.status.isActive, now: now, timeZone: timeZone) {
+    if finishedDay == nil,
+      let due = due(task.dueDate, isActive: task.status.isActive, now: now, timeZone: timeZone)
+    {
       facts.append(due)
     }
     if let list { facts.append(.list(list)) }
@@ -142,6 +162,26 @@ public struct LorvexTaskFact: Equatable, Sendable {
     case .dueSoon: AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon))
     case .overdue: AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue))
     }
+  }
+}
+
+extension LorvexTask {
+  private var completionMoment: Date? {
+    guard status == .completed, let completedAt else { return nil }
+    return LorvexDateFormatters.iso8601Fractional.date(from: completedAt)
+      ?? LorvexDateFormatters.iso8601.date(from: completedAt)
+  }
+
+  /// The day a completed task was completed on in `timeZone`, as a stored day.
+  func completionDay(timeZone: TimeZone) -> Date? {
+    completionMoment.map { PlannedDayBridge.storageDate(forLocalInstant: $0, timeZone: timeZone) }
+  }
+
+  /// "Completed · Dec 18, 2026 at 3:15 PM" for a completed task, else `nil`.
+  public func completionLabel(timeZone: TimeZone) -> String? {
+    guard status == .completed else { return nil }
+    let moment = completionMoment.map { LorvexDateFormatters.dayAndClockTime($0, timeZone: timeZone) }
+    return [status.localizedName, moment].compactMap { $0 }.joined(separator: " · ")
   }
 }
 

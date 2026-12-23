@@ -84,6 +84,8 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
 
   /// Lists tasks through the core query path. Supported statuses are `all`,
   /// `open`, `completed`, `cancelled`, and `someday`; `priority` is 1, 2, or 3.
+  /// Completed and cancelled tasks come latest first, the others by priority
+  /// and deadline.
   func listTasks(
     status: String,
     listID: LorvexList.ID?,

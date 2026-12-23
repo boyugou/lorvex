@@ -57,6 +57,9 @@ extension TaskRepo {
     case updatedAt
     case createdAt
     case title
+    /// The day work on a finished task ended. A cancelled task has no time of
+    /// its own for that, so the last change to it stands in.
+    case finishedAt
   }
 
   /// Sort direction applied to the leading axis of ``TaskListSortBy``.
@@ -538,6 +541,8 @@ extension TaskRepo.Read {
       return "created_at \(dir), id ASC"
     case .title:
       return "LOWER(title) \(dir), id ASC"
+    case .finishedAt:
+      return "COALESCE(completed_at, updated_at) \(dir), id ASC"
     }
   }
 }

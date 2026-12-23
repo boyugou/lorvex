@@ -137,7 +137,10 @@ struct TodayInspectorSlideTests {
   /// again and again until the column is `width` wide, for up to three
   /// seconds. A column that moves to a width at once has it the first time
   /// the page is laid out; one that is animated there shows widths between.
+  /// macOS 15 hands a change to the views in the next turn of the run loop, so
+  /// there the first layout can still have the width the column rested at.
   private static func columnWidths(in host: NSView, until width: CGFloat) async throws -> [CGFloat] {
+    let atRest = columnWidth(in: host)
     var seen: [CGFloat] = []
     for _ in 0..<300 {
       host.layoutSubtreeIfNeeded()
@@ -145,6 +148,7 @@ struct TodayInspectorSlideTests {
       if seen.last == width { break }
       try await Task.sleep(for: .milliseconds(10))
     }
+    if #unavailable(macOS 26), seen.count > 1, seen.first == atRest { seen.removeFirst() }
     return seen
   }
 

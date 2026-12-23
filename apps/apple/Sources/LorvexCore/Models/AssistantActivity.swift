@@ -20,8 +20,6 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
     public let id: String
     /// Nil when the item is gone and the log did not keep its name.
     public let name: String?
-    /// The day to open the Calendar on for an event, `YYYY-MM-DD`.
-    public let day: String?
     /// True for a task an assistant put in the Trash. No list of tasks shows it, so it can only be
     /// brought back from here or by an assistant.
     public let isArchived: Bool
@@ -32,12 +30,11 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
     public let changeID: String?
 
     public init(
-      id: String, name: String?, day: String? = nil, isArchived: Bool = false, isGone: Bool = false,
+      id: String, name: String?, isArchived: Bool = false, isGone: Bool = false,
       changeID: String? = nil
     ) {
       self.id = id
       self.name = name
-      self.day = day
       self.isArchived = isArchived
       self.isGone = isGone
       self.changeID = changeID
@@ -74,7 +71,7 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
           id: item.id,
           name: subject == .list
             ? item.name.map { LorvexListNaming.displayName(id: item.id, name: $0) } : item.name,
-          day: item.day, isArchived: item.isArchived, isGone: item.isGone,
+          isArchived: item.isArchived, isGone: item.isGone,
           changeID: isUndoable && !item.isGone ? item.changeID : nil)
       })
   }
@@ -89,10 +86,11 @@ extension AssistantActivity {
     case .task: return .task(item.id)
     case .list: return .list(item.id)
     case .habit: return .habit(item.id)
-    case .event: return item.day.map { .calendarDay($0) }
+    case .event: return .event(item.id)
     case .memory: return .destination(.memory)
     case .review: return .review(date: item.id)
-    case .briefing, .schedule, .tag, .setting: return nil
+    case .schedule: return .calendarDay(item.id)
+    case .briefing, .tag, .setting: return nil
     }
   }
 }

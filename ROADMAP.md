@@ -705,7 +705,9 @@ person living with the app, and then a decision.
   bookkeeping is not a field restore), and habits and lists. A record whose
   snapshot exceeds the 4000-byte log cap (long notes) cannot be undone from
   the log alone.
-- Locale follow-ups: weekday and Siri list joins, and the week's first day.
+- Locale follow-ups. Lists of names are joined the way the system does, and the
+  calendar starts its week as the system does. A habit's week starts on Monday
+  everywhere, so that its count is the same on every device.
   On 2026-12-23 a scan of the sources found no interface text outside the
   catalogs. The core's own validation sentences are English: those a person
   can cause from the app have a translated one
@@ -774,17 +776,22 @@ noticed.
   and `list_id` in `update_task`. Three of them ran once more on that build: 24
   calls, no failed call. One of the three wrote down a passport renewal that was
   already in the inbox under other words, and nothing told it so; a new task now
-  comes back with the unfinished ones that have nearly the same title. Run the
-  set after a change to the tools an assistant reads first.
+  comes back with the unfinished ones that have nearly the same title. On
+  2026-12-23 four of the requests ran again: 34 calls, 88,121 bytes, no failed
+  call, every request carried out. Three of the four assistants named the size of
+  the calendar rows, which has halved since. Run the set after a change to the
+  tools an assistant reads first.
   What the runs left open:
   - Status changes use separate lifecycle tools, one call for each kind of
     change.
-  - Calendar reads. A `get_calendar_timeline` row keeps its recurrence
-    identifiers under a narrow `fields` list.
+  - `reopen_task` takes no `planned_date`, so reopening a task for a day takes
+    two calls.
+  - The reasons `defer_task` takes in `structured_reason` have none for an illness.
   - `propose_daily_schedule` puts a task after the ones it waits on. It does not
     know that a task prepares for a meeting, and put one after its meeting. It
     places a task as one block, and a task holds one time, so an assistant that
-    splits a long task cannot save both parts.
+    splits a long task cannot save both parts. It cannot keep one task inside a
+    part of the day, such as "after 3".
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
   - The tool list is 126 tools; the `tools/list` result is 172,002 bytes of

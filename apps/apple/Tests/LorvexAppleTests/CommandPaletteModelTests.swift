@@ -182,18 +182,20 @@
       host.layoutSubtreeIfNeeded()
       let size = host.fittingSize
       let field = try #require(paletteField(host))
-      for _ in 0..<100 where field.currentEditor() == nil {
-        try await Task.sleep(for: .milliseconds(10))
-      }
-      let editor = try #require(field.currentEditor() as? NSTextView)
       let place = field.convert(field.bounds, to: host)
       var heights: [String: CGFloat] = [:]
       for line in ["offsite", "zzzz", "e"] {
-        editor.insertText(line, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        model.query = line
         // The panel shows its New Task row alone while an answer is late, so a
         // new height does not say that the search has answered.
         try await settle(model, on: line)
-        try await Task.sleep(for: .milliseconds(200))
+        // The field and the rows are drawn from the same model, so the rows are
+        // up once the field shows the line.
+        #expect(
+          try await waitForUIState {
+            host.layoutSubtreeIfNeeded()
+            return field.stringValue == line
+          })
         host.layoutSubtreeIfNeeded()
         #expect(host.fittingSize == size)
         #expect(field.convert(field.bounds, to: host) == place)

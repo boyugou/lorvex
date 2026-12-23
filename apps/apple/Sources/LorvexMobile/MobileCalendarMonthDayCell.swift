@@ -8,12 +8,12 @@ import SwiftUI
 /// accent on today, the primary color elsewhere), as Apple Calendar marks
 /// them. Under it the day's entries follow in reading order
 /// (``CalendarMonthGridDay/entries``). The `.marks` style draws up to three
-/// marks: a dot in the event's color for an event, a ring in the accent for a
-/// task, faded once the task is done. The `.titled` style draws chips that
+/// marks: a dot in the event's color for an event, a ring in the priority's color
+/// for a task, faded once the task is done. The `.titled` style draws chips that
 /// name their entries and open them: an event's chip in its color with a
 /// rail and its time where the width allows (its start, or "Until 6:00 AM"
-/// on the day a longer event ends), a task's on the dashed task surface,
-/// struck through once done, and "+N" for the entries that do not fit.
+/// on the day a longer event ends), a task's circle and title on the bare
+/// cell, struck through once done, and "+N" for the entries that do not fit.
 ///
 /// Tapping the cell chooses the day, and tapping a chip opens its entry. The
 /// cell resolves the tap itself (``chipIndex(atY:dayNumberSize:chipHeight:count:)``)
@@ -154,8 +154,7 @@ struct MobileCalendarMonthDayCell: View, Equatable {
     case .task(let task), .timedTask(let task, _):
       Circle()
         .strokeBorder(
-          LorvexDesign.Palette.accent.opacity(task.status == .completed ? 0.4 : 0.85),
-          lineWidth: 1.25
+          task.priority.priorityTint.opacity(task.status == .completed ? 0.4 : 1), lineWidth: 1.25
         )
         .frame(width: Self.markSize, height: Self.markSize)
     }
@@ -249,17 +248,23 @@ struct MobileCalendarMonthDayCell: View, Equatable {
       }
   }
 
+  /// A task's circle and title on the bare cell, where an event fills its
+  /// line with its calendar's color. The line is too short to aim at, so the
+  /// circle only marks the task.
   private func taskChip(_ task: LorvexTask, time: String?) -> some View {
     let isDone = task.status == .completed
-    return LorvexCalendarStripLabel(title: task.title, time: time)
-      .font(LorvexDesign.CalendarMetrics.compactBlockText)
-      .strikethrough(isDone)
-      .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-      .padding(.horizontal, LorvexDesign.Spacing.xs)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .frame(height: chipHeight)
-      .lorvexCalendarTaskSurface(isDone: isDone, cornerRadius: LorvexDesign.Radius.s)
-      .draggable(LorvexTaskRef(id: task.id, title: task.title))
+    return HStack(spacing: LorvexDesign.Spacing.xs) {
+      LorvexTaskStatusCircle(task: task)
+      LorvexCalendarStripLabel(title: task.title, time: time)
+        .strikethrough(isDone)
+        .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
+    }
+    .font(LorvexDesign.CalendarMetrics.compactBlockText)
+    .padding(.trailing, LorvexDesign.Spacing.xxs)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .frame(height: chipHeight)
+    .contentShape(Rectangle())
+    .draggable(LorvexTaskRef(id: task.id, title: task.title))
   }
 
   private func eventColor(_ event: CalendarTimelineEvent) -> Color {

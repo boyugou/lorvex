@@ -269,10 +269,7 @@ func calendarAllDayTaskPillsWearTheTaskSurfaceAndAreBounded() throws {
     contentsOf: root.appending(path: "Sources/LorvexApple/Views/CalendarWeekGridChrome.swift"),
     encoding: .utf8)
 
-  // Task pills speak the timed blocks' task vocabulary, never an event pill's
-  // fill and rail: a completion circle on the calendar task surface.
-  #expect(chrome.contains("taskCompletionCircle(for: task)"))
-  #expect(chrome.contains(".lorvexCalendarTaskSurface(isDone: isDone"))
+  // Task pills never wear an event pill's fill and rail.
   #expect(!chrome.contains("allDayPill(title: task.title"))
   // Event pills still reflect their event color.
   #expect(chrome.contains("color: eventColor(event)"))

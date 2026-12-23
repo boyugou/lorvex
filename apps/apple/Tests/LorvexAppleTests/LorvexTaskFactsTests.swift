@@ -92,6 +92,20 @@ struct LorvexTaskFactsTests {
     #expect(elsewhere.rowWork.hasPrefix("Today · "))
   }
 
+  @Test("A task planned for the day it is due names that day once")
+  func plannedForItsDeadline() throws {
+    let today = try day("2026-12-22")
+    let yesterday = try day("2026-12-21")
+    var row = task(due: yesterday, planned: yesterday)
+    func facts() -> [LorvexTaskFact] {
+      LorvexTaskFact.row(
+        row, plan: LorvexTaskRowPlan(row, now: today, timeZone: zone), words: words, now: today, timeZone: zone)
+    }
+    #expect(facts().map(\.text) == ["Due yesterday"])
+    row.plannedTime = 540..<585
+    #expect(facts().map(\.kind) == [.planned, .due])
+  }
+
   @Test("A review says where unfinished work has moved, and a finished task's deadline is no longer urgent")
   func review() {
     func facts(status: String = "open", planned: String?, tomorrow: String? = "2026-12-23") -> [LorvexTaskFact] {

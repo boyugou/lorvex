@@ -289,8 +289,8 @@ struct MobileCalendarAllDayStrip: View {
 
   /// A task in the all-day strip speaks the timed blocks' task vocabulary,
   /// never an event pill's fill and rail: a leading ring that completes it,
-  /// on the calendar task surface. A finished task stays, struck through and
-  /// faded, as the day's record. A task past its due day ends with the
+  /// on the plain card tasks wear on a calendar. A finished task stays, struck
+  /// through and faded, as the day's record. A task past its due day ends with the
   /// overdue flag Today's rows use, since the ring's tint already speaks for
   /// priority. The pill opens the task. A compact pill (`isCompact`) keeps
   /// only its title, in the overdue color when the task is overdue; its
@@ -301,7 +301,7 @@ struct MobileCalendarAllDayStrip: View {
     let toggleLabel = MobileTaskActionCopy.completionToggle(isDone: isDone)
     return HStack(spacing: LorvexDesign.Spacing.xxs) {
       if !isCompact {
-        MobileCalendarTaskRing(isDone: isDone, font: LorvexDesign.Typography.tertiaryText, width: 18) {
+        MobileCalendarTaskRing(task: task, font: LorvexDesign.Typography.tertiaryText, width: 18) {
           onToggleTask(task)
         }
       }

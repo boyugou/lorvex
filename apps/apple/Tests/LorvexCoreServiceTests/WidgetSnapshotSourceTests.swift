@@ -28,7 +28,7 @@ final class WidgetSnapshotSourceTests: XCTestCase {
   func testWidgetStatsTasksCarryTheFullTasksCountFacts() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let day = 86_400.0
-    let today = Calendar(identifier: .gregorian).startOfDay(for: Date())
+    let today = PlannedDayBridge.storageDate(forLocalInstant: Date())
     let tasks = try await service.batchCreateTasks([
       TaskCreateDraft(title: "Overdue", dueDate: today.addingTimeInterval(-3 * day)),
       TaskCreateDraft(title: "Planned", plannedDate: today, availableFrom: nil),

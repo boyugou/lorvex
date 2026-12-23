@@ -162,3 +162,42 @@ private func persistentIdentityEvent(
     timezone: "UTC",
     isRecurring: occurrenceDate != nil)
 }
+
+@Test
+func theShortcutsEventPickerListsWhatIsAheadBeforeThePast() async throws {
+  let core = try SwiftLorvexCoreService.inMemory()
+  let today = try await core.getSessionContext().date
+  func day(_ days: Int) throws -> String {
+    try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: days))
+  }
+  for (title, start, repeats) in [
+    ("Long ago", -20, nil), ("Yesterday", -1, nil), ("Next week", 7, nil), ("Today", 0, nil),
+    ("Every morning", -10, TaskRecurrenceRule(freq: .daily)),
+  ] as [(String, Int, TaskRecurrenceRule?)] {
+    _ = try await core.createCalendarEvent(
+      title: title, startDate: try day(start), endDate: nil, startTime: repeats == nil ? "12:00" : "08:00",
+      endTime: "13:00", allDay: false, location: nil, notes: nil, recurrence: repeats, timezone: nil, url: nil,
+      color: nil, eventType: nil, personName: nil, attendees: nil)
+  }
+
+  let suggested = try await LorvexCalendarEventEntityQuery.suggestedEntities(core: core)
+
+  #expect(suggested.map(\.title) == ["Every morning", "Today", "Next week", "Yesterday", "Long ago"])
+}
+
+/// An identifier is made of the letters a to f and digits, so a short word such
+/// as "bed" can stand in one by chance.
+@Test
+func theShortcutsPickersDoNotSearchIdentifiers() async throws {
+  let core = try SwiftLorvexCoreService.inMemory()
+  let list = try await core.createList(name: "Garden", description: nil)
+  let habit = try await core.createHabit(name: "Stretch", cue: nil, targetCount: 1)
+  let event = try await core.createCalendarEvent(
+    title: "Lunch", startDate: try await core.getSessionContext().date, endDate: nil, startTime: "12:00",
+    endTime: "13:00", allDay: false, location: nil, notes: nil)
+
+  #expect(try await LorvexListEntityQuery.entities(matching: String(list.id.prefix(8)), core: core).isEmpty)
+  #expect(try await LorvexHabitEntityQuery.entities(matching: String(habit.id.prefix(8)), core: core).isEmpty)
+  #expect(
+    try await LorvexCalendarEventEntityQuery.entities(matching: String(event.id.prefix(8)), core: core).isEmpty)
+}

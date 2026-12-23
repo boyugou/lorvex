@@ -8,6 +8,7 @@ import Testing
 func lorvexWindowIDsMatchRegisteredSceneIdentifiers() {
   #expect(LorvexWindowID.main.rawValue == "main")
   #expect(LorvexWindowID.taskDetail.rawValue == "task-detail")
+  #expect(LorvexWindowID.assistantActivity.rawValue == "assistant-activity")
   // Quick Capture is retired: capture happens inline, so no popup window scene.
   #expect(!LorvexWindowID.allCases.map(\.rawValue).contains("quick-capture"))
   #expect(Set(LorvexWindowID.allCases.map(\.rawValue)).count == LorvexWindowID.allCases.count)
@@ -55,6 +56,7 @@ func lorvexWorkspaceWindowsCoverDedicatedWorkspaceScenes() {
     ])
   #expect(!LorvexWindowID.workspaceWindows.contains(.main))
   #expect(!LorvexWindowID.workspaceWindows.contains(.taskDetail))
+  #expect(!LorvexWindowID.workspaceWindows.contains(.assistantActivity))
   #expect(LorvexWindowID.lists.keyboardShortcut == nil)
   #expect(LorvexWindowID.main.keyboardShortcut == nil)
   #expect(LorvexWindowID.taskDetail.keyboardShortcut == nil)

@@ -295,7 +295,7 @@ private extension CalendarEventOpError {
       LorvexCoreError.validation(field: "attendees", message: message)
     case .store(let error):
       error
-    case .startTimeSkipped:
+    case .field, .startTimeSkipped:
       self
     }
   }

@@ -23,7 +23,7 @@ struct SyncEndsTests {
     let phone = try SwiftLorvexCoreService.inMemory()
     let mac = try SwiftLorvexCoreService.inMemory()
     let task = try await phone.createTask(
-      TaskCreateDraft(title: "Water the plants", dueDate: Date()))
+      TaskCreateDraft(title: "Water the plants", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date())))
     _ = try await phone.setTaskRecurrence(taskID: task.id, rule: .init(freq: .daily))
     _ = try await phone.completeTask(id: task.id)
     _ = try send(phone, mac)

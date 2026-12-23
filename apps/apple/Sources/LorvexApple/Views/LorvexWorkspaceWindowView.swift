@@ -28,7 +28,7 @@ struct LorvexWorkspaceWindowView: View {
       LorvexTaskCommandContext(store: store, selectionSurface: .taskWorkspace)
     case .taskDetail:
       LorvexTaskCommandContext(store: store, selectionSurface: nil)
-    case .main, .calendar, .lists, .habits, .reviews:
+    case .main, .calendar, .lists, .habits, .reviews, .assistantActivity:
       nil
     }
   }
@@ -51,6 +51,8 @@ struct LorvexWorkspaceWindowView: View {
       DetachedReviewWorkspace(store: store)
     case .taskDetail:
       TaskDetailView(store: store)
+    case .assistantActivity:
+      AssistantActivityView(store: store)
     case .main:
       EmptyView()
     }

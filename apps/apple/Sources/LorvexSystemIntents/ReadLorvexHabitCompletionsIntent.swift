@@ -1,5 +1,6 @@
 import AppIntents
 import Foundation
+import LorvexCore
 
 struct ReadLorvexHabitCompletionsIntent: LorvexAuthenticatedIntent {
   static let authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
@@ -40,8 +41,8 @@ struct ReadLorvexHabitCompletionsIntent: LorvexAuthenticatedIntent {
     self.to = to
   }
 
-  /// Returns the days the habit was done, each as the start of that day on
-  /// the device's calendar.
+  /// Returns the days the habit was done, each as the start of that day in
+  /// the device's time zone.
   func perform() async throws -> some IntentResult & ReturnsValue<[Date]> & ProvidesDialog {
     let range = IntentDateText.dayRange(from: from, to: to)
     let snapshot = try await LorvexTaskIntentRunner.readHabitCompletions(
@@ -59,14 +60,10 @@ struct ReadLorvexHabitCompletionsIntent: LorvexAuthenticatedIntent {
           table: "Localizable", bundle: SystemL10n.bundle)))
   }
 
-  /// Each `yyyy-MM-dd` day key as midnight of that day in `calendar`, so
+  /// Each `yyyy-MM-dd` day key as midnight of that day in `timeZone`, so
   /// Shortcuts shows the same day the habit was done; keys that do not parse
-  /// are left out.
-  static func days(_ dayKeys: [String], calendar: Calendar = .current) -> [Date] {
-    dayKeys.compactMap { key in
-      let parts = key.split(separator: "-").compactMap { Int($0) }
-      guard parts.count == 3 else { return nil }
-      return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2]))
-    }
+  /// are left out. The keys are Gregorian, whatever calendar the device shows.
+  static func days(_ dayKeys: [String], timeZone: TimeZone = .current) -> [Date] {
+    dayKeys.compactMap { PlannedDayBridge.displayDate(forLogicalDay: $0, timeZone: timeZone) }
   }
 }

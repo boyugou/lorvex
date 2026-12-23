@@ -70,7 +70,7 @@ struct MobileStoreReviewDayPage: View {
         }
       }
       .frame(maxWidth: LorvexDesign.TextColumn.page, alignment: .leading)
-      .padding(.horizontal, LorvexDesign.Spacing.l)
+      .mobilePageMargins()
       .padding(.top, LorvexDesign.Spacing.s)
       .padding(.bottom, LorvexDesign.Spacing.xl)
       .frame(maxWidth: .infinity)
@@ -110,7 +110,7 @@ struct MobileStoreReviewDayPage: View {
         }
         .buttonStyle(.borderless)
         .frame(maxWidth: LorvexDesign.TextColumn.page)
-        .padding(.horizontal, LorvexDesign.Spacing.l)
+        .mobilePageMargins()
         .frame(maxWidth: .infinity)
         .background(.bar)
       }
@@ -266,7 +266,7 @@ struct MobileStoreReviewDayPage: View {
           .labelsHidden()
           .environment(\.calendar, LorvexDateFormatters.gregorianCalendar(timeZone: .gmt))
           .environment(\.timeZone, .gmt)
-          .padding(.horizontal, LorvexDesign.Spacing.l)
+          .mobilePageMargins()
           .accessibilityIdentifier("review.day.picker")
       }
       .mobileSheetTitle(dateLabel)

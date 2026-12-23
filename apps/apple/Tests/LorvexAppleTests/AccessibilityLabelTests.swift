@@ -19,7 +19,7 @@ private func task(
 /// A stored due date for the local calendar day `offset` days from today: due
 /// dates are calendar days materialized at UTC midnight.
 private func dueDay(_ offset: Int) -> Date {
-  let local = Calendar.current
+  let local = Calendar(identifier: .gregorian)
   let day = local.dateComponents(
     [.year, .month, .day], from: local.date(byAdding: .day, value: offset, to: Date())!)
   let key = String(format: "%04d-%02d-%02d", day.year!, day.month!, day.day!)

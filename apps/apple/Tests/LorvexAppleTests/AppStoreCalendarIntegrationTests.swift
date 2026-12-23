@@ -502,8 +502,7 @@ func appStoreAddTaskToCalendarBindsLinkRow() async throws {
   let store = AppStore(
     core: try await makeSeededInMemoryCore(),
     eventKitCoordinator: makeCoordinator(access: access, provider: provider))
-  let taskDate = try #require(
-    Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 6, day: 20)))
+  let taskDate = try #require(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-06-20"))
   let task = try await store.core.importRemoteTask(
     id: UUID().uuidString.lowercased(),
     title: "Dated calendar task",
@@ -610,8 +609,7 @@ func appStoreDoesNotAddTaskToCalendarWhenExistingLinkLookupFails() async throws 
   let store = AppStore(
     core: core,
     eventKitCoordinator: makeCoordinator(access: access, provider: provider))
-  let taskDate = try #require(
-    Calendar(identifier: .gregorian).date(from: DateComponents(year: 2026, month: 6, day: 20)))
+  let taskDate = try #require(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-06-20"))
   let task = try await core.importRemoteTask(
     id: UUID().uuidString.lowercased(),
     title: "Link lookup failure task",

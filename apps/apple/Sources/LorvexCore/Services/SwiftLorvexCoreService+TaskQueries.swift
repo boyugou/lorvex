@@ -233,6 +233,10 @@ extension SwiftLorvexCoreService {
     return try read { db in try TaskRepo.Read.blockedTaskIDs(db, among: taskIDs) }
   }
 
+  public func taskIDsWaiting(on taskID: LorvexTask.ID) async throws -> Set<LorvexTask.ID> {
+    try read { db in try TaskRepo.Read.taskIDsWaiting(db, on: taskID) }
+  }
+
   public func getDeferredTasks(listID: LorvexList.ID?, limit: Int, offset: Int) async throws
     -> TaskPageResult
   {

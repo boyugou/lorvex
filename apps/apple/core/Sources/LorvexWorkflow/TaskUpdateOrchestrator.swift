@@ -203,12 +203,9 @@ extension TaskUpdate {
       do {
         try DependencyValidation.validateNoDependencyCycle(
           db, taskId: typed, newDependsOn: newDeps)
-      } catch let e as StoreError {
-        if case .validation(let msg) = e {
-          throw StoreError.validation(
-            "\(errorContext) for task \(taskId): \(msg)")
-        }
-        throw e
+      } catch var circle as CircularDependencyError {
+        circle.context = "\(errorContext) for task \(taskId)"
+        throw circle
       }
     }
   }

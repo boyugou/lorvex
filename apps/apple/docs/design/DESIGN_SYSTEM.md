@@ -438,6 +438,7 @@ so the text keeps its contrast over any window.
 | `Spacing.hairline` | 1 — optical alignment, dense calendar edges and tightly grouped marks |
 | `Spacing.xxs / xs / sm / s / m / l / xl` | 2 / 4 / 6 / 8 / 14 / 22 / 32 |
 | `Spacing.cardPadding` | 16 |
+| `mobilePageMargins()` | the sides of an iPhone page drawn in a scroll view: the margins of a list at compact width, so cards stay in place between pages; `Spacing.l` at regular width, `Spacing.xl` in a detail pane |
 | `TextColumn.page` | 680 — the widest Today and Review grow on iPad; lists and forms stop at 760 (`mobileReadableWidth`) |
 | `TextColumn.clockTime` | 60 on macOS, 72 on iOS and iPadOS — a column holding the widest clock time in `secondaryText`; views scale it with the text |
 
@@ -641,7 +642,10 @@ expand it and open any row's visible menu with a pointer, touch or VoiceOver.
 Settings copy that explains a control is a `Section` footer, never a
 secondary-text row inside the card. A control that needs its own explanation
 gets its own group so the footer sits directly under it, and a group whose
-only row already names the setting carries no header.
+only row already names the setting carries no header. On the Mac the footer's
+content sits in `FormFooter`: macOS 15 draws a bare footer in the body font and
+label color against the trailing edge. `script/verify_design_tokens.py` rejects
+a footer without it.
 
 A settings row that holds a value or a switch is plain text, with no leading
 glyph: the control at its trailing edge already says what kind of row it is,
@@ -829,7 +833,8 @@ that hides two items behind an extra hover.
   passes a numeric corner radius, names a fixed-direction glyph
   (`chevron.left`, `arrow.right.to.line`) where a mirroring `forward` /
   `backward` form belongs, trims a circle into a progress arc instead of
-  using `LorvexProgressArc` (§6), or passes a literal animation curve where a
+  using `LorvexProgressArc` (§6), leaves a Mac form's footer outside
+  `FormFooter`, or passes a literal animation curve where a
   `LorvexDesign.Motion` token belongs (§9). The exception list is in the
   script and is the complete inventory of intentional literals.
 - Visual verification is part of every UI change. iOS runs headlessly in the
@@ -2791,7 +2796,7 @@ a menu button, and its tasks had dots that looked like circles but did nothing.
   opened as bare controls.
 - A permission that is granted is drawn in plain ink. Only one that needs
   something is colored.
-- Assistant Task Edits and the remote access details open from the same kinds
+- Assistant Activity and the remote access details open from the same kinds
   of row as the rest of Settings.
 - The button that returns to the current period says "Today" in both reviews.
 - The menu bar's headline and its list are computed for one instant, so
@@ -2899,3 +2904,21 @@ CommandPaletteIntentTests, CommandPaletteModelTests and CaptureChipTests.
 
 Check TaskPlanningTests, HabitDayTests, WeekOverlapTests, CalendarWeekTests and
 FirstRunTests.
+
+### 2026-12-23 · What assistants did, in a window of its own on the Mac
+
+Settings > Diagnostics listed the log as eight English sentences with record
+identifiers in them, and Settings > Assistant had a sheet that knew only task
+edits.
+
+- One window lists every write by day in the app's language: the item's name in
+  primary ink, what happened to it and its kind on a facts line, and the time
+  at the trailing edge. A task is not named as a task, since most rows are one.
+- A row does one thing. It opens in place when there is something to compare
+  or several items to name; otherwise its button shows the item in the main
+  window. An item that is gone keeps its name and has no button.
+- It is a window, so it can stay beside an assistant's own window. The list
+  follows each write.
+- Settings has one row that opens it, with how long the log is kept under it.
+
+Compare `assistant-activity` and `settings-mcpHost`, in both appearances.

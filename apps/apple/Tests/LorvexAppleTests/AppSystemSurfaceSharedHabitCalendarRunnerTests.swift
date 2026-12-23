@@ -140,6 +140,21 @@ func sharedSystemIntentCalendarUpdatesKeepNightAndMultiDayEventsWhole() async th
   #expect(movedNight.startDate == "2026-05-30")
   #expect(movedNight.endDate == "2026-05-31")
 
+  // A new start time alone keeps the event's length.
+  let morning = try await LorvexSystemIntentRunner.updateCalendarEvent(
+    id: meeting.id, title: nil, startDate: nil, startTime: "09:00", endTime: nil,
+    allDay: nil, location: nil, notes: nil, core: core)
+  #expect(morning.startTime == "09:00")
+  #expect(morning.endTime == "17:00")
+  #expect((morning.endDate ?? morning.startDate) == "2026-05-30")
+
+  // An end time alone that comes before the start is on the next day.
+  let late = try await LorvexSystemIntentRunner.updateCalendarEvent(
+    id: meeting.id, title: nil, startDate: nil, startTime: nil, endTime: "01:00",
+    allDay: nil, location: nil, notes: nil, core: core)
+  #expect(late.startTime == "09:00")
+  #expect(late.endDate == "2026-05-31")
+
   // Moving a multi-day all-day event carries its length along.
   let trip = try await core.createCalendarEvent(
     title: "Trip", startDate: "2026-05-25", endDate: "2026-05-27", startTime: nil,

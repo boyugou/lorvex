@@ -438,6 +438,7 @@ so the text keeps its contrast over any window.
 | `Spacing.hairline` | 1 — optical alignment, dense calendar edges and tightly grouped marks |
 | `Spacing.xxs / xs / sm / s / m / l / xl` | 2 / 4 / 6 / 8 / 14 / 22 / 32 |
 | `Spacing.cardPadding` | 16 |
+| `mobilePageMargins()` | the sides of an iPhone page drawn in a scroll view: the margins of a list at compact width, so cards stay in place between pages; `Spacing.l` at regular width, `Spacing.xl` in a detail pane |
 | `TextColumn.page` | 680 — the widest Today and Review grow on iPad; lists and forms stop at 760 (`mobileReadableWidth`) |
 | `TextColumn.clockTime` | 60 on macOS, 72 on iOS and iPadOS — a column holding the widest clock time in `secondaryText`; views scale it with the text |
 

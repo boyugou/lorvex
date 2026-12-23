@@ -794,8 +794,8 @@ noticed.
     part of the day, such as "after 3".
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
-  - The tool list is 126 tools; the `tools/list` result is 172,002 bytes of
-    compact JSON (development host, 2026-12-22). Claude Code loads
+  - The tool list is 126 tools; the `tools/list` result is 174,071 bytes of
+    compact JSON (development host, 2026-12-23). Claude Code loads
     it on demand, and a client that loads all of it pays that size in every
     conversation. Whether to offer a smaller default set is open.
 

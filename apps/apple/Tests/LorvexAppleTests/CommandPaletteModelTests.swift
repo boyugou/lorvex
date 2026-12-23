@@ -22,7 +22,9 @@
         if model.shown.line == line, model.isSettled { return }
         try await Task.sleep(for: .milliseconds(10))
       }
-      Issue.record("the palette never answered \"\(line)\"")
+      let answered = model.isSettled ? "it answered" : "a search was under way after"
+      Issue.record(
+        "the palette never answered \"\(line)\": it holds \"\(model.query)\", \(answered) \"\(model.shown.line)\"")
     }
 
     @Test("Return pressed before the search answers opens the match it finds, not a new task")

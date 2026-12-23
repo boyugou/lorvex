@@ -68,6 +68,9 @@ public struct DayTimesProposal: Equatable, Sendable {
   /// Working minutes left free by the day's events, from the suggestion's
   /// start.
   public var availableMinutes: Int
+  /// The longest uninterrupted part of ``availableMinutes``, before any task
+  /// takes its time.
+  public var longestFreeMinutes: Int
   /// The placed tasks, in start order.
   public var placements: [Placement]
   /// The events the suggestion worked around, in start order.
@@ -77,13 +80,14 @@ public struct DayTimesProposal: Equatable, Sendable {
   public var eventKitCache: EventKitCacheCoverage
 
   public init(
-    date: String, workingHours: Range<Int>, availableMinutes: Int, placements: [Placement],
-    events: [Event] = [], unscheduled: [LorvexTask] = [],
+    date: String, workingHours: Range<Int>, availableMinutes: Int, longestFreeMinutes: Int = 0,
+    placements: [Placement], events: [Event] = [], unscheduled: [LorvexTask] = [],
     eventKitCache: EventKitCacheCoverage = .init(status: .unavailable)
   ) {
     self.date = date
     self.workingHours = workingHours
     self.availableMinutes = availableMinutes
+    self.longestFreeMinutes = longestFreeMinutes
     self.placements = placements
     self.events = events
     self.unscheduled = unscheduled

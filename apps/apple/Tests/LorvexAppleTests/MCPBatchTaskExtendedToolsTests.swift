@@ -96,7 +96,6 @@ struct BatchTaskOpsExtendedTests {
     let fencedTitle: String = SecurityFencing.fence("Preview batch updated task")
     #expect(updatedTask?.objectValue?["title"]?.stringValue == fencedTitle)
     #expect(updatedTask?.objectValue?["priority"]?.intValue == 1)
-    #expect(updatedTask?.objectValue?["priority_label"]?.stringValue == "P1")
     #expect(updated.structuredContent?.objectValue?["next_occurrences"] == nil)
   }
 
@@ -566,7 +565,7 @@ struct PatchInputStrictnessTests {
       registry, tool: "update_task",
       arguments: ["id": .string(id), "estimated_minutes": .null])
     #expect(result.isError != true)
-    #expect(result.structuredContent?.objectValue?["estimated_minutes"] == .null)
+    #expect(result.structuredContent?.objectValue?["estimated_minutes"] == nil)
   }
 
   @Test("batch_create_tasks keeps each task's raw_input")

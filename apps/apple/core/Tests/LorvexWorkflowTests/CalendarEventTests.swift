@@ -417,6 +417,18 @@ final class CalendarEventTests: XCTestCase {
 
   // MARK: - recurrence_skeleton tests
 
+  func testAWeeklyRuleThatMissesItsStartNamesTheFirstDayItIncludes() {
+    // 2026-12-22 is a Tuesday.
+    let rule = #"{"FREQ":"WEEKLY","INTERVAL":1,"BYDAY":["MO","WE"]}"#
+    XCTAssertThrowsError(
+      try CalendarNormalization.validateWeeklyBydayIncludesStartDate(rule, startDate: "2026-12-22")
+    ) { error in
+      XCTAssertTrue("\(error)".contains("The first day it includes is 2026-12-23."), "\(error)")
+    }
+    XCTAssertNoThrow(
+      try CalendarNormalization.validateWeeklyBydayIncludesStartDate(rule, startDate: "2026-12-23"))
+  }
+
   func testSkeletonMatchesWhenOnlyUntilDiffers() {
     let a = #"{"FREQ":"WEEKLY","INTERVAL":1,"UNTIL":"2026-06-01"}"#
     let b = #"{"FREQ":"WEEKLY","INTERVAL":1,"UNTIL":"2027-01-01"}"#

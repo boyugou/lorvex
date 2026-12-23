@@ -31,7 +31,8 @@ extension SwiftLorvexCoreService {
       taskDueDate: row.taskDueDate?.asString,
       taskPlannedDate: row.taskPlannedDate?.asString,
       taskPriority: row.taskPriority.map(Int.init),
-      originalTz: row.originalTz)
+      originalTz: row.originalTz,
+      taskListID: row.taskListId)
   }
 
   static func pageResult(

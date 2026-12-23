@@ -16,7 +16,7 @@ extension CoreBridgeClient {
     // concurrent process deleted the row in the gap).
     let result = try await service.batchCompleteTasks(ids: taskIDs)
     return .object([
-      "results": Self.taskValues(from: result.changedTasks, options: .filled),
+      "results": Self.writtenTaskValues(result.changedTasks),
       "count": .int(result.changedTasks.count),
       "skipped": Self.skippedObjects(
         result.skipped,
@@ -27,7 +27,7 @@ extension CoreBridgeClient {
   func batchReopenTasks(taskIDs: [String]) async throws -> Value {
     let result = try await service.batchReopenTasks(ids: taskIDs)
     return .object([
-      "results": Self.taskValues(from: result.changedTasks, options: .filled),
+      "results": Self.writtenTaskValues(result.changedTasks),
       "count": .int(result.changedTasks.count),
       "skipped": Self.skippedObjects(
         result.skipped,
@@ -49,7 +49,7 @@ extension CoreBridgeClient {
       return nil
     }
     return .object([
-      "results": Self.taskValues(from: result.moved, options: .filled),
+      "results": Self.writtenTaskValues(result.moved),
       "count": .int(result.moved.count),
       "list_id": .string(listID),
       "skipped": .array(unmoved),
@@ -59,7 +59,7 @@ extension CoreBridgeClient {
   func batchCancelTasks(taskIDs: [String], cancelSeries: Bool) async throws -> Value {
     let result = try await service.batchCancelTasks(ids: taskIDs, cancelSeries: cancelSeries)
     return .object([
-      "results": Self.taskValues(from: result.cancelled, options: .filled),
+      "results": Self.writtenTaskValues(result.cancelled),
       "count": .int(result.cancelled.count),
       "skipped": Self.skippedObjects(
         result.skipped,
@@ -75,7 +75,7 @@ extension CoreBridgeClient {
     let cancelled = try await service.batchCancelTasksInList(
       listID: listID, statuses: statuses, cancelSeries: cancelSeries)
     return .object([
-      "results": Self.taskValues(from: cancelled, options: .filled),
+      "results": Self.writtenTaskValues(cancelled),
       "count": .int(cancelled.count),
       "list_id": .string(listID),
       "skipped": .array([]),
@@ -107,7 +107,7 @@ extension CoreBridgeClient {
   /// archived field, so the flag is the only signal that the archive/restore
   /// took effect.
   private static func archivedTaskValue(from task: LorvexTask, archived: Bool) -> Value {
-    var object = Self.taskValue(from: task).objectValue ?? [:]
+    var object = Self.writtenTaskValue(task).objectValue ?? [:]
     object["archived"] = .bool(archived)
     return .object(object)
   }

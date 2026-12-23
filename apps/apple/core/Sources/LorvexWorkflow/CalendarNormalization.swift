@@ -366,10 +366,18 @@ public enum CalendarNormalization {
       throw CalendarEventOpError.validation("start_date is not a valid YYYY-MM-DD calendar date")
     }
     guard codes.contains(startCode) else {
+      let first = firstDay(from: startDate, on: codes).map { " The first day it includes is \($0)." } ?? ""
       throw CalendarEventOpError.validation(
-        "recurrence.BYDAY must include start_date's weekday (\(startCode)); got \(codes.sorted().joined(separator: ","))"
-      )
+        "recurrence.BYDAY must include start_date's weekday (\(startCode)); "
+          + "got \(codes.sorted().joined(separator: ",")).\(first)")
     }
+  }
+
+  /// The first day on or after `day` that falls on one of `codes`.
+  private static func firstDay(from day: String, on codes: Set<String>) -> String? {
+    guard case .success(let start) = IsoDate.parseIsoDate(day) else { return nil }
+    return (0..<7).lazy.map { IsoDate.addingDays(start, $0).canonicalString }
+      .first { weekdayCode(for: $0).map(codes.contains) ?? false }
   }
 
   public static func weekdayCode(for ymd: String) -> String? {

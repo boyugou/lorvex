@@ -7,8 +7,9 @@ import LorvexStore
 ///
 /// `defer_task` increments `defer_count`, stamps `last_deferred_at`, clears
 /// the task's planned time (a deferred task gives up the time it was planned
-/// for), and optionally writes `planned_date`, `ai_notes`, and
-/// `last_defer_reason` in a single LWW-gated UPDATE. When the planned date changes, pending
+/// for), sets `last_defer_reason` to this deferral's reason (none clears the
+/// reason of the deferral before), and optionally writes `planned_date` and
+/// `ai_notes` in a single LWW-gated UPDATE. When the planned date changes, pending
 /// reminders (not dismissed, not cancelled, not yet fired) for the task
 /// are shifted by the same calendar-day delta, so a deferred task carries
 /// its pending reminders with it. The reminder HLC stamps come from the caller via
@@ -21,6 +22,7 @@ public enum TaskDeferral {
   public struct DeferralPatch: Sendable {
     public var plannedDate: String?
     public var aiNotes: String?
+    /// Why the task moves this time; nil leaves the deferral without a reason.
     public var lastDeferReason: String?
 
     public init(
@@ -136,10 +138,8 @@ public enum TaskDeferral {
       args.append(notes)
       setClauses.append("ai_notes = ?\(args.count)")
     }
-    if let reason = patch.lastDeferReason {
-      args.append(reason)
-      setClauses.append("last_defer_reason = ?\(args.count)")
-    }
+    args.append(patch.lastDeferReason)
+    setClauses.append("last_defer_reason = ?\(args.count)")
 
     args.append(now)
     let nowIdx = args.count

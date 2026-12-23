@@ -49,7 +49,7 @@ struct MCPTaskAvailableFromTests {
     let cleared = try await call(
       registry, tool: "update_task",
       arguments: ["id": .string(id), "available_from": .null])
-    #expect(availableFrom(cleared) == .null)
+    #expect(availableFrom(cleared) == nil)
   }
 
   @Test("update_task omitting available_from preserves it")

@@ -5,7 +5,7 @@ extension TaskToolCatalog {
     name: "get_task",
     title: "Get Task",
     description:
-      "Read one Lorvex task with enriched detail such as tags, dependencies, checklist items, reminders, lateness state, delegation (whether the user handed the task to you, as list_tasks describes), and a read-only defer_history (recent defer events with their structured reason and any free-text note, newest first).",
+      "Read one Lorvex task with enriched detail such as tags, dependencies, checklist items, reminders, lateness_state (null; past_planned: its planned day has passed; overdue_unhandled: its due_date has passed; overdue_acknowledged: it has, and the task is planned for today or later), delegation (whether the user handed the task to you, as list_tasks describes), and a read-only defer_history (recent defer events with their structured reason and any free-text note, newest first).",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

@@ -251,7 +251,7 @@ struct MCPTaskDelegationToolsTests {
     let cleared = try await call(registry, "clear_task_delegation", ["id": .string(id)])
 
     #expect(cleared.isError != true, "\(mcpTextContent(cleared))")
-    #expect(object(cleared)["delegation"] == .null)
+    #expect(object(cleared)["delegation"] == nil)
     #expect(object(cleared)["status"]?.stringValue == "open")
     #expect(object(cleared)["ai_notes"] == .string(SecurityFencing.fence("Tuesday 9:00 is free.")))
     let tools = try await mcpChangelogTools(registry, entityID: id)
@@ -266,7 +266,7 @@ struct MCPTaskDelegationToolsTests {
     let cleared = try await call(registry, "clear_task_delegation", ["id": .string(id)])
 
     #expect(cleared.isError != true)
-    #expect(object(cleared)["delegation"] == .null)
+    #expect(object(cleared)["delegation"] == nil)
     let tools = try await mcpChangelogTools(registry, entityID: id)
     #expect(tools == ["create_task"])
 

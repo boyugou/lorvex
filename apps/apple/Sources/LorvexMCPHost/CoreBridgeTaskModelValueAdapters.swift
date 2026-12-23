@@ -22,15 +22,11 @@ struct TaskValueOptions: Sendable, Equatable {
 
   static let full = TaskValueOptions(shape: .full, includeNulls: true)
   static let compact = TaskValueOptions(shape: .compact, includeNulls: false)
-  /// Every field of the task that has a value.
-  static let filled: TaskValueOptions = {
+  /// What the task says: every field that has a value, without the
+  /// bookkeeping. For a list read whole, and for a task a write returns.
+  static let said: TaskValueOptions = {
     var options = TaskValueOptions(shape: .full, includeNulls: false)
     options.omitsEmptyValues = true
-    return options
-  }()
-  /// What the task says, for a list read whole.
-  static let said: TaskValueOptions = {
-    var options = TaskValueOptions.filled
     options.omitsBookkeeping = true
     return options
   }()
@@ -226,7 +222,7 @@ extension CoreBridgeClient {
       "due_date": dueDate.map(Value.string) ?? .null,
       "planned_date": plannedDate.map(Value.string) ?? .null,
       "available_from": availableFrom.map(Value.string) ?? .null,
-      "recurrence": recurrencePayloadValue(task.recurrence),
+      "recurrence": taskRecurrenceValue(task.recurrence),
       "recurrence_exceptions": recurrenceExceptionsValue(task.recurrenceExceptions),
       "tags": .array(task.tags.map(Value.string)),
       "depends_on": .array(task.dependsOn.map(Value.string)),
@@ -298,6 +294,14 @@ extension CoreBridgeClient {
     ]
     for (key, value) in extra { object[key] = value }
     return .object(object)
+  }
+
+  /// A task's repeat rule with its `anchor` always stated: a caller that let
+  /// it default sees that the task repeats on fixed dates.
+  private static func taskRecurrenceValue(_ rule: TaskRecurrenceRule?) -> Value {
+    guard let rule, case .object(var fields) = recurrencePayloadValue(rule) else { return .null }
+    fields["anchor"] = .string(rule.anchor.rawValue)
+    return .object(fields)
   }
 
   /// Serialize a recurrence rule to the lowercase-keyed MCP object clients read

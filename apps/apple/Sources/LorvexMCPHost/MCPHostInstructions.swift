@@ -14,8 +14,9 @@
 enum MCPHostInstructions {
   static let text = """
     Lorvex manages the user's tasks, lists, habits, calendar, reviews and memory. \
-    Explain changes. Writes save locally. Check sync_advisory or get_sync_status before claiming \
-    freshness. Flag stale or pending data when relevant. Never assume delivery to another device.
+    Explain changes. Writes save locally. sync_advisory is about the user's other devices: \
+    mention it when the answer depends on one, such as a reminder on a phone, and never assume \
+    delivery there.
 
     - Start with get_session_context for local date, time and hours. For today's tasks use \
     get_overview with shape full. For one task use search_tasks or get_task.
@@ -33,12 +34,12 @@ enum MCPHostInstructions {
     update_task or batch_update_tasks and move what does not fit with defer_task or \
     batch_defer_tasks: a deferred task leaves Today until the day it moved to and keeps its \
     due_date. Preview working time around known events (available_minutes) with \
-    propose_daily_schedule. Treat unobserved time in eventkit_cache as unknown. Use \
-    set_daily_briefing to explain what matters, why, and what moved. Times are \
+    propose_daily_schedule, giving the routines' fixed hours as keep_free. Treat unobserved time \
+    in eventkit_cache as unknown. Use set_daily_briefing to explain what matters, why, and what moved. Times are \
     optional: update_task sets one (planned_start_time, planned_end_time), and \
     save_daily_schedule keeps the proposed times the user accepts.
-    - Weekly review: start from get_weekly_brief, present what you found, suggest changes, and \
-    apply them only after the user decides.
+    - Weekly review: start from get_weekly_brief, present what you found, and apply \
+    changes only after the user decides.
     - Tasks the user handed you: list_tasks with delegation assistant finds them (get_overview \
     counts them). Do the work with your other tools, then return_task with what you did and \
     what is left for the user. Do not complete one unless the task says you may. While \

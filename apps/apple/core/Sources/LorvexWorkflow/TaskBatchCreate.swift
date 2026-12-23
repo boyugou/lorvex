@@ -141,7 +141,7 @@ public enum TaskBatchCreate {
             "batch_create_tasks: just-inserted task is missing string `id` "
               + "for advice envelope")
         }
-        let inner = try TaskCreateAdvice.buildTaskIntakeAdvice(db, task: task)
+        let inner = TaskCreateAdvice.buildTaskIntakeAdvice(task: task)
         advice.append(
           .object([
             "task_id": .string(taskId),

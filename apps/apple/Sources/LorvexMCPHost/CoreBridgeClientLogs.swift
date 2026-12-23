@@ -62,7 +62,7 @@ extension CoreBridgeClient {
     switch result.subject {
     case .task(let task):
       value["entity_type"] = .string("task")
-      value["task"] = Self.taskValue(from: task)
+      value["task"] = Self.writtenTaskValue(task)
     case .calendarEvent(let event):
       value["entity_type"] = .string("calendar_event")
       value["event"] = Self.calendarEventValue(from: event)

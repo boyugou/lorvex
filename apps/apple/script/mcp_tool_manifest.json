@@ -944,6 +944,7 @@
     "properties": {
       "date": "string",
       "include_calendar_events": "boolean",
+      "keep_free": "array<object{end_time:string,start_time:string}required[end_time,start_time]>",
       "working_hours_end": "string",
       "working_hours_start": "string"
     },
@@ -1446,6 +1447,7 @@
       "estimated_minutes": "integer",
       "id": "string",
       "idempotency_key": "string",
+      "list_id": "string",
       "notes": "string",
       "planned_date": "string",
       "planned_end_time": "string",

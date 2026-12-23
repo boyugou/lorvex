@@ -15,10 +15,12 @@ extension DayPlanningToolCatalog {
       + "unscheduled. Work the assistant holds keeps its exact saved slot and is left out when it has "
       + "none. Include these slots when saving the whole day: saving clears the time of every unfinished "
       + "task it does not list. Returns {date, working_hours: {start, end}, eventkit_cache, "
-      + "available_minutes, placements: [{task, start_time, end_time}], events: [{start_time, end_time, "
+      + "available_minutes, longest_free_minutes, placements: [{task, start_time, end_time}], events: [{start_time, end_time, "
       + "title, event_id, source}], unscheduled}. An event's title is null when the calendar setting "
-      + "shares only busy time. available_minutes is the working time the day's events leave free, from "
+      + "shares only busy time. available_minutes is the working time the events and keep_free leave, from "
       + "now on for today: compare it with the day's estimates to judge whether the day is realistic. "
+      + "longest_free_minutes is its longest stretch: a task that needs more is unscheduled, and the user "
+      + "has to split it. An event's times are cut to the working hours. "
       + "Most people never time their day. Offer times when the user asks for a timetable, then call "
       + "save_daily_schedule with the ones they accept and the assistant's slots."
       + CalendarEventRowCopy.cache,
@@ -46,6 +48,25 @@ extension DayPlanningToolCatalog {
           "description": .string(
             "Defaults to true: plan around the day's calendar events. False plans as if the calendar were empty."
           ),
+        ]),
+        "keep_free": .object([
+          "type": .string("array"),
+          "maxItems": .int(MCPBatchLimits.maxItems),
+          "description": .string(
+            "Times that take no task and are not on the calendar, such as lunch or the school run. The routines memory often names them."
+          ),
+          "items": .object([
+            "type": .string("object"),
+            "properties": .object([
+              "start_time": .object([
+                "type": .string("string"), "description": .string("HH:MM (24-hour)."),
+              ]),
+              "end_time": .object([
+                "type": .string("string"), "description": .string("HH:MM, after start_time."),
+              ]),
+            ]),
+            "required": .array([.string("start_time"), .string("end_time")]),
+          ]),
         ]),
       ]),
     ]),

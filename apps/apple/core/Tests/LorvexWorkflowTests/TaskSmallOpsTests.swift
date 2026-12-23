@@ -901,7 +901,9 @@ final class TaskSmallOpsTests: XCTestCase {
     }
   }
 
-  func testDeferWithoutReasonLeavesLastDeferReasonUnchanged() throws {
+  /// `last_defer_reason` goes with `last_deferred_at`: both are about the last
+  /// deferral, so one that gives no reason clears the reason of the one before.
+  func testDeferWithoutReasonClearsTheEarlierReason() throws {
     let store = try setupDeferralStore()
     _ = try store.writer.write { db in
       try TaskDeferral.deferTask(
@@ -921,7 +923,7 @@ final class TaskSmallOpsTests: XCTestCase {
     try store.writer.read { db in
       let row = try Row.fetchOne(
         db, sql: "SELECT last_defer_reason FROM tasks WHERE id = 't1'")
-      XCTAssertEqual(row?["last_defer_reason"] as String?, "blocked")
+      XCTAssertNil(row?["last_defer_reason"] as String?)
     }
   }
 

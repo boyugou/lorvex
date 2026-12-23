@@ -15,16 +15,7 @@ extension SwiftLorvexCoreService {
       case let .string(severity) = fields["severity"] ?? .null,
       case let .string(message) = fields["message"] ?? .null
     else { return nil }
-    var relatedIDs: [String] = []
-    if case let .array(related) = fields["related_tasks"] ?? .null {
-      for entry in related {
-        if case let .object(row) = entry, case let .string(rid) = row["id"] ?? .null {
-          relatedIDs.append(rid)
-        }
-      }
-    }
-    return TaskIntakeAdviceItem(
-      code: code, severity: severity, message: message, relatedTaskIDs: relatedIDs)
+    return TaskIntakeAdviceItem(code: code, severity: severity, message: message)
   }
 
   public func getUpcomingTasks(daysAhead: Int, limit: Int) async throws -> [LorvexTask] {

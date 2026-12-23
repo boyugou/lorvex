@@ -9,7 +9,7 @@ extension CoreBridgeClient {
     // previous post-commit `loadTask` re-read could throw `taskNotFound` — and
     // surface as a tool error — if a concurrent process deleted the row after
     // the completion had already succeeded.
-    Self.taskValue(from: try await service.completeTaskReturningTask(id: id))
+    Self.writtenTaskValue(try await service.completeTaskReturningTask(id: id))
   }
 
   func setTaskStatus(id: String, operation: String) async throws -> Value {
@@ -20,11 +20,11 @@ extension CoreBridgeClient {
     case "task.cancel": task = try await service.cancelTaskReturningTask(id: id)
     default: task = try await service.reopenTaskReturningTask(id: id)
     }
-    return Self.taskValue(from: task)
+    return Self.writtenTaskValue(task)
   }
 
   func setTaskSomeday(id: String) async throws -> Value {
-    Self.taskValue(from: try await service.markTaskSomeday(id: id))
+    Self.writtenTaskValue(try await service.markTaskSomeday(id: id))
   }
 
   func deferTask(
@@ -40,7 +40,7 @@ extension CoreBridgeClient {
     // It is also echoed back on this response as a transient `defer_note`.
     let task = try await service.deferTaskReturningTask(
       id: id, until: date, reason: structured, note: reason)
-    var object = Self.taskValue(from: task).objectValue ?? [:]
+    var object = Self.writtenTaskValue(task).objectValue ?? [:]
     object["defer_note"] = Self.deferDetailNote(reason: reason).map(Value.string) ?? .null
     return .object(object)
   }

@@ -5,7 +5,7 @@ import Testing
 @testable import LorvexMCPHost
 
 /// A handler ignores an argument its tool's schema does not declare. Without a
-/// note, a caller that believes a `list_id` moved a task through `update_task`
+/// note, a caller that believes a `status` completed a task through `update_task`
 /// is never told it did not. The structured answer carries a fenced note that
 /// names each ignored argument under `warnings`, on successes and on errors
 /// alike, so a client that hands the model only the structured answer shows it.
@@ -24,8 +24,8 @@ struct MCPUndeclaredArgumentsTests {
     return try #require(created.structuredContent?.objectValue?["id"]?.stringValue)
   }
 
-  @Test("a write that sends list_id to update_task still succeeds and names the ignored argument")
-  func updateTaskNamesListID() async throws {
+  @Test("a write that sends status to update_task still succeeds and names the ignored argument")
+  func updateTaskNamesStatus() async throws {
     let registry = try mcpInMemoryRegistry()
     let id = try await createTask(registry)
 
@@ -33,12 +33,12 @@ struct MCPUndeclaredArgumentsTests {
       registry, tool: "update_task",
       arguments: [
         "id": .string(id), "title": .string("Plan the offsite, v2"),
-        "list_id": .string("inbox"),
+        "status": .string("completed"),
       ])
 
     #expect(result.isError != true)
     let text = try #require(note(result))
-    #expect(text.contains("update_task") && text.contains("list_id"))
+    #expect(text.contains("update_task") && text.contains("status"))
     #expect(text.hasPrefix("\u{27E6}user\u{27E7}") && text.hasSuffix("\u{27E6}/user\u{27E7}"))
     // The answer itself is still there, and the text holds the same payload.
     #expect(result.structuredContent?.objectValue?["title"] != nil)

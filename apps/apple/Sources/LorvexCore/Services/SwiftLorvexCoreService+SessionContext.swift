@@ -55,7 +55,8 @@ extension SwiftLorvexCoreService {
           status: row.core.status,
           listID: row.core.listId,
           priority: row.core.priority.map(Int.init),
-          dueDate: row.scheduling.dueDate?.asString
+          dueDate: row.scheduling.dueDate?.asString,
+          plannedDate: row.scheduling.plannedDate?.asString
         )
       }
       return OverviewCompactSnapshot(

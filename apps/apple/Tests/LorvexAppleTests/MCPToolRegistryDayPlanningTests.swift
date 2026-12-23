@@ -47,6 +47,36 @@ struct DayPlanningToolTests {
     #expect(task["planned_end_time"]?.stringValue == end)
   }
 
+  @Test("propose_daily_schedule leaves the hours in keep_free alone and refuses an unreadable one")
+  func proposalKeepsHoursFree() async throws {
+    let registry = try mcpInMemoryRegistry()
+    let date = seedToday(addingDays: 7)
+    let taskID = try await createPlannedTaskID(registry, title: "Slides", date: date)
+    func propose(keepingFree start: String, _ end: String) async throws -> CallTool.Result {
+      try await mcpRegistryCall(
+        registry, tool: "propose_daily_schedule",
+        arguments: [
+          "date": .string(date), "working_hours_start": .string("12:00"),
+          "working_hours_end": .string("15:00"), "include_calendar_events": .bool(false),
+          "keep_free": .array([.object(["start_time": .string(start), "end_time": .string(end)])]),
+        ])
+    }
+
+    let proposed = try #require(try await propose(keepingFree: "12:00", "13:00").structuredContent?.objectValue)
+    #expect(proposed["available_minutes"]?.intValue == 120)
+    #expect(proposed["longest_free_minutes"]?.intValue == 120)
+    let split = try #require(try await propose(keepingFree: "13:00", "13:30").structuredContent?.objectValue)
+    #expect(split["available_minutes"]?.intValue == 150)
+    #expect(split["longest_free_minutes"]?.intValue == 90, "13:30 to 15:00")
+    let placement = try #require(proposed["placements"]?.arrayValue?.first?.objectValue)
+    #expect(placement["task"]?.objectValue?["id"]?.stringValue == taskID)
+    #expect(placement["start_time"]?.stringValue == "13:00")
+
+    let refused = try await propose(keepingFree: "13:00", "12:00")
+    expectMCPStructuredError(refused, code: "validation", tool: "propose_daily_schedule")
+    #expect(mcpTextContent(refused).contains("keep_free[0].end_time"))
+  }
+
   @Test("an empty times array clears the day's times and keeps the tasks on the day")
   func emptySaveClearsTimes() async throws {
     let registry = try mcpInMemoryRegistry()

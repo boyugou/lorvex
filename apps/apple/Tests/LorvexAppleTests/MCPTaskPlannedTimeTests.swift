@@ -47,8 +47,8 @@ struct MCPTaskPlannedTimeTests {
       arguments: ["id": .string(id), "planned_start_time": .null, "planned_end_time": .null])
     #expect(cleared.isError != true)
     let task = try #require(cleared.structuredContent?.objectValue)
-    #expect(task["planned_start_time"] == .null)
-    #expect(task["planned_end_time"] == .null)
+    #expect(task["planned_start_time"] == nil)
+    #expect(task["planned_end_time"] == nil)
     #expect(task["planned_date"]?.stringValue == "2026-06-02")
   }
 
@@ -93,7 +93,7 @@ struct MCPTaskPlannedTimeTests {
 
     #expect(moved.isError != true)
     #expect(moved.structuredContent?.objectValue?["planned_date"]?.stringValue == "2026-06-03")
-    #expect(moved.structuredContent?.objectValue?["planned_start_time"] == .null)
+    #expect(moved.structuredContent?.objectValue?["planned_start_time"] == nil)
   }
 }
 

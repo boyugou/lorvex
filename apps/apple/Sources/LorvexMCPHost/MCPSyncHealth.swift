@@ -80,7 +80,7 @@ extension CoreBridgeClient {
         return .object(["state": .string("unknown"), "reason": .string("no_app_report")])
       }
       if report.mode == "off" {
-        return write ? .object(["state": .string("local_only")]) : nil
+        return write ? .object(["state": .string("local_only"), "reason": .string("sync_disabled")]) : nil
       }
       let queue = try await service.loadSyncStatus()
       let health = MCPSyncHealth.assess(queue, report: report, running: appIsRunning(), now: Date())

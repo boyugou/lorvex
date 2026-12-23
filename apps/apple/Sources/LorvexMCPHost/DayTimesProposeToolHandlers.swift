@@ -11,7 +11,8 @@ extension ToolRegistry {
       workingHoursEnd: try StrictScalarArguments.optionalString(
         arguments["working_hours_end"], field: "working_hours_end"),
       includeCalendarEvents: try StrictScalarArguments.optionalBool(
-        arguments["include_calendar_events"], field: "include_calendar_events"))
+        arguments["include_calendar_events"], field: "include_calendar_events"),
+      keepFree: try CoreBridgeClient.keepFree(from: arguments["keep_free"]))
     let placed = value.objectValue?["placements"]?.arrayValue?.count ?? 0
     let unplaced = value.objectValue?["unscheduled"]?.arrayValue?.count ?? 0
     let text: String

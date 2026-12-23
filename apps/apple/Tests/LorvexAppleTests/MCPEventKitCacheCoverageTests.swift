@@ -1,5 +1,6 @@
 import Foundation
 import LorvexCore
+import LorvexDomain
 import MCP
 import Testing
 
@@ -95,6 +96,18 @@ struct MCPEventKitCacheCoverageTests {
     #expect(try await status(for: next) == "cached")
     try service.setEventKitScopeEnabled(false)
     #expect(try await status(for: next) == "unavailable")
+    func gap() async throws -> String? {
+      let result = try await mcpRegistryCall(
+        registry, tool: "get_calendar_timeline",
+        arguments: ["from": .string(next), "to": .string(next)])
+      return try cache(result)["reason"]?.stringValue
+    }
+    #expect(try await gap() == "not_connected")
+    _ = try await service.setPreference(
+      key: PreferenceKeys.devCalendarAiAccessMode, value: CalendarAiAccessMode.off.asString)
+    #expect(try await gap() == "not_shared")
+    _ = try await service.setPreference(
+      key: PreferenceKeys.devCalendarAiAccessMode, value: CalendarAiAccessMode.fullDetails.asString)
     try service.setEventKitScopeEnabled(true)
     #expect(try await status(for: next) == "unknown")
   }

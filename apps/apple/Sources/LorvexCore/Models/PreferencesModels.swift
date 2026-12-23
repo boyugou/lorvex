@@ -82,6 +82,7 @@ public struct OverviewCompactSnapshot: Equatable, Sendable {
     public var listID: String?
     public var priority: Int?
     public var dueDate: String?
+    public var plannedDate: String?
 
     public init(
       id: String,
@@ -89,7 +90,8 @@ public struct OverviewCompactSnapshot: Equatable, Sendable {
       status: String,
       listID: String?,
       priority: Int?,
-      dueDate: String?
+      dueDate: String?,
+      plannedDate: String?
     ) {
       self.id = id
       self.title = title
@@ -97,6 +99,7 @@ public struct OverviewCompactSnapshot: Equatable, Sendable {
       self.listID = listID
       self.priority = priority
       self.dueDate = dueDate
+      self.plannedDate = plannedDate
     }
   }
 

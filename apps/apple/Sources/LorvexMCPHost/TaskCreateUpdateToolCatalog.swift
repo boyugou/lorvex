@@ -5,7 +5,7 @@ extension TaskMutationToolCatalog {
     name: "create_task",
     title: "Create Task",
     description:
-      "Capture one task. Accepts title plus optional notes, raw_input, list_id, priority, due_date, planned_date, planned_start_time/planned_end_time (a time on the planned day), available_from, tags, depends_on, checklist, reminders, recurrence, and estimated_minutes. Prefer this over batch_create_tasks when creating a single task. Returns the created task, including any checklist items created from the checklist array.",
+      "Capture one task. Accepts title plus optional notes, raw_input, list_id, priority, due_date, planned_date, planned_start_time/planned_end_time (a time on the planned day), available_from, tags, depends_on, checklist, reminders, recurrence, and estimated_minutes. Prefer this over batch_create_tasks when creating a single task. Returns the created task, including any checklist items created from the checklist array. similar_tasks, when present, lists unfinished tasks that were already there under nearly the same title: tell the user, or keep only one when it is plainly the same task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -137,7 +137,7 @@ extension TaskMutationToolCatalog {
     name: "update_task",
     title: "Update Task",
     description:
-      "Patch one task's editable fields (title, notes, raw_input, priority, due_date, planned_date, planned_start_time/planned_end_time, available_from, tags, depends_on, estimated_minutes). due_date (external deadline), planned_date (intended work day), and available_from (hide-until / not-before) are independent; a time belongs to the planned day, so moving the day without a new time clears it. Status transitions belong to complete_task, cancel_task, reopen_task, set_task_someday, and start_task/pause_task (the in_progress marker) — do not change status here. Only supplied fields are updated; an omitted field keeps its existing value; a supplied clearable field set to null/empty clears it. Returns the full updated task object.",
+      "Patch one task's editable fields (title, notes, raw_input, list_id, priority, due_date, planned_date, planned_start_time/planned_end_time, available_from, tags, depends_on, estimated_minutes). due_date (external deadline), planned_date (intended work day), and available_from (hide-until / not-before) are independent; a time belongs to the planned day, so moving the day without a new time clears it. Status transitions belong to complete_task, cancel_task, reopen_task, set_task_someday, and start_task/pause_task (the in_progress marker) — do not change status here. Only supplied fields are updated; an omitted field keeps its existing value; a supplied clearable field set to null/empty clears it. Returns the updated task without its empty fields.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -164,6 +164,10 @@ extension TaskMutationToolCatalog {
           "enum": .array([.int(1), .int(2), .int(3)]),
           "description": .string(
             "Priority: 1 (highest), 2, or 3. A value outside 1–3 is rejected. Omit to keep the current priority."),
+        ]),
+        "list_id": .object([
+          "type": .string("string"),
+          "description": .string("The list to move the task to. Omit to keep its list."),
         ]),
         "estimated_minutes": .object([
           "type": .string("integer"),

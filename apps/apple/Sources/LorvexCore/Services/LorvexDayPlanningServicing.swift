@@ -19,13 +19,16 @@ public protocol LorvexDayPlanningServicing: Sendable {
 
   /// A suggestion with per-call options: `workingHoursStart` and
   /// `workingHoursEnd` (`HH:MM`) override the stored working hours for this
-  /// suggestion only, each falling back to the stored value independently, and
-  /// `includeCalendarEvents: false` suggests as if the calendar were empty.
+  /// suggestion only, each falling back to the stored value independently,
+  /// `includeCalendarEvents: false` suggests as if the calendar were empty, and
+  /// `keepFree` lists times of the day, in minutes since midnight, that take no
+  /// task.
   func proposeDayTimes(
     date: String,
     workingHoursStart: String?,
     workingHoursEnd: String?,
-    includeCalendarEvents: Bool?
+    includeCalendarEvents: Bool?,
+    keepFree: [Range<Int>]
   ) async throws -> DayTimesProposal
 
   /// The openings of at least `minimumMinutes` in the working hours of each day

@@ -760,11 +760,17 @@ noticed.
   chose different steps, so only the size of the same call compares
   directly: `get_overview` with `shape` `full` went from 17,725 to 9,376
   bytes, `get_upcoming_tasks` for seven days from 10,416 to 5,603, and
-  `get_session_context` from 241 to 154. On 2026-12-22 the same week, with the
-  list's name now on every row, went from 9,443 to 7,417 bytes for the full
-  overview, from 13,434 to 10,379 for `list_tasks`, and from 7,122 to 5,106
-  for a week of `get_calendar_timeline`; the seven requests were not run
-  again. Run the set after a change to the tools an assistant reads first.
+  `get_session_context` from 241 to 154. On 2026-12-22 the seven ran again:
+  68 calls, 191,615 bytes, no failed call, every request carried out. What
+  they reported led to one shape for every task a write returns (an
+  `update_task` result went from 992 to 518 bytes), `keep_free` and
+  `longest_free_minutes` in `propose_daily_schedule`, the days done so far in a
+  habit counted by week or month, the reason why a calendar could not be read,
+  and `list_id` in `update_task`. Three of them ran once more on that build: 24
+  calls, no failed call. One of the three wrote down a passport renewal that was
+  already in the inbox under other words, and nothing told it so; a new task now
+  comes back with the unfinished ones that have nearly the same title. Run the
+  set after a change to the tools an assistant reads first.
   What the runs left open:
   - Status changes use separate lifecycle tools, one call for each kind of
     change.
@@ -774,12 +780,17 @@ noticed.
     routines memory. No read marks a day as one and the defer tools accept
     it. `get_free_time` lists each day's all-day events beside its openings,
     so an assistant that asks for them can see one.
-  - `propose_daily_schedule` reads the calendar and the working hours, not
-    the routines kept in memory: it placed a task across the person's
-    lunch and put the preparation for a meeting after the meeting.
+  - `propose_daily_schedule` does not know that one thing comes before another:
+    it put the preparation for a meeting after the meeting. It places a task as
+    one block, and a task holds one time, so an assistant that splits a long
+    task cannot save both parts.
+  - A suggestion for a later day leaves out overdue work that will still be on
+    Today that morning, unless it is planned for the day first.
+  - `batch_defer_tasks` takes one day for all its tasks, so three days are three
+    calls.
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
-  - The tool list is 126 tools; the `tools/list` result is 170,325 bytes of
+  - The tool list is 126 tools; the `tools/list` result is 172,002 bytes of
     compact JSON (development host, 2026-12-22). Claude Code loads
     it on demand, and a client that loads all of it pays that size in every
     conversation. Whether to offer a smaller default set is open.

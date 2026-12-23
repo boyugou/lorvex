@@ -129,7 +129,7 @@ struct StrictArrayHandlerTests {
       registry, tool: "create_task",
       arguments: ["title": .string("No tags"), "tags": .array([])])
     #expect(result.isError != true)
-    #expect(xstruct(result)?["tags"]?.arrayValue?.isEmpty == true)
+    #expect(xstruct(result)?["tags"] == nil)
   }
 
   @Test("update_task rejects a wrong-typed depends_on element without mutating the task")

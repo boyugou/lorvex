@@ -13407,7 +13407,7 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "المراجعات"
+            "value": "المراجعة"
           }
         },
         "bn": {
@@ -13419,49 +13419,49 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rückblicke"
+            "value": "Rückblick"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ανασκοπήσεις"
+            "value": "Ανασκόπηση"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reviews"
+            "value": "Review"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revisiones"
+            "value": "Revisión"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "مرورها"
+            "value": "مرور"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bilans"
+            "value": "Bilan"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "סקירות"
+            "value": "סקירה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "समीक्षाएँ"
+            "value": "समीक्षा"
           }
         },
         "id": {
@@ -13473,7 +13473,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revisioni"
+            "value": "Revisione"
           }
         },
         "ja": {
@@ -13491,7 +13491,7 @@
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "आढावे"
+            "value": "आढावा"
           }
         },
         "ms": {
@@ -13503,25 +13503,25 @@
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terugblikken"
+            "value": "Terugblik"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Podsumowania"
+            "value": "Podsumowanie"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Revisões"
+            "value": "Revisão"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recapitulări"
+            "value": "Recapitulare"
           }
         },
         "ru": {
@@ -13533,25 +13533,25 @@
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "மீள்பார்வைகள்"
+            "value": "மீள்பார்வை"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "సమీక్షలు"
+            "value": "సమీక్ష"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การทบทวน"
+            "value": "ทบทวน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gözden geçirmeler"
+            "value": "Gözden geçirme"
           }
         },
         "uk": {
@@ -13563,7 +13563,7 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "جائزے"
+            "value": "جائزہ"
           }
         },
         "vi": {
@@ -50789,181 +50789,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "قيد التنفيذ"
+            "value": "تم البدء"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "চলমান"
+            "value": "শুরু হয়েছে"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Bearbeitung"
+            "value": "Gestartet"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Σε εξέλιξη"
+            "value": "Ξεκίνησε"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Progress"
+            "value": "Started"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En curso"
+            "value": "Iniciada"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "در حال انجام"
+            "value": "شروع‌شده"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "En cours"
+            "value": "Démarrée"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "בתהליך"
+            "value": "התחילה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "प्रगति में"
+            "value": "शुरू हुआ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sedang Dikerjakan"
+            "value": "Dimulai"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In corso"
+            "value": "Iniziata"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "進行中"
+            "value": "開始済み"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "진행 중"
+            "value": "시작됨"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "सुरू आहे"
+            "value": "सुरू झाले"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sedang Berjalan"
+            "value": "Dimulakan"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bezig"
+            "value": "Gestart"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "W toku"
+            "value": "Rozpoczęte"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Em andamento"
+            "value": "Iniciada"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "În curs"
+            "value": "Începută"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В работе"
+            "value": "Начата"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "செயலிலுள்ளது"
+            "value": "தொடங்கப்பட்டது"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "జరుగుతోంది"
+            "value": "ప్రారంభమైంది"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กำลังดำเนินการ"
+            "value": "เริ่มแล้ว"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Devam ediyor"
+            "value": "Başlandı"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "У роботі"
+            "value": "Розпочато"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "جاری"
+            "value": "شروع شدہ"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đang thực hiện"
+            "value": "Đã bắt đầu"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "进行中"
+            "value": "已开始"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "進行中"
+            "value": "已開始"
           }
         }
       }

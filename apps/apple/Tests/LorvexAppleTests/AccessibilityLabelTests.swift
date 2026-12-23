@@ -71,7 +71,7 @@ func taskAccessibilityLabelIncludesTags() {
 func taskAccessibilityLabelNamesAStatusOtherThanOpen() {
   #expect(
     taskAccessibilityLabel(task("Ship widget", priority: .p1, status: .inProgress))
-      == "Ship widget: High priority, In Progress")
+      == "Ship widget: High priority, Started")
   #expect(taskAccessibilityLabel(task("Follow up", status: .someday)) == "Follow up: Someday")
   #expect(
     taskAccessibilityLabel(task("Sync notes", priority: .p3, status: .completed))

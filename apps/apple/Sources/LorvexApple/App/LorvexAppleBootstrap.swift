@@ -49,7 +49,7 @@ enum LorvexAppleBootstrap {
             table: "Localizable",
             bundle: LorvexL10n.bundle),
           deferToTomorrow: String(
-            localized: "notification.action.defer_tomorrow", defaultValue: "Defer to Tomorrow",
+            localized: "notification.action.defer_tomorrow", defaultValue: "Move to Tomorrow",
             table: "Localizable",
             bundle: LorvexL10n.bundle),
           snooze: String(

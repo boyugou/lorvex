@@ -101,7 +101,7 @@ extension SettingsView {
           } else {
             Text(
               LocalizedStringResource(
-                "settings.reset.button", defaultValue: "Reset…",
+                "settings.reset.button", defaultValue: "Erase…",
                 table: "Localizable", bundle: LorvexL10n.bundle))
           }
         }
@@ -134,7 +134,7 @@ extension SettingsView {
 
   private static var resetTitle: String {
     String(
-      localized: "settings.reset.row_title", defaultValue: "Reset This Device",
+      localized: "settings.reset.row_title", defaultValue: "Erase This Device",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
 

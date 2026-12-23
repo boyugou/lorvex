@@ -209,7 +209,7 @@ struct WorkspaceTaskContextMenu: View {
     ) {
       Label(
         String(
-          localized: "task.snooze.title", defaultValue: "Snooze Until", table: "Localizable", bundle: LorvexL10n.bundle),
+          localized: "task.snooze.title", defaultValue: "Hide Until", table: "Localizable", bundle: LorvexL10n.bundle),
         systemImage: "eye.slash"
       )
     }

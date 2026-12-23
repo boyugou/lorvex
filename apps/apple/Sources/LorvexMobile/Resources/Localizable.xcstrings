@@ -62240,13 +62240,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تأجيل إلى الغد"
+            "value": "نقل إلى الغد"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আগামীকালের জন্য পিছিয়ে দিন"
+            "value": "আগামীকালের জন্য সরান"
           }
         },
         "de": {
@@ -62258,163 +62258,163 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αναβολή για αύριο"
+            "value": "Μετακίνηση για αύριο"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Defer to Tomorrow"
+            "value": "Move to Tomorrow"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplazar a mañana"
+            "value": "Mover a mañana"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "موکول به فردا"
+            "value": "انتقال به فردا"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reporter à demain"
+            "value": "Déplacer à demain"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "דחייה למחר"
+            "value": "העברה למחר"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कल पर टालें"
+            "value": "कल पर ले जाएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tunda ke Besok"
+            "value": "Pindahkan ke Besok"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rimanda a domani"
+            "value": "Sposta a domani"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "明日に延期"
+            "value": "明日に移動"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내일로 미루기"
+            "value": "내일로 이동"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "उद्यासाठी पुढे ढकला"
+            "value": "उद्यासाठी मूव्ह करा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tangguhkan hingga Esok"
+            "value": "Alihkan ke Esok"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stel uit tot morgen"
+            "value": "Verplaats naar morgen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odłóż na jutro"
+            "value": "Przenieś na jutro"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adiar para amanhã"
+            "value": "Mover para amanhã"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amânați pentru mâine"
+            "value": "Mutați pe mâine"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отложить на завтра"
+            "value": "Перенести на завтра"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "நாளைக்குத் தள்ளிவை"
+            "value": "நாளைக்கு நகர்த்து"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "రేపటికి వాయిదా వేయండి"
+            "value": "రేపటికి తరలించండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เลื่อนไปพรุ่งนี้"
+            "value": "ย้ายไปพรุ่งนี้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yarına ertele"
+            "value": "Yarına taşı"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкласти на завтра"
+            "value": "Перенести на завтра"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کل تک ملتوی کریں"
+            "value": "کل پر منتقل کریں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoãn đến ngày mai"
+            "value": "Di chuyển sang ngày mai"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "推迟到明天"
+            "value": "移到明天"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "延後到明天"
+            "value": "移到明天"
           }
         }
       },
@@ -65399,7 +65399,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wiederholung"
+            "value": "Wiederholen"
           }
         },
         "el": {
@@ -65411,13 +65411,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recurrence"
+            "value": "Repeat"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repetición"
+            "value": "Repetir"
           }
         },
         "fa": {
@@ -65429,7 +65429,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Répétition"
+            "value": "Répéter"
           }
         },
         "he": {
@@ -65441,19 +65441,19 @@
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "दोहराव"
+            "value": "दोहराएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pengulangan"
+            "value": "Ulangi"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ripetizione"
+            "value": "Ripeti"
           }
         },
         "ja": {
@@ -65477,25 +65477,25 @@
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Perulangan"
+            "value": "Ulang"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Herhaling"
+            "value": "Herhaal"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Powtarzanie"
+            "value": "Powtarzaj"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Repetição"
+            "value": "Repetir"
           }
         },
         "ro": {
@@ -65507,25 +65507,25 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Повторение"
+            "value": "Повтор"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "தொடர்வு"
+            "value": "தொடர் நிகழ்வு"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "పునరావృతం"
+            "value": "రిపీట్"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การทำประจำ"
+            "value": "ทำประจำ"
           }
         },
         "tr": {
@@ -65555,7 +65555,7 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "重复规则"
+            "value": "重复"
           }
         },
         "zh-Hant": {

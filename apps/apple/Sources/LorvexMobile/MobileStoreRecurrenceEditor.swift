@@ -97,7 +97,7 @@ struct MobileStoreRecurrenceEditor: View {
       .disabled(isSaving)
       .mobileSheetTitle(
         String(
-          localized: "recurrence.title", defaultValue: "Recurrence", table: "Localizable",
+          localized: "recurrence.title", defaultValue: "Repeat", table: "Localizable",
           bundle: MobileL10n.bundle)
       )
       .toolbar {

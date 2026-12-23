@@ -164,6 +164,7 @@ public struct LorvexWeekReviewPage: View {
   }
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
+  @ScaledMetric(relativeTo: .subheadline) private var ratingMarkSize: CGFloat = 20
   public init(
     handoffLabel: @escaping (LorvexTaskDelegationMarker) -> String,
     dateLine: String?, review: WeeklyReviewSnapshot, days: [DailyReviewEntry], words: Words,
@@ -512,7 +513,6 @@ public struct LorvexWeekReviewPage: View {
                   ratingLabels(mood: mood, energy: energy)
                 }
               }
-              .labelStyle(.titleAndIcon)
               .font(.subheadline)
               .foregroundStyle(.secondary)
             }
@@ -568,10 +568,18 @@ public struct LorvexWeekReviewPage: View {
     word == score ? score : "\(word), \(score)"
   }
 
+  /// The face or battery the day's page draws for the same rating.
+  private func ratingLabel(_ word: String, _ kind: LorvexRatingScale.Illustration, _ level: Int) -> some View {
+    HStack(spacing: LorvexDesign.Spacing.sm) {
+      LorvexRatingMark(kind: kind, level: level, selected: true, size: ratingMarkSize)
+      Text(word)
+    }
+  }
+
   @ViewBuilder
   private func ratingLabels(mood: Int?, energy: Int?) -> some View {
-    if let mood { Label(words.feelingWord(mood), systemImage: "face.smiling") }
-    if let energy { Label(words.energyWord(energy), systemImage: "bolt") }
+    if let mood { ratingLabel(words.feelingWord(mood), .mood, mood) }
+    if let energy { ratingLabel(words.energyWord(energy), .energy, energy) }
   }
 
 }

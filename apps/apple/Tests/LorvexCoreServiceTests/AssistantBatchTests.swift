@@ -149,7 +149,7 @@ final class AssistantBatchTests: XCTestCase {
     XCTAssertEqual(half.undone, ["title"])
     XCTAssertEqual(half.kept, [])
     XCTAssertEqual(half.state, .undoable)
-    _ = try await service.updateTask(.init(id: task.id, priority: .p2))
+    _ = try await service.updateTask(.init(id: task.id, priority: .p3))
     let mixed = try await service.previewAssistantEdit(id: change)
     XCTAssertEqual(mixed.kept, ["priority"])
     XCTAssertEqual(mixed.state, .partlyUndone)

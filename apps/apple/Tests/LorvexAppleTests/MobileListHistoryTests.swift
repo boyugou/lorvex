@@ -62,10 +62,12 @@ struct MobileListHistoryTests {
     #expect(store.frontmostTasksScope == .list(list.id))
     store.tasksRoutePath += [.tasksScope(.listHistory(list.id, .completed)), .task("a")]
     #expect(store.frontmostTasksScope == .listHistory(list.id, .completed))
+    #expect(store.showsTaskPage)
     // A task written down there goes to the list, as on the list's own page.
     store.tasksRoutePath.removeLast()
     store.openCaptureFromCurrentScope()
     #expect(store.captureDraft.defaultListID == list.id)
+    #expect(!store.showsTaskPage)
     store.selectedTab = .today
     #expect(store.frontmostTasksScope == nil)
   }

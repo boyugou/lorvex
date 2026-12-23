@@ -195,7 +195,7 @@ public struct MobileStoreTasksView: View {
       }
     }
     // The task open beside one of a list's pages is not in the other.
-    .onChange(of: isFrontmost) { store.selectTask(nil) }
+    .onChange(of: isFrontmost) { if !store.showsTaskPage { store.selectTask(nil) } }
   }
 
   private var compactBody: some View {

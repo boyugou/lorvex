@@ -145,15 +145,23 @@ extension MobileStore {
   /// under the page of its completed tasks, and only one of them may show and
   /// change the task that is selected.
   var frontmostTasksScope: MobileTasksScope? {
-    let path =
-      switch selectedTab {
-      case .today: routePath
-      case .tasks: tasksRoutePath
-      case .calendar: calendarRoutePath
-      case .review: reviewRoutePath
-      }
-    for case .tasksScope(let scope) in path.reversed() { return scope }
+    for case .tasksScope(let scope) in visiblePath.reversed() { return scope }
     return nil
+  }
+
+  /// Whether the visible stack ends in a task's own page. The selected task is
+  /// the one of that page then, whatever lists lie under it or have just closed.
+  var showsTaskPage: Bool {
+    if case .task? = visiblePath.last { true } else { false }
+  }
+
+  private var visiblePath: [MobileRoute] {
+    switch selectedTab {
+    case .today: routePath
+    case .tasks: tasksRoutePath
+    case .calendar: calendarRoutePath
+    case .review: reviewRoutePath
+    }
   }
 
   private func pushOnCurrentStack(_ route: MobileRoute) {

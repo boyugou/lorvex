@@ -9,6 +9,8 @@ import SwiftUI
 /// back.
 struct AssistantActivityView: View {
   let store: AppStore
+  /// Which entry the window comes up with opened, for a capture.
+  var startsOpen: (AssistantActivity) -> Bool = { _ in false }
   private static let pageSize = 60
 
   @Environment(\.openWindow) private var openWindow
@@ -114,6 +116,7 @@ struct AssistantActivityView: View {
           grouped.append(Day(id: key, entries: [entry]))
         }
       }
+      if days == nil { openedID = page.entries.first(where: startsOpen)?.id }
       days = grouped
       hasEarlier = page.hasEarlier
       failed = false

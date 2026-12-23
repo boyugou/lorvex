@@ -68,7 +68,7 @@ struct MobileStoreReviewWeekPage: View {
                 table: "Localizable", bundle: MobileL10n.bundle))
           }
         }
-        .padding(.horizontal, LorvexDesign.Spacing.l)
+        .mobilePageMargins()
         .padding(.top, LorvexDesign.Spacing.s)
         .padding(.bottom, LorvexDesign.Spacing.xl)
         .frame(maxWidth: .infinity)

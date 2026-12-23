@@ -177,6 +177,8 @@ public final class MobileStore {
   /// the month grid shows). The mode's view clears it once it has opened
   /// there.
   var calendarPendingDayKey: String?
+  /// The event a link opened, shown over the calendar until it is closed.
+  var calendarLinkedEvent: CalendarTimelineEvent?
   public var calendarDraft: MobileCalendarDraft
   public internal(set) var isMutatingCalendarEvent = false
   public internal(set) var isExportingCalendarICS = false

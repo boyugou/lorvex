@@ -1,7 +1,7 @@
 import LorvexCore
 
 extension MobileStore {
-  /// Brings the system's search up to date with this device's tasks, lists and habits.
+  /// Brings the system's search up to date with this device's tasks, lists, habits and events.
   ///
   /// People reach that search only by leaving the app. So this runs as the app leaves the
   /// foreground, and after a sync or a write in the background, instead of after every change. A
@@ -22,6 +22,9 @@ extension MobileStore {
       if let tracked {
         try? await contentSearchIndexer.replaceIndexedHabits(tracked.habits.filter { !$0.archived })
       }
+      if let events = try? await core.findableEvents(today: logicalTodayString) {
+        try? await contentSearchIndexer.replaceIndexedCalendarEvents(events)
+      }
     }
   }
 
@@ -30,5 +33,6 @@ extension MobileStore {
     try? await taskSearchIndexer.replaceIndexedTasks([])
     try? await contentSearchIndexer.replaceIndexedLists([])
     try? await contentSearchIndexer.replaceIndexedHabits([])
+    try? await contentSearchIndexer.replaceIndexedCalendarEvents([])
   }
 }

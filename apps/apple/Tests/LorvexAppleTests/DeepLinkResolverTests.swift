@@ -16,6 +16,7 @@ func deepLinkRouteURLRoundTripForEveryCase() {
     .review(date: "2026-05-27"),
     .destination(.today),
     .destination(.calendar),
+    .event("event with/slash"),
   ]
   for route in routes {
     let parsed = LorvexDeepLinkRoute(url: route.url)
@@ -134,7 +135,7 @@ func deepLinkRouteFromSpotlightIdentifiers() {
       == .review(date: "2026-05-27"))
   #expect(
     LorvexDeepLinkRoute(spotlightIdentifier: "lorvex-calendar-event:evt-1")
-      == .destination(.calendar))
+      == .event("evt-1"))
 }
 
 @Test

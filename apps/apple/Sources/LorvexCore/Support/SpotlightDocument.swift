@@ -57,17 +57,12 @@
     }
 
     init(event: CalendarSearchIndexEntry) {
-      // An event has no page of its own, so its result opens the calendar.
-      self.init(
-        .calendarEvents, title: event.title, route: .destination(.calendar),
-        identifier: LorvexDeepLinkRoute.spotlightEventPrefix + event.eventID)
+      self.init(.calendarEvents, title: event.title, route: .event(event.eventID))
     }
 
-    private init(
-      _ domain: SpotlightDomain, title: String, route: LorvexDeepLinkRoute, identifier: String? = nil
-    ) {
+    private init(_ domain: SpotlightDomain, title: String, route: LorvexDeepLinkRoute) {
       self.domain = domain
-      self.identifier = identifier ?? route.spotlightIdentifier ?? route.url.absoluteString
+      identifier = route.spotlightIdentifier ?? route.url.absoluteString
       self.title = title
       self.route = route
     }

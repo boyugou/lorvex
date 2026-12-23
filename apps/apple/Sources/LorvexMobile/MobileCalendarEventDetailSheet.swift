@@ -31,7 +31,7 @@ struct MobileCalendarEventDetailSheet: View {
           }
           MobileCalendarEventDetailContent(event: selectedEvent)
         }
-        .padding(.horizontal, LorvexDesign.Spacing.l)
+        .mobilePageMargins()
         .padding(.vertical, LorvexDesign.Spacing.m)
       }
       .background(LorvexDesign.Palette.groupedBackground)

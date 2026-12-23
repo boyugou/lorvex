@@ -8,7 +8,7 @@ import MCP
 /// that ends the day; tasks use the compact task shape.
 extension CoreBridgeClient {
   static func dayTimesProposalValue(from proposal: DayTimesProposal) -> Value {
-    .object([
+    var value: [String: Value] = [
       "date": .string(proposal.date),
       "working_hours": .object([
         "start": .string(TimeOfDay.rangeBoundString(proposal.workingHours.lowerBound)),
@@ -27,7 +27,14 @@ extension CoreBridgeClient {
         }),
       "events": .array(proposal.events.map(dayTimesEventValue(from:))),
       "unscheduled": taskValues(from: proposal.unscheduled, options: .compact),
-    ])
+    ]
+    if proposal.carriedOverCount > 0 {
+      value["carried_over"] = .object([
+        "count": .int(proposal.carriedOverCount),
+        "tasks": taskValues(from: proposal.carriedOver, options: .compact),
+      ])
+    }
+    return .object(value)
   }
 
   /// A calendar event the suggestion worked around. `title` is null for a

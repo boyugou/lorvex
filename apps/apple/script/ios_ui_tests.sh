@@ -84,8 +84,10 @@ trap '[[ -z "$TESTS_PID" ]] || kill "$TESTS_PID" 2>/dev/null || true' EXIT
 # one heavy place, for good.
 run_tests() {
   local size last="" quiet=0
-  xcrun simctl bootstatus "$UDID" -b >/dev/null || return 1
   rm -rf "$OUT/tests.xcresult"
+  : >"$OUT/tests.log"
+  xcrun simctl bootstatus "$UDID" -b >/dev/null || return 1
+  require_ios_sim_launch "$UDID" || return 1
   xcodebuild -xctestrun "$(ls "$DERIVED_DATA"/Build/Products/*.xctestrun | head -1)" \
     -destination "platform=iOS Simulator,id=$UDID" -parallel-testing-enabled NO \
     -resultBundlePath "$OUT/tests.xcresult" "${SELECTION[@]}" ${AGAIN[@]+"${AGAIN[@]}"} \

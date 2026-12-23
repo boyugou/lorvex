@@ -779,12 +779,10 @@ noticed.
   - Days off. A day off is an all-day calendar event and a line in the
     routines memory. `get_free_time` and the results of the defer tools list a
     day's all-day events. `update_task` with a `planned_date` does not.
-  - `propose_daily_schedule` does not know that one thing comes before another:
-    it put the preparation for a meeting after the meeting. It places a task as
-    one block, and a task holds one time, so an assistant that splits a long
-    task cannot save both parts.
-  - A suggestion for a later day leaves out overdue work that will still be on
-    Today that morning, unless it is planned for the day first.
+  - `propose_daily_schedule` puts a task after the ones it waits on. It does not
+    know that a task prepares for a meeting, and put one after its meeting. It
+    places a task as one block, and a task holds one time, so an assistant that
+    splits a long task cannot save both parts.
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
   - The tool list is 126 tools; the `tools/list` result is 172,002 bytes of

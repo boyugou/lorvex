@@ -286,5 +286,6 @@ func anEventFoundInSpotlightOpensOnItsDay() async throws {
   await store.openDeepLinkRoute(.event(event.eventID))
   #expect(store.selection == .calendar)
   #expect(store.calendarPendingDayKey == day)
-  #expect(store.selectedCalendarEvent?.title == "Dentist")
+  // The event itself is read once the calendar has loaded its week.
+  #expect(store.isCalendarEventSelected(event))
 }

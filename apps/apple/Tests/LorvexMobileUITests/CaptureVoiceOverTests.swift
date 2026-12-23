@@ -14,7 +14,7 @@ final class CaptureVoiceOverTests: XCTestCase {
       }
       if wasEnabled { try voiceOver.disable() }
 
-      let app = XCUIApplication()
+      let app = LorvexApp()
       app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
       app.launch()
       let capture = app.buttons["Capture"].firstMatch

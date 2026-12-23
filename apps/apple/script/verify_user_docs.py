@@ -207,9 +207,10 @@ CHECKS = {
             "Signed `.pkg` uploaded to App Store Connect",
             "App Store Connect (App Store signed .pkg)",
             "App Store distribution signed `.pkg` submitted to App Store Connect",
+            "`Apple CI / Swift package`",
         ],
         "required": [
-            "`Apple CI / Swift package`",
+            "The `Gate` jobs of `Apple CI` run:",
             "`script/verify_schema_embed.sh`",
             "`script/mcp_stdio_smoke.py` — MCP host stdio round-trip against the Swift core",
             "Apple static verifiers for metadata, strategy, build matrix, CloudKit\n  readiness, MCP catalog, localization, system entrypoints, core service\n  coverage, hotspots, repo hygiene, and user docs",

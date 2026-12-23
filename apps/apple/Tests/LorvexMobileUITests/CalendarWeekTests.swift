@@ -3,7 +3,7 @@ import XCTest
 final class CalendarWeekTests: XCTestCase {
   @MainActor func testSearchExplainsANoteMatchAndClearsItOnNewQuery() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://sheet/event/days",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -39,7 +39,7 @@ final class CalendarWeekTests: XCTestCase {
 
   @MainActor func testDenseWeekOpensUntimedTasksWithoutChangingTheWeek() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-calendar.week.prefersAgenda", "NO", "-lorvexOpenURL", "lorvex://tab/calendar/week",
@@ -112,7 +112,7 @@ final class CalendarWeekTests: XCTestCase {
 
   @MainActor private func openWeekGap() -> XCUIApplication {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "10:00",
       "-lorvexOpenURL", "lorvex://tab/calendar/week", "-calendar.week.prefersAgenda", "NO",
@@ -177,7 +177,7 @@ final class CalendarWeekTests: XCTestCase {
 
   @MainActor func testDurationMenuRetimesAnEventWithoutMovingItsStart() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-lorvexOpenURL", "lorvex://sheet/eventdetail/with-end-edit",
@@ -269,7 +269,7 @@ final class CalendarWeekTests: XCTestCase {
 
   @MainActor func testInvalidAllDayEndShowsAWarningUntilCorrected() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://sheet/event/days",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -429,7 +429,7 @@ final class CalendarWeekTests: XCTestCase {
 
   @MainActor private func launchMonth(dayKey: String? = nil, largeText: Bool = false) -> XCUIApplication {
     let route = "lorvex://tab/calendar/month" + (dayKey.map { "/" + $0 } ?? "")
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", route,
       "-lorvexPreviewNow", "11:20", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -442,7 +442,7 @@ final class CalendarWeekTests: XCTestCase {
   }
 
   @MainActor private func launchWeek(dayKey: String? = nil, largeText: Bool = false) -> XCUIApplication {
-    let app = XCUIApplication()
+    let app = LorvexApp()
     let route = "lorvex://tab/calendar/week" + (dayKey.map { "/" + $0 } ?? "")
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", route,

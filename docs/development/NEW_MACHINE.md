@@ -6,8 +6,8 @@ capture, and release command in `apps/apple/CLAUDE.md` works.
 
 ## The repository
 
-- `github.com/boyugou/lorvex` is the only working repository. Commit and push
-  to `main`.
+- `github.com/boyugou/lorvex` is the only working repository. Work goes to the
+  branch `next`, and `main` holds what people have ([how we work](WORKFLOW.md)).
 - Every tracked file is public the moment it is pushed.
   `apps/apple/script/verify_public_safety.py` (part of
   `script/verify_static_gates.sh`) rejects email addresses, a developer

@@ -90,16 +90,16 @@ device.
       activate windows or send keystrokes. Batch light captures, inspect
       each one critically and finish with a dark sweep.
 13. Use the [public contact and privacy rules](../../CLAUDE.md#repository-and-privacy).
-14. **Complete the authorized delivery cycle.** The owner's standing request
-    (2026-11-16) includes committing and pushing each completed feature batch to
-    GitHub, releasing the new iOS and macOS TestFlight builds, and confirming
-    processing and tester availability. Local code and passing tests alone do
-    not finish a batch. Follow `docs/release.md`; retain the signed source
-    commit, validation evidence and test notes. A batch is a set of changes a
-    tester would notice: gather small fixes into the next batch rather than
-    cutting a build for each one, so a new build number means something
-    changed for the person installing it. A narrower instruction from the
-    controlling session takes precedence.
+14. **Finish work on `next`, and release few versions.** Each piece of work is
+    committed, pushed and merged into `next` once it is verified; local code
+    alone does not finish it. The owner wants long development and few versions
+    (2026-12-22), so a build goes out when
+    [the conditions for a version](../../docs/development/WORKFLOW.md#when-a-version-is-released)
+    hold, not after each fix. A release then includes the new iOS and macOS
+    TestFlight builds and confirming processing and tester availability. Follow
+    `docs/release.md`; retain the signed source commit, validation evidence and
+    test notes. A narrower instruction from the controlling session takes
+    precedence.
     [Preserve pending App Store submissions](docs/release.md#preserve-pending-app-store-submissions)
     on each platform unless the owner explicitly approves that withdrawal.
 15. **The main app is the sole CloudSync owner on each device.** Only the
@@ -208,17 +208,23 @@ implementation or fetching another file.
 
 - Read recent changes and the relevant roadmap entry. Start with a targeted
   reproduction. Skip a full baseline run on a verified commit.
-- During iteration run `script/verify_swift.sh --filter <SuiteName>`.
-  Use [the build and test guide](docs/development/VERIFICATION.md#builds-and-tests)
+- During iteration run `script/verify_swift.sh --changed`, which runs the tests
+  that name what differs from `next`, or `--filter <SuiteName>`. Use [the build and test guide](docs/development/VERIFICATION.md#builds-and-tests)
   for platform builds, catalog compilation and device-only checks.
 - Use `script/swift_style.py --fix` for Swift layout. It skips frozen backup
   files. The [style check](docs/development/VERIFICATION.md#swift-style) runs in the static tier.
 - Run `script/verify_static_gates.sh` before pushing and before a release build.
   It includes the script tests. For changed string interpolations also run
   `script/verify_localization_arguments.py`.
-- Run `script/verify_swift.sh` once per batch. Add `--core` when `core/`
+- The whole gate runs hosted on each push to `next`: read its result before the
+  next merge. Run `script/verify_swift.sh` here in full only before a release or
+  when the hosted machines are not available, with `--core` when `core/`
   changed. Test with injected temporary stores. Keep preview and test
   overrides out of production.
+- Other sessions build on this Mac. The build and test scripts wait for each
+  other through `script/heavy.sh`; put it before a bare `swift build`,
+  `swift test` or `xcodebuild`
+  ([several sessions on one Mac](../../docs/development/WORKFLOW.md#several-sessions-on-one-mac)).
 - For UI work, inspect captures (rule 12). Remove superseded test products.
   Review the diff and commit the verified change with a descriptive message.
 - Reserve `script/verify_all.sh` for releases, metadata, entitlements and

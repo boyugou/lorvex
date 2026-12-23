@@ -21,7 +21,7 @@ import XCTest
 final class ResponsivenessTests: XCTestCase {
   @MainActor
   private func app(opening url: String, probe: String? = nil) -> XCUIApplication {
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments =
       [
         "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",

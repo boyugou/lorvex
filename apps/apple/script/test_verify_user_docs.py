@@ -331,7 +331,8 @@ class VerifyUserDocsTests(unittest.TestCase):
             "App Store distribution signed `.pkg` submitted to App Store Connect",
             checks["stale"],
         )
-        self.assertIn("`Apple CI / Swift package`", checks["required"])
+        self.assertIn("The `Gate` jobs of `Apple CI` run:", checks["required"])
+        self.assertIn("`Apple CI / Swift package`", checks["stale"])
         self.assertIn("`script/verify_schema_embed.sh`", checks["required"])
         self.assertIn(
             "`script/mcp_stdio_smoke.py` — MCP host stdio round-trip against the Swift core",

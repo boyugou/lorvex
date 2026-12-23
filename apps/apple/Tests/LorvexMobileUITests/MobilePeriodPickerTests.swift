@@ -10,7 +10,7 @@ final class MobilePeriodPickerTests: XCTestCase {
   }
 
   @MainActor private func checkPeriods(language: String, locale: String) {
-    let app = XCUIApplication()
+    let app = LorvexApp()
     for (route, identifier, count) in [
       ("review", "review.mode.picker", 2), ("calendar/week", "mobileCalendar.presentationToggle", 3),
     ] {

@@ -22,6 +22,9 @@
 #        LORVEX_AUDIT_TEXT_SIZE  a UIContentSizeCategory name the app launches
 #                                with, e.g. UICTContentSizeCategoryAccessibilityXL
 set -euo pipefail
+# One heavy command at a time on this Mac (script/heavy.sh).
+[[ -n "${HEAVY_LOCK_HELD:-}" || "${CI:-}" == true ]] ||
+  exec "$(dirname "${BASH_SOURCE[0]}")/heavy.sh" "${BASH_SOURCE[0]}" "$@"
 OUT="${1:?usage: ios_sim_accessibility_audit.sh <outdir> [light|dark] [screen ...]}"
 APPEARANCE="${2:-light}"
 shift $(( $# > 1 ? 2 : 1 ))
@@ -33,7 +36,7 @@ esac
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUNDLE=com.lorvex.apple
 DEVICE="${LORVEX_SIM_DEVICE:-iPhone 17 Pro}"
-JOBS="${LORVEX_XCODE_JOBS:-4}"
+JOBS="${LORVEX_XCODE_JOBS:-${JOBS:-4}}"
 PROJECT_DIR="$ROOT_DIR/dist/xcode-LorvexMobileApp"
 PROJECT_PATH="$PROJECT_DIR/LorvexAppleNative.xcodeproj"
 DERIVED_DATA="$ROOT_DIR/dist/DerivedData-LorvexMobileApp"

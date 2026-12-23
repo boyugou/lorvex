@@ -1,0 +1,26 @@
+name: iPhone app and its interface tests
+description: >-
+  Builds both with Xcode 27 and keeps them as the artifact `ios-simulator-products`, for
+  a runner whose simulators have an older iOS.
+runs:
+  using: composite
+  steps:
+    - name: Build the simulator app and its interface tests
+      shell: bash
+      working-directory: apps/apple
+      run: |
+        set -euo pipefail
+        ./script/ios_ui_tests.sh --build-only
+        products=dist/DerivedData-LorvexMobileApp/Build/Products
+        mkdir -p "$RUNNER_TEMP/Products/Debug-iphonesimulator"
+        cp "$products"/*.xctestrun "$RUNNER_TEMP/Products/"
+        for app in "$products"/Debug-iphonesimulator/*.app; do
+          ditto "$app" "$RUNNER_TEMP/Products/Debug-iphonesimulator/$(basename "$app")"
+        done
+        ditto -c -k --keepParent "$RUNNER_TEMP/Products" "$RUNNER_TEMP/Products.zip"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: ios-simulator-products
+        path: ${{ runner.temp }}/Products.zip
+        retention-days: 2
+        compression-level: 0

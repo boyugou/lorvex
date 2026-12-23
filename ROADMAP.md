@@ -779,7 +779,7 @@ noticed.
     lunch and put the preparation for a meeting after the meeting.
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
-  - The tool list is 126 tools; the `tools/list` result is 164,050 bytes of
+  - The tool list is 126 tools; the `tools/list` result is 170,325 bytes of
     compact JSON (development host, 2026-12-22). Claude Code loads
     it on demand, and a client that loads all of it pays that size in every
     conversation. Whether to offer a smaller default set is open.
@@ -825,14 +825,13 @@ noticed.
   histogram, in which one launch in a wide bucket and a real slow launch read
   the same. Later builds record the number of launches and the bounds of the
   slowest bucket beside it: read those when a slow launch shows again.
-- Hosted CI. `Apple CI` passes on the hosted `xcode-27` runner (first passing
-  run 2026-11-23, 79 min 42 s) and is dispatched by hand on each release
-  commit, because a run that long says little about a push made 80 minutes
-  earlier. A run between 00:00 and 08:00 UTC, when the runner's day is one
-  ahead of the day in America/Los_Angeles that many fixtures set, passed on
-  2026-12-22. One thing is open: 57 of the 80 minutes are the verification
-  gate on three cores from a cold checkout, and caching the SwiftPM build would
-  make an automatic trigger worth having again.
+- Hosted CI. `Apple CI` runs on every push to `next` and `main` and answers in
+  about 45 minutes ([its jobs and their times](apps/apple/docs/execution/CI_RELEASE_TRIGGER_POLICY.md)).
+  The longest is `Gate (tests)`: 21 of its 29 minutes are the build from a clean
+  checkout on three cores. SwiftPM decides by file times what to rebuild and a
+  checkout renews them all, so restoring its build folder from a cache saves
+  nothing by itself. Look for another way only when waiting for the result holds
+  up the work.
 - The tests on a Mac whose language is not English. A contributor's first
   full run on a Chinese-language Mac failed in tests that assert English
   text, and passed once the test runner's language was set to English

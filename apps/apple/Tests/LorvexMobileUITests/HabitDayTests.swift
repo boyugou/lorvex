@@ -6,7 +6,7 @@ import XCTest
 final class HabitDayTests: XCTestCase {
   private func launch(largeText: Bool = false) -> XCUIApplication {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://firsthabit",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",

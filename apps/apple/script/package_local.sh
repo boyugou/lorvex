@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# One heavy command at a time on this Mac (script/heavy.sh).
+[[ -n "${HEAVY_LOCK_HELD:-}" || "${CI:-}" == true ]] ||
+  exec "$(dirname "${BASH_SOURCE[0]}")/heavy.sh" "${BASH_SOURCE[0]}" "$@"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$ROOT_DIR/script/app_metadata.sh"

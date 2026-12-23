@@ -12,10 +12,13 @@
 #        LORVEX_XCODE_JOBS        xcodebuild -jobs (default: 4)
 # Prints the built .app path on success.
 set -euo pipefail
+# One heavy command at a time on this Mac (script/heavy.sh).
+[[ -n "${HEAVY_LOCK_HELD:-}" || "${CI:-}" == true ]] ||
+  exec "$(dirname "${BASH_SOURCE[0]}")/heavy.sh" "${BASH_SOURCE[0]}" "$@"
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 SCHEME=LorvexWatchApp
 DEVICE="${LORVEX_WATCH_SIM_DEVICE:-Apple Watch Series 11 (46mm)}"
-JOBS="${LORVEX_XCODE_JOBS:-4}"
+JOBS="${LORVEX_XCODE_JOBS:-${JOBS:-4}}"
 PROJECT_DIR="$ROOT_DIR/dist/xcode-$SCHEME"
 PROJECT_PATH="$PROJECT_DIR/LorvexAppleNative.xcodeproj"
 DERIVED_DATA="$ROOT_DIR/dist/DerivedData-$SCHEME"

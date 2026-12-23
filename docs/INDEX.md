@@ -8,6 +8,7 @@ app.
 - [`../README.md`](../README.md) — what the monorepo is.
 - [`../CLAUDE.md`](../CLAUDE.md) — operating manual for agents.
 - [`../ROADMAP.md`](../ROADMAP.md) — open work, grouped by what moves it forward.
+- [`development/WORKFLOW.md`](development/WORKFLOW.md) — branches, what runs on the Mac and what runs hosted, several sessions on one Mac, and when a version is released.
 - [`development/NEW_MACHINE.md`](development/NEW_MACHINE.md) — setting up a development machine, the local files a clone lacks, privacy rules, and releasing.
 
 ## Releases

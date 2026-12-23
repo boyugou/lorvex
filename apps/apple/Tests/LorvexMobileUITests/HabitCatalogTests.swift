@@ -4,7 +4,7 @@ import XCTest
 final class HabitCatalogTests: XCTestCase {
   func testCheckInAndResetFromCatalog() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://tab/habits",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -46,7 +46,7 @@ final class CatalogBatchSearchTests: XCTestCase {
 
   private func checkMemoryReview(loadSaved: Bool) {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://dest/memory",
       "-lorvexStaleMemoryEditor", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -106,7 +106,7 @@ final class CatalogBatchSearchTests: XCTestCase {
 
   private func checkBatch(tab: String, prefix: String) {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://dest/\(tab)",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",

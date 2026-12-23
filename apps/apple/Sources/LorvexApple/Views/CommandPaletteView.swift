@@ -18,7 +18,11 @@ struct CommandPaletteView: View {
   /// `initialQuery` opens the palette already filtered; the preview tour uses
   /// it to capture a typed state.
   init(store: AppStore, initialQuery: String = "") {
-    _model = State(initialValue: CommandPaletteModel(store: store, query: initialQuery))
+    self.init(model: CommandPaletteModel(store: store, query: initialQuery))
+  }
+
+  init(model: CommandPaletteModel) {
+    _model = State(initialValue: model)
   }
 
   var body: some View {

@@ -23,6 +23,9 @@ struct LorvexMobileApp: App {
   #endif
 
   init() {
+    #if DEBUG && targetEnvironment(simulator)
+      DebugFreshStore.eraseIfRequested()
+    #endif
     #if DEBUG && os(macOS)
       DevelopmentMobileInbox.runPeerIfRequested()
     #endif

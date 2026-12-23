@@ -4,7 +4,7 @@ final class HomeScreenQuickActionTests: XCTestCase {
   @MainActor
   private func launchWorkspace() -> XCUIApplication {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     let skip = app.buttons["setup.firstTask.skip"]
@@ -52,7 +52,7 @@ final class TabContinuityTests: XCTestCase {
   @MainActor
   func testCalendarLinkKeepsTheOpenTasksList() {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://list/inbox",
       "-lorvexOpenURLLater", "lorvex://open/calendar?day=2027-03-08",

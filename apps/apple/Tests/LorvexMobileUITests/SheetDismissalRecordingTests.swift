@@ -13,7 +13,7 @@ final class SheetDismissalRecordingTests: XCTestCase {
   @MainActor
   private func launch(opening url: String) -> XCUIApplication {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
       "-lorvexSeedSampleData", "-lorvexPreviewNow", "11:20", "-lorvexSlowAnimations", "8",

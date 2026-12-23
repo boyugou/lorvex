@@ -4,7 +4,7 @@ final class ReviewRatingTests: XCTestCase {
   @MainActor
   func testLeavingWithTheKeyboardOpenKeepsTheLastJournalEditAfterRelaunch() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     launchReview(app)
     let note = app.textFields["review.daily.summary"]
@@ -23,7 +23,7 @@ final class ReviewRatingTests: XCTestCase {
   @MainActor
   func testSaveChangeAndClearJournalRatings() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     let base = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launchArguments = base
     launchReview(app)
@@ -116,7 +116,7 @@ final class ReviewRatingTests: XCTestCase {
   @MainActor
   func testOptionalJournalEntrySurvivesRelaunchAndCanBeCleared() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     launchReview(app)
     let add = app.buttons["review.daily.add.wins"]
@@ -187,7 +187,7 @@ final class ReviewRatingTests: XCTestCase {
 
   @MainActor func testSwitchJournalFieldsWhileWritingALongNote() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     launchReview(app)
     let summary = app.textFields["review.daily.summary"]
@@ -277,7 +277,7 @@ final class ReviewRatingTests: XCTestCase {
 
   @MainActor func testFinishMultilineJournalWithoutLeavingReview() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     launchReview(app)
     let note = app.textFields["review.daily.summary"]

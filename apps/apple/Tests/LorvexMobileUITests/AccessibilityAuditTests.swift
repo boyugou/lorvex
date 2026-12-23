@@ -77,7 +77,7 @@ final class AccessibilityAuditTests: XCTestCase {
 
   @MainActor
   private func audit(_ screen: Screen, textSize: String?, screenshots: String?) {
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments =
       [
         "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",

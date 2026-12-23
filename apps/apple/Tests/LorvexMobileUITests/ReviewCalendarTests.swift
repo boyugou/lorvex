@@ -3,7 +3,7 @@ import XCTest
 final class ReviewCalendarTests: XCTestCase {
   @MainActor func testJournalOpensEventsFromTheSelectedDay() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",

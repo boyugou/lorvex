@@ -8,7 +8,7 @@ final class ReviewWeekFilterTests: XCTestCase {
   @MainActor
   func testFilterOpensFromTheEdgesOfItsTouchRegion() throws {
     continueAfterFailure = false
-    let app = XCUIApplication()
+    let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
       "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://tab/review/week",

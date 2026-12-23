@@ -9,33 +9,48 @@ corresponding workflow file lands in `.github/workflows`.
 
 | Workflow | Trigger | Scope | Release artifacts |
 |---|---|---|---|
-| `Apple CI` | `workflow_dispatch` only (manual) | Swift package build/tests, Apple static verifiers, schema/migration integrity, MCP stdio smoke | No |
+| `Apple CI` | Push to `next` or `main`, a pull request from a fork, `workflow_dispatch` | Both packages' tests, Apple static verifiers, schema/migration integrity, MCP stdio smoke, the packaged Mac app, the iOS Release link, the iPhone interface tests | No |
 | `Mac release on Sequoia` | `workflow_dispatch` with a published release tag | Verify its DMG checksum, signature, notarization, cold launch and widget registration on macOS 15 | Runtime evidence logs |
 | `iPhone app on iOS 18` | `workflow_dispatch` only (manual) | Build the simulator app with Xcode 27, open its main screens over sample data on the oldest iOS 18 runtime of a macOS 15 runner, and fail if the app exits | Screenshots |
 
-Current CI is verification-only and manual: `Apple CI`
-(`.github/workflows/apple-ci.yml`) fires solely on `workflow_dispatch`, and it
-is dispatched on the commit a release is cut from:
+`Apple CI` (`.github/workflows/apple-ci.yml`) is the whole gate. It verifies and
+never releases. It runs by itself on each push to `next` and `main` and on a
+contributor's pull request; a branch of this repository is judged when it
+reaches `next`, or before that by hand:
 
 ```bash
 gh workflow run apple-ci.yml --ref <branch>
 ```
 
-It has no `push` or `pull_request` trigger because of how long it takes. One
-run on the hosted `xcode-27` runner (three cores) was measured on 2026-11-23:
-79 min 42 s in all, 57 min for the verification gate and 22 min for the iOS
-Release link, from a cold checkout with no dependency cache. A result that
-arrives 80 minutes after a push describes a commit the work has usually moved
-past, so the gates before each push are the local ones
-(`script/verify_swift.sh` and `script/verify_static_gates.sh` in
-`apps/apple`), which take minutes.
+A newer push to the same branch cancels the run of the older one. How the gate
+fits into a day of work is in
+[How we work](../../../../docs/development/WORKFLOW.md).
+
+Its jobs run side by side, each from a clean checkout without a cache. The
+times are those of the run of 2026-12-22 on the hosted `xcode-27` runner (three
+cores):
+
+| Job | What it runs | Time |
+|---|---|---|
+| `Gate (tests)` | `script/verify_all.sh tests`: every product built, then the app package's tests | 29 min |
+| `Gate (core)` | `script/verify_all.sh core`: the core package's tests | 7 min |
+| `Gate (static)` | `script/verify_all.sh static`: the static verifiers and their own tests. Two of them need compiled code and take 11 minutes: the MCP tool manifest and the localized arguments | 14 min |
+| `Gate (package)` | `script/verify_all.sh package`: the Mac app staged and its bundle audited, without signing | 13 min |
+| `iOS Release link` | `script/verify_mobile_release_link.sh` | 25 min |
+| `iPhone app and its tests` | The simulator build that the next job installs | 9 min |
+| `iPhone interface tests` | `script/ios_ui_tests.sh --part`, a third of the tests on each of three `macos-26` runners, since the Xcode 27 runner has no simulator | Not measured since they were split: one runner did not finish them in 75 min |
+
+GitHub starts two or three `xcode-27` jobs at a time and the others wait, so
+every result but that of the interface tests arrived within 43 minutes of the
+run's start. One after another, as the gate
+ran before, the parts took 80 minutes on 2026-11-23.
 
 The hosted run checks what a developer's Mac cannot: a clean checkout, and a
 machine whose clock is UTC. The first passing run needed about fifty tests
 fixed that had passed only in the developer's own time zone. Between 00:00 and
 08:00 UTC the runner's calendar day is one ahead of the day in
-America/Los_Angeles, the time zone many fixtures set; the measured run started
-at 10:12 UTC, so those hours are not yet covered by a hosted run.
+America/Los_Angeles, the time zone many fixtures set; a run in those hours
+passed on 2026-12-22.
 
 The workflows leave signing and publication to the release scripts. The
 Sequoia check downloads the public DMG and retains diagnostic logs for seven days.
@@ -53,7 +68,7 @@ gh run download <run id> --name ios-18-screens --dir <folder>
 
 ## Implemented Checks
 
-`Apple CI / Swift package` runs:
+The `Gate` jobs of `Apple CI` run:
 
 - `swift build` in `apps/apple`
 - `swift test` in `apps/apple`

@@ -39,6 +39,15 @@ skills: `/lorvex:plan-day`, `/lorvex:capture`, `/lorvex:daily-review`,
 Lorvex to Claude Code by hand earlier, remove that entry with
 `claude mcp remove lorvex` so the tools are not listed twice.
 
+**Claude desktop app: one step**
+
+Open **Lorvex** → **Settings** → **Assistant** and click **Add…** beside
+**Claude**. Claude shows what the extension is and asks before installing it. The
+row appears on a Mac that has the Claude app. The extension holds a launcher that
+finds the installed Lorvex by itself, so moving or updating the app does not break
+the connection. If you added Lorvex to `claude_desktop_config.json` earlier, remove
+that entry so the tools are not listed twice.
+
 **Any client: from the app**
 
 1. Open **Lorvex** → **Settings** → **Assistant**

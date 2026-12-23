@@ -9,8 +9,9 @@ and tidying the assistant's memory.
 
 - A [supported Mac](https://github.com/boyugou/lorvex#supported-systems) with Lorvex installed and opened at least once. The plugin starts the MCP helper that ships inside the app, and that
   helper reads and writes the same database the app shows.
-- Claude Code. In Claude Desktop and other MCP clients, connect Lorvex through
-  the app instead: Settings → Assistant → Setup Prompt → Copy.
+- Claude Code. Connect other clients through the app instead, under Settings →
+  Assistant: **Add…** beside Claude for the Claude desktop app, and the setup
+  prompt for the rest.
 
 ## Install
 

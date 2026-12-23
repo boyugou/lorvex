@@ -53,6 +53,10 @@ it into your personal assistant. It can read, change and delete workspace
 data. Choose which actions require confirmation in the assistant itself.
 The connection does not start background monitoring.
 
+For the Claude desktop app, click **Add…** beside **Claude** instead. Claude
+shows the Lorvex extension and asks before installing it. The row appears on a
+Mac that has the Claude app.
+
 Open **Remote Access** to [connect from another device](setup/REMOTE_MCP.md)
 using phone control, OpenAI Secure MCP Tunnel or SSH over a private network.
 Keep the Mac awake and Lorvex running for iCloud sync.

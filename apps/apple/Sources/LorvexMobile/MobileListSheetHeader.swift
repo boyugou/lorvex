@@ -23,7 +23,7 @@ struct MobileListSheetHeader: View {
     MobileCreationHeader(
       icon: $store.listDraft.icon,
       color: $store.listDraft.color,
-      fallbackIcon: "tray.fill",
+      fallbackIcon: "folder.fill",
       leadingIcons: MobileIconChoices.list,
       idPrefix: idPrefix,
       willChooseAppearance: { focusedField = nil }

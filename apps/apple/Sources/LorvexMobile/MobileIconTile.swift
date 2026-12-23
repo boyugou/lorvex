@@ -37,6 +37,12 @@ struct MobileIconTile: View {
     self.init(symbol: LorvexSymbol.name(for: icon, fallback: fallback), tint: tint, size: size)
   }
 
+  /// The tile of a list that names no symbol of its own: Inbox keeps its
+  /// tray, and any other list is a folder, as on the Mac.
+  static func fallbackSymbol(for list: LorvexList?) -> String {
+    list?.isInbox ?? true ? "tray.fill" : "folder.fill"
+  }
+
   init(symbol: String, tint: Color = LorvexDesign.Palette.accent, size: CGFloat = 30) {
     self.symbol = symbol
     self.tint = tint

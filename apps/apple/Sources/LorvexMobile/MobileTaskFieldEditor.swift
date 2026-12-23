@@ -133,7 +133,7 @@ struct MobileTaskFieldEditor: View {
         } label: {
           HStack(spacing: LorvexDesign.Spacing.m) {
             MobileIconTile(
-              icon: list.icon, fallback: "tray.fill",
+              icon: list.icon, fallback: MobileIconTile.fallbackSymbol(for: list),
               tint: Color(lorvexHex: list.color) ?? LorvexDesign.Palette.accent, size: 30)
             Text(userContent: list.displayName).foregroundStyle(Color.primary)
             Spacer()

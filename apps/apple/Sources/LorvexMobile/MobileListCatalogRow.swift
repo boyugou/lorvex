@@ -14,7 +14,8 @@ struct MobileListCatalogRow: View {
 
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.m) {
-      MobileIconTile(icon: list.icon, fallback: "tray.fill", tint: tileTint, size: 30)
+      MobileIconTile(
+        icon: list.icon, fallback: MobileIconTile.fallbackSymbol(for: list), tint: tileTint, size: 30)
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(userContent: list.displayName, matching: searchQuery)
           .font(.body)

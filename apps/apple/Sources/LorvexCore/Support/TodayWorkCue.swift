@@ -13,7 +13,7 @@ public struct TodayWorkCue: Equatable, Sendable {
     public var systemImage: String {
       switch self {
       case .start, .resume: "play.fill"
-      case .reviewReply: "text.bubble"
+      case .reviewReply: LorvexTaskDelegationMarker.systemImage
       case .reviewConflict: "calendar"
       }
     }

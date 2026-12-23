@@ -9,6 +9,7 @@ enum LorvexWindowID: String, CaseIterable {
   case habits
   case reviews
   case taskDetail = "task-detail"
+  case assistantActivity = "assistant-activity"
 
   // The detachable workspace Window scenes shown in the Workspace menu, in the
   // Navigate menu's order so a position names the same destination in both.
@@ -63,6 +64,10 @@ enum LorvexWindowID: String, CaseIterable {
       String(
         localized: "window.title.task_detail", defaultValue: "Task Detail", table: "Localizable",
         bundle: LorvexL10n.bundle)
+    case .assistantActivity:
+      String(
+        localized: "assistant.activity.title", defaultValue: "Assistant Activity", table: "Localizable",
+        bundle: LorvexL10n.bundle)
     }
   }
 
@@ -90,6 +95,7 @@ enum LorvexWindowID: String, CaseIterable {
     case .habits: "repeat.circle"
     case .reviews: "chart.bar.doc.horizontal"
     case .taskDetail: "sidebar.right"
+    case .assistantActivity: "clock.arrow.circlepath"
     }
   }
 
@@ -135,6 +141,8 @@ enum LorvexWindowID: String, CaseIterable {
       CGSize(width: 700, height: 560)
     case .taskDetail:
       CGSize(width: 480, height: 560)
+    case .assistantActivity:
+      CGSize(width: 440, height: 400)
     }
   }
 }

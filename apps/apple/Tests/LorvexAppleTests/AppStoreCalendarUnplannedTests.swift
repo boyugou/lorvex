@@ -68,7 +68,7 @@ func aTaskDeferredToALaterDayIsNotYetSomethingToPlan() async throws {
   let (store, core) = try await makeStore()
   let waiting = try await core.createTask(title: "Wait a week", notes: "")
   let nextWeek = try #require(Calendar.current.date(byAdding: .day, value: 7, to: Date()))
-  _ = try await core.batchDeferTasks(ids: [waiting.id], until: nextWeek)
+  _ = try await core.batchDeferTasks(ids: [waiting.id], until: PlannedDayBridge.storageDate(forLocalInstant: nextWeek))
 
   await store.showCalendarUnplannedTasks()
 
@@ -152,7 +152,7 @@ func aStartedTaskWithNoPlannedDayIsListedToo() async throws {
   _ = try await core.startTask(id: started.id)
   let waiting = try await core.createTask(title: "Wait a week", notes: "")
   let nextWeek = try #require(Calendar.current.date(byAdding: .day, value: 7, to: Date()))
-  _ = try await core.batchDeferTasks(ids: [waiting.id], until: nextWeek)
+  _ = try await core.batchDeferTasks(ids: [waiting.id], until: PlannedDayBridge.storageDate(forLocalInstant: nextWeek))
 
   await store.showCalendarUnplannedTasks()
 

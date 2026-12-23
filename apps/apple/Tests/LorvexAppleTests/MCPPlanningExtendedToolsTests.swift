@@ -41,7 +41,7 @@ struct MCPDependencyUpcomingExtendedToolsTests {
     // Plan a few days out relative to today so the task lands inside the
     // next-30-days upcoming window regardless of the wall-clock date (a
     // hardcoded date silently falls out of the window once the clock passes it).
-    let cal = Calendar.current
+    let cal = Calendar(identifier: .gregorian)
     let target = cal.date(byAdding: .day, value: 3, to: Date()) ?? Date()
     let ymd = DateFormatter()
     ymd.calendar = cal
@@ -91,7 +91,7 @@ struct MCPDependencyUpcomingExtendedToolsTests {
   func upcomingTasksCoreBridgeFlatAndGrouped() async throws {
     let (registry, _, cleanup) = mcpOnDiskRegistry()
     defer { cleanup() }
-    let cal = Calendar.current
+    let cal = Calendar(identifier: .gregorian)
     let target = cal.date(byAdding: .day, value: 2, to: Date()) ?? Date()
     let ymd = DateFormatter()
     ymd.calendar = cal
@@ -279,6 +279,92 @@ struct MCPDependencyUpcomingExtendedToolsTests {
     let row = try #require(task.structuredContent?.objectValue)
     #expect(row["planned_date"] == .null)
     #expect(row["defer_count"]?.intValue == 0)
+  }
+
+  @Test("batch_defer_tasks spreads tasks over days and names what fills a whole day")
+  func deferToSeveralDays() async throws {
+    let registry = try mcpInMemoryRegistry()
+    var ids: [String] = []
+    for title in ["Reply to legal", "Book the venue", "Draft the budget"] {
+      let created = try await mcpRegistryCall(registry, tool: "create_task", arguments: ["title": .string(title)])
+      ids.append(try #require(created.structuredContent?.objectValue?["id"]?.stringValue))
+    }
+    _ = try await mcpRegistryCall(
+      registry, tool: "create_calendar_event",
+      arguments: ["title": .string("Day off"), "start_date": .string("2030-05-24"), "all_day": .bool(true)])
+    func move(_ day: String, _ ids: [String]) -> Value {
+      .object(["until_date": .string(day), "task_ids": .array(ids.map(Value.string))])
+    }
+
+    let result = try await mcpRegistryCall(
+      registry, tool: "batch_defer_tasks",
+      arguments: [
+        "moves": .array([move("2030-05-24", [ids[0]]), move("2030-05-27", [ids[1], ids[2]])]),
+        "task_ids": .null, "until_date": .null,
+      ])
+    try #require(result.isError != true, "\(mcpTextContent(result))")
+    let fields = try #require(result.structuredContent?.objectValue)
+    let moved = (fields["results"]?.arrayValue ?? []).compactMap { $0.objectValue?["planned_date"]?.stringValue }
+    #expect(moved == ["2030-05-24", "2030-05-27", "2030-05-27"])
+    let dayOff = Value.object([
+      "date": .string("2030-05-24"), "weekday": .string("Friday"),
+      "all_day_events": .array([.object(["title": .string(SecurityFencing.fence("Day off"))])]),
+    ])
+    #expect(
+      fields["moved_to"]
+        == .array([dayOff, .object(["date": .string("2030-05-27"), "weekday": .string("Monday")])]))
+
+    let single = try await mcpRegistryCall(
+      registry, tool: "defer_task",
+      arguments: ["id": .string(ids[1]), "until_date": .string("2030-05-24")])
+    #expect(single.structuredContent?.objectValue?["moved_to"] == dayOff)
+
+    for refused: [String: Value] in [
+      ["moves": .array([move("2030-05-24", [ids[0]]), move("2030-05-27", [ids[0]])])],
+      ["moves": .array([move("2030-05-24", [ids[0]]), move("2001-01-01", [ids[1]])])],
+      ["moves": .array([.object(["task_ids": .array([.string(ids[0])])])])],
+      ["moves": .array([])],
+      ["moves": .array([move("2030-05-24", [ids[0]])]), "until_date": .string("2030-05-24")],
+      ["task_ids": .array([.string(ids[0])])],
+    ] {
+      let result = try await mcpRegistryCall(registry, tool: "batch_defer_tasks", arguments: refused)
+      expectMCPStructuredError(result, code: "validation", tool: "batch_defer_tasks")
+    }
+  }
+
+  @Test("planning a task for a later day names the weekday and an all-day event")
+  func planningALaterDayNamesIt() async throws {
+    let registry = try mcpInMemoryRegistry()
+    let today = try await day(0, in: registry)
+    _ = try await mcpRegistryCall(
+      registry, tool: "create_calendar_event",
+      arguments: ["title": .string("Day off"), "start_date": .string("2030-05-24"), "all_day": .bool(true)])
+    func plannedFor(_ tool: String, _ arguments: [String: Value]) async throws -> (Value?, [String: Value]) {
+      let result = try await mcpRegistryCall(registry, tool: tool, arguments: arguments)
+      try #require(result.isError != true, "\(mcpTextContent(result))")
+      let fields = try #require(result.structuredContent?.objectValue)
+      return (fields["planned_for"], fields)
+    }
+    func plan(_ day: String) -> [String: Value] { ["title": .string("Plan \(day)"), "planned_date": .string(day)] }
+    let friday = Value.object([
+      "date": .string("2030-05-24"), "weekday": .string("Friday"),
+      "all_day_events": .array([.object(["title": .string(SecurityFencing.fence("Day off"))])]),
+    ])
+    let monday = Value.object(["date": .string("2030-05-27"), "weekday": .string("Monday")])
+
+    let (created, task) = try await plannedFor("create_task", plan("2030-05-24"))
+    #expect(created == friday)
+    let id = try #require(task["id"])
+    #expect(try await plannedFor("update_task", ["id": id, "planned_date": .string("2030-05-27")]).0 == monday)
+    #expect(try await plannedFor("update_task", ["id": id, "priority": .int(1)]).0 == nil)
+    #expect(try await plannedFor("update_task", ["id": id, "planned_date": .string(today)]).0 == nil)
+    #expect(try await plannedFor("create_task", plan("2001-05-24")).0 == nil)
+
+    let rows = ["2030-05-27", today, "2030-05-24", "2030-05-27"].map { Value.object(plan($0)) }
+    let (all, _) = try await plannedFor("batch_create_tasks", ["tasks": .array(rows)])
+    #expect(all == .array([friday, monday]))
+    let update = Value.object(["id": id, "planned_date": .string("2030-05-24")])
+    #expect(try await plannedFor("batch_update_tasks", ["updates": .array([update])]).0 == .array([friday]))
   }
 
   @Test("the full overview's other tasks are chosen after the day's rows are left out")

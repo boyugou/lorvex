@@ -1341,6 +1341,9 @@ struct CaptureParserMarathiTests {
     "शनि": "the planet Saturn", "र.": "an abbreviation of one letter and a dot", "सो.": "an abbreviation with a dot",
     "मं.": "an abbreviation with a dot", "बु.": "an abbreviation with a dot", "गु.": "an abbreviation with a dot",
     "शु.": "an abbreviation with a dot", "श.": "an abbreviation of one letter and a dot",
+    // macOS 15 writes the shortest forms without the dot.
+    "र": "one letter", "सो": "one syllable", "मं": "one syllable", "बु": "one syllable", "गु": "one syllable",
+    "शु": "one syllable", "श": "one letter",
   ]
 
   @Test("Every month and weekday name the system writes in Marathi is read, except the short weekday forms")

@@ -297,9 +297,34 @@ final class TaskSmallOpsTests: XCTestCase {
           input: TaskChecklist.AddInput(taskId: id, text: "   "))
       }
     ) { e in
-      guard case StoreError.validation = e else {
-        XCTFail("expected validation, got \(e)"); return
+      XCTAssertEqual(e as? ValidationError, .empty("task_checklist_item.text"))
+    }
+  }
+
+  func testChecklistRefusesTextAndCountsPastTheirLimits() throws {
+    let store = try freshStore()
+    let id = try seedTaskWithLowWatermark(store, id: "task-cl-limits")
+    let session = makeSession()
+    func add(_ text: String) throws {
+      _ = try store.writer.write { db in
+        try TaskChecklist.addTaskChecklistItem(
+          db, hlc: session, input: TaskChecklist.AddInput(taskId: id, text: text))
       }
+    }
+    XCTAssertThrowsError(try add(String(repeating: "x", count: maxTaskChecklistItemTextLength + 1))) {
+      XCTAssertEqual(
+        $0 as? ValidationError,
+        .tooLong(
+          field: "task_checklist_item.text", max: maxTaskChecklistItemTextLength,
+          actual: maxTaskChecklistItemTextLength + 1))
+    }
+    for number in 1...maxTaskChecklistItems { try add("Item \(number)") }
+    XCTAssertThrowsError(try add("One more")) {
+      XCTAssertEqual(
+        $0 as? ValidationError,
+        .tooMany(
+          field: "task_checklist_items", max: maxTaskChecklistItems,
+          actual: maxTaskChecklistItems + 1))
     }
   }
 

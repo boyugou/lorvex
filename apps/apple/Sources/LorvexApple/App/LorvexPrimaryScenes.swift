@@ -42,6 +42,7 @@ private func mainWindowScene(
     LorvexDeepLinkRoute.listHost,
     LorvexDeepLinkRoute.habitHost,
     LorvexDeepLinkRoute.reviewHost,
+    LorvexDeepLinkRoute.eventHost,
   ])
   .lorvexDefaultWindowPosition()
   .lorvexMainWindowSizing()

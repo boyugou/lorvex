@@ -84,9 +84,7 @@ struct HabitsWorkspaceView: View {
       String(localized: "sidebar.item.habits", defaultValue: "Habits", table: "Localizable", bundle: LorvexL10n.bundle)
     )
     .toolbar {
-      if #available(macOS 26, *) {
-        ToolbarSpacer(.flexible)
-      }
+      ToolbarFlexibleSpace()
 
       if !invitesFirstHabit {
         ToolbarItem(placement: .primaryAction) {

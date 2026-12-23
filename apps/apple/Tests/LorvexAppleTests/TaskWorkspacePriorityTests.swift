@@ -24,7 +24,8 @@ func taskWorkspacePriorityFindsRowsBeyondFirstPageAndClearsInsideList() async th
   // notification has not arrived. Page two now repeats page one's last id.
   let inserted = try await core.createTask(
     .init(
-      title: "Report cover", listID: list.id, priority: .p1, dueDate: Date()))
+      title: "Report cover", listID: list.id, priority: .p1,
+      dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date())))
   let oldBoundary = try #require(store.taskWorkspaceOpenTasks.last)
   let shifted = try await store.taskWorkspacePage(
     status: .open, filter: store.taskWorkspaceLoadSignature, offset: AppStore.taskWorkspacePageLimit)
@@ -67,7 +68,8 @@ func taskWorkspacePriorityScheduledPagesSkipNonmatchesAndResumeAtNextMatch() asy
     let task = try await core.createTask(
       .init(
         title: day == 2 ? "Other" : "Report", listID: day == 4 ? nil : list.id,
-        priority: isMatch || day == 2 || day == 4 ? .p3 : .p1, availableFrom: date))
+        priority: isMatch || day == 2 || day == 4 ? .p3 : .p1,
+        availableFrom: PlannedDayBridge.storageDate(forLocalInstant: date)))
     if isMatch { expected.append(task.id) }
   }
   let store = AppStore(core: core)

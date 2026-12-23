@@ -434,6 +434,14 @@ extension SwiftLorvexCoreService {
     return resolved
   }
 
+  /// `Deleted list 'Groceries'`. The name is how a person knows the item, and once the item is gone
+  /// the log is the only place on this device that still has it.
+  static func deletionSummary(_ kind: String, id: String, was snapshot: JSONValue?) -> String {
+    guard case .object(let fields)? = snapshot, case .string(let name)? = fields["name"] ?? fields["title"]
+    else { return "Deleted \(kind) '\(id)'" }
+    return "Deleted \(kind) '\(name)'"
+  }
+
   /// Write one `ai_changelog` row inside the current transaction. Every
   /// mutation is recorded (Core Design Rule 2); the row's `initiated_by`
   /// provenance is resolved by ``resolveInitiator(_:)`` (fail-closed — a write

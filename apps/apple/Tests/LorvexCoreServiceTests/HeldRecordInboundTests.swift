@@ -56,7 +56,8 @@ struct HeldRecordInboundTests {
   func reopenWithAHeldSuccessor() async throws {
     let phone = try SwiftLorvexCoreService.inMemory()
     let mac = try SwiftLorvexCoreService.inMemory()
-    let task = try await phone.createTask(TaskCreateDraft(title: "Water the plants", dueDate: Date()))
+    let task = try await phone.createTask(
+      TaskCreateDraft(title: "Water the plants", dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date())))
     _ = try await phone.setTaskRecurrence(taskID: task.id, rule: .init(freq: .weekly))
     _ = try await phone.completeTask(id: task.id)
     _ = try mac.applyInbound(try phone.pendingOutbound().map(\.envelope), undecodable: 0)

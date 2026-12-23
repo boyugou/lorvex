@@ -1,87 +1,171 @@
-import CoreSpotlight
 import Foundation
-import XCTest
+import Testing
 
-@testable import LorvexApple
+@testable import LorvexCore
 
-private actor SpotlightBackendRecorder {
-  private(set) var addedIdentifiers: [[String]] = []
-  private(set) var deletedIdentifiers: [[String]] = []
-  private(set) var deletedDomains: [[String]] = []
+/// Stands in for the system's index: what it holds, and what was asked of it.
+private actor FakeSystemIndex {
+  var titles: [String: String] = [:]
+  var domains: [String: SpotlightDomain] = [:]
+  var summaries: [SpotlightDomain: String] = [:]
+  private(set) var added: [[String]] = []
+  private(set) var deleted: [[String]] = []
+  private(set) var deletedDomains: [SpotlightDomain] = []
+  var refusesDeletes = false
 
-  func recordAdded(_ items: [CSSearchableItem]) {
-    addedIdentifiers.append(items.map(\.uniqueIdentifier))
+  struct Refused: Error {}
+
+  func add(_ documents: [SpotlightDocument]) {
+    added.append(documents.map(\.identifier))
+    for document in documents {
+      titles[document.identifier] = document.title
+      domains[document.identifier] = document.domain
+    }
   }
 
-  func recordDeletedIdentifiers(_ identifiers: [String]) {
-    deletedIdentifiers.append(identifiers)
+  func delete(_ identifiers: [String]) throws {
+    if refusesDeletes { throw Refused() }
+    deleted.append(identifiers)
+    for identifier in identifiers { titles[identifier] = nil }
   }
 
-  func recordDeletedDomains(_ domains: [String]) {
-    deletedDomains.append(domains)
+  func delete(_ domain: SpotlightDomain) {
+    deletedDomains.append(domain)
+    titles = titles.filter { domains[$0.key] != domain }
+  }
+
+  func save(_ summary: String, for domain: SpotlightDomain) { summaries[domain] = summary }
+  func refuseDeletes(_ refuses: Bool) { refusesDeletes = refuses }
+
+  /// The system lost the index, and the summaries in it.
+  func lose() {
+    titles = [:]
+    summaries = [:]
+  }
+
+  nonisolated var backend: SpotlightIndexBackend {
+    SpotlightIndexBackend(
+      addItems: { await self.add($0) },
+      deleteIdentifiers: { try await self.delete($0) },
+      deleteDomain: { await self.delete($0) },
+      loadSummary: { await self.summaries[$0] },
+      saveSummary: { await self.save($1, for: $0) })
   }
 }
 
-final class SpotlightSearchIndexersTests: XCTestCase {
-  func testEmptyReplacementDeletesWholeDomainWithoutPersistedIdentifierLedger() async throws {
-    let suiteName = "SpotlightSearchIndexersTests.\(UUID().uuidString)"
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
-    defer { defaults.removePersistentDomain(forName: suiteName) }
-    let recorder = SpotlightBackendRecorder()
-    let backend = SpotlightIndexBackend(
-      addItems: { await recorder.recordAdded($0.items) },
-      deleteIdentifiers: { await recorder.recordDeletedIdentifiers($0) },
-      deleteDomains: { await recorder.recordDeletedDomains($0) })
-    let indexer = SpotlightDomainIndexer(
-      defaultsStore: SpotlightDefaultsStore(defaults: defaults), backend: backend)
+@Suite("The app's part of the system's search index")
+struct SpotlightSearchIndexersTests {
+  private let system = FakeSystemIndex()
 
-    try await indexer.replace(domain: "lorvex.tasks", items: [])
+  /// An indexer as a new run of the app makes one: it knows only what the index says.
+  private func newRun() -> SpotlightIndexer { SpotlightIndexer(backend: system.backend) }
 
-    let deletedDomains = await recorder.deletedDomains
-    let deletedIdentifiers = await recorder.deletedIdentifiers
-    let addedIdentifiers = await recorder.addedIdentifiers
-    XCTAssertEqual(deletedDomains, [["lorvex.tasks"]])
-    XCTAssertTrue(deletedIdentifiers.isEmpty)
-    XCTAssertTrue(addedIdentifiers.isEmpty)
-    XCTAssertNil(defaults.object(forKey: "spotlight.indexedIdentifiers.lorvex.tasks"))
+  private func task(_ id: String, _ title: String, due: String? = nil) -> SpotlightDocument {
+    SpotlightDocument(
+      task: TaskSearchIndexEntry(
+        id: id, title: title, dueDate: due.flatMap { LorvexDateFormatters.utcMidnight(ofDayKey: $0) }))
   }
 
-  private func item(_ id: String, title: String) -> CSSearchableItem {
-    let attributes = CSSearchableItemAttributeSet(contentType: .content)
-    attributes.title = title
-    return CSSearchableItem(
-      uniqueIdentifier: id, domainIdentifier: "lorvex.tasks", attributeSet: attributes)
+  @Test("An empty domain is cleared once")
+  func emptyDomain() async throws {
+    let indexer = newRun()
+    try await indexer.replace(.tasks, with: [])
+    try await indexer.replace(.tasks, with: [])
+    #expect(await system.deletedDomains == [.tasks])
+    #expect(await system.deleted.isEmpty)
+    #expect(await system.added.isEmpty)
   }
 
-  func testReplaceAddsOnlyTheItemsThatChangedSinceTheLastReplace() async throws {
-    let suiteName = "SpotlightSearchIndexersTests.\(UUID().uuidString)"
-    let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
-    defer { defaults.removePersistentDomain(forName: suiteName) }
-    let recorder = SpotlightBackendRecorder()
-    let backend = SpotlightIndexBackend(
-      addItems: { await recorder.recordAdded($0.items) },
-      deleteIdentifiers: { await recorder.recordDeletedIdentifiers($0) },
-      deleteDomains: { await recorder.recordDeletedDomains($0) })
-    let indexer = SpotlightDomainIndexer(
-      defaultsStore: SpotlightDefaultsStore(defaults: defaults), backend: backend)
+  @Test("Only what changed since the last replace is written")
+  func onlyChanges() async throws {
+    let indexer = newRun()
+    try await indexer.replace(.tasks, with: [task("a", "One"), task("b", "Two")])
+    try await indexer.replace(.tasks, with: [task("b", "Two"), task("a", "One")])
+    try await indexer.replace(.tasks, with: [task("a", "One"), task("b", "Two, edited"), task("c", "Three")])
+    try await indexer.replace(.tasks, with: [task("a", "One", due: "2026-12-24"), task("b", "Two, edited")])
+    #expect(
+      await system.added == [
+        ["lorvex-task:a", "lorvex-task:b"], ["lorvex-task:b", "lorvex-task:c"], ["lorvex-task:a"],
+      ])
+    #expect(await system.deleted == [["lorvex-task:c"]])
+  }
 
-    try await indexer.replace(
-      domain: "lorvex.tasks", items: [item("a", title: "One"), item("b", title: "Two")])
-    // Nothing changed: nothing is written.
-    try await indexer.replace(
-      domain: "lorvex.tasks", items: [item("a", title: "One"), item("b", title: "Two")])
-    // One title changed and one item is new: only those two are written.
-    try await indexer.replace(
-      domain: "lorvex.tasks",
-      items: [item("a", title: "One"), item("b", title: "Two, edited"), item("c", title: "Three")])
-    // An item left the list: it is deleted and nothing is added.
-    try await indexer.replace(
-      domain: "lorvex.tasks",
-      items: [item("a", title: "One"), item("b", title: "Two, edited")])
+  @Test("A new run of the app writes nothing when nothing changed")
+  func newRunWritesNothing() async throws {
+    let tasks = [task("a", "One"), task("b", "Two", due: "2026-12-24")]
+    try await newRun().replace(.tasks, with: tasks)
+    try await newRun().replace(.tasks, with: tasks.reversed())
+    #expect(await system.added.count == 1)
+  }
 
-    let added = await recorder.addedIdentifiers
-    let deleted = await recorder.deletedIdentifiers
-    XCTAssertEqual(added, [["a", "b"], ["b", "c"]])
-    XCTAssertEqual(deleted, [["c"]])
+  @Test("A new run deletes what went away while the app was closed")
+  func newRunDeletes() async throws {
+    try await newRun().replace(.tasks, with: [task("a", "One"), task("b", "Two")])
+    try await newRun().replace(.tasks, with: [task("a", "One")])
+    #expect(await system.titles == ["lorvex-task:a": "One"])
+  }
+
+  /// The simulator kept the items of an app that was deleted and installed again, with a store of its
+  /// own. Nothing on the device knew their identifiers.
+  @Test("A new run clears items that nothing remembers")
+  func forgottenItems() async throws {
+    let home = LorvexList(
+      id: "home", name: "Home", color: nil, icon: nil, description: nil, openCount: 0, totalCount: 0, updatedAt: "")
+    try await newRun().replace(.lists, with: [SpotlightDocument(list: home)])
+    try await newRun().replace(.tasks, with: [task("a", "One"), task("b", "Two")])
+    try await newRun().replace(.tasks, with: [task("c", "Three")])
+    #expect(await system.titles == ["lorvex-list:home": "Home", "lorvex-task:c": "Three"])
+  }
+
+  @Test("A write that broke off is not taken for a whole one")
+  func brokenOff() async throws {
+    let before = [task("a", "One"), task("b", "Two")]
+    let indexer = newRun()
+    try await indexer.replace(.tasks, with: before)
+    await system.refuseDeletes(true)
+    await #expect(throws: FakeSystemIndex.Refused.self) {
+      try await indexer.replace(.tasks, with: [task("a", "One, edited")])
+    }
+    await system.refuseDeletes(false)
+    // The person took the edit back, in the same run or in the next.
+    for run in [indexer, newRun()] {
+      try await run.replace(.tasks, with: before)
+      #expect(await system.titles == ["lorvex-task:a": "One", "lorvex-task:b": "Two"])
+    }
+  }
+
+  @Test("An index the system lost is written again")
+  func lostIndex() async throws {
+    let tasks = [task("a", "One")]
+    try await newRun().replace(.tasks, with: tasks)
+    await system.lose()
+    try await newRun().replace(.tasks, with: tasks)
+    #expect(await system.titles == ["lorvex-task:a": "One"])
+  }
+
+  @Test("A replace that failed halfway is finished by the next one")
+  func failedReplace() async throws {
+    let indexer = newRun()
+    try await indexer.replace(.tasks, with: [task("a", "One"), task("b", "Two")])
+    await system.refuseDeletes(true)
+    await #expect(throws: FakeSystemIndex.Refused.self) {
+      try await indexer.replace(.tasks, with: [task("a", "One, edited")])
+    }
+    await system.refuseDeletes(false)
+    try await indexer.replace(.tasks, with: [task("a", "One, edited")])
+    #expect(await system.titles == ["lorvex-task:a": "One, edited"])
+  }
+
+  @Test("Two replaces at once leave what the later one asked for")
+  func overlapping() async throws {
+    let indexer = newRun()
+    let first = [task("a", "One"), task("b", "Two")]
+    let second = [task("a", "One, edited")]
+    let earlier = Task { try await indexer.replace(.tasks, with: first) }
+    // The second starts once the index has been asked for the first.
+    while await system.added.isEmpty { await Task.yield() }
+    try await indexer.replace(.tasks, with: second)
+    try await earlier.value
+    #expect(await system.titles == ["lorvex-task:a": "One, edited"])
   }
 }

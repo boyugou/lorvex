@@ -28,20 +28,20 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertEqual(entry.action, .created)
     XCTAssertEqual(entry.items, [.init(id: task.id, name: "Book the room")])
     XCTAssertEqual(entry.route(to: entry.items[0]), .task(task.id))
-    XCTAssertFalse(entry.isReviewable)
+    XCTAssertNil(entry.items[0].changeID)
 
     _ = try await assist("update_task") {
       try await service.updateTask(.init(id: task.id, title: "Reserve the room"))
     }
     entry = try await newest(service)
     XCTAssertEqual(entry.action, .changed)
-    XCTAssertTrue(entry.isReviewable)
+    XCTAssertNotNil(entry.items[0].changeID)
     XCTAssertEqual(entry.items.map(\.name), ["Reserve the room"])
 
     _ = try await assist("complete_task") { try await service.completeTask(id: task.id) }
     entry = try await newest(service)
     XCTAssertEqual(entry.action, .completed)
-    XCTAssertFalse(entry.isReviewable)
+    XCTAssertNil(entry.items[0].changeID)
 
     let page = try await service.loadAssistantActivity(limit: 2)
     XCTAssertEqual(page.entries.map(\.action), [.completed, .changed])
@@ -96,7 +96,8 @@ final class AssistantActivityTests: XCTestCase {
     let entries = try await service.loadAssistantActivity(limit: 2).entries
     XCTAssertEqual(entries.map(\.action), [.archived, .changed])
     for entry in entries {
-      XCTAssertEqual(entry.items, [.init(id: task.id, name: "Older idea", isArchived: true)])
+      XCTAssertEqual(entry.items.map(\.name), ["Older idea"])
+      XCTAssertEqual(entry.items.map(\.isArchived), [true])
       XCTAssertNil(entry.route(to: entry.items[0]), "no page shows it")
     }
 
@@ -118,7 +119,7 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertEqual(entry.action, .changed)
     XCTAssertEqual(entry.items, [.init(id: task.id, name: "Older idea", isGone: true)])
     XCTAssertNil(entry.route(to: entry.items[0]))
-    XCTAssertFalse(entry.isReviewable, "there is nothing left to compare or put back")
+    XCTAssertNil(entry.items[0].changeID, "there is nothing left to compare or put back")
   }
 
   func testAHabitWithoutItsReminderIsStillThere() async throws {

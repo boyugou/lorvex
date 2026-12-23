@@ -46,7 +46,7 @@ final class AssistantEventEditTests: XCTestCase {
     }
     let entry = try await newest(service)
     XCTAssertEqual(entry.subject, .event)
-    XCTAssertTrue(entry.isReviewable)
+    XCTAssertTrue(entry.items.first?.changeID != nil)
     // A person moved it to another place since.
     try await Self.update(service, event.id, location: "Harbor")
 
@@ -82,21 +82,21 @@ final class AssistantEventEditTests: XCTestCase {
     try await assist { try await Self.update(service, series.id, title: "Weekly check-up") }
     var entry = try await newest(service)
     XCTAssertEqual(entry.action, .changed)
-    XCTAssertFalse(entry.isReviewable)
+    XCTAssertFalse(entry.items.first?.changeID != nil)
     XCTAssertNotNil(entry.route(to: entry.items[0]))
 
     let event = try await create(service)
     try await assist { try await Self.update(service, event.id, eventType: "birthday") }
     entry = try await newest(service)
     XCTAssertEqual(entry.items.map(\.id), [event.id])
-    XCTAssertFalse(entry.isReviewable, "the app does not show an event's type")
+    XCTAssertFalse(entry.items.first?.changeID != nil, "the app does not show an event's type")
 
     try await assist { try await Self.update(service, event.id, notes: "") }
     entry = try await newest(service)
-    XCTAssertTrue(entry.isReviewable)
+    XCTAssertTrue(entry.items.first?.changeID != nil)
     try await service.deleteCalendarEvent(id: event.id)
     let entries = try await service.loadAssistantActivity(limit: 10).entries
-    XCTAssertFalse(entries.contains(where: \.isReviewable), "the event is gone")
+    XCTAssertFalse(entries.flatMap(\.items).contains { $0.changeID != nil }, "the event is gone")
   }
 
   func testAStoredEventReadsInTheCalendarsTimeZone() async throws {

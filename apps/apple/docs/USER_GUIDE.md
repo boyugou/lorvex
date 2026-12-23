@@ -3383,7 +3383,9 @@ To see what an assistant did on your Mac, choose **Workspace → Assistant
 Activity**. The window lists each addition, change, completion and deletion
 by day, newest first, and follows along while an assistant works. The arrow
 at the end of a row shows the item in the main window. A row for several
-items at once opens to their names. **Settings → Assistant** has the same
+items at once opens to their names. When an assistant changed or moved
+several tasks at once, each name opens to its own edit, and **Undo All** puts
+all of them back. **Settings → Assistant** has the same
 window, and **Keep assistant activity** there controls how long the log is
 kept. The log stays on this Mac.
 
@@ -3405,8 +3407,9 @@ again with the current values.
 A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 
-Updates of a single task or event and deferrals with recorded snapshots can
-be undone here. List moves stay in place. Other actions, including creating a
+Updates of tasks and events and deferrals with recorded snapshots can
+be undone here. After **Undo All**, **Keep Current** marks each task that was
+left as it is, in whole or in part, because it changed since. List moves stay in place. Other actions, including creating a
 task or changing a repeating event, appear in Assistant Activity without
 **Undo**. Incomplete records can appear as unavailable. Restored data follows
 your normal sync settings, and a restored event’s copy in Apple Calendar

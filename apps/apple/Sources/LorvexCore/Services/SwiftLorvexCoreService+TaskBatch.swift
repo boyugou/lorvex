@@ -85,15 +85,16 @@ extension SwiftLorvexCoreService {
       let day = try Self.dayKey(move.until)
       for id in move.ids { days[id] = day }
     }
-    return try batchLifecycle(
-      ids: moves.flatMap(\.ids), operation: "batch_defer",
-      deferDetail: DeferChangelogDetail(structuredReason: reason, note: note)
-    ) { db, hlc, deviceId, id in
+    return try batchLifecycle(ids: moves.flatMap(\.ids), operation: nil) { db, hlc, deviceId, id in
       guard let day = days[id] else { return .skipped }
-      let result = try self.deferTaskInTransaction(
+      return try self.recordDeferral(
         db, hlc: hlc, deviceId: deviceId, id: id,
-        plannedDay: day, reason: reason)
-      return result.updated ? .changed : .skipped
+        detail: DeferChangelogDetail(structuredReason: reason, note: note)
+      ) {
+        try self.deferTaskInTransaction(
+          db, hlc: hlc, deviceId: deviceId, id: id, plannedDay: day, reason: reason
+        ).updated
+      }
     }
   }
 
@@ -105,14 +106,16 @@ extension SwiftLorvexCoreService {
     let ids = proposal.unscheduled.map(\.id).filter { seen.insert($0).inserted }
     var changes: [ReviewTaskChange] = []
     var batch = try batchLifecycle(
-      ids: ids, operation: "batch_defer",
+      ids: ids, operation: nil,
       eligibleIDs: { db in proposal.unchangedTasks(in: try Self.loadTodaySnapshot(db)) }
     ) { db, hlc, deviceId, id in
-      guard let row = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)),
-        let change = try self.deferForPlan(db, hlc: hlc, deviceId: deviceId, row: row, day: tomorrow)
-      else { return .skipped }
-      changes.append(change)
-      return .changed
+      try self.recordDeferral(db, hlc: hlc, deviceId: deviceId, id: id) {
+        guard let row = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)),
+          let change = try self.deferForPlan(db, hlc: hlc, deviceId: deviceId, row: row, day: tomorrow)
+        else { return false }
+        changes.append(change)
+        return true
+      }
     }
     batch.planChanges = changes
     return batch
@@ -123,10 +126,27 @@ extension SwiftLorvexCoreService {
     case skipped
   }
 
+  /// Defer one task of a batch and log it with the task before and after, as a single deferral is,
+  /// so each task of the batch can be reviewed and put back alone.
+  private func recordDeferral(
+    _ db: Database, hlc: HlcSession, deviceId: String, id: LorvexTask.ID,
+    detail: DeferChangelogDetail? = nil, _ move: () throws -> Bool
+  ) throws -> BatchLifecycleMutationOutcome {
+    guard try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)) != nil else { return .skipped }
+    var moved = false
+    _ = try applyLifecycleTransition(
+      db, hlc: hlc, deviceId: deviceId, id: id, operation: "defer", deferDetail: detail
+    ) { _, _, _ in
+      moved = try move()
+      return moved
+    }
+    return moved ? .changed : .skipped
+  }
+
+  /// `operation` names the one log row of the whole batch; nil when `mutate` logs each task itself.
   private func batchLifecycle(
     ids: [LorvexTask.ID],
-    operation: String,
-    deferDetail: DeferChangelogDetail? = nil,
+    operation: String?,
     eligibleIDs: ((Database) throws -> Set<LorvexTask.ID>)? = nil,
     _ mutate: (Database, HlcSession, String, LorvexTask.ID) throws -> BatchLifecycleMutationOutcome
   ) throws -> TaskBatchLifecycleResult {
@@ -153,19 +173,12 @@ extension SwiftLorvexCoreService {
           skipped.append(id)
         }
       }
-      if !changedIds.isEmpty {
-        // A batch defer stamps its reason/note onto the single shared changelog
-        // row's `after_json._defer`; the `defer_history` reader unions this row in
-        // via the entity registry, so every task in the batch surfaces the detail.
-        let deferAfter = deferDetail.flatMap {
-          $0.hasContent ? $0.enriched(.object([:])) : nil
-        }
+      if let operation, !changedIds.isEmpty {
         try self.writeChangelogRow(
           db,
           ChangelogEntry(
             operation: operation, entityId: changedIds.first, entityIds: changedIds,
-            summary: "\(operation): \(changedIds.count) task\(changedIds.count == 1 ? "" : "s")",
-            after: deferAfter),
+            summary: "\(operation): \(changedIds.count) task\(changedIds.count == 1 ? "" : "s")"),
           deviceId: deviceId)
       }
       return TaskBatchLifecycleResult(
@@ -453,12 +466,18 @@ extension SwiftLorvexCoreService {
         try self.flushTaskUpdateEffects(
           db, hlc: hlc, deviceId: deviceId, effects: result.syncEffects,
           primaryRegisterIntents: registerIntents)
-        try self.writeChangelogRow(
-          db,
-          ChangelogEntry(
-            operation: "batch_update", entityId: result.updatedIds.first,
-            entityIds: result.updatedIds, summary: result.summary),
-          deviceId: deviceId)
+        // One row for each task with the task before and after, as a single update has, so each can
+        // be reviewed and put back alone.
+        let before = Dictionary(uniqueKeysWithValues: zip(updates.map(\.id), result.beforeTasks))
+        for (id, after) in zip(result.updatedIds, result.updatedTasks) {
+          try self.writeChangelogRow(
+            db,
+            ChangelogEntry(
+              operation: "update", entityId: id,
+              summary: "Updated task '\(TaskResponse.taskTitle(after))'",
+              before: before[id], after: after),
+            deviceId: deviceId)
+        }
       }
       return try SwiftLorvexTaskDeserializers.tasks(
         TaskResponse.loadEnrichedTasksJSON(db, taskIds: updates.map(\.id)))

@@ -247,13 +247,20 @@
           await emitStop("list-window")
           listWindow.orderOut(nil)
         }
-        let activityWindow = makeDetachedWindow(
-          AssistantActivityView(store: store), store: store, width: 560, beside: window)
-        activityWindow.showForTour()
-        try? await Task.sleep(for: .seconds(2.5))
-        emit("LORVEX_UI_PREVIEW_WINDOW=\(activityWindow.windowNumber)")
-        await emitStop("assistant-activity")
-        activityWindow.orderOut(nil)
+        let openedActivity: [(stop: String, startsOpen: (AssistantActivity) -> Bool)] = [
+          ("assistant-activity", { _ in false }),
+          ("assistant-activity-event", { $0.subject == .event }),
+          ("assistant-activity-batch", { $0.items.count > 1 }),
+        ]
+        for (stop, startsOpen) in openedActivity {
+          let activityWindow = makeDetachedWindow(
+            AssistantActivityView(store: store, startsOpen: startsOpen), store: store, width: 560, beside: window)
+          activityWindow.showForTour()
+          try? await Task.sleep(for: .seconds(2.5))
+          emit("LORVEX_UI_PREVIEW_WINDOW=\(activityWindow.windowNumber)")
+          await emitStop(stop)
+          activityWindow.orderOut(nil)
+        }
         await emitPaletteStops(store: store, beside: window)
         // The task detail's field editors on the seeded task that waits on
         // another, so the Dependencies editor shows what a blocker's row says

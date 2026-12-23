@@ -58,7 +58,8 @@ From `apps/apple`:
 - **Ask the compiler before you ask for a build.** `script/typecheck.py` checks the changed
   modules in one light process against the modules of an earlier build. It takes about a
   minute, also while another project has the queue, so a build that had to wait does not
-  end at a misspelled name.
+  end at a misspelled name. On top of work that was already checked, `--since <commit>`
+  leaves out the tests that only the earlier work can break.
 - **Give each step that can hang a time limit.** On 2026-12-23 `simctl install` stopped
   answering in a script that had no limit, and it held the queue for 19 minutes.
 - **One simulator at a time for each session**, with a name of its own, chosen with

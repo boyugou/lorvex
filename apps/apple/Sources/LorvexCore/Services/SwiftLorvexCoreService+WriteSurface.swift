@@ -173,7 +173,9 @@ extension SwiftLorvexCoreService {
               transactionClock.reserveAfterDeterministicMerge(value)
             }) {
               let session = HlcSession(handle: transactionClock)
-              let result = try body(db, session, deviceId)
+              let result = try Self.$currentWriteTime.withValue(SyncTimestampFormat.syncTimestampNow()) {
+                try body(db, session, deviceId)
+              }
               try reconcilePendingInboxAfterLocalWrite(
                 db, hlc: session, deviceId: deviceId)
               // Same BEGIN IMMEDIATE as the domain effect: a crash can expose
@@ -457,7 +459,7 @@ extension SwiftLorvexCoreService {
     guard AuditRetention.recordsAudit(db) else { return }
     let row = ChangelogWrite.ChangelogRow(
       id: EntityID.newEntityIDString(),
-      timestamp: SyncTimestampFormat.syncTimestampNow(),
+      timestamp: Self.currentWriteTime ?? SyncTimestampFormat.syncTimestampNow(),
       operation: entry.operation,
       entityType: entry.entityType,
       entityId: entry.entityId,

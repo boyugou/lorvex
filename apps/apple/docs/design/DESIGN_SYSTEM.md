@@ -2919,6 +2919,11 @@ edits.
   window. An item that is gone keeps its name and has no button.
 - It is a window, so it can stay beside an assistant's own window. The list
   follows each write.
+- A batch is one row, however many tasks it changed. Its tasks are listed under it
+  with a chevron at the leading edge, since the trailing edge has the button to
+  the task, and each opens to the same comparison as a single edit. **Undo All**
+  stands below them, where the names it applies to are in view.
 - Settings has one row that opens it, with how long the log is kept under it.
 
-Compare `assistant-activity` and `settings-mcpHost`, in both appearances.
+Compare `assistant-activity`, `assistant-activity-event`,
+`assistant-activity-batch` and `settings-mcpHost`, in both appearances.

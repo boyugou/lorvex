@@ -87,7 +87,8 @@
 # Capture window with a capture line typed) and quick-capture-done (the same
 # window once the line is written, naming the list it landed in), list-window (a detached
 # list window, on the list tasks-list scopes to), assistant-activity (the
-# window that lists what assistants did), palette-jump and
+# window that lists what assistants did; -event and -batch have such an entry
+# opened), palette-jump and
 # palette-search, palette-notes and palette-habits (the command palette on a
 # list's name, on a word that names no destination, on a word only the notes
 # hold, and on a word that tasks, a habit and events share),

@@ -59,8 +59,13 @@ extension ToolRegistry {
         }
         // Recheck even on replay. The cached mutation is historical but the
         // app may have synced, stopped or recovered since that commit.
-        let advisory = result.isError == true ? nil : await coreBridge.syncAdvisory(for: params.name)
-        return Self.delivering(result, for: params, syncAdvisory: advisory)
+        guard result.isError != true else { return Self.delivering(result, for: params) }
+        // Also on replay, where the list may have a new name since the write.
+        // A comparison with a backup shows only what the two records hold.
+        let named =
+          params.name == "compare_with_daily_backup" ? result : await coreBridge.namingLists(in: result)
+        return Self.delivering(
+          named, for: params, syncAdvisory: await coreBridge.syncAdvisory(for: params.name))
       }
     }
   }

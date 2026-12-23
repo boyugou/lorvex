@@ -13,7 +13,7 @@ enum MobileSuggestionCopy {
   }
   static var apply: String {
     String(
-      localized: "suggestion.deadline.apply", defaultValue: "Update due date",
+      localized: "suggestion.deadline.apply", defaultValue: "Update Due Date",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var plan: String {
@@ -38,12 +38,12 @@ enum MobileSuggestionCopy {
   }
   static var keep: String {
     String(
-      localized: "suggestion.match.keep", defaultValue: "Keep existing",
+      localized: "suggestion.match.keep", defaultValue: "Keep Existing",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var separate: String {
     String(
-      localized: "suggestion.match.separate", defaultValue: "Add separately",
+      localized: "suggestion.match.separate", defaultValue: "Add Separately",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var once: String {
@@ -58,12 +58,12 @@ enum MobileSuggestionCopy {
   }
   static var latest: String {
     String(
-      localized: "suggestion.revision.latest", defaultValue: "Use update only",
+      localized: "suggestion.revision.latest", defaultValue: "Use Update Only",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var carry: String {
     String(
-      localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+      localized: "suggestion.revision.carry", defaultValue: "Keep My Edits",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
   static var unavailable: String {

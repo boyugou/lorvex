@@ -6,7 +6,7 @@ enum BatchTaskToolCatalog {
       name: "batch_create_tasks",
       title: "Batch Create Tasks",
       description:
-        "Create multiple Lorvex tasks in one call for brain dumps, imports, and related task batches. Each task accepts create_task's fields, including raw_input (the user's verbatim capture text), original_id (id-preserving re-create), status, historical created_at/completed_at, an ordered checklist, reminders, and recurrence. Validates and creates each row independently: a bad row is reported and the rest still land. Returns {results, count, skipped} where results is the new task objects (including any checklist items), count is their number, and skipped is per-item failures as [{id, reason}].",
+        "Create multiple Lorvex tasks in one call for brain dumps, imports, and related task batches. Each task accepts create_task's fields, including raw_input (the user's verbatim capture text), original_id (id-preserving re-create), status, historical created_at/completed_at, an ordered checklist, reminders, and recurrence. Validates and creates each row independently: a bad row is reported and the rest still land. Returns {results, count, skipped} where results is the new tasks without their empty fields, count is their number, and skipped is per-item failures as [{id, reason}].",
       inputSchema: .object([
         "type": .string("object"),
         "properties": .object([
@@ -132,7 +132,7 @@ enum BatchTaskToolCatalog {
       name: "batch_update_tasks",
       title: "Batch Update Tasks",
       description:
-        "Patch multiple tasks in one bounded call. Each update entry specifies task id and only the fields to change; omitted fields are left unchanged. Supports title, notes, list_id, priority, due_date, planned_date, planned_start_time/planned_end_time, available_from, tags, depends_on, and estimated_minutes per task. due_date (external deadline), planned_date (intended work day), and available_from (hide-until / not-before) are independent. Give each row its own list_id to sort tasks into different lists. For one shared destination use batch_move_tasks; to change status use complete/cancel/reopen/defer or start/pause (the in_progress marker), or their batch variants. Returns {results, count, skipped} where results is the patched task objects, count is their number, and skipped lists id-only rows. An invalid update rolls back the batch.",
+        "Patch multiple tasks in one bounded call. Each update entry specifies task id and only the fields to change; omitted fields are left unchanged. Supports title, notes, list_id, priority, due_date, planned_date, planned_start_time/planned_end_time, available_from, tags, depends_on, and estimated_minutes per task. due_date (external deadline), planned_date (intended work day), and available_from (hide-until / not-before) are independent. Give each row its own list_id to sort tasks into different lists. For one shared destination use batch_move_tasks; to change status use complete/cancel/reopen/defer or start/pause (the in_progress marker), or their batch variants. Returns {results, count, skipped} where results is the patched tasks without their empty fields, count is their number, and skipped lists id-only rows. An invalid update rolls back the batch.",
       inputSchema: .object([
         "type": .string("object"),
         "properties": .object([

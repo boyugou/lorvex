@@ -4,7 +4,7 @@ import SwiftUI
 enum DeadlineCopy {
   static var apply: String {
     String(
-      localized: "suggestion.deadline.apply", defaultValue: "Update due date",
+      localized: "suggestion.deadline.apply", defaultValue: "Update Due Date",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
 

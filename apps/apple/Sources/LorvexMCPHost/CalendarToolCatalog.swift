@@ -12,62 +12,34 @@ enum CalendarToolCatalog {
     name: "get_calendar_timeline",
     title: "Get Calendar Timeline",
     description:
-      "Read calendar events in a date range. The result includes Lorvex-owned events plus provider/EventKit mirror events (read-only external calendar events) subject to the caller's calendar AI-access privacy tier: fullDetails returns full event details, busyOnly returns opaque busy blocks, off omits provider events (only Lorvex-native items remain). Default event rows are compact and omit null/heavy fields; use shape=full, fields, or include for details, attendees, or recurrence. id uniquely identifies the rendered row; event_id is the stable source address. Use a canonical event_id with canonical mutation/link tools, or a provider event_id as provider_event_id together with provider_source for the device-local provider-link tool. eventkit_cache reports this device's cached coverage for its selected Apple calendars. Treat unobserved time as unknown when discussing availability."
-      + CalendarEventTimeContext.readDescription
-      + " The result timezone defines from/to and the display frame. Timeline pages follow displayed day and actual start time.",
+      "Read calendar events in a date range: Lorvex's own and those mirrored from the device's other "
+      + "calendars, which are read-only. The user's calendar setting decides what a mirrored event shows: "
+      + "fullDetails everything, busyOnly an opaque busy block, off nothing. Rows are compact; include adds "
+      + "details, attendees or recurrence. The result's timezone defines from/to and the display frame, and "
+      + "pages follow the displayed day and actual start time."
+      + CalendarEventRowCopy.identity + CalendarEventRowCopy.cache
+      + CalendarEventTimeContext.readDescription,
     inputSchema: .object([
       "type": .string("object"),
-      "properties": .object([
-        "from": .object([
-          "type": .string("string"),
-          "description": .string("Inclusive lower bound date, YYYY-MM-DD"),
-        ]),
-        "to": .object([
-          "type": .string("string"),
-          "description": .string("Inclusive upper bound date, YYYY-MM-DD"),
-        ]),
-        "shape": .object([
-          "type": .string("string"),
-          "enum": .array([.string("compact"), .string("full")]),
-          "description": .string(
-            "Event row shape. compact is the default and omits null/heavy fields; full preserves complete event rows."
-          ),
-        ]),
-        "include_nulls": .object([
-          "type": .string("boolean"),
-          "description": .string(
-            "Include explicit null values in event rows. Defaults to false for compact and true for full."
-          ),
-        ]),
-        "fields": .object([
-          "type": .string("array"),
-          "items": .object([
+      "properties": .object(
+        RowShapeSchema.event.merging([
+          "from": .object([
             "type": .string("string"),
-            "enum": .array(CalendarEventValueOptions.fieldNames.map(Value.string)),
+            "description": .string("Inclusive lower bound date, YYYY-MM-DD"),
           ]),
-          "description": .string(
-            "Exact event fields to return. id and event_id are always included. Recurring canonical rows also include recurrence-address metadata automatically. Selected time fields carry time_context, and clocks carry timezone. Overrides the compact/full field set."
-          ),
-        ]),
-        "include": .object([
-          "type": .string("array"),
-          "items": .object([
+          "to": .object([
             "type": .string("string"),
-            "enum": .array(CalendarEventValueOptions.includeValues.map(Value.string)),
+            "description": .string("Inclusive upper bound date, YYYY-MM-DD"),
           ]),
-          "description": .string(
-            "Additional event field groups or field names to include with compact rows: details, attendees, recurrence, time, metadata."
-          ),
-        ]),
-        "limit": .object([
-          "type": .string("integer"),
-          "description": .string("Maximum events to return, 1-500. Defaults to 100."),
-        ]),
-        "offset": .object([
-          "type": .string("integer"),
-          "description": .string("Zero-based event offset for paging through a large date range."),
-        ]),
-      ]),
+          "limit": .object([
+            "type": .string("integer"),
+            "description": .string("Maximum events to return, 1-500. Defaults to 100."),
+          ]),
+          "offset": .object([
+            "type": .string("integer"),
+            "description": .string("Zero-based event offset for paging through a large date range."),
+          ]),
+        ]) { _, own in own }),
       "required": .array([.string("from"), .string("to")]),
     ]),
     annotations: .init(readOnlyHint: true, openWorldHint: false)

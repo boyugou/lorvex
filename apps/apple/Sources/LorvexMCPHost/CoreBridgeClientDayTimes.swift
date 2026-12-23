@@ -53,8 +53,8 @@ extension CoreBridgeClient {
     let receipt = try await mcpMutations.saveDayTimesForMcp(date: date, times: times)
     return .object([
       "date": .string(receipt.date),
-      "timed_tasks": Self.taskValues(from: receipt.timedTasks),
-      "cleared_tasks": Self.taskValues(from: receipt.clearedTasks),
+      "timed_tasks": Self.taskValues(from: receipt.timedTasks, options: .filled),
+      "cleared_tasks": Self.taskValues(from: receipt.clearedTasks, options: .filled),
     ])
   }
 }

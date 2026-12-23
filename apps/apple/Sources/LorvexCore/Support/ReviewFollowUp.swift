@@ -97,7 +97,7 @@ enum WeekJournalCopy {
     String(localized: "review.week.journal", defaultValue: "Weekly journal", bundle: CoreL10n.bundle)
   }
   static var plan: String {
-    String(localized: "review.week.plan_step", defaultValue: "Plan a next step", bundle: CoreL10n.bundle)
+    String(localized: "review.week.plan_step", defaultValue: "Plan a Next Step", bundle: CoreL10n.bundle)
   }
   static var wins: String {
     String(localized: "review.field.wins", defaultValue: "Wins", bundle: CoreL10n.bundle)
@@ -109,7 +109,7 @@ enum WeekJournalCopy {
     String(localized: "review.field.learnings", defaultValue: "Learnings", bundle: CoreL10n.bundle)
   }
   static var addTask: String {
-    String(localized: "review.week.add_task", defaultValue: "Add a task", bundle: CoreL10n.bundle)
+    String(localized: "review.week.add_task", defaultValue: "Add a Task", bundle: CoreL10n.bundle)
   }
   static var taskTitle: String {
     String(localized: "capture.title.a11y", defaultValue: "Task title", bundle: CoreL10n.bundle)

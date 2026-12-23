@@ -5,7 +5,7 @@ extension TaskMutationToolCatalog {
     name: "batch_defer_tasks",
     title: "Batch Defer Tasks",
     description:
-      "Move several tasks to the same later day (until_date): each leaves today's list and is back on until_date. Sets planned_date per task, pauses a task that was started, and leaves due_date unchanged, so a task whose deadline has passed still reads as late on the day it moved to. Use during morning planning or weekly review when pushing several tasks to a later date. To merely hide a task until a date without rescheduling, set available_from instead (that does not count as a deferral). Increments defer_count per task. Returns {results, count, skipped, defer_note} — results holds the updated tasks, skipped is [{id, reason}] for ids that could not be deferred.",
+      "Move several tasks to the same later day (until_date): each leaves today's list and is back on until_date. Sets planned_date per task, pauses a task that was started, and leaves due_date unchanged, so a task whose deadline has passed still reads as late on the day it moved to. Use during morning planning or weekly review when pushing several tasks to a later date. To merely hide a task until a date without rescheduling, set available_from instead (that does not count as a deferral). Increments defer_count per task. Returns {results, count, skipped, defer_note} — results holds the updated tasks without their empty fields, skipped is [{id, reason}] for ids that could not be deferred.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -77,7 +77,7 @@ extension TaskMutationToolCatalog {
     name: "batch_cancel_tasks_in_list",
     title: "Batch Cancel Tasks In List",
     description:
-      "Cancel all open, in-progress, and someday tasks in a list at once. Use when closing out a project, archiving a list, or clearing a backlog. Narrower than batch_cancel_tasks (by ID) — the list_id + statuses filter selects the candidates automatically. A recurring task is cancelled for this occurrence and its next one is created, so the series continues, unless cancel_series=true. Cancelling also removes each task's dependency links in both directions; reopen_task does not restore them. Defaults to cancelling open, in_progress, and someday tasks; pass statuses=[\"open\"] to target only not-yet-started tasks. Returns {results, count, list_id, skipped} where results is the cancelled task objects.",
+      "Cancel all open, in-progress, and someday tasks in a list at once. Use when closing out a project, archiving a list, or clearing a backlog. Narrower than batch_cancel_tasks (by ID) — the list_id + statuses filter selects the candidates automatically. A recurring task is cancelled for this occurrence and its next one is created, so the series continues, unless cancel_series=true. Cancelling also removes each task's dependency links in both directions; reopen_task does not restore them. Defaults to cancelling open, in_progress, and someday tasks; pass statuses=[\"open\"] to target only not-yet-started tasks. Returns {results, count, list_id, skipped} where results is the cancelled tasks without their empty fields.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

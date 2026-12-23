@@ -5,7 +5,17 @@ enum TaskRecurrenceToolCatalog {
     name: "set_task_recurrence",
     title: "Set Task Recurrence",
     description:
-      "Set a recurring schedule on a task. freq is required (DAILY/WEEKLY/MONTHLY/YEARLY). Common examples: daily task = {freq:DAILY}, every weekday = {freq:WEEKLY,byday:[MO,TU,WE,TH,FR]}, weekly on Monday = {freq:WEEKLY,byday:[MO]}, first Monday of month = {freq:MONTHLY,byday:[MO],bysetpos:[1]}, monthly on the 1st and 15th = {freq:MONTHLY,bymonthday:[1,15]}. bymonthday is an array of ints in ±1..31 (negative counts from month end, -1 = last day). anchor defaults to \"schedule\" (fixed calendar cadence); set anchor=\"completion\" to schedule the next occurrence INTERVAL units after the task is completed (e.g. water the plant 3 days after you last did) — completion-anchored rules must omit byday/bymonth/bymonthday/bysetpos/wkst. The series starts on the task's due_date. A task without one starts on its planned_date when that is today or later, otherwise today (a planned_date that has passed moves to today with it), and the start day becomes its due_date. Completing or cancelling a recurring task spawns the next occurrence automatically; the successor keeps planned_date and available_from at the same day-offset from its own occurrence date, so a hide-until window recurs without per-cycle edits; one set later than the occurrence date is a one-time postponement and is not carried. Returns the updated task.",
+      "Make a task repeat. Examples: every weekday {freq:WEEKLY,byday:[MO,TU,WE,TH,FR]}, first Monday "
+      + "of the month {freq:MONTHLY,byday:[MO],bysetpos:[1]}, the 1st and 15th "
+      + "{freq:MONTHLY,bymonthday:[1,15]}, the last day of the month {freq:MONTHLY,bymonthday:[-1]}. "
+      + "anchor \"schedule\" (the default) keeps to the calendar. anchor \"completion\" sets the next one "
+      + "INTERVAL units after the task is completed (water the plant 3 days after the last time) and "
+      + "takes no by* or wkst field. The series starts on the task's due_date, or without one on its "
+      + "planned_date when that is today or later, otherwise today (a planned_date that has passed moves "
+      + "to today with it); the start day becomes its due_date. Completing or cancelling an occurrence "
+      + "creates the next, with planned_date and available_from as many days from it as before. One set "
+      + "later than the occurrence's own date was a one-time postponement and is not carried. Returns "
+      + "the updated task.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

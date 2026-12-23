@@ -97,7 +97,7 @@ struct HabitDetailActions: View {
     ) {
       Button(
         String(
-          localized: "habits.row.reset_today", defaultValue: "Reset today", table: "Localizable",
+          localized: "habits.row.reset_today", defaultValue: "Reset Today", table: "Localizable",
           bundle: LorvexL10n.bundle), role: .destructive
       ) {
         Task { await store.uncompleteHabit(habit) }

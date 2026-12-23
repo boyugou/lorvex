@@ -14,7 +14,7 @@ enum TaskBatchOpsToolCatalog {
     name: "batch_complete_tasks",
     title: "Batch Complete Tasks",
     description:
-      "Mark multiple tasks as completed in one call. Use instead of calling complete_task in a loop. Each recurring task also spawns its next occurrence, as complete_task does. Skips unknown ids, tasks that are already completed or cancelled (reopen a cancelled task first), and a recurring task whose next occurrence was already finished on another device; the rest of the batch still completes. Returns {results, count, skipped} where results is the completed task objects and skipped is [{id, reason}].",
+      "Mark multiple tasks as completed in one call. Use instead of calling complete_task in a loop. Each recurring task also spawns its next occurrence, as complete_task does. Skips unknown ids, tasks that are already completed or cancelled (reopen a cancelled task first), and a recurring task whose next occurrence was already finished on another device; the rest of the batch still completes. Returns {results, count, skipped} where results is the completed tasks without their empty fields and skipped is [{id, reason}].",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -35,7 +35,7 @@ enum TaskBatchOpsToolCatalog {
     name: "batch_reopen_tasks",
     title: "Batch Reopen Tasks",
     description:
-      "Reopen multiple completed, cancelled, or someday tasks at once; an in-progress task is un-started, and open tasks are skipped. A completed task keeps its planned_date, planned time, and defer_count; a cancelled task starts fresh, with its planned_date, planned time, last_deferred_at, and defer_count cleared. For completed recurring tasks, cancels any auto-spawned successors; a recurring task whose next occurrence was already finished or changed is skipped, and the rest of the batch still reopens. Returns {results, count, skipped} where results is the reopened task objects and skipped is [{id, reason}].",
+      "Reopen multiple completed, cancelled, or someday tasks at once; an in-progress task is un-started, and open tasks are skipped. A completed task keeps its planned_date, planned time, and defer_count; a cancelled task starts fresh, with its planned_date, planned time, last_deferred_at, and defer_count cleared. For completed recurring tasks, cancels any auto-spawned successors; a recurring task whose next occurrence was already finished or changed is skipped, and the rest of the batch still reopens. Returns {results, count, skipped} where results is the reopened tasks without their empty fields and skipped is [{id, reason}].",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -56,7 +56,7 @@ enum TaskBatchOpsToolCatalog {
     name: "batch_cancel_tasks",
     title: "Batch Cancel Tasks",
     description:
-      "Soft-delete multiple tasks at once (status=cancelled). Skips unknown ids, tasks that are already completed or cancelled, and a recurring task whose next occurrence was already finished on another device. A recurring task is cancelled for this occurrence and its next one is created, so the series continues, unless cancel_series=true. Cancelling also removes each task's dependency links in both directions; reopen_task does not restore them. Returns {results, count, skipped} where results is the cancelled task objects and skipped is [{id, reason}].",
+      "Soft-delete multiple tasks at once (status=cancelled). Skips unknown ids, tasks that are already completed or cancelled, and a recurring task whose next occurrence was already finished on another device. A recurring task is cancelled for this occurrence and its next one is created, so the series continues, unless cancel_series=true. Cancelling also removes each task's dependency links in both directions; reopen_task does not restore them. Returns {results, count, skipped} where results is the cancelled tasks without their empty fields and skipped is [{id, reason}].",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -83,7 +83,7 @@ enum TaskBatchOpsToolCatalog {
     name: "batch_move_tasks",
     title: "Batch Move Tasks",
     description:
-      "Move multiple tasks to a target list in one call. Use instead of calling move_task_to_list in a loop for reorganization or triage. Returns {results, count, list_id, skipped} where results is the moved task objects and skipped is [{id, reason}].",
+      "Move multiple tasks to a target list in one call. Use instead of calling move_task_to_list in a loop for reorganization or triage. Returns {results, count, list_id, skipped} where results is the moved tasks without their empty fields and skipped is [{id, reason}].",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

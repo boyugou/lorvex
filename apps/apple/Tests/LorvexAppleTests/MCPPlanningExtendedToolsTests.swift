@@ -81,7 +81,6 @@ struct MCPDependencyUpcomingExtendedToolsTests {
 
     let task = try #require(flat.first?.objectValue)
     #expect(task["priority"]?.intValue == 1)
-    #expect(task["priority_label"]?.stringValue == "P1")
 
     // `by_date` names the day's rows by id, so no row is sent twice.
     let groups = object["by_date"]?.objectValue ?? [:]

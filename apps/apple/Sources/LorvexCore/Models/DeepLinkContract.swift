@@ -7,6 +7,7 @@ public enum LorvexDeepLinkContract {
   public static let listHost = "list"
   public static let habitHost = "habit"
   public static let reviewHost = "review"
+  public static let eventHost = "event"
 
   public static func destinationURL(_ destination: SidebarSelection) -> URL {
     makeURL(host: openHost, pathComponent: destination.rawValue)
@@ -44,6 +45,10 @@ public enum LorvexDeepLinkContract {
     makeURL(host: reviewHost, pathComponent: date)
   }
 
+  public static func eventURL(_ id: String) -> URL {
+    makeURL(host: eventHost, pathComponent: id)
+  }
+
   public static func calendarURL(day: String) -> URL {
     let destination = destinationURL(.calendar)
     var components = URLComponents(url: destination, resolvingAgainstBaseURL: false)
@@ -57,7 +62,7 @@ public enum LorvexDeepLinkContract {
   }
 
   /// Inverse of `encodedPathComponent` for the single-segment entity URLs produced
-  /// by `makeURL` (`task` / `list` / `habit` / `review` / `open`).
+  /// by `makeURL` (`task` / `list` / `habit` / `review` / `event` / `open`).
   ///
   /// The contract encodes an entire identifier — including any embedded `/` — as one
   /// percent-encoded path segment, so decoding via `URL.pathComponents` would split

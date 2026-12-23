@@ -57,8 +57,8 @@ public struct CalendarEventCreateDraft: Equatable, Sendable {
 public protocol LorvexCalendarServicing: Sendable {
   func loadCalendarTimeline(from: String, to: String) async throws -> CalendarTimelineSnapshot
 
-  /// One title per visible source event or series segment in the inclusive
-  /// date window, honoring the same provider access as the timeline.
+  /// One title per event or series segment of Lorvex's own in the inclusive
+  /// date window.
   func loadCalendarSearchIndex(from: String, to: String) async throws -> [CalendarSearchIndexEntry]
 
   /// The single canonical Lorvex event with `id`, or nil when none exists.

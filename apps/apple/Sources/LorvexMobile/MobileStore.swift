@@ -179,6 +179,10 @@ public final class MobileStore {
   /// the month grid shows). The mode's view clears it once it has opened
   /// there.
   var calendarPendingDayKey: String?
+  /// Words the Tasks home takes over as its search when it next appears.
+  var pendingTaskSearch: String?
+  /// The event a link opened, shown over the calendar until it is closed.
+  var calendarLinkedEvent: CalendarTimelineEvent?
   public var calendarDraft: MobileCalendarDraft
   public internal(set) var isMutatingCalendarEvent = false
   public internal(set) var isExportingCalendarICS = false
@@ -297,6 +301,10 @@ public final class MobileStore {
   /// Serializes reminder reads, notification replacement, and delivery receipts.
   @ObservationIgnored let reminderReplanFlight = RefreshSingleFlight<Void>()
 
+  @ObservationIgnored let systemSearchFlight = RefreshSingleFlight<Void>()
+  /// What the next pass of ``updateSystemSearch(after:)`` has to write.
+  @ObservationIgnored var staleSearchDomains: Set<InboundReloadDomain> = []
+
   /// Coalesces the best-effort surfaces a habit write refreshes once it has
   /// committed: the widget snapshot and the reminder plan. A write that lands
   /// while a pass is in flight arms one trailing pass instead of re-planning
@@ -317,6 +325,8 @@ public final class MobileStore {
   let taskReminderScheduler: any TaskReminderScheduling
   let habitReminderScheduler: any HabitReminderScheduling
   let widgetSnapshotPublisher: any MobileWidgetSnapshotPublishing
+  let taskSearchIndexer: any TaskSearchIndexing
+  let contentSearchIndexer: any ContentSearchIndexing
   let setBadge: @Sendable (Int) async -> Void
   /// Live `UNUserNotificationCenter` authorization read, injected so tests can
   /// script the OS decision deterministically instead of depending on the
@@ -406,6 +416,8 @@ public final class MobileStore {
     habitReminderScheduler: any HabitReminderScheduling = NoopHabitReminderScheduler(),
     widgetSnapshotPublisher: any MobileWidgetSnapshotPublishing =
       NoopMobileWidgetSnapshotPublisher(),
+    taskSearchIndexer: any TaskSearchIndexing = NoopTaskSearchIndexer(),
+    contentSearchIndexer: any ContentSearchIndexing = NoopContentSearchIndexer(),
     setBadge: @escaping @Sendable (Int) async -> Void = { _ in },
     badgeEnabled: Bool = true,
     isSetupCompleted: Bool = true,
@@ -436,6 +448,8 @@ public final class MobileStore {
     self.taskReminderScheduler = taskReminderScheduler
     self.habitReminderScheduler = habitReminderScheduler
     self.widgetSnapshotPublisher = widgetSnapshotPublisher
+    self.taskSearchIndexer = taskSearchIndexer
+    self.contentSearchIndexer = contentSearchIndexer
     self.setBadge = setBadge
     self.badgeEnabled = badgeEnabled
     self.isSetupCompleted = isSetupCompleted

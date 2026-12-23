@@ -132,7 +132,9 @@ person living with the app, and then a decision.
   9.1 ms after reducing the Spotlight task read to id, title, and due day
   (median of five calls to `reindexTasksForSpotlight`). The benchmark uses
   an inert Spotlight backend, so this covers the database read and index
-  preparation. The system index still receives the complete searchable set.
+  preparation. Since 2026-12-23 a launch that finds nothing changed writes
+  nothing to the system index. One that finds a change writes the whole set
+  once, and only the changes after that.
 
   The Spotlight content pass on the same fixture (including 1,000 calendar
   events) fell from 268.2 ms to 44.4 ms after the calendar index reused the
@@ -640,10 +642,10 @@ person living with the app, and then a decision.
      rows and detail views with `appEntityIdentifier` so "this task" resolves
      to what is on screen, which needs the iOS interface module to depend on
      the intents module; index tasks as `IndexedEntity` so Siri finds them
-     through Spotlight's semantic search (the Mac indexes tasks for Spotlight
-     already, iOS has no index); and give calendar events the `.calendar`
-     domain's entity with its create, update and delete intents. Limits as of
-     2026-11-22
+     through Spotlight's semantic search (both apps already write tasks,
+     lists and habits to the system's search index as plain items); and give
+     calendar events the `.calendar` domain's entity with its create, update
+     and delete intents. Limits as of 2026-11-22
      ([Apple's requirements](https://support.apple.com/en-us/127893)): Siri
      AI is in beta, supports six languages without Chinese, and does not
      work for an Apple Account in mainland China or on iPhone and iPad in

@@ -19,6 +19,9 @@ public enum MobileTasksScope: Hashable, Sendable {
   case cancelled
   /// Open tasks in a specific list.
   case list(LorvexList.ID)
+  /// The someday, completed or cancelled tasks of a specific list, opened from
+  /// the end of its page.
+  case listHistory(LorvexList.ID, MobileTaskWorkspaceStatus)
 
   /// The underlying status filter this scope queries.
   var baseStatus: MobileTaskWorkspaceStatus {
@@ -27,6 +30,7 @@ public enum MobileTasksScope: Hashable, Sendable {
     case .someday: .someday
     case .completed: .completed
     case .cancelled: .cancelled
+    case .listHistory(_, let status): status
     }
   }
 
@@ -43,7 +47,7 @@ public enum MobileTasksScope: Hashable, Sendable {
       String(
         localized: "tasks.empty.priority.title", defaultValue: "No High-Priority Tasks",
         table: "Localizable", bundle: MobileL10n.bundle)
-    case .all, .someday, .completed, .cancelled, .list:
+    case .all, .someday, .completed, .cancelled, .list, .listHistory:
       baseStatus.emptyTitle
     }
   }
@@ -63,15 +67,17 @@ public enum MobileTasksScope: Hashable, Sendable {
         localized: "tasks.empty.priority.message",
         defaultValue: "Open tasks with high priority appear here.",
         table: "Localizable", bundle: MobileL10n.bundle)
-    case .all, .someday, .completed, .cancelled, .list:
+    case .all, .someday, .completed, .cancelled, .list, .listHistory:
       baseStatus.emptyMessage
     }
   }
 
   /// The list filter, when scoped to a single list.
   var listID: LorvexList.ID? {
-    if case .list(let id) = self { return id }
-    return nil
+    switch self {
+    case .list(let id), .listHistory(let id, _): id
+    case .all, .scheduled, .priority, .someday, .completed, .cancelled: nil
+    }
   }
 
   /// The navigation-title name for this scope. For a list, resolves the live
@@ -108,6 +114,8 @@ public enum MobileTasksScope: Hashable, Sendable {
         ?? String(
           localized: "destination.lists", defaultValue: "Lists", table: "Localizable",
           bundle: MobileL10n.bundle)
+    case .listHistory(_, let status):
+      status.collection.displayTitle(store: store)
     }
   }
 }

@@ -76,14 +76,16 @@ extension SettingsView {
         .accessibilityIdentifier("settings.cloudDelete.success")
       }
     } footer: {
-      Text(
-        LocalizedStringResource(
-          "settings.cloud_delete.detail",
-          defaultValue:
-            "Delete every Lorvex record from your iCloud account — for all devices that sync with it. The local data on this Mac is not touched. iCloud sync turns off and stays off until you re-enable it, which re-uploads this Mac’s data.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
+      FormFooter {
+        Text(
+          LocalizedStringResource(
+            "settings.cloud_delete.detail",
+            defaultValue:
+              "Delete every Lorvex record from your iCloud account — for all devices that sync with it. The local data on this Mac is not touched. iCloud sync turns off and stays off until you re-enable it, which re-uploads this Mac’s data.",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ))
+      }
     }
   }
 
@@ -115,14 +117,16 @@ extension SettingsView {
         Label(Self.resetTitle, systemImage: "trash")
       }
     } footer: {
-      Text(
-        LocalizedStringResource(
-          "settings.reset.detail",
-          defaultValue:
-            "Erase Lorvex-managed local data and settings on this Mac and start fresh. This is local-only: data already synced to iCloud stays in iCloud and can download again when sync is re-enabled. System Calendar events are not deleted.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
+      FormFooter {
+        Text(
+          LocalizedStringResource(
+            "settings.reset.detail",
+            defaultValue:
+              "Erase Lorvex-managed local data and settings on this Mac and start fresh. This is local-only: data already synced to iCloud stays in iCloud and can download again when sync is re-enabled. System Calendar events are not deleted.",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ))
+      }
     }
   }
 
@@ -226,8 +230,10 @@ extension SettingsView {
         .accessibilityIdentifier("dataExport.selectAll")
       }
     } footer: {
-      Text(exportFormat.detail)
-        .accessibilityIdentifier("dataExport.formatDetail")
+      FormFooter {
+        Text(exportFormat.detail)
+          .accessibilityIdentifier("dataExport.formatDetail")
+      }
     }
     // A single file exporter handles JSON, CSV, and ZIP — the document, content
     // type, and filename are set by the export that ran. Stacking several

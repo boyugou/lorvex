@@ -74,6 +74,7 @@ func appStoreIndexesListsOnRefresh() async throws {
   )
 
   await store.refresh()
+  await store.systemSearchUpdate?.value
 
   let expectedIDs = store.lists?.lists.map(\.id) ?? []
   #expect(!expectedIDs.isEmpty)
@@ -91,6 +92,7 @@ func appStoreIndexesActiveHabitsOnRefresh() async throws {
   )
 
   await store.refresh()
+  await store.systemSearchUpdate?.value
 
   let activeHabitIDs = (store.habits?.habits ?? []).filter { !$0.archived }.map(\.id)
   #expect(!activeHabitIDs.isEmpty)
@@ -108,6 +110,7 @@ func appStoreIndexesDailyReviewOnRefresh() async throws {
   )
 
   await store.refresh()
+  await store.systemSearchUpdate?.value
 
   #expect(await contentIndexer.reviewCallCount() == 1)
 }
@@ -126,6 +129,7 @@ func appStoreIndexesCalendarEventsOnRefresh() async throws {
   )
 
   await store.refresh()
+  await store.systemSearchUpdate?.value
 
   let expectedIDs = try await store.calendarEventsForSpotlight().map(\.eventID)
   #expect(!expectedIDs.isEmpty)
@@ -271,4 +275,21 @@ func appStoreTaskSpotlightIndexesTasksOutsideStaleTodaySnapshot() async throws {
   await store.reindexTasksForSpotlight()
 
   #expect(await taskIndexer.lastIndexedIDs().contains(created.id))
+}
+
+@MainActor
+@Test
+func anEventFoundInSpotlightOpensOnItsDay() async throws {
+  let core = try SwiftLorvexCoreService.inMemory()
+  let store = AppStore(core: core)
+  let day = try #require(LorvexDateFormatters.ymdUTCAddingDays(store.logicalTodayDateString, days: 40))
+  let event = try await core.createCalendarEvent(
+    title: "Dentist", startDate: day, endDate: nil, startTime: "09:00", endTime: "09:30", allDay: false,
+    location: nil, notes: nil, recurrence: nil, timezone: nil, url: nil, color: nil, eventType: nil,
+    personName: nil, attendees: nil)
+  await store.openDeepLinkRoute(.event(event.eventID))
+  #expect(store.selection == .calendar)
+  #expect(store.calendarPendingDayKey == day)
+  // The event itself is read once the calendar has loaded its week.
+  #expect(store.isCalendarEventSelected(event))
 }

@@ -3,7 +3,8 @@ import SwiftUI
 
 extension TaskDetailView {
   /// Title block: the task's completion circle, the inline title, when the task's time ends
-  /// while that time is running, and the status facts that are true right now.
+  /// while that time is running, when a completed task was completed, and the status facts
+  /// that are true right now.
   ///
   /// The list and priority live in the property sentence below, and the
   /// started state in the Start toggle under the header, so this block does
@@ -44,6 +45,12 @@ extension TaskDetailView {
               .font(LorvexDesign.Typography.pageLabel)
               .foregroundStyle(LorvexDesign.Palette.accent)
               .accessibilityIdentifier("task.detail.header.until")
+          }
+          if let completed = task.completionLabel(timeZone: store.logicalTimeZone) {
+            Text(completed)
+              .font(LorvexDesign.Typography.secondaryText)
+              .foregroundStyle(.secondary)
+              .accessibilityIdentifier("task.detail.header.completed")
           }
 
           statusPills(task: task)

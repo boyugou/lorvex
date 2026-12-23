@@ -72,7 +72,12 @@ struct MenuBarStatusView: View {
       events: store.calendarTimeline?.events ?? [],
       tasks: store.calendarScheduledTasks ?? [])
     // A free week has nothing to list: the headline above already says so.
-    let showsBody = scope == .today || !weekDays.isEmpty
+    // Nor does a day that has not been read, unless reading it failed.
+    let showsBody =
+      switch scope {
+      case .today: store.todayStorage.holdsDay || store.todayLoadFailureState() != nil
+      case .week: !weekDays.isEmpty
+      }
     return VStack(spacing: 0) {
       header(page, weekDays: weekDays)
         .padding(.horizontal, LorvexDesign.Spacing.m)
@@ -89,6 +94,10 @@ struct MenuBarStatusView: View {
         LorvexScrollView {
           Group {
             switch scope {
+            case .today where !store.todayStorage.holdsDay:
+              if let failure = store.todayLoadFailureState(style: .inline) {
+                LorvexEmptyStatePanel(model: failure)
+              }
             case .today:
               MenuBarTodayContent(
                 page: page, events: store.todayScheduleEvents, logicalDay: store.logicalTodayDateString,
@@ -164,10 +173,13 @@ struct MenuBarStatusView: View {
   private func header(_ page: LorvexCalmToday, weekDays: [LorvexAgendaDay]) -> some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       dateAndScope
-      Text(headline(page, weekDays: weekDays), serifVoice: .panelSentence)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier("menubar.headline")
+      // Days that have not been read get no sentence: it would call them free.
+      if scope == .today ? store.todayStorage.holdsDay : store.calendarTimeline != nil {
+        Text(headline(page, weekDays: weekDays), serifVoice: .panelSentence)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityAddTraits(.isHeader)
+          .accessibilityIdentifier("menubar.headline")
+      }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }

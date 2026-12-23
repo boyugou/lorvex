@@ -71,6 +71,24 @@ struct SystemToolTests {
     #expect(result.structuredContent?.objectValue?["tasks"] != nil)
   }
 
+  @Test("get_overview full shape says how many tasks are not on today, past the ten it lists")
+  func overviewCountsTheOtherTasks() async throws {
+    let registry = try mcpInMemoryRegistry()
+    var ids: [String] = []
+    for number in 1...13 {
+      let made = try await mcpRegistryCall(
+        registry, tool: "create_task", arguments: ["title": .string("Task \(number)")])
+      ids.append(try #require(made.structuredContent?.objectValue?["id"]?.stringValue))
+    }
+    _ = try await mcpRegistryCall(registry, tool: "start_task", arguments: ["id": .string(ids[0])])
+    let result = try await mcpRegistryCall(
+      registry, tool: "get_overview", arguments: ["shape": .string("full")])
+    let overview = try #require(result.structuredContent?.objectValue)
+    #expect(overview["today"]?.arrayValue?.count == 1)
+    #expect(overview["tasks"]?.arrayValue?.count == 10)
+    #expect(overview["other_task_count"]?.intValue == 12)
+  }
+
   @Test("get_overview surfaces overview read failures")
   func overviewSurfacesReadFailure() async throws {
     let core = StubCoreService(preview: try await makeSeededInMemoryCore())

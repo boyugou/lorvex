@@ -29,6 +29,8 @@ public struct OverviewTaskListSnapshot: Equatable, Sendable {
   public var localChangeSequence: Int
   /// The most important open tasks that are not in ``todayTasks``, at most ten.
   public var tasks: [LorvexTask]
+  /// How many open tasks are not in ``todayTasks``, those past the ten included.
+  public var otherTaskCount: Int
   /// The day's list in Today's order: started tasks first, then canonical
   /// order. Uncapped.
   public var todayTasks: [LorvexTask]
@@ -36,12 +38,13 @@ public struct OverviewTaskListSnapshot: Equatable, Sendable {
   public var briefing: String?
 
   public init(
-    logicalDay: String, localChangeSequence: Int, tasks: [LorvexTask],
+    logicalDay: String, localChangeSequence: Int, tasks: [LorvexTask], otherTaskCount: Int,
     todayTasks: [LorvexTask] = [], briefing: String? = nil
   ) {
     self.logicalDay = logicalDay
     self.localChangeSequence = localChangeSequence
     self.tasks = tasks
+    self.otherTaskCount = otherTaskCount
     self.todayTasks = todayTasks
     self.briefing = briefing
   }

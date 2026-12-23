@@ -167,8 +167,11 @@ import LorvexSystemIntents
               return await store.handleSuggestionWake(suggestionWake) { application.applicationState == .background }
             }
           #endif
-          return await store.handleCloudKitPush(
-            applicationIsActive: application.applicationState == .active)
+          let isActive = application.applicationState == .active
+          let result = await store.handleCloudKitPush(applicationIsActive: isActive)
+          // An active app writes the system's search as it leaves the foreground.
+          if result == .newData, !isActive { await store.updateSystemSearch() }
+          return result
         }
         completionHandler(Self.backgroundFetchResult(for: result))
       }

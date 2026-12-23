@@ -55,3 +55,29 @@ clear_ios_sim_seeded_store() {
     *) echo "refusing to clear unexpected container path: $container" >&2; return 1 ;;
   esac
 }
+
+# require_ios_sim_launch <udid>
+#   Fails when the booted simulator starts no app within 90 seconds. A Mac's
+#   simulator service can get into a state where every launch waits for good, on
+#   every device, until the service or the Mac restarts. A run would then hold the
+#   Mac's one heavy place (script/heavy.sh) for nothing. A hosted runner is new
+#   and may be slower than that, so it is not asked.
+require_ios_sim_launch() {
+  [[ "${CI:-}" != true ]] || return 0
+  local launch waited=0 status=0
+  xcrun simctl launch "$1" com.apple.Preferences >/dev/null 2>&1 &
+  launch=$!
+  while kill -0 "$launch" 2>/dev/null; do
+    if (( (waited += 1) > 90 )); then
+      kill "$launch" 2>/dev/null || true
+      break
+    fi
+    sleep 1
+  done
+  wait "$launch" 2>/dev/null || status=$?
+  if (( status != 0 )); then
+    echo "the simulator starts no app, not even Settings: restart this Mac, or run on GitHub" >&2
+    return 1
+  fi
+  xcrun simctl terminate "$1" com.apple.Preferences >/dev/null 2>&1 || true
+}

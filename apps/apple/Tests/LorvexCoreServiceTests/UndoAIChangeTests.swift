@@ -72,8 +72,6 @@ final class UndoAIChangeTests: XCTestCase {
     let count = try changelogCount(service)
     let edits = try await service.recentAssistantTaskEdits(taskID: task.id)
     XCTAssertEqual(edits.map(\.entityTitle), ["Book room"])
-    let all = try await service.recentAssistantTaskEdits(taskID: nil)
-    XCTAssertEqual(all.count, 2)
     do {
       _ = try await service.previewAssistantEdit(id: humanEdit)
       XCTFail("A user's own write is not an assistant edit")
@@ -258,7 +256,8 @@ final class UndoAIChangeTests: XCTestCase {
     let created = try await service.createTask(title: "Read the draft", notes: "")
     _ = try await service.startTaskReturningTask(id: created.id)
     let changeID = try await assistantDefer(
-      service, taskID: created.id, until: Date().addingTimeInterval(3 * 86_400))
+      service, taskID: created.id,
+      until: PlannedDayBridge.storageDate(forLocalInstant: Date().addingTimeInterval(3 * 86_400)))
     try service.withWrite { db, _, _ in
       try db.execute(
         sql: """

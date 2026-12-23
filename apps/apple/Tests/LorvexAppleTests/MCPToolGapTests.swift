@@ -1,7 +1,9 @@
 import Foundation
-import LorvexCore
+import GRDB
 import MCP
 import Testing
+
+@testable import LorvexCore
 
 @testable import LorvexMCPHost
 
@@ -83,6 +85,57 @@ struct MCPToolGapTests {
     let refused = try await planningCall(
       registry, tool: "get_due_task_reminders", arguments: ["as_of": .string("yesterday")])
     #expect(refused.isError == true)
+  }
+
+  @Test("A day bounds the log at its start where the person is")
+  func aDayBoundsTheLogWhereThePersonIs() async throws {
+    let (registry, service) = try mcpInMemoryRegistryWithService()
+    _ = try await service.setPreference(key: "timezone", value: "Asia/Shanghai")
+    _ = try await planningCall(registry, tool: "create_task", arguments: ["title": .string("Early bird")])
+    // 7 am on Wednesday in Shanghai is Tuesday evening in UTC.
+    try service.write { db in
+      try db.execute(sql: "UPDATE ai_changelog SET timestamp = '2026-12-22T23:00:00.000Z'")
+    }
+    for (since, expected) in [("2026-12-23", 1), ("2026-12-24", 0)] {
+      let result = try await planningCall(
+        registry, tool: "get_ai_changelog", arguments: ["since": .string(since), "entity_type": .string("task")])
+      #expect(result.structuredContent?.objectValue?["entries"]?.arrayValue?.count == expected, "\(since)")
+    }
+  }
+
+  /// Each of these read a word as a day and answered that there was nothing.
+  @Test(
+    "A read refuses what is no day and what does not exist",
+    arguments: [
+      ("get_calendar_timeline", ["from": "2026-12-30", "to": "2026-12-24"], "to"),
+      ("get_calendar_timeline", ["from": "tomorrow", "to": "2026-12-24"], "from"),
+      ("search_calendar_events", ["query": "team", "from": "tomorrow"], "from"),
+      ("get_review_history", ["from": "last week"], "from"),
+      ("get_daily_review", ["date": "yesterday"], "date"),
+      ("get_daily_schedule", ["date": "tomorrow"], "date"),
+      ("get_habits", ["date": "2026-02-30"], "date"),
+      ("get_habit_completions", ["habit_id": "h", "to": "today"], "to"),
+      ("list_tasks", ["list_id": "Work"], "list"),
+      ("get_deferred_tasks", ["list_id": "Work"], "list"),
+      ("get_dependency_graph", ["list_id": "Work"], "list"),
+      ("get_dependency_graph", ["task_id": "Report"], "task"),
+      ("get_linked_events_for_task", ["task_id": "Report"], "task"),
+      ("get_habit_completions", ["habit_id": "Walk"], "habit"),
+      ("get_habit_reminder_policies", ["habit_id": "Walk"], "habit"),
+      ("create_task", ["title": "Report", "due_date": "tomorrow"], "due_date"),
+    ] as [(String, [String: Value], String)])
+  func readsRefuseWhatIsNotThere(tool: String, arguments: [String: Value], field: String) async throws {
+    let result = try await planningCall(try mcpInMemoryRegistry(), tool: tool, arguments: arguments)
+    #expect(result.isError == true)
+    let error = try #require(result.structuredContent?.objectValue)
+    let message = ToolArgumentNormalization.stripFenceTokens(try #require(error["message"]?.stringValue))
+    switch error["code"]?.stringValue {
+    case "validation":
+      #expect(message.hasPrefix(field + " "), "\(message)")
+      #expect(!message.contains("\"\""), "\(message)")
+    case "not_found": #expect(message.localizedCaseInsensitiveContains(field), "\(message)")
+    default: Issue.record("\(error)")
+    }
   }
 
   @Test("A schedule detail without its frequency is refused")

@@ -60,7 +60,8 @@ struct MobileStoreRouteView: View {
               },
               tagSuggestions: store.knownTagSuggestions,
               searchDependencyCandidates: { query, excluded in
-                await store.dependencyCandidates(matching: query, excluding: excluded)
+                await store.dependencyCandidates(
+                  for: task.id, matching: query, excluding: excluded)
               },
               resolveDependencyTasks: { ids in await store.dependencyTasks(for: ids) }
             )

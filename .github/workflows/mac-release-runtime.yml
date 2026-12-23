@@ -6,12 +6,18 @@ on:
         description: Published GitHub release tag (for example v1.0.2+199)
         required: true
         type: string
+      compare:
+        description: >-
+          Time the launch of these published versions instead (tags, separated by spaces)
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   install:
+    if: inputs.compare == ''
     runs-on: macos-15
     timeout-minutes: 15
     steps:
@@ -57,3 +63,52 @@ jobs:
           path: ${{ runner.temp }}/runtime-evidence/
           if-no-files-found: ignore
           retention-days: 7
+
+  # A hosted runner has no data to protect, so published versions can start there one
+  # after another. Two runners each go through the list twice: a difference between two
+  # versions counts only when all four passes show it.
+  launch-times:
+    name: Launch times (${{ matrix.runner }})
+    if: inputs.compare != ''
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [1, 2]
+    runs-on: macos-26
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Download the versions
+        env:
+          TAGS: ${{ inputs.compare }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/apps"
+          for tag in $TAGS; do
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]
+            folder="$RUNNER_TEMP/apps/$tag"
+            mkdir -p "$folder/volume"
+            gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
+              --pattern 'Lorvex-macOS-arm64.dmg*' --dir "$folder"
+            (cd "$folder" && shasum -a 256 -c Lorvex-macOS-arm64.dmg.sha256)
+            hdiutil attach "$folder/Lorvex-macOS-arm64.dmg" -nobrowse -readonly -quiet \
+              -mountpoint "$folder/volume"
+            ditto "$folder/volume/Lorvex.app" "$folder/Lorvex.app"
+            hdiutil detach "$folder/volume" -quiet
+          done
+      - name: Time their launches
+        env:
+          TAGS: ${{ inputs.compare }}
+        run: |
+          set -euo pipefail
+          sw_vers
+          swiftc -O apps/apple/script/measure_mac_launch.swift -o "$RUNNER_TEMP/measure"
+          apps=()
+          for tag in $TAGS; do apps+=("$RUNNER_TEMP/apps/$tag/Lorvex.app"); done
+          for pass in 1 2; do
+            echo "pass $pass"
+            "$RUNNER_TEMP/measure" 5 "${apps[@]}"
+          done

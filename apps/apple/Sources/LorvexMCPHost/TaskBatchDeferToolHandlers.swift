@@ -1,8 +1,11 @@
+import LorvexCore
+import LorvexDomain
 import MCP
 
 extension ToolRegistry {
   func batchDeferTasksResult(arguments: [String: Value]) async throws -> CallTool.Result {
-    let taskIDs = try Self.batchTaskIDStrings(arguments)
+    let moves = try Self.deferralMoves(arguments)
+    let taskIDs = moves.flatMap(\.taskIDs)
     guard !taskIDs.isEmpty else {
       return Self.errorResult(
         code: "validation", message: "At least one task id is required.",
@@ -12,21 +15,19 @@ extension ToolRegistry {
       return Self.errorResult(
         code: "validation",
         message:
-          "batch_defer_tasks accepts at most \(MCPBatchLimits.maxItems) task_ids per call; split larger sets across calls.",
+          "batch_defer_tasks accepts at most \(MCPBatchLimits.maxItems) tasks per call; split larger sets across calls.",
         toolName: "batch_defer_tasks")
     }
-    guard let untilDate = arguments["until_date"]?.stringValue, !untilDate.isEmpty else {
-      return Self.errorResult(
-        code: "validation", message: "An until_date value is required.",
-        toolName: "batch_defer_tasks")
-    }
-    if let rejection = try await deferDayRejection(untilDate, toolName: "batch_defer_tasks") {
-      return rejection
+    for move in moves {
+      if let rejection = try await deferDayRejection(move.untilDate, toolName: "batch_defer_tasks") {
+        return rejection
+      }
     }
 
     let value = try await coreBridge.batchDeferTasks(
-      taskIDs: taskIDs,
-      untilDate: untilDate,
+      try moves.map {
+        TaskDeferralMove(ids: $0.taskIDs, until: try CoreBridgeClient.requireDate($0.untilDate, field: "until_date"))
+      },
       reason: try StrictScalarArguments.optionalString(arguments["reason"], field: "reason"),
       structuredReason: try StrictScalarArguments.optionalString(
         arguments["structured_reason"], field: "structured_reason")
@@ -41,5 +42,46 @@ extension ToolRegistry {
       structuredContent: Optional.some(SecurityFencing.fenceValue(value)),
       isError: false
     )
+  }
+
+  /// The moves a call asks for: `task_ids` with `until_date`, or `moves` for more than one day.
+  private static func deferralMoves(
+    _ arguments: [String: Value]
+  ) throws -> [(untilDate: String, taskIDs: [String])] {
+    guard let moves = arguments["moves"], !moves.isNull else {
+      return [(try untilDate(arguments, field: "until_date"), try batchTaskIDStrings(arguments))]
+    }
+    guard arguments["task_ids"]?.isNull != false, arguments["until_date"]?.isNull != false else {
+      throw ValidationError.invalidFormat(
+        field: "moves", expected: "moves alone, or task_ids with until_date", actual: "both")
+    }
+    guard let rows = moves.arrayValue else {
+      throw ValidationError.invalidFormat(
+        field: "moves", expected: "an array of {until_date, task_ids}",
+        actual: StrictArgumentArray.describe(moves))
+    }
+    let parsed = try rows.enumerated().map { index, row in
+      guard let fields = row.objectValue else {
+        throw ValidationError.invalidFormat(
+          field: "moves[\(index)]", expected: "{until_date, task_ids}",
+          actual: StrictArgumentArray.describe(row))
+      }
+      return (
+        untilDate: try untilDate(fields, field: "moves[\(index)].until_date"),
+        taskIDs: try StrictArgumentArray.requiredStrings(
+          fields["task_ids"], field: "moves[\(index)].task_ids")
+      )
+    }
+    try StrictArgumentArray.requireUnique(parsed.flatMap(\.taskIDs), field: "moves.task_ids")
+    return parsed
+  }
+
+  private static func untilDate(_ fields: [String: Value], field: String) throws -> String {
+    guard let date = fields["until_date"]?.stringValue, !date.isEmpty else {
+      throw ValidationError.invalidFormat(
+        field: field, expected: "a YYYY-MM-DD date",
+        actual: StrictArgumentArray.describe(fields["until_date"] ?? .null))
+    }
+    return date
   }
 }

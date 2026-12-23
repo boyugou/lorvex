@@ -1,5 +1,6 @@
 import Foundation
 import LorvexCore
+import LorvexWorkflow
 import Testing
 
 @testable import LorvexApple
@@ -94,6 +95,13 @@ func dependencyCycleExclusionsCoverTransitiveDependents() async throws {
   #expect(await store.dependencyCycleExclusions(for: b.id) == Set([b.id, c.id]))
   // Nothing depends on C, so only C itself is excluded (self-dependency).
   #expect(await store.dependencyCycleExclusions(for: c.id) == Set([c.id]))
+
+  // Archiving the task in the middle hides it, and the circle it is part of is still refused.
+  _ = try await core.archiveTask(id: b.id)
+  #expect(await store.dependencyCycleExclusions(for: a.id) == Set([a.id, b.id, c.id]))
+  await #expect(throws: CircularDependencyError.self) {
+    _ = try await setDependsOn(core, a, [c.id])
+  }
 }
 
 @MainActor

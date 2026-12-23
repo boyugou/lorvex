@@ -33,18 +33,47 @@ enum StrictScalarArguments {
   }
 
   /// Absent/null → nil; an ISO 8601 timestamp with any offset, or a date for
-  /// its first moment in UTC → the canonical UTC form the store compares as
+  /// its first moment in `zone` → the canonical UTC form the store compares as
   /// text; anything else throws.
-  static func optionalTimestamp(_ value: Value?, field: String) throws -> String? {
+  static func optionalTimestamp(_ value: Value?, field: String, zone: () async throws -> TimeZone) async throws
+    -> String?
+  {
     guard let text = try optionalString(value, field: field)?.trimmingCharacters(in: .whitespacesAndNewlines),
       !text.isEmpty
     else { return nil }
-    let isDate = text.count == 10 && LorvexDateFormatters.ymdUTC.date(from: text) != nil
-    guard let timestamp = SyncTimestamp.parse(anyOffset: isDate ? text + "T00:00:00Z" : text) else {
+    if text.count == 10, LorvexDateFormatters.ymdUTC.date(from: text) != nil {
+      let zone = try await zone()
+      if let day = PlannedDayBridge.displayDate(forLogicalDay: text, timeZone: zone) {
+        let start = LorvexDateFormatters.gregorianCalendar(timeZone: zone).startOfDay(for: day)
+        return SyncTimestampFormat.formatSyncTimestamp(start)
+      }
+    }
+    guard let timestamp = SyncTimestamp.parse(anyOffset: text) else {
       throw ValidationError.invalidFormat(
-        field: field, expected: "an ISO 8601 timestamp such as 2026-06-01T09:00:00Z", actual: "\"\(text)\"")
+        field: field, expected: "an ISO 8601 timestamp such as 2026-06-01T09:00:00Z", actual: text)
     }
     return timestamp.asString
+  }
+
+  /// Absent/null/blank → nil; a day → its `YYYY-MM-DD` form; anything else
+  /// throws. A read that took "tomorrow" for a day would find nothing, which an
+  /// assistant reports as there being nothing.
+  static func optionalDay(_ value: Value?, field: String) throws -> String? {
+    guard let text = try optionalString(value, field: field).trimmedNilIfEmpty else { return nil }
+    guard case .success(let day) = IsoDate.parseIsoDate(text) else {
+      throw ValidationError.invalidFormat(field: field, expected: "a day as YYYY-MM-DD", actual: text)
+    }
+    return day.canonicalString
+  }
+
+  /// The `from` and `to` days of a read, in that order.
+  static func dayRange(_ arguments: [String: Value]) throws -> (from: String?, to: String?) {
+    let from = try optionalDay(arguments["from"], field: "from")
+    let to = try optionalDay(arguments["to"], field: "to")
+    if let from, let to, to < from {
+      throw ValidationError.invalidFormat(field: "to", expected: "a day not before from (\(from))", actual: to)
+    }
+    return (from, to)
   }
 
   /// Absent/null → nil; integer → the integer; anything else throws.

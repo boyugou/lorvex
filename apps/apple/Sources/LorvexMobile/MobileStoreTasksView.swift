@@ -36,6 +36,8 @@ public struct MobileStoreTasksView: View {
   /// touched stays where it is.
   @State var keyboardScrollTarget: LorvexTask.ID?
   @State var isBatchSelecting = false
+  /// How many someday, completed and cancelled tasks this list holds.
+  @State var history: [MobileTaskWorkspaceStatus: Int] = [:]
   @FocusState var isTaskListFocused: Bool
 
   public init(
@@ -98,7 +100,7 @@ public struct MobileStoreTasksView: View {
     }
     .modifier(
       MobileListScopeChrome(
-        store: store, listID: scope.listID, isBatchSelecting: isBatchSelecting,
+        store: store, scope: scope, isBatchSelecting: isBatchSelecting,
         isSearching: !query.isEmpty)
     )
     .refreshable {
@@ -156,12 +158,17 @@ public struct MobileStoreTasksView: View {
   /// `store.selectedTaskID` (settable only via `store.selectTask`) so the
   /// selection survives the shell flipping `horizontalSizeClass` on rotation /
   /// multitasking, and so the same value drives both the side-by-side detail
-  /// and the narrow navigation-stack push.
-  private var regularSelection: Binding<LorvexTask.ID?> {
+  /// and the narrow navigation-stack push. The page under the front one takes
+  /// no part in it: narrow, it would push the same task a second time.
+  var regularSelection: Binding<LorvexTask.ID?> {
     Binding(
-      get: { store.selectedTaskID },
-      set: { store.selectTask($0) }
+      get: { isFrontmost ? store.selectedTaskID : nil },
+      set: { if isFrontmost { store.selectTask($0) } }
     )
+  }
+
+  private var isFrontmost: Bool {
+    store.frontmostTasksScope.map { $0 == scope } ?? true
   }
 
   private var regularBody: some View {
@@ -187,6 +194,8 @@ public struct MobileStoreTasksView: View {
         .detailPlaceholder()
       }
     }
+    // The task open beside one of a list's pages is not in the other.
+    .onChange(of: isFrontmost) { if !store.showsTaskPage { store.selectTask(nil) } }
   }
 
   private var compactBody: some View {
@@ -203,6 +212,9 @@ public struct MobileStoreTasksView: View {
           }
         } else {
           ungroupedSection
+        }
+        if case .list(let listID) = scope, query.isEmpty, !isBatchSelecting, !results.failed, page.nextOffset == nil {
+          MobileListHistorySection(store: store, listID: listID, counts: history)
         }
         if results.failed {
           Button(

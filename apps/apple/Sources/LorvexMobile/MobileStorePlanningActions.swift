@@ -2,7 +2,11 @@ import Foundation
 import LorvexCore
 
 extension MobileStore {
-  func loadPlanningSnapshotsPreservingLoadedState(date: String) async -> (any Error)? {
+  /// - Parameter first: what this load has already read and shown, whose lists
+  ///   and habits are not read a second time.
+  func loadPlanningSnapshotsPreservingLoadedState(
+    date: String, after first: TodayFirstRead? = nil
+  ) async -> (any Error)? {
     let endDate = Self.calendarEndDateString(from: date)
     // Refresh the EventKit mirror for the window before reading the timeline, so
     // today's external system-calendar events are present both in the Today
@@ -28,8 +32,8 @@ extension MobileStore {
     calendarTimelineLoadToken &+= 1
     let calendarToken = calendarTimelineLoadToken
 
-    async let loadedLists = capturePlanningLoad { try await core.loadLists() }
-    async let loadedHabits = capturePlanningLoad { try await core.loadHabits(date: date) }
+    async let loadedLists = capturePlanningLoad { first?.lists == nil ? try await core.loadLists() : nil }
+    async let loadedHabits = capturePlanningLoad { first?.habits == nil ? try await core.loadHabits(date: date) : nil }
     async let loadedCalendar = capturePlanningLoad {
       try await loadCalendarWithToday(from: calendarFrom, to: calendarTo)
     }
@@ -45,14 +49,14 @@ extension MobileStore {
 
     switch results.0 {
     case .success(let loadedLists):
-      lists = loadedLists
+      if let loadedLists { lists = loadedLists }
     case .failure(let error):
       firstError = firstError ?? error
     }
 
     switch results.1 {
     case .success(let loadedHabits):
-      habits = loadedHabits
+      if let loadedHabits { habits = loadedHabits }
     case .failure(let error):
       firstError = firstError ?? error
     }
@@ -88,7 +92,7 @@ extension MobileStore {
   nonisolated static func calendarEndDateString(from date: String) -> String {
     let formatter = LorvexDateFormatters.ymdUTC
     guard let parsed = formatter.date(from: date),
-      let end = formatter.calendar.date(byAdding: .day, value: 14, to: parsed)
+      let end = formatter.calendar.date(byAdding: .day, value: TodayFirstRead.calendarDays, to: parsed)
     else {
       return date
     }

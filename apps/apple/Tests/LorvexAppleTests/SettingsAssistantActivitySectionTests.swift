@@ -7,14 +7,14 @@
 
   @testable import LorvexApple
 
-  /// Opening Settings › Diagnostics loads the stored log retention into the
-  /// AI Changelog group's picker. That load once counted as a choice whenever
+  /// Opening Settings › Assistant loads the stored log retention into the
+  /// activity group's picker. That load once counted as a choice whenever
   /// the stored policy was not the default, so every appearance of the pane
   /// saved the policy again: a synced preference write and an `ai_changelog`
   /// row each time. The section is hosted in an offscreen window, which is
   /// never shown, so its load runs as it does in Settings.
   @MainActor
-  @Test func settingsChangelogSectionSavesNothingWhenItAppears() async throws {
+  @Test func assistantActivitySectionSavesNothingWhenItAppears() async throws {
     let core = try await makeSeededInMemoryCore()
     let store = AppStore(core: core)
     #expect(await store.saveChangelogRetentionPolicy(.days(30)))
@@ -24,7 +24,7 @@
     let before = try changelogRows()
 
     let hosting = NSHostingView(
-      rootView: Form { SettingsChangelogSection(store: store) }.formStyle(.grouped))
+      rootView: Form { SettingsAssistantActivitySection(store: store) }.formStyle(.grouped))
     let window = NSWindow(
       contentRect: NSRect(x: -20_000, y: -20_000, width: 640, height: 300),
       styleMask: [.borderless], backing: .buffered, defer: false)
@@ -37,5 +37,20 @@
     }
 
     #expect(try changelogRows() == before)
+  }
+
+  @MainActor
+  @Test func aTaskAnAssistantArchivedComesBackToItsList() async throws {
+    let core = try makeInMemoryCore()
+    let task = try await core.createTask(title: "Old idea", notes: "")
+    _ = try await core.archiveTask(id: task.id)
+    let store = AppStore(core: core)
+    await store.loadTaskWorkspace()
+    #expect(store.taskWorkspaceStorage.openTasks.isEmpty)
+
+    await store.restoreArchivedTask(task.id)
+
+    #expect(store.taskWorkspaceStorage.openTasks.map(\.id) == [task.id])
+    #expect(store.errorMessage == nil)
   }
 #endif

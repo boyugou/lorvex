@@ -118,7 +118,7 @@ extension AppStore {
     // Derived surfaces, each from its own read as in the refresh fan-out, so a
     // failed read leaves only that surface as it was.
     if domains.contains(.tasks) {
-      await reindexTasksForSpotlight()
+      updateSystemSearch([.tasks])
     }
     if InboundReloadScope.recomputesReminders(domains) {
       await rescheduleReminders()

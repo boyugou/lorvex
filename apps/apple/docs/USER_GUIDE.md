@@ -3409,8 +3409,10 @@ A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 
 Updates of tasks and events and deferrals with recorded snapshots can
-be undone here. After **Undo All**, **Keep Current** marks each task that was
-left as it is, in whole or in part, because it changed since. List moves stay in place. Other actions, including creating a
+be undone here. The number on **Undo All** counts the tasks that can still be
+put back. Afterwards **Undone** marks each task that has its earlier values
+again, and **Keep Current** each one left as it is, in whole or in part: it changed
+since, or it moved to another list, which **Undo** leaves in place. Other actions, including creating a
 task or changing a repeating event, appear in Assistant Activity without
 **Undo**. Incomplete records can appear as unavailable. Restored data follows
 your normal sync settings, and a restored event’s copy in Apple Calendar

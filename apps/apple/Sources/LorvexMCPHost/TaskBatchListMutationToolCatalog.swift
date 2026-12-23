@@ -34,7 +34,7 @@ extension TaskMutationToolCatalog {
         "reason": .object([
           "type": .string("string"),
           "description": .string(
-            "Optional free-text reason. Echoed back as defer_note and persisted onto this batch's changelog entry, surfaced read-only in each deferred task's get_task defer_history. It is not written to ai_notes; use set_task_ai_notes when the task's assistant context should change."
+            "Optional free-text reason. Echoed back as defer_note and persisted onto each deferred task's changelog entry, surfaced read-only in each deferred task's get_task defer_history. It is not written to ai_notes; use set_task_ai_notes when the task's assistant context should change."
           ),
         ]),
         "structured_reason": .object([

@@ -78,6 +78,63 @@ final class AssistantBatchTests: XCTestCase {
     XCTAssertEqual(other.plannedDate, later)
   }
 
+  func testADeferralOfATaskWithLongNotesKeepsItsReason() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let long = try await service.createTask(title: "Read the contract", notes: String(repeating: "clause ", count: 900))
+    let later = try day("2027-01-06")
+    _ = try await assist("batch_defer_tasks") {
+      try await service.batchDeferTasks(
+        [.init(ids: [long.id], until: later)], reason: "blocked", note: "Waiting for Sam")
+    }
+    let history = try await service.deferHistory(taskID: long.id, limit: 5)
+    XCTAssertEqual(history.map(\.note), ["Waiting for Sam"])
+    XCTAssertEqual(history.map(\.structuredReason), ["blocked"])
+    let entry = try await service.loadAssistantActivity(limit: 1).entries.first
+    XCTAssertEqual(entry?.items, [.init(id: long.id, name: "Read the contract")], "too long to be kept for an undo")
+  }
+
+  func testATaskMadeWithAChecklistIsOneItem() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    _ = try await assist("batch_create_tasks") {
+      try await service.batchCreateTaskRecordsForMcp(
+        [
+          .init(reference: "a", title: "Pack", checklistTexts: ["Passport", "Charger", "Tickets"]),
+          .init(reference: "b", title: "Book a taxi"),
+        ], includeAdvice: false)
+    }
+    let entries = try await service.loadAssistantActivity(limit: 10).entries
+    for entry in entries {
+      XCTAssertEqual(Set(entry.items.map(\.id)).count, entry.items.count)
+    }
+    XCTAssertEqual(entries.first { $0.action == .changed }?.items.map(\.name), ["Pack"])
+  }
+
+  func testSaysWhereEachChangeStands() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let list = try await service.createList(name: "Errands", description: "", color: nil, icon: nil)
+    var ids: [LorvexTask.ID] = []
+    for title in ["Call Anna", "Buy milk", "Water plants"] {
+      ids.append(try await service.createTask(title: title, notes: "").id)
+    }
+    let all = ids
+    _ = try await assist("batch_update_tasks") {
+      try await service.batchUpdateTasks([
+        .init(id: all[0], title: "Call Anna back"), .init(id: all[1], title: "Buy oat milk"),
+        .init(id: all[2], listID: list.id),
+      ])
+    }
+    _ = try await service.updateTask(.init(id: all[1], title: "Buy soy milk"))
+    let entries = try await service.loadAssistantActivity(limit: 1).entries
+    let changes = try XCTUnwrap(entries.first).items.compactMap(\.changeID)
+
+    var states = await service.assistantEditStates(ids: changes + ["gone"])
+    XCTAssertEqual(states, [changes[0]: .undoable, changes[1]: .kept, changes[2]: .kept])
+    _ = try await service.undoAssistantEdit(service.previewAssistantEdit(id: changes[0]))
+    _ = try await service.updateTask(.init(id: all[1], title: "Buy milk"))
+    states = await service.assistantEditStates(ids: changes)
+    XCTAssertEqual(states, [changes[0]: .undone, changes[1]: .undone, changes[2]: .kept])
+  }
+
   func testAPageNeverCutsABatchInTwo() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     var ids: [LorvexTask.ID] = []

@@ -15,7 +15,20 @@ public struct AssistantEdit: Equatable, Sendable {
   public var dependencyTitles: [String: String] = [:]
   public var listNames: [String: String] = [:]
   public var isDeferral = false
+  /// True when the item has its earlier values again.
+  public var isUndone = false
 
+  /// Where a change stands now.
+  public enum State: Equatable, Sendable {
+    /// At least a part of it can be put back.
+    case undoable
+    /// The earlier values are back.
+    case undone
+    /// All of it stays: it changed since, or an undo does not cover it.
+    case kept
+  }
+
+  public var state: State { isUndone ? .undone : canUndo ? .undoable : .kept }
   public var restorable: Set<String> { Set(fields).subtracting(protected) }
   public var canUndo: Bool { !restorable.isEmpty }
   public var allowsSelection: Bool { !isDeferral && restorable.count > 1 }

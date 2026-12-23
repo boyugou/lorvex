@@ -11,9 +11,9 @@ extension CoreBridgeClient {
   ) async throws -> Value {
     let structured = try Self.normalizedDeferReason(structuredReason)
     // The structured category goes to each task's `last_defer_reason` column; the
-    // free-text `reason` is persisted (as `note`) onto the shared batch changelog
-    // row, where each task's `get_task` `defer_history` surfaces it — matching the
-    // single `defer_task`.
+    // free-text `reason` is persisted (as `note`) onto each task's changelog row,
+    // where its `get_task` `defer_history` surfaces it — matching the single
+    // `defer_task`.
     let result = try await service.batchDeferTasks(moves, reason: structured, note: reason)
     let note = Self.deferDetailNote(reason: reason)
     // `changedTasks` is enriched inside the defer transaction, so a concurrent

@@ -39,7 +39,8 @@ struct AssistantEditReview: View {
   private func load() async {
     do {
       let loaded = try await store.core.previewAssistantEdit(id: entryID)
-      if !Task.isCancelled {
+      // Read again when the row scrolls back into view, too.
+      if !Task.isCancelled, loaded != edit {
         edit = loaded
         loads += 1
       }
@@ -67,9 +68,7 @@ struct AssistantEditReview: View {
       await store.refreshLocalSurfaces()
       Task { await store.runCloudSyncCycle() }
     } catch {
-      problem = String(
-        localized: "notification.action.failed", defaultValue: "Couldn’t perform that action.",
-        table: "Localizable", bundle: LorvexL10n.bundle)
+      problem = AssistantEditCopy.failed
     }
   }
 }

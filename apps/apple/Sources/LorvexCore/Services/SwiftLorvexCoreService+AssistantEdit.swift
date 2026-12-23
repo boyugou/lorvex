@@ -9,6 +9,13 @@ extension LorvexSystemServicing {
     try await undoAssistantEdit(reviewed, fields: nil)
   }
 
+  /// Where each of several recorded changes stands now. One that can no longer be read is left out.
+  public func assistantEditStates(ids: [String]) async -> [String: AssistantEdit.State] {
+    var states: [String: AssistantEdit.State] = [:]
+    for id in ids where !Task.isCancelled { states[id] = try? await previewAssistantEdit(id: id).state }
+    return states
+  }
+
   /// Keep this an on-demand, bounded read. Load notes and other previous
   /// values only for the one row a person opens.
   public func recentAssistantTaskEdits(taskID: String) async throws -> [AIChangelogEntry] {
@@ -72,10 +79,13 @@ extension SwiftLorvexCoreService {
 
     var fields = [String]()
     var protected = Set<String>()
+    var isUndone: Bool
     if change.kind == .taskDeferral {
+      isUndone = TaskDeferral.DeferralSnapshot(current) == TaskDeferral.DeferralSnapshot(before)
       fields = ["planned_date"]
       if before.status == .inProgress && after.status == .open {
         fields.append("status")
+        if current.status != before.status { isUndone = false }
         if current.status == after.status,
           case .object(let detail)? = change.after[AiChangelogDeferHistory.deferDetailKey],
           detail[DeferChangelogDetail.pauseVersionKey] == .string(row.lifecycle.lifecycleVersion)
@@ -88,6 +98,7 @@ extension SwiftLorvexCoreService {
       for move in DeferralReminderMove.recorded(before: before, after: after, snapshot: change.after) {
         fields.append(move.field)
         let reminder = current.reminders.first { $0.id == move.id }
+        if reminder?.reminderAt != move.before { isUndone = false }
         if reminder?.reminderAt != move.after || reminder?.dismissedAt != nil || reminder?.cancelledAt != nil
           || move.version == nil || (TaskReminderDateTime.instant(from: move.before) ?? .distantPast) <= Date()
         {
@@ -102,15 +113,18 @@ extension SwiftLorvexCoreService {
       // Pause versions, dependencies and individual reminder delivery
       // guards are checked by the actual restore. Report any skips there.
     } else {
+      isUndone = true
       for field in undoableTaskFields where field.moved(change.before, change.after) {
         fields.append(field.name)
         if !field.holds(now, matching: change.after) { protected.insert(field.name) }
+        if !field.holds(now, matching: change.before) { isUndone = false }
       }
     }
     var lists = [String: String]()
     if before.listID != after.listID {
       fields.append("list")
       protected.insert("list")
+      if current.listID != before.listID { isUndone = false }
       for id in Set([before.listID, after.listID, current.listID].compactMap({ $0 })) {
         if let list = try ListRepo.getList(db, id: ListId(trusted: id)) {
           lists[id] = SwiftLorvexListDeserializers.list(list).displayName
@@ -131,6 +145,6 @@ extension SwiftLorvexCoreService {
     return AssistantEdit(
       id: id, before: .task(before), after: .task(after), current: .task(current), fields: fields,
       protected: protected, version: row.core.version, dependencyTitles: titles,
-      listNames: lists, isDeferral: change.kind == .taskDeferral)
+      listNames: lists, isDeferral: change.kind == .taskDeferral, isUndone: isUndone && !fields.isEmpty)
   }
 }

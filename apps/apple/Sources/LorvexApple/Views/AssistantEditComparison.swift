@@ -126,7 +126,11 @@ struct AssistantEditComparison: View {
         }
         .font(LorvexDesign.Typography.primaryText)
         .foregroundStyle(locked || omitted.contains(field) ? .secondary : .primary)
-        if locked {
+        if edit.isUndone {
+          Label(AssistantEditCopy.undone, systemImage: "checkmark.circle")
+            .foregroundStyle(LorvexDesign.Palette.accent)
+            .font(LorvexDesign.Typography.secondaryText)
+        } else if locked {
           HStack(alignment: .firstTextBaseline) {
             Label(AssistantEditCopy.keep, systemImage: "lock.fill")
               .foregroundStyle(.secondary)

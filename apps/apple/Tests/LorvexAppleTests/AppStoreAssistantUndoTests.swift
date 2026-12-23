@@ -35,6 +35,32 @@ import Testing
   #expect(milk.title == "Buy soy milk")
   #expect(milk.priority == second.priority)
 
-  let again = await store.undoAssistantChanges([ids[1]])
-  #expect(again == [ids[1]: .init(restored: false, kept: true)])
+  let again = await store.undoAssistantChanges(ids)
+  #expect(again == [ids[0]: .init(restored: true), ids[1]: .init(kept: true)])
+}
+
+/// An assistant turned around which of two tasks waits on the other. Undone one by one, the first
+/// would have them wait on each other, which is refused until the second is undone.
+@MainActor
+@Test func undoingABatchTriesWhatWasRefusedAgain() async throws {
+  let core = try SwiftLorvexCoreService.inMemory()
+  let first = try await core.createTask(title: "Send the draft", notes: "")
+  let second = try await core.createTask(TaskCreateDraft(title: "Hold the review", dependsOn: [first.id]))
+  try await SwiftLorvexCoreService.$currentInitiator.withValue(
+    SwiftLorvexCoreService.ChangelogInitiator.assistant
+  ) {
+    try await SwiftLorvexCoreService.$currentMCPTool.withValue("batch_update_tasks") {
+      _ = try await core.batchUpdateTasks([
+        TaskUpdateDraft(id: first.id, dependsOn: [second.id]), TaskUpdateDraft(id: second.id, dependsOn: []),
+      ])
+    }
+  }
+
+  let entry = try #require(try await core.loadAssistantActivity(limit: 1).entries.first)
+  let ids = entry.items.compactMap(\.changeID)
+  let outcomes = await AppStore(core: core).undoAssistantChanges(ids)
+  #expect(ids.count == 2)
+  #expect(outcomes == [ids[0]: .init(restored: true), ids[1]: .init(restored: true)])
+  let tasks = try await [core.loadTask(id: first.id), core.loadTask(id: second.id)]
+  #expect(tasks.map(\.dependsOn) == [[], [first.id]])
 }

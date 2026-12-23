@@ -32,6 +32,11 @@ enum AssistantEditCopy {
       localized: "assistant.task_edits.undone", defaultValue: "Undone",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
+  static var failed: String {
+    String(
+      localized: "notification.action.failed", defaultValue: "Couldn’t perform that action.",
+      table: "Localizable", bundle: LorvexL10n.bundle)
+  }
   static func stale(_ item: UndoAIChangeResult.Subject) -> String {
     switch item {
     case .task:

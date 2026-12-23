@@ -30,7 +30,7 @@ extension CoreBridgeClient {
   func deferTask(
     id: String, untilDate: String, structuredReason: String?, reason: String?
   ) async throws -> Value {
-    let date = try Self.requirePlannedDate(untilDate)
+    let date = try Self.requireDate(untilDate, field: "until_date")
     let structured = try Self.normalizedDeferReason(structuredReason)
     // The structured reason is written to the `last_defer_reason` column (the
     // canonical, queryable, syncable home). The optional free-text reason is

@@ -181,23 +181,22 @@ struct TaskValueOptions: Sendable, Equatable {
 extension CoreBridgeClient {
   static var plannedDateFormatter: DateFormatter { LorvexDateFormatters.ymdUTC }
 
-  /// Parses an optional `planned_date` argument with explicit clear semantics.
+  /// Parses an optional date argument with explicit clear semantics.
   ///
-  /// `nil`/empty means "clear the due date" (the client deliberately passed no
+  /// `nil`/empty means "clear the date" (the client deliberately passed no
   /// date). A non-empty string must be a valid `YYYY-MM-DD` date; a malformed
   /// value throws rather than silently coercing to nil, which would erase the
-  /// task's existing due date without telling the caller.
-  static func resolveOptionalPlannedDate(_ raw: String?) throws -> Date? {
+  /// task's existing date without telling the caller.
+  static func resolveOptionalDate(_ raw: String?, field: String) throws -> Date? {
     guard let raw, !raw.isEmpty else { return nil }
-    return try requirePlannedDate(raw)
+    return try requireDate(raw, field: field)
   }
 
-  /// Parses a required `planned_date` argument, throwing on a malformed value
-  /// instead of falling back to the current date.
-  static func requirePlannedDate(_ raw: String) throws -> Date {
+  /// Parses a required date argument, throwing on a malformed value instead of
+  /// falling back to the current date.
+  static func requireDate(_ raw: String, field: String) throws -> Date {
     guard let date = plannedDateFormatter.date(from: raw) else {
-      throw TaskMutationToolStoreError(
-        message: "planned_date must be a valid YYYY-MM-DD date.")
+      throw ValidationError.invalidFormat(field: field, expected: "a day as YYYY-MM-DD", actual: "\"\(raw)\"")
     }
     return date
   }

@@ -26,7 +26,7 @@ extension ToolRegistry {
 
     let value = try await coreBridge.batchDeferTasks(
       try moves.map {
-        TaskDeferralMove(ids: $0.taskIDs, until: try CoreBridgeClient.requirePlannedDate($0.untilDate))
+        TaskDeferralMove(ids: $0.taskIDs, until: try CoreBridgeClient.requireDate($0.untilDate, field: "until_date"))
       },
       reason: try StrictScalarArguments.optionalString(arguments["reason"], field: "reason"),
       structuredReason: try StrictScalarArguments.optionalString(

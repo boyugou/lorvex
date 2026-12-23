@@ -258,7 +258,7 @@ extension CoreBridgeClient {
         actual: describePatchValue(value))
     }
     // An empty string clears; a non-empty string must parse (throws otherwise).
-    if let date = try resolveOptionalPlannedDate(raw) {
+    if let date = try resolveOptionalDate(raw, field: key) {
       return .set(date)
     }
     return .clear

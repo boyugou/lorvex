@@ -99,8 +99,7 @@ extension ToolRegistry {
     guard let query = arguments["query"]?.stringValue else {
       return Self.errorResult(code: "validation", message: "A query is required.", toolName: "search_calendar_events")
     }
-    let from = try StrictScalarArguments.optionalString(arguments["from"], field: "from")
-    let to = try StrictScalarArguments.optionalString(arguments["to"], field: "to")
+    let (from, to) = try StrictScalarArguments.dayRange(arguments)
     let limit = try PagingArguments.limit(arguments, default: 50, maximum: 500)
     let offset = try PagingArguments.offset(arguments)
     let outputOptions = try CalendarEventValueOptions.from(

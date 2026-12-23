@@ -103,6 +103,31 @@ struct MCPToolGapTests {
     }
   }
 
+  /// Each of these read a word as a day and answered that there was nothing.
+  @Test(
+    "A read refuses what is no day, or a list that does not exist",
+    arguments: [
+      ("get_calendar_timeline", ["from": "2026-12-30", "to": "2026-12-24"], "to"),
+      ("get_calendar_timeline", ["from": "tomorrow", "to": "2026-12-24"], "from"),
+      ("search_calendar_events", ["query": "team", "from": "tomorrow"], "from"),
+      ("get_review_history", ["from": "last week"], "from"),
+      ("get_daily_review", ["date": "yesterday"], "date"),
+      ("get_daily_schedule", ["date": "tomorrow"], "date"),
+      ("get_habits", ["date": "2026-02-30"], "date"),
+      ("get_habit_completions", ["habit_id": "h", "to": "today"], "to"),
+      ("list_tasks", ["list_id": "Work"], "list"),
+      ("get_deferred_tasks", ["list_id": "Work"], "list"),
+      ("create_task", ["title": "Report", "due_date": "tomorrow"], "due_date"),
+    ] as [(String, [String: Value], String)])
+  func readsRefuseWhatIsNoDay(tool: String, arguments: [String: Value], field: String) async throws {
+    let result = try await planningCall(try mcpInMemoryRegistry(), tool: tool, arguments: arguments)
+    #expect(result.isError == true)
+    let message = mcpTextContent(result)
+    #expect(message.localizedCaseInsensitiveContains(field), "\(message)")
+    #expect(message.contains("\"validation\"") || message.contains("\"not_found\""), "\(message)")
+    #expect(!message.contains("StoreError"), "\(message)")
+  }
+
   @Test("A schedule detail without its frequency is refused")
   func habitScheduleDetailNeedsFrequency() async throws {
     let (registry, service) = try mcpInMemoryRegistryWithService()

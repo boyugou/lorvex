@@ -15,7 +15,7 @@ extension ToolRegistry {
     let query = TaskListQueryRequest(
       status: try StrictScalarArguments.string(
         arguments["status"], field: "status", default: "actionable"),
-      listID: try string("list_id").flatMap(\.trimmedNilIfEmpty),
+      listID: try await listFilter(arguments),
       priority: try StrictScalarArguments.optionalInt(arguments["priority"], field: "priority"),
       text: text,
       tags: tags,
@@ -56,8 +56,7 @@ extension ToolRegistry {
   func deferredTasksResult(arguments: [String: Value]) async throws -> CallTool.Result {
     let limit = try PagingArguments.limit(arguments, default: 100, maximum: 500)
     let offset = try PagingArguments.offset(arguments)
-    let listID = try StrictScalarArguments.optionalString(
-      arguments["list_id"], field: "list_id")
+    let listID = try await listFilter(arguments)
     let outputOptions = try TaskValueOptions.from(arguments: arguments, defaultShape: .compact)
 
     let value = try await deferredTasksPayload(

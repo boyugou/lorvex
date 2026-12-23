@@ -20,6 +20,7 @@ extension ToolRegistry {
       "briefing": snapshot.briefing.map(Value.string) ?? .null,
       "today": .array(snapshot.today),
       "tasks": .array(snapshot.tasks),
+      "other_task_count": .int(snapshot.otherTaskCount),
     ])
     return CallTool.Result(
       content: [

@@ -282,16 +282,14 @@ private struct PermissionStatusRow: View {
           isRequesting = false
         }
       } label: {
-        if isRequesting {
-          ProgressView().controlSize(.small)
-        } else {
-          Text(
-            LocalizedStringResource(
-              "setup.permissions.allow", defaultValue: "Allow", table: "Localizable", bundle: LorvexL10n.bundle))
-        }
+        Text(
+          LocalizedStringResource(
+            "setup.permissions.allow", defaultValue: "Allow", table: "Localizable", bundle: LorvexL10n.bundle)
+        )
+        .opacity(isRequesting ? 0 : 1)
+        .overlay { if isRequesting { ProgressView().controlSize(.small) } }
       }
       .buttonStyle(.borderedProminent)
-      .controlSize(.small)
       .disabled(isRequesting)
       .accessibilityIdentifier("permissionRow.\(id).allow")
     } else if status == .denied || status == .writeOnly {

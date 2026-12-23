@@ -123,7 +123,8 @@ public enum MobileRoute: Hashable, Sendable {
   case habit(LorvexHabit.ID)
   /// A scoped task list (a smart collection or a list). A list's screen is
   /// always this route, `.tasksScope(.list(id))`, whether the Tasks home, a
-  /// deep link, Handoff, or a newly created list pushes it. Carried as a
+  /// deep link, Handoff, or a newly created list pushes it. Its completed,
+  /// cancelled and someday tasks are a page above it. Carried as a
   /// `MobileRoute` so it rides the same typed stacks as task-detail pushes.
   case tasksScope(MobileTasksScope)
   /// A memory entry's detail, pushed from the Memory workspace's list at

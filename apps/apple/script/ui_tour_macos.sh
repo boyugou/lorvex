@@ -63,7 +63,8 @@
 # Output: <outdir>/<workspace>-<appearance>.png for today, today-suggestion
 # (Today with suggested times waiting above its task list), today-event (a
 # timed event from Today's schedule open in the inspector), tasks,
-# tasks-inspector, tasks-inspector-waiting (a task that waits on an unfinished
+# tasks-inspector, tasks-inspector-completed (the task finished last),
+# tasks-inspector-waiting (a task that waits on an unfinished
 # one, so its Start is unavailable), tasks-inspector-assistant (a task the
 # assistant handed back, with its reply), tasks-list (Tasks scoped to the first list
 # that is not the Inbox), tasks-search (Tasks searched for a word the notes
@@ -85,7 +86,8 @@
 # its recognized details shown under the field), quick-capture (the Quick
 # Capture window with a capture line typed) and quick-capture-done (the same
 # window once the line is written, naming the list it landed in), list-window (a detached
-# list window, on the list tasks-list scopes to), palette-jump and
+# list window, on the list tasks-list scopes to), assistant-activity (the
+# window that lists what assistants did), palette-jump and
 # palette-search, palette-notes and palette-habits (the command palette on a
 # list's name, on a word that names no destination, on a word only the notes
 # hold, and on a word that tasks, a habit and events share),

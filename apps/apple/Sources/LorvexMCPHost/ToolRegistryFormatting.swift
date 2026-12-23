@@ -90,7 +90,7 @@ extension ToolRegistry {
       case .serialization, .invariant: return "tool_error"
       }
     case is ValidationError, is TaskLifecycleError, is RecurrenceScheduleError,
-      is HabitReminderError:
+      is HabitReminderError, is CircularDependencyError:
       return "validation"
     case let calendarError as CalendarEventOpError:
       // A rejected calendar field (shape rule, skipped daylight-saving start)

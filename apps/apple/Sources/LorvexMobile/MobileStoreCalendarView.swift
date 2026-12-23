@@ -64,6 +64,13 @@ public struct MobileStoreCalendarView: View {
     .onChange(of: store.calendarPendingDayKey) { _, day in
       if day != nil { searchQuery = "" }
     }
+    .sheet(item: $store.calendarLinkedEvent) { event in
+      MobileStoreCalendarEventSheet(
+        event: event, store: store,
+        // A constant-true getter, as in the day view: deriving it from the
+        // event, which `.sheet(item:)` already owns, double-dismisses.
+        isPresented: Binding(get: { true }, set: { if !$0 { store.calendarLinkedEvent = nil } }))
+    }
     // Event search finds events by title, location, or notes on any date, as
     // the macOS Calendar workspace's search does.
     .searchable(

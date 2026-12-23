@@ -421,7 +421,7 @@ extension SwiftLorvexCoreService {
           db,
           ChangelogEntry(
             operation: SyncNaming.opDelete, entityType: EntityName.list, entityId: id,
-            summary: "Deleted list '\(id)'"),
+            summary: Self.deletionSummary("list", id: id, was: snapshot)),
           deviceId: deviceId)
         // Propagate the trigger's re-home (now `list_id='inbox'`) as a versioned
         // outbox upsert per task, so the move converges across peers instead of

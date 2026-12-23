@@ -126,44 +126,12 @@ extension AppStore {
     task.status == .open && isBlocked(task)
   }
 
-  /// Task IDs that must be excluded from `taskID`'s dependency picker because a
-  /// new edge from `taskID` to them would close a cycle: `taskID` itself, plus
-  /// every task that already (transitively) depends on `taskID`.
-  ///
-  /// This reuses the core's dependency-graph facility
-  /// (`TaskRepoDependencyGraph` via `getDependencyGraph`) rather than reading the
-  /// raw edge table: it fetches the whole graph (including inactive tasks) and
-  /// walks reverse reachability from `taskID` — a task `C` reachable this way has
-  /// a path `C → … → taskID`, so making `taskID` depend on `C` would create a
-  /// cycle. The core still rejects a cycle at save time
-  /// (`DependencyValidation.validateNoDependencyCycle`), so a stale or capped
-  /// graph read can never let a cycle through; this only keeps cycle-creating
-  /// candidates out of the picker up front. A graph read failure degrades to
-  /// excluding only `taskID`, leaving the save-time check as the backstop.
+  /// The tasks `taskID`'s dependency picker leaves out because waiting on them
+  /// would close a circle: `taskID` itself and every task that already waits
+  /// on it (``LorvexTaskServicing/taskIDsWaiting(on:)``). A failed read leaves
+  /// out only `taskID`; the core still refuses a circle when the change is
+  /// saved.
   func dependencyCycleExclusions(for taskID: LorvexTask.ID) async -> Set<LorvexTask.ID> {
-    var excluded: Set<LorvexTask.ID> = [taskID]
-    guard
-      let graph = try? await core.getDependencyGraph(
-        rootTaskID: nil, listID: nil, includeInactive: true)
-    else {
-      return excluded
-    }
-
-    // Reverse adjacency: `dependents[X]` lists the tasks that directly depend on
-    // `X` (each graph edge `from → to` means "from depends on to").
-    var dependents: [LorvexTask.ID: [LorvexTask.ID]] = [:]
-    for edge in graph.edges {
-      dependents[edge.to, default: []].append(edge.from)
-    }
-
-    // Breadth-first over reverse edges from `taskID`; everything reached already
-    // depends on `taskID`, transitively, and would form a cycle if selected.
-    var frontier: [LorvexTask.ID] = [taskID]
-    while let current = frontier.popLast() {
-      for upstream in dependents[current] ?? [] where excluded.insert(upstream).inserted {
-        frontier.append(upstream)
-      }
-    }
-    return excluded
+    ((try? await core.taskIDsWaiting(on: taskID)) ?? []).union([taskID])
   }
 }

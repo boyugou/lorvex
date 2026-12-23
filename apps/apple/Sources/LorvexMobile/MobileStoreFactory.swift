@@ -17,6 +17,7 @@ public struct MobileStoreFactory {
   public typealias HabitReminderSchedulerFactory = () -> any HabitReminderScheduling
   public typealias WidgetSnapshotPublisherFactory =
     (any LorvexCoreServicing) -> any MobileWidgetSnapshotPublishing
+  public typealias SearchIndexerFactory = () -> (any TaskSearchIndexing, any ContentSearchIndexing)
   public typealias BadgeSetter = @Sendable (Int) async -> Void
   public typealias SetupPreferencesFactory = () -> MobileSetupPreferences
   public typealias NotificationAuthorizationStatusProvider = @Sendable () async -> UNAuthorizationStatus
@@ -27,6 +28,7 @@ public struct MobileStoreFactory {
   private let taskReminderSchedulerFactory: TaskReminderSchedulerFactory
   private let habitReminderSchedulerFactory: HabitReminderSchedulerFactory
   private let widgetSnapshotPublisherFactory: WidgetSnapshotPublisherFactory
+  private let searchIndexerFactory: SearchIndexerFactory
   private let setBadge: BadgeSetter
   private let setupPreferencesFactory: SetupPreferencesFactory
   private let notificationAuthorizationStatusProvider: NotificationAuthorizationStatusProvider
@@ -69,6 +71,9 @@ public struct MobileStoreFactory {
           ?? NoopMobileWidgetSnapshotPublisher()
       #endif
     },
+    searchIndexerFactory: @escaping SearchIndexerFactory = {
+      (NoopTaskSearchIndexer(), NoopContentSearchIndexer())
+    },
     setBadge: @escaping BadgeSetter = BadgeCoordinator.noOpBadgeSetter,
     setupPreferencesFactory: @escaping SetupPreferencesFactory = { MobileSetupPreferences() },
     // Safe, inert default: "already resolved" so a factory-level test that
@@ -87,6 +92,7 @@ public struct MobileStoreFactory {
     self.taskReminderSchedulerFactory = taskReminderSchedulerFactory
     self.habitReminderSchedulerFactory = habitReminderSchedulerFactory
     self.widgetSnapshotPublisherFactory = widgetSnapshotPublisherFactory
+    self.searchIndexerFactory = searchIndexerFactory
     self.setBadge = setBadge
     self.setupPreferencesFactory = setupPreferencesFactory
     self.notificationAuthorizationStatusProvider = notificationAuthorizationStatusProvider
@@ -113,12 +119,15 @@ public struct MobileStoreFactory {
       CloudSyncFactory.makeController(
         store: $0, containerIdentifier: containerID, stateDirectory: stateDirectory)
     }
+    let (taskSearchIndexer, contentSearchIndexer) = searchIndexerFactory()
     return MobileStore(
       core: core,
       feedbackProvider: feedbackProviderFactory(),
       taskReminderScheduler: taskReminderSchedulerFactory(),
       habitReminderScheduler: habitReminderSchedulerFactory(),
       widgetSnapshotPublisher: widgetSnapshotPublisherFactory(core),
+      taskSearchIndexer: taskSearchIndexer,
+      contentSearchIndexer: contentSearchIndexer,
       setBadge: setBadge,
       badgeEnabled: prefs.badgeEnabled,
       isSetupCompleted: prefs.setupCompleted,

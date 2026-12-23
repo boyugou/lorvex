@@ -74,7 +74,9 @@ public enum CalendarNormalization {
     var endDate = try normalizeDatePatch(input.endDate, field: "end_date")
     // A single-day event stays a single day when its start moves: an end date that equals
     // the start follows it, however the row stores it. A multi-day event keeps its end date
-    // unless the caller moves that too, and a start moved past it is refused below.
+    // unless the caller moves that too, and a start moved past it is refused below. The app
+    // moves it (`SwiftLorvexCoreService.calendarEventEndPatches`); an undo, which puts the old
+    // days back one by one, does not.
     if case .unset = endDate, let newStart = input.startDate, newStart != existing.startDate,
       (existing.storedEndDate ?? existing.endDate) == existing.startDate
     {
@@ -189,7 +191,7 @@ public enum CalendarNormalization {
       case let .failure(e) = PayloadByteBudget.validateEscapedBudget(
         normalized, field: field, budget: escapedBudget)
     {
-      throw CalendarEventOpError.validation(e.description)
+      throw CalendarEventOpError.field(e)
     }
     return normalized
   }
@@ -207,7 +209,7 @@ public enum CalendarNormalization {
         case let .failure(e) = PayloadByteBudget.validateEscapedBudget(
           normalized, field: field, budget: escapedBudget)
       {
-        throw CalendarEventOpError.validation(e.description)
+        throw CalendarEventOpError.field(e)
       }
       return .set(normalized)
     }
@@ -439,8 +441,7 @@ public enum CalendarNormalization {
   static func validateLength(_ value: String, field: String, max: Int) throws {
     let actual = value.unicodeScalars.count  // codepoint count
     if actual > max {
-      throw CalendarEventOpError.validation(
-        "\(field) exceeds maximum length of \(max)")
+      throw CalendarEventOpError.field(.tooLong(field: field, max: max, actual: actual))
     }
   }
 
@@ -525,7 +526,7 @@ public enum CalendarNormalization {
     case .success:
       return
     case let .failure(error):
-      throw CalendarEventOpError.validation(error.description)
+      throw CalendarEventOpError.field(error)
     }
   }
 

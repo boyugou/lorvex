@@ -47,6 +47,13 @@ extension CoreBridgeClient {
     return days
   }
 
+  /// ``deferralDays(_:)`` of the days after today among those a create or an update planned tasks for.
+  /// Today needs no weekday, and an import can restore plans of years ago.
+  func laterPlannedDays(_ dates: [Date]) async -> [Value] {
+    guard !dates.isEmpty, let today = try? await service.getSessionContext().date else { return [] }
+    return await deferralDays(dates.filter { Self.plannedDateFormatter.string(from: $0) > today })
+  }
+
   func moveTaskToList(id: String, listID: String) async throws -> Value {
     let task = try await service.moveTask(id: id, toListID: listID)
     return Self.writtenTaskValue(task)
@@ -67,6 +74,7 @@ extension CoreBridgeClient {
     var skipped: [Value] = []
     var specs: [TaskRecordCreateSpec] = []
     var adviceRows: [Value] = []
+    var plannedDays: [Date] = []
     created.reserveCapacity(taskInputs.count)
     specs.reserveCapacity(taskInputs.count)
     for (index, input) in taskInputs.enumerated() {
@@ -96,6 +104,7 @@ extension CoreBridgeClient {
       switch outcome {
       case .created(let task, let similar, let advice):
         created.append(Self.createdTaskValue(task, similar: similar))
+        if let day = task.plannedDate { plannedDays.append(day) }
         if includeAdvice {
           adviceRows.append(
             .object([
@@ -112,12 +121,15 @@ extension CoreBridgeClient {
     // Partial-success shape shared with the sibling batch tools: `results` holds
     // the new task objects, `count` their number, and `skipped` the per-item
     // failures as `[{id, reason}]`.
-    return .object([
+    var fields: [String: Value] = [
       "results": .array(created),
       "count": .int(created.count),
       "skipped": .array(skipped),
       "advice": adviceValue,
-    ])
+    ]
+    let later = await laterPlannedDays(plannedDays)
+    if !later.isEmpty { fields["planned_for"] = .array(later) }
+    return .object(fields)
   }
 
   /// One `{id, reason}` entry for a batch create tool's `skipped` array. `id` is
@@ -187,11 +199,15 @@ extension CoreBridgeClient {
     // Partial-success shape shared with the sibling batch tools: `results` holds
     // the patched task objects, `count` their number, `skipped` the entries that
     // were not applied, each with its reason.
-    return .object([
+    var fields: [String: Value] = [
       "results": Self.writtenTaskValues(updated),
       "count": .int(updated.count),
       "skipped": .array(skipped),
-    ])
+    ]
+    let plannedDays = drafts.compactMap { if case .set(let day) = $0.plannedDate { day } else { nil } }
+    let later = await laterPlannedDays(plannedDays)
+    if !later.isEmpty { fields["planned_for"] = .array(later) }
+    return .object(fields)
   }
 
   /// Decode an MCP `priority` argument (1, 2, or 3) into a `Priority`.

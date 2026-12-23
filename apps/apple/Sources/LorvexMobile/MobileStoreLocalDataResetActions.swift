@@ -71,6 +71,7 @@ extension MobileStore {
     // readable. The ordinary scheduling fan-out preserves prior content on
     // failure; an erase has the opposite contract.
     await clearNotificationSurfacesForLocalDataReset()
+    await clearSystemSearch()
 
     let coreToClose = core
     let cutover: @Sendable () async throws -> Void = {
@@ -130,6 +131,7 @@ extension MobileStore {
     calendarRoutePath = []
     reviewRoutePath = []
     calendarPendingDayKey = nil
+    calendarLinkedEvent = nil
     isPresentingCapture = false
     captureDraft = MobileCaptureDraft()
     closingCaptureDraft = nil

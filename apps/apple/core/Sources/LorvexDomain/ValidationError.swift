@@ -23,8 +23,15 @@ public enum ValidationError: Error, Equatable, Sendable, CustomStringConvertible
   /// checks (SQL identifiers, raw JSON blobs) bypass this enum entirely.
   case tooLong(field: String, max: Int, actual: Int)
 
+  /// A list field holds more entries than a record can carry.
+  case tooMany(field: String, max: Int, actual: Int)
+
   /// A numeric field is outside its allowed inclusive range.
   case outOfRange(field: String, min: Int64, max: Int64, actual: Int64)
+
+  /// A date field lies before the date it may not precede. Both dates are as
+  /// written.
+  case tooEarly(field: String, date: String, startField: String, start: String)
 
   /// A string field does not match the expected format.
   case invalidFormat(field: String, expected: String, actual: String)
@@ -44,8 +51,12 @@ public enum ValidationError: Error, Equatable, Sendable, CustomStringConvertible
       return "\(field) must not be empty"
     case let .tooLong(field, max, actual):
       return "\(field) exceeds maximum length (\(actual) chars, limit \(max))"
+    case let .tooMany(field, max, actual):
+      return "\(field) supports at most \(max) item(s), got \(actual)"
     case let .outOfRange(field, min, max, actual):
       return "\(field) is out of range (\(actual), must be \(min)..=\(max))"
+    case let .tooEarly(field, date, startField, start):
+      return "\(field) (\(date)) cannot be before \(startField) (\(start))"
     case let .invalidFormat(field, expected, actual):
       return "\(field) has invalid format (got \"\(actual)\", expected \(expected))"
     case let .notOneOf(field, allowed, actual):

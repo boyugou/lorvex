@@ -154,11 +154,8 @@ final class TaskCreateTests: XCTestCase {
         store,
         TaskCreateInput(title: "T", listId: .set("inbox"), tags: manyTags))
     ) { e in
-      guard case StoreError.validation(let m) = e else {
-        XCTFail("expected validation, got \(e)"); return
-      }
       XCTAssertEqual(
-        m,
+        "\(e)",
         "tags supports at most \(ValidationLimits.maxTaskTags) item(s), "
           + "got \(ValidationLimits.maxTaskTags + 1)")
     }

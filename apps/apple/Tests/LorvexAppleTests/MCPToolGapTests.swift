@@ -130,7 +130,9 @@ struct MCPToolGapTests {
     let error = try #require(result.structuredContent?.objectValue)
     let message = ToolArgumentNormalization.stripFenceTokens(try #require(error["message"]?.stringValue))
     switch error["code"]?.stringValue {
-    case "validation": #expect(message.hasPrefix(field + " "), "\(message)")
+    case "validation":
+      #expect(message.hasPrefix(field + " "), "\(message)")
+      #expect(!message.contains("\"\""), "\(message)")
     case "not_found": #expect(message.localizedCaseInsensitiveContains(field), "\(message)")
     default: Issue.record("\(error)")
     }

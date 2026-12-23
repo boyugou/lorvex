@@ -148,7 +148,7 @@ extension CoreBridgeClient {
         field: "original_id",
         expected: kind == .list
           ? "a canonical lowercase UUID (or 'inbox')" : "a canonical lowercase UUID",
-        actual: "\"\(id)\"")
+        actual: id)
     }
   }
 

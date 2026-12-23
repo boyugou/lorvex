@@ -32,6 +32,7 @@ From `apps/apple`:
 
 | When | What | Where |
 | --- | --- | --- |
+| While you write | `script/typecheck.py`, and `script/typecheck.py --ios` for the iPhone and its interface tests: whether the changed code compiles | This Mac, without waiting |
 | While you work | `script/verify_swift.sh --changed`: the tests that name what you changed | This Mac |
 | After a change to a screen | Its captures, and `script/ios_ui_tests.sh <class>` for an iPhone screen that has a test | This Mac |
 | Before each push | `script/verify_static_gates.sh` | This Mac |
@@ -54,6 +55,12 @@ From `apps/apple`:
   command that has to wait says for what. The scripts that build, test or package start
   themselves this way, so call them directly; put `script/heavy.sh` before a bare
   `swift build`, `swift test` or `xcodebuild`.
+- **Ask the compiler before you ask for a build.** `script/typecheck.py` checks the changed
+  modules in one light process against the modules of an earlier build. It takes about a
+  minute, also while another project has the queue, so a build that had to wait does not
+  end at a misspelled name.
+- **Give each step that can hang a time limit.** On 2026-12-23 `simctl install` stopped
+  answering in a script that had no limit, and it held the queue for 19 minutes.
 - **One simulator at a time for each session**, with a name of its own, chosen with
   `LORVEX_SIM_UDID`. Starting two at once took the load average above 200. Shut it down
   afterward.

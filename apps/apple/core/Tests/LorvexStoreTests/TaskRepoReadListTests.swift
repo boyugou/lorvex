@@ -354,111 +354,46 @@ final class TaskRepoReadListTests: XCTestCase {
     XCTAssertEqual(ids(result), ["p1", "p2", "px"])
   }
 
-  // MARK: - datetime range widening (ports the inline `datetime_range_tests`)
-
-  /// Mirrors the Rust `run(range)` — drives the real production
-  /// ``TaskRepo/Read/pushRange`` `datetime` branch over `completed_at` and
-  /// captures the SQL fragment + bind values it actually emits, so a future
-  /// edit to the widening rule is caught here rather than passing silently.
-  private func runDatetimeRange(
-    _ range: TaskRepo.TaskDateRange
-  ) -> (String, [DatabaseValueConvertible?]) {
-    var sql = ""
-    var values: [DatabaseValueConvertible?] = []
-    TaskRepo.Read.pushRange(
-      into: &sql, values: &values, column: "completed_at", range: range, widening: .datetime)
-    return (sql, values)
-  }
-
-  private func text(_ value: DatabaseValueConvertible?) -> String? {
-    guard let value, case let .string(s) = value.databaseValue.storage else { return nil }
-    return s
-  }
-
-  func testBareYmdToWidensToEndOfDay() throws {
-    let (sql, vals) = runDatetimeRange(TaskRepo.TaskDateRange(from: nil, to: "2026-04-26"))
-    XCTAssertEqual(sql, " AND completed_at <= ?")
-    XCTAssertEqual(vals.count, 1)
-    XCTAssertEqual(text(vals[0]), "2026-04-26T23:59:59.999Z")
-  }
-
-  func testBareYmdCapIncludesMicrosecondRows() throws {
-    let (_, vals) = runDatetimeRange(TaskRepo.TaskDateRange(from: nil, to: "2026-04-26"))
-    let cap = try XCTUnwrap(text(vals[0]))
-    let rowWithMicros = "2026-04-26T23:59:59.123456Z"
-    XCTAssertTrue(
-      Array(rowWithMicros.utf8).lexicographicallyPrecedes(Array(cap.utf8)),
-      "row \(rowWithMicros) must lex-compare <= cap \(cap)")
-  }
-
-  func testRfc3339ToPassesThroughVerbatim() throws {
-    let (sql, vals) = runDatetimeRange(
-      TaskRepo.TaskDateRange(from: nil, to: "2026-04-26T10:00:00Z"))
-    XCTAssertEqual(sql, " AND completed_at <= ?")
-    XCTAssertEqual(text(vals[0]), "2026-04-26T10:00:00Z")
-  }
-
-  func testFromIsPassedThroughUnchanged() throws {
-    let (sql, vals) = runDatetimeRange(
-      TaskRepo.TaskDateRange(from: "2026-04-01T00:00:00Z", to: nil))
-    XCTAssertEqual(sql, " AND completed_at >= ?")
-    XCTAssertEqual(text(vals[0]), "2026-04-01T00:00:00Z")
-  }
-
-  /// End-to-end: a row whose `completed_at` carries microsecond precision
-  /// must fall inside an inclusive bare-`YYYY-MM-DD` upper bound, and a row
-  /// on the following day must not. Exercises the whole widening pipeline
-  /// through SQLite rather than the fragment builder alone.
-  func testDatetimeRangeWideningIncludesMicrosecondRowEndToEnd() throws {
+  func testFinishedAtOrdersByCompletionAndByLastChangeWithoutOne() throws {
     let store = try TestSupport.freshStore()
     let result = try store.writer.write { db -> TaskRepo.ListTasksResult in
-      try self.insertTask(db, "in-window", "In window", "completed")
+      for (id, priority) in [("early", 1), ("cancelled", 1), ("late", 3)] as [(String, Int64)] {
+        try self.insertTask(db, id, id, id == "cancelled" ? "cancelled" : "completed", priority: priority)
+      }
       try db.execute(
-        sql: "UPDATE tasks SET completed_at = '2026-04-26T23:59:59.123456Z' WHERE id = 'in-window'")
-      try self.insertTask(db, "next-day", "Next day", "completed")
-      try db.execute(
-        sql: "UPDATE tasks SET completed_at = '2026-04-27T00:00:00.000000Z' WHERE id = 'next-day'")
+        sql: """
+          UPDATE tasks SET updated_at = '2026-12-09T00:00:00.000Z', completed_at = CASE id
+            WHEN 'early' THEN '2026-12-01T09:00:00.000Z' WHEN 'late' THEN '2026-12-03T09:00:00.000Z' END
+          """)
+      try db.execute(sql: "UPDATE tasks SET updated_at = '2026-12-02T09:00:00.000Z' WHERE id = 'cancelled'")
       var q = TaskRepo.ListTasksQuery()
       q.status = .all
-      q.completedRange = TaskRepo.TaskDateRange(from: "2026-04-26", to: "2026-04-26")
+      q.sortBy = .finishedAt
+      q.sortDirection = .desc
       return try TaskRepo.Read.listTasks(db, query: q)
     }
-    XCTAssertEqual(ids(result), ["in-window"])
-    XCTAssertEqual(result.totalMatching, 1)
+    XCTAssertEqual(ids(result), ["late", "cancelled", "early"])
   }
 
-  /// Regression: stored timestamps are millisecond `.mmmZ` (`SyncTimestamp`),
-  /// so the largest value a day can hold is `T23:59:59.999Z`. A bare
-  /// `YYYY-MM-DD` upper bound must include that final-millisecond row. The
-  /// former `.999999Z` cap byte-sorted *before* `.999Z` (the row's `Z`
-  /// outranks the cap's fourth fractional digit) and silently dropped it.
-  func testDatetimeRangeWideningIncludesFinalMillisecondRowEndToEnd() throws {
+  // MARK: - Ranges
+
+  func testARangeTakesItsFirstInstantAndStopsBeforeItsLast() throws {
     let store = try TestSupport.freshStore()
     let result = try store.writer.write { db -> TaskRepo.ListTasksResult in
-      try self.insertTask(db, "last-ms", "Last millisecond", "completed")
-      try db.execute(
-        sql: "UPDATE tasks SET completed_at = '2026-04-26T23:59:59.999Z' WHERE id = 'last-ms'")
-      try self.insertTask(db, "next-day", "Next day", "completed")
-      try db.execute(
-        sql: "UPDATE tasks SET completed_at = '2026-04-27T00:00:00.000Z' WHERE id = 'next-day'")
-      var q = TaskRepo.ListTasksQuery()
-      q.status = .all
-      q.completedRange = TaskRepo.TaskDateRange(from: "2026-04-26", to: "2026-04-26")
-      return try TaskRepo.Read.listTasks(db, query: q)
+      for (id, instant) in [
+        ("earlier", "2026-04-26T06:59:59.999Z"), ("first", "2026-04-26T07:00:00.000Z"),
+        ("last", "2026-04-27T06:59:59.999Z"), ("next", "2026-04-27T07:00:00.000Z"),
+      ] {
+        try self.insertTask(db, id, id, "completed")
+        try db.execute(sql: "UPDATE tasks SET completed_at = ? WHERE id = ?", arguments: [instant, id])
+      }
+      var query = TaskRepo.ListTasksQuery()
+      query.status = .all
+      query.completedRange = TaskRepo.TaskDateRange(
+        from: "2026-04-26T07:00:00.000Z", before: "2026-04-27T07:00:00.000Z")
+      return try TaskRepo.Read.listTasks(db, query: query)
     }
-    XCTAssertEqual(ids(result), ["last-ms"])
-    XCTAssertEqual(result.totalMatching, 1)
-  }
-
-  func testIsBareYmdRecognizesOnlyCanonicalForm() {
-    XCTAssertTrue(TaskRepo.Read.isBareYmd("2026-04-26"))
-    XCTAssertTrue(TaskRepo.Read.isBareYmd("0000-00-00"))
-    XCTAssertFalse(TaskRepo.Read.isBareYmd("2026-04-26 "))
-    XCTAssertFalse(TaskRepo.Read.isBareYmd("2026-04-26T"))
-    XCTAssertFalse(TaskRepo.Read.isBareYmd("2026-04-26T00:00:00Z"))
-    XCTAssertFalse(TaskRepo.Read.isBareYmd("2026-4-26"))
-    XCTAssertFalse(TaskRepo.Read.isBareYmd("2026/04/26"))
-    XCTAssertFalse(TaskRepo.Read.isBareYmd(""))
-    XCTAssertFalse(TaskRepo.Read.isBareYmd("2026-04-2"))
+    XCTAssertEqual(Set(ids(result)), ["first", "last"])
+    XCTAssertEqual(result.totalMatching, 2)
   }
 }

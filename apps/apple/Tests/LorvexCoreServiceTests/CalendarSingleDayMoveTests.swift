@@ -6,8 +6,8 @@ import XCTest
 /// Moving the start of a single-day event keeps it a single day. A timed event created with an end
 /// date equal to its start (and no end time) stores that end date, but the typed row reads it as "no
 /// end date", so a move of the start left the stored end date behind, before the start, and the
-/// database's date rule refused the write with SQLite's own text. A multi-day event keeps its end
-/// date unless the caller moves that too, as before.
+/// database's date rule refused the write with SQLite's own text. A multi-day event keeps its number
+/// of days.
 final class CalendarSingleDayMoveTests: XCTestCase {
   private func create(
     _ service: SwiftLorvexCoreService, start: String, end: String?, time: String?
@@ -64,25 +64,25 @@ final class CalendarSingleDayMoveTests: XCTestCase {
     XCTAssertNil(try storedEnd(service, event.id))
   }
 
-  func testAMultiDayEventKeepsItsEndDateAndAStartMovedPastItIsRefusedInPlainWords() async throws {
+  func testAMultiDayEventKeepsItsLengthAndAnEndBeforeTheStartIsRefusedInPlainWords() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let event = try await create(service, start: "2026-09-18", end: "2026-09-20", time: nil)
 
-    let shortened = try await move(service, event.id, to: "2026-09-19")
-    XCTAssertEqual(shortened.startDate, "2026-09-19")
-    XCTAssertEqual(try storedEnd(service, event.id), "2026-09-20")
+    let moved = try await move(service, event.id, to: "2026-11-05")
+    XCTAssertEqual(moved.startDate, "2026-11-05")
+    XCTAssertEqual(try storedEnd(service, event.id), "2026-11-07")
+
+    let shortened = try await move(service, event.id, to: "2026-11-06", end: "2026-11-07")
+    XCTAssertEqual(shortened.startDate, "2026-11-06")
+    XCTAssertEqual(try storedEnd(service, event.id), "2026-11-07")
 
     do {
-      _ = try await move(service, event.id, to: "2026-11-05")
-      XCTFail("the start moved past the end date")
+      _ = try await move(service, event.id, to: "2026-11-05", end: "2026-11-04")
+      XCTFail("the end is before the start")
     } catch {
       XCTAssertTrue("\(error)".contains("cannot be before start_date"), "\(error)")
       XCTAssertFalse("\(error)".contains("SQLite"), "\(error)")
     }
-
-    let rescheduled = try await move(service, event.id, to: "2026-11-05", end: "2026-11-07")
-    XCTAssertEqual(rescheduled.startDate, "2026-11-05")
-    XCTAssertEqual(try storedEnd(service, event.id), "2026-11-07")
   }
 
   /// A constraint of the stored data that validation did not foresee reaches the caller as a typed

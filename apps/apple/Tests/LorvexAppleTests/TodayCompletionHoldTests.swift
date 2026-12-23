@@ -99,8 +99,7 @@ private func noon(_ store: AppStore) throws -> Date {
 private func plan(_ id: LorvexTask.ID, at minutes: Range<Int>, in store: AppStore, core: StubCoreService)
   async throws
 {
-  _ = try await core.updateTask(
-    TaskUpdateDraft(id: id, plannedDate: .set(try noon(store)), plannedTime: .set(minutes)))
+  try await planTask(core, id, on: store.logicalTodayDateString, time: minutes)
 }
 
 /// The ids of the in-column schedule's task rows, in its order.

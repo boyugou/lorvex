@@ -752,11 +752,11 @@
         }
         return
       }
-      // `lorvex://taskscope/<all|scheduled|priority|someday|completed|list|describedlist|emptylist>`
+      // `lorvex://taskscope/<all|scheduled|priority|someday|completed|list|describedlist|emptylist|listcompleted>`
       // drills the Tasks home into a scope so the otherwise tap-gated scoped
       // list can be screenshotted. `list` picks the first seeded list,
-      // `describedlist` the first with a description, and `emptylist` the first
-      // with no open tasks.
+      // `describedlist` the first with a description, `emptylist` the first
+      // with no open tasks, and `listcompleted` the first list's completed ones.
       if url.host == "taskscope", let name = url.pathComponents.last {
         let scope: MobileTasksScope?
         switch name {
@@ -769,6 +769,7 @@
         case "describedlist":
           scope = lists?.lists.first { !($0.description ?? "").isEmpty }.map { .list($0.id) }
         case "emptylist": scope = lists?.lists.first { $0.openCount == 0 }.map { .list($0.id) }
+        case "listcompleted": scope = lists?.lists.first.map { .listHistory($0.id, .completed) }
         default: scope = nil
         }
         if let scope {

@@ -45,6 +45,14 @@ func lorvexWorkspaceScenes(store: AppStore) -> some Scene {
   }
   .lorvexDefaultWindowPosition()
 
+  Window(LorvexWindowID.assistantActivity.title, id: LorvexWindowID.assistantActivity.rawValue) {
+    LorvexWorkspaceWindowView(windowID: .assistantActivity, store: store)
+      .lorvexClockLocale()
+      .lorvexProductTimeZone(from: store)
+  }
+  .defaultSize(width: 560, height: 640)
+  .lorvexDefaultWindowPosition()
+
   Window(LorvexWindowID.taskDetail.title, id: LorvexWindowID.taskDetail.rawValue) {
     LorvexWorkspaceWindowView(windowID: .taskDetail, store: store)
       .lorvexClockLocale()

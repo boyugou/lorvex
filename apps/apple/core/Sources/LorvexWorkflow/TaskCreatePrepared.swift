@@ -297,8 +297,7 @@ public enum TaskCreatePrepared {
     _ count: Int, max: Int, field: String
   ) throws {
     if count > max {
-      throw StoreError.validation(
-        "\(field) supports at most \(max) item(s), got \(count)")
+      throw ValidationError.tooMany(field: field, max: max, actual: count)
     }
   }
 

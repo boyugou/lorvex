@@ -6,8 +6,10 @@ extension ToolRegistry {
 
   func dependencyGraphResult(arguments: [String: Value]) async throws -> CallTool.Result {
     let taskID = try StrictScalarArguments.optionalString(
-      arguments["task_id"], field: "task_id")
-    let listID = try StrictScalarArguments.optionalString(arguments["list_id"], field: "list_id")
+      arguments["task_id"], field: "task_id"
+    ).trimmedNilIfEmpty
+    if let taskID { _ = try await coreBridge.service.loadTask(id: taskID) }
+    let listID = try await listFilter(arguments)
     let includeInactive = try StrictScalarArguments.bool(
       arguments["include_inactive"], field: "include_inactive", default: false)
 
@@ -35,7 +37,8 @@ extension ToolRegistry {
   }
 
   func dueTaskRemindersResult(arguments: [String: Value]) async throws -> CallTool.Result {
-    let asOf = try StrictScalarArguments.optionalTimestamp(arguments["as_of"], field: "as_of")
+    let asOf = try await StrictScalarArguments.optionalTimestamp(
+      arguments["as_of"], field: "as_of", zone: personTimeZone)
     let limit = try PagingArguments.limit(arguments, default: 50, maximum: 500)
     let offset = try PagingArguments.offset(arguments)
 

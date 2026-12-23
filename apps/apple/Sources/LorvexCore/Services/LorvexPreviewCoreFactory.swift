@@ -107,6 +107,7 @@ public enum LorvexPreviewCoreFactory {
             key: text("work_rhythm"),
             content: text("Does deep work before lunch and keeps afternoons for meetings and email."))
         }
+        try await seedArchivedDuplicate(core, text: text)
         let meditate = try await core.createHabit(
           name: text("Meditate"), cue: text("Mid-morning"), icon: "brain.head.profile", color: nil,
           targetCount: 2, cadence: .daily)
@@ -171,6 +172,15 @@ public enum LorvexPreviewCoreFactory {
         }
       }
       return TodayPool(catering: catering.id, budget: budget.id)
+    }
+
+    /// A second copy of one of today's tasks that the assistant moved to the Trash, so Assistant
+    /// Activity has a task to restore.
+    private static func seedArchivedDuplicate(_ core: SwiftLorvexCoreService, text: LorvexSampleText) async throws {
+      let copy = try await core.createTask(TaskCreateDraft(title: text("Renew passport")))
+      try await SwiftLorvexCoreService.$currentInitiator.withValue(
+        SwiftLorvexCoreService.ChangelogInitiator.assistant
+      ) { _ = try await core.archiveTask(id: copy.id) }
     }
 
     /// Two of today's tasks handed to the assistant, so the rows and the

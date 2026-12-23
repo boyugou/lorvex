@@ -1,13 +1,13 @@
 import Foundation
 import LorvexCore
 
-enum MobileTaskWorkspaceStatus: String, CaseIterable, Identifiable, Sendable {
+public enum MobileTaskWorkspaceStatus: String, CaseIterable, Identifiable, Sendable {
   case open
   case someday
   case completed
   case cancelled
 
-  var id: String { rawValue }
+  public var id: String { rawValue }
 
   var emptyTitle: String {
     switch self {

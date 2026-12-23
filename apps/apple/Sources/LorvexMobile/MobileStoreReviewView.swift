@@ -25,14 +25,37 @@ enum MobileReviewMode: String, CaseIterable, Identifiable {
 extension View {
   /// Opens a review page at its top, except in DEBUG builds launched with
   /// `-lorvexScrollReviewToEnd`, which open it at its end for a screenshot of
-  /// the sections below the fold. Offset only: a page shorter than the screen
-  /// still starts at the top.
+  /// the sections below the fold. Offset and growth only: a page shorter than
+  /// the screen still starts at the top.
   func mobileReviewScrollAnchor() -> some View {
     #if DEBUG
-      defaultScrollAnchor(MobileStore.debugScrollReviewToEnd ? .bottom : nil, for: .initialOffset)
+      let anchor: UnitPoint? = MobileStore.debugScrollReviewToEnd ? .bottom : nil
+      return defaultScrollAnchor(anchor, for: .initialOffset).defaultScrollAnchor(anchor, for: .sizeChanges)
     #else
       self
     #endif
+  }
+}
+
+/// The Day / Week switch. It is a view of its own so that it is drawn again only when the mode
+/// changes. An update of a segmented control during a touch puts the selection back and the tap is
+/// lost, and the page around it updates several times while it loads.
+private struct MobileReviewModePicker: View {
+  @Binding var mode: MobileReviewMode
+
+  var body: some View {
+    Picker(
+      String(
+        localized: "review.mode.picker", defaultValue: "Review Mode", table: "Localizable",
+        bundle: MobileL10n.bundle), selection: $mode
+    ) {
+      ForEach(MobileReviewMode.allCases) { mode in
+        Text(mode.title).tag(mode)
+      }
+    }
+    .pickerStyle(.segmented)
+    .mobilePeriodWidth(MobileReviewMode.allCases.count, maximum: 280)
+    .accessibilityIdentifier("review.mode.picker")
   }
 }
 
@@ -108,7 +131,7 @@ public struct MobileStoreReviewView: View {
         }
         .labelStyle(.titleAndIcon)
         .buttonStyle(.borderless)
-        .padding(.horizontal, LorvexDesign.Spacing.l)
+        .mobilePageMargins()
         .keyboardShortcut("f", modifiers: .command)
         .accessibilityIdentifier("review.search.back")
       }
@@ -175,18 +198,7 @@ public struct MobileStoreReviewView: View {
         if searchPresented && editingMatch == nil {
           journalSearchField
         } else {
-          Picker(
-            String(
-              localized: "review.mode.picker", defaultValue: "Review Mode", table: "Localizable",
-              bundle: MobileL10n.bundle), selection: $mode
-          ) {
-            ForEach(MobileReviewMode.allCases) { mode in
-              Text(mode.title).tag(mode)
-            }
-          }
-          .pickerStyle(.segmented)
-          .mobilePeriodWidth(MobileReviewMode.allCases.count, maximum: 280)
-          .accessibilityIdentifier("review.mode.picker")
+          MobileReviewModePicker(mode: $mode)
         }
       }
       ToolbarItem(placement: .automatic) {

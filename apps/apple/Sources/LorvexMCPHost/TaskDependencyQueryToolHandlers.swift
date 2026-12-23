@@ -6,8 +6,10 @@ extension ToolRegistry {
 
   func dependencyGraphResult(arguments: [String: Value]) async throws -> CallTool.Result {
     let taskID = try StrictScalarArguments.optionalString(
-      arguments["task_id"], field: "task_id")
-    let listID = try StrictScalarArguments.optionalString(arguments["list_id"], field: "list_id")
+      arguments["task_id"], field: "task_id"
+    ).trimmedNilIfEmpty
+    if let taskID { _ = try await coreBridge.service.loadTask(id: taskID) }
+    let listID = try await listFilter(arguments)
     let includeInactive = try StrictScalarArguments.bool(
       arguments["include_inactive"], field: "include_inactive", default: false)
 

@@ -141,6 +141,11 @@ struct MobileTodayPage: View {
     .sensoryFeedback(.success, trigger: store.doneTodayCount)
     .toolbar {
       if portion != .tasks, store.isSetupCompleted, !page.items.isEmpty || !store.doneTodayTasks.isEmpty {
+        // Settings is no part of planning the day, so it keeps a capsule of
+        // its own.
+        if #available(iOS 26, macOS 26, *) {
+          ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
         ToolbarItem(placement: .primaryAction) {
           MobileTodayPlanMenu(store: store, openPicker: chooseTask)
         }

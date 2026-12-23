@@ -308,7 +308,7 @@ func mobileTodayUsesPullToRefreshAndLeavesCaptureToTheTabBar() throws {
   #expect(!source.contains(#""today.toolbar.capture""#))
   #expect(!source.contains(#""today.refresh""#))
   let root = try mobileSourceFile("Sources/LorvexMobile/LorvexMobileStoreRootView.swift")
-  #expect(root.contains("Tab(value: MobileTabBarItem.capture, role: .search)"))
+  #expect(root.contains("Tab(value: MobileTabBarItem.capture, role: Self.captureRole)"))
   #expect(root.contains("case .capture: store.openCaptureFromCurrentScope()"))
   #expect(root.contains(#""today.capture""#))
 }

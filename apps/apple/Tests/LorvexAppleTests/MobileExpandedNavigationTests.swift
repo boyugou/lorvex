@@ -282,7 +282,7 @@ struct MobileStoreWorkspaceViewsTests {
     let routingSource = try appleSourceFile(
       "Sources/LorvexMobile/MobileStoreNavigationRouting.swift")
 
-    #expect(habitsSource.contains("MobileAdaptiveListDetail(selection: habitSelection)"))
+    #expect(habitsSource.contains("MobileAdaptiveListDetail(selection: habitSelection, "))
     #expect(!habitsSource.contains("HStack(spacing: 0)"))
     #expect(!habitsSource.contains("@State private var selectedHabitID"))
     #expect(storeSource.contains("var selectedHabitID: LorvexHabit.ID?"))
@@ -296,7 +296,7 @@ struct MobileStoreWorkspaceViewsTests {
     let routingSource = try appleSourceFile(
       "Sources/LorvexMobile/MobileStoreNavigationRouting.swift")
 
-    #expect(memorySource.contains("MobileAdaptiveListDetail(selection: memorySelection)"))
+    #expect(memorySource.contains("MobileAdaptiveListDetail(selection: memorySelection, "))
     #expect(!memorySource.contains("HStack(spacing: 0)"))
     #expect(!memorySource.contains("@State private var selectedMemoryKey"))
     #expect(storeSource.contains("var selectedMemoryKey: MemoryEntry.ID?"))

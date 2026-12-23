@@ -157,7 +157,7 @@ public struct MobileStoreMemoryView: View {
   }
 
   private var regularBody: some View {
-    MobileAdaptiveListDetail(selection: memorySelection) {
+    MobileAdaptiveListDetail(selection: memorySelection, first: isBatchSelecting ? nil : memoryEntries.first?.id) {
       regularList
     } detail: { id in
       if let entry = allMemoryEntries.first(where: { $0.id == id }) {

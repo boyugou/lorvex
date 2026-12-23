@@ -141,6 +141,7 @@ public struct MobileCalendarDayView: View {
             pageRange: pageRange,
             isOnToday: dayOffset == 0
               && (!showsWeekAgenda || calendar.isDate(modeSwitchDay, inSameDayAs: today)),
+            modePicker: horizontalSizeClass == .regular ? modePicker : nil,
             goToToday: { jump(to: today) },
             toggleLayout: {
               if typeSize.isAccessibilitySize { accessibilityAgenda.toggle() } else { standardAgenda.toggle() }
@@ -173,10 +174,7 @@ public struct MobileCalendarDayView: View {
     #endif
     .toolbar {
       MobileCalendarToolbar(
-        mode: store.calendarPresentationMode,
-        gridDayCount: dayCount(for: calendarWidth),
-        isCompactWidth: horizontalSizeClass != .regular,
-        switchMode: { switchMode(to: $0) },
+        modePicker: modePicker, isCompactWidth: horizontalSizeClass != .regular,
         createEvent: {
           store.calendarDraft = .timedDefault(
             on: defaultCreateDate, now: store.now(), calendar: calendar, timeZone: store.logicalTimeZone)
@@ -240,6 +238,12 @@ public struct MobileCalendarDayView: View {
     }
   }
 
+  private var modePicker: MobileCalendarModePicker {
+    MobileCalendarModePicker(
+      mode: store.calendarPresentationMode, gridDayCount: dayCount(for: calendarWidth),
+      switchMode: { switchMode(to: $0) })
+  }
+
   /// Whether the week strip sits over the grid: in Day mode, except on a phone
   /// on its side, where the strip would take the height of an hour from a
   /// grid that shows only a few. Week mode's column headers already name
@@ -256,7 +260,8 @@ public struct MobileCalendarDayView: View {
   func dayGrid(dayCount: Int) -> some View {
     VStack(spacing: 0) {
       MobileCalendarHeaderRow(
-        title: headerTitle, isOnToday: dayOffset == 0, goToToday: { jump(to: today) })
+        title: headerTitle, isOnToday: dayOffset == 0, goToToday: { jump(to: today) },
+        modePicker: horizontalSizeClass == .regular ? modePicker : nil)
       if showsWeekStrip {
         MobileCalendarWeekStripPager(
           visibleDate: visibleDate, today: today, calendar: calendar,

@@ -16,6 +16,8 @@
 #        LORVEX_SIM_UDID       exact device UDID, overriding the name lookup
 #        LORVEX_XCODE_JOBS     xcodebuild -jobs (default: heavy.sh chooses)
 #        LORVEX_UI_SKIP_BUILD  1 to run what an earlier call built
+#        LORVEX_UI_STALL_SECONDS  how long the run may print nothing before it is
+#                              stopped (default: 480)
 # Writes dist/ui-tests/tests.log and dist/ui-tests/tests.xcresult, which holds the
 #        screen recording and the element tree of each failure.
 set -euo pipefail
@@ -68,13 +70,51 @@ else
   for name in "${OTHER_CLASSES[@]}"; do SELECTION+=("-skip-testing:LorvexMobileUITests/$name"); done
 fi
 UDID="$(resolve_ios_sim_udid "$DEVICE")" || { echo "no available simulator named '$DEVICE'" >&2; exit 1; }
-xcrun simctl bootstatus "$UDID" -b >/dev/null
-rm -rf "$OUT/tests.xcresult"
+STALL_SECONDS="${LORVEX_UI_STALL_SECONDS:-480}"
+STALLED=124
+TESTS_PID=""
+trap '[[ -z "$TESTS_PID" ]] || kill "$TESTS_PID" 2>/dev/null || true' EXIT
+
+# Every step of a test prints a line. A simulator can also leave the test process
+# suspended at its launch, and the run would then wait, and hold the machine's
+# one heavy place, for good.
+run_tests() {
+  local size last="" quiet=0
+  xcrun simctl bootstatus "$UDID" -b >/dev/null || return 1
+  rm -rf "$OUT/tests.xcresult"
+  xcodebuild -xctestrun "$(ls "$DERIVED_DATA"/Build/Products/*.xctestrun | head -1)" \
+    -destination "platform=iOS Simulator,id=$UDID" -parallel-testing-enabled NO \
+    -resultBundlePath "$OUT/tests.xcresult" "${SELECTION[@]}" \
+    test-without-building >"$OUT/tests.log" 2>&1 &
+  TESTS_PID=$!
+  while kill -0 "$TESTS_PID" 2>/dev/null; do
+    sleep 2
+    size="$(stat -f %z "$OUT/tests.log")"
+    if [[ "$size" != "$last" ]]; then
+      last="$size"
+      quiet=0
+    elif (( (quiet += 2) >= STALL_SECONDS )); then
+      echo "the interface tests printed nothing for $STALL_SECONDS s; stopping them" >&2
+      kill "$TESTS_PID" 2>/dev/null || true
+      wait "$TESTS_PID" 2>/dev/null || true
+      TESTS_PID=""
+      return "$STALLED"
+    fi
+  done
+  local status=0
+  wait "$TESTS_PID" || status=$?
+  TESTS_PID=""
+  return "$status"
+}
+
 STATUS=0
-xcodebuild -xctestrun "$(ls "$DERIVED_DATA"/Build/Products/*.xctestrun | head -1)" \
-  -destination "platform=iOS Simulator,id=$UDID" -parallel-testing-enabled NO \
-  -resultBundlePath "$OUT/tests.xcresult" "${SELECTION[@]}" \
-  test-without-building >"$OUT/tests.log" 2>&1 || STATUS=$?
+run_tests || STATUS=$?
+if [[ "$STATUS" -eq "$STALLED" ]] && ! grep -q "^Test Case .* started" "$OUT/tests.log"; then
+  echo "no test had started; trying once more with a restarted simulator" >&2
+  xcrun simctl shutdown "$UDID" || true
+  STATUS=0
+  run_tests || STATUS=$?
+fi
 PASSED="$(grep -cE "^Test Case .* passed \(" "$OUT/tests.log" || true)"
 FAILED="$(grep -cE "^Test Case .* failed \(" "$OUT/tests.log" || true)"
 grep -E "^Test Case .* failed \(|error:" "$OUT/tests.log" | cut -c1-300 | sort -u || true

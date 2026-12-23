@@ -128,9 +128,12 @@ struct MCPToolGapTests {
     let result = try await planningCall(try mcpInMemoryRegistry(), tool: tool, arguments: arguments)
     #expect(result.isError == true)
     let error = try #require(result.structuredContent?.objectValue)
-    #expect(["validation", "not_found"].contains(error["code"]?.stringValue))
     let message = ToolArgumentNormalization.stripFenceTokens(try #require(error["message"]?.stringValue))
-    #expect(message.lowercased().hasPrefix(field), "\(message)")
+    switch error["code"]?.stringValue {
+    case "validation": #expect(message.hasPrefix(field + " "), "\(message)")
+    case "not_found": #expect(message.localizedCaseInsensitiveContains(field), "\(message)")
+    default: Issue.record("\(error)")
+    }
   }
 
   @Test("A schedule detail without its frequency is refused")

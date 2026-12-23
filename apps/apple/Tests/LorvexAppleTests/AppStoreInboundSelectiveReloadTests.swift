@@ -35,6 +35,10 @@ private func makeSelectiveAppStore(
     cloudSyncController: sync.controller)
 }
 
+/// A first load reads the calendar with Today, and again once the system
+/// calendar has been asked for changes.
+private let firstLoadCalendarReads = 2
+
 @MainActor
 @Test("an inbound habits-only sync reloads habits inline, not the calendar/list/diagnostics surfaces")
 func appStoreInboundHabitsOnlyReloadsHabitsOnly() async throws {
@@ -49,14 +53,14 @@ func appStoreInboundHabitsOnlyReloadsHabitsOnly() async throws {
   await store.refresh()
 
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.habit])
-  // The fan-out loaded every surface once; the inline selective reload re-read
+  // The fan-out loaded every surface; the inline selective reload re-read
   // ONLY habits (`loadHabits` goes 1 → 2).
   #expect(core.loadHabitsCallCount == 2)
   // The untouched surfaces, including the calendar search index, stayed at
-  // their single fan-out read.
+  // what the fan-out read.
   #expect(core.loadListsCallCount == 1)
   #expect(core.loadRuntimeDiagnosticsCallCount == 1)
-  #expect(core.loadCalendarTimelineCallCount == 1)
+  #expect(core.loadCalendarTimelineCallCount == firstLoadCalendarReads)
   #expect(core.loadCalendarSearchIndexCallCount == 1)
   // The widget was republished from the reloaded habits (habits feed the habits
   // widget): once in the fan-out, once in the selective reload.
@@ -80,10 +84,10 @@ func appStoreInboundTaskReloadsTaskSurfacesNotHabits() async throws {
   await store.refresh()
 
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.task])
-  // Today, lists, and the calendar timeline each go 1 → 2.
+  // Today, lists, and the calendar timeline are each read once more.
   #expect(core.loadTodayCallCount == 2)
   #expect(core.loadListsCallCount == 2)
-  #expect(core.loadCalendarTimelineCallCount == 2)
+  #expect(core.loadCalendarTimelineCallCount == firstLoadCalendarReads + 1)
   #expect(core.loadCalendarSearchIndexCallCount == 1)
   // A task change never reloads the independent habits surface.
   #expect(core.loadHabitsCallCount == 1)
@@ -107,9 +111,9 @@ func appStoreInboundMultiDomainReloadsAll() async throws {
   await store.refresh()
 
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.habit, .calendarEvent])
-  // Both affected surfaces reload from 1 → 2.
+  // Both affected surfaces are read once more.
   #expect(core.loadHabitsCallCount == 2)
-  #expect(core.loadCalendarTimelineCallCount == 2)
+  #expect(core.loadCalendarTimelineCallCount == firstLoadCalendarReads + 1)
   #expect(core.loadCalendarSearchIndexCallCount == 1)
   // The list / diagnostics surfaces stayed at their single fan-out load.
   #expect(core.loadListsCallCount == 1)

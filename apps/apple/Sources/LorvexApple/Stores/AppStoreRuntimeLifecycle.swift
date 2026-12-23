@@ -439,8 +439,12 @@ extension AppStore {
       // deriving `date` from the Mac clock could pair a Jul-21 Today snapshot
       // with Jul-20 habits when the configured zone crosses midnight first.
       let loadedToday = try await core.loadToday()
+      let first = today == .empty ? await firstRead(on: loadedToday.logicalDay) : nil
+      // The lists and habits of a first load are not read a second time below.
+      let (hasLists, hasHabits) = (first?.lists != nil, first?.habits != nil)
       await flushDailyReviewDraftBeforeLogicalDayChange(to: loadedToday.logicalDay)
       adoptToday(loadedToday, reloadingJournal: true)
+      if todayStorage.loadFailure != nil { todayStorage.loadFailure = nil }
       rescheduleLogicalDayBoundaryWake()
       let date = logicalTodayDateString
       await surfaceDatabaseRecoveryNoticeIfNeeded()
@@ -456,11 +460,11 @@ extension AppStore {
       let weekAnchor = weeklyReviewAnchor
       async let loadedWeeklyReview = core.getWeeklyReviewSnapshot(weekOf: weekAnchor)
       let scopeAtRead = taskWorkspaceListScopeID
-      async let loadedLists = core.loadLists()
+      async let loadedLists = hasLists ? nil : core.loadLists()
       // Archived lists back the sidebar's Archived section; a failed read falls
       // back to the current value rather than aborting the whole refresh.
       async let loadedArchivedLists = try? core.loadArchivedLists()
-      async let loadedHabits = core.loadHabits(date: date)
+      async let loadedHabits = hasHabits ? nil : core.loadHabits(date: date)
 
       // Merge fresh values into the untouched fields of the daily-review draft.
       let loadedEntry = try await loadedDailyReview
@@ -473,9 +477,9 @@ extension AppStore {
       await reloadWeekReviewDigestKeepingOnFailure()
       let active = try await loadedLists
       let archived = await loadedArchivedLists
-      lists = active
+      if let active { lists = active }
       if let archived { archivedLists = archived }
-      reconcileTaskWorkspaceListScope(scopeAtRead, active: active, archived: archived)
+      if let lists { reconcileTaskWorkspaceListScope(scopeAtRead, active: lists, archived: archived) }
       // Preserve the viewed week across a full refresh (⌘R, window open, CloudKit
       // push); the no-arg overload would reset it to today.
       try await refreshCurrentCalendarTimeline()
@@ -493,7 +497,7 @@ extension AppStore {
       // above; a user navigation during the await remains authoritative.
       try await loadSelectedListDetail(
         preservingTaskSelection: taskDetailReload.selectedTaskID)
-      habits = try await loadedHabits
+      if let read = try await loadedHabits { habits = read }
       // Keep the habit cards' streak/rhythm/progress in sync after a full
       // refresh (CloudKit push, ⌘R, core swap) — otherwise stats reload only on
       // a habit mutation or the Habits surface's own .task.
@@ -550,8 +554,31 @@ extension AppStore {
       if !UserFacingError.isTemporaryDatabaseReadFailure(error) {
         clearLoadedStateAfterRefreshFailure()
       }
+      todayStorage.loadFailure = todayStorage.holdsDay ? nil : userFacingMessage(for: error)
       await presentRefreshFailure(error)
     }
+  }
+
+  /// Reads and shows what Today draws around its tasks, right before the tasks
+  /// appear. Whatever another read brought meanwhile is newer and stays.
+  private func firstRead(on day: String?) async -> TodayFirstRead? {
+    guard let day else { return nil }
+    let read = await core.loadTodayFirstRead(day: day)
+    await loadWorkdayWindow()
+    if habits == nil { habits = read.habits }
+    if lists == nil { lists = read.lists }
+    if doneTodayTasks.isEmpty, let done = read.doneToday {
+      doneTodayTasks = done
+      doneTodayCount = done.count
+    }
+    let window = calendarStorage.requestedWindow
+    if calendarTimeline == nil, let timeline = read.timeline, let tasks = read.scheduledTasks,
+      window == nil || (window?.from == read.from && window?.to == read.to)
+    {
+      calendarTimeline = timeline
+      calendarScheduledTasks = tasks
+    }
+    return read
   }
 
 }

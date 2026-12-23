@@ -777,17 +777,12 @@ noticed.
   - Calendar reads. A `get_calendar_timeline` row keeps its recurrence
     identifiers under a narrow `fields` list.
   - Days off. A day off is an all-day calendar event and a line in the
-    routines memory. No read marks a day as one and the defer tools accept
-    it. `get_free_time` lists each day's all-day events beside its openings,
-    so an assistant that asks for them can see one.
-  - `propose_daily_schedule` does not know that one thing comes before another:
-    it put the preparation for a meeting after the meeting. It places a task as
-    one block, and a task holds one time, so an assistant that splits a long
-    task cannot save both parts.
-  - A suggestion for a later day leaves out overdue work that will still be on
-    Today that morning, unless it is planned for the day first.
-  - `batch_defer_tasks` takes one day for all its tasks, so three days are three
-    calls.
+    routines memory. `get_free_time` and the results of the defer tools list a
+    day's all-day events. `update_task` with a `planned_date` does not.
+  - `propose_daily_schedule` puts a task after the ones it waits on. It does not
+    know that a task prepares for a meeting, and put one after its meeting. It
+    places a task as one block, and a task holds one time, so an assistant that
+    splits a long task cannot save both parts.
   - Server-written text inside the user-data markers: error messages and
     memory keys come back wrapped in `⟦user⟧…⟦/user⟧`.
   - The tool list is 126 tools; the `tools/list` result is 172,002 bytes of
@@ -867,9 +862,10 @@ Each is traced to the code; none is reproduced on devices.
   day is a UTC midnight (`PlannedDayBridge`), and nothing in the type stops a
   caller from passing a local instant instead; about fifty tests and the
   iPhone edit sheet's default day did so until 2026-11-23, and each was
-  wrong only in some time zones. A day type of its own (year, month, day)
-  would make the mistake a compile error. The change touches every surface's
-  model and draft types, so it is a planned refactor, not a fix.
+  wrong only in some time zones. A debug build refuses such a write
+  (`SwiftLorvexCoreService.dayKey`), so the tests find one. A day type of its
+  own (year, month, day) would make the mistake a compile error. The change
+  touches 377 files, so it is a planned refactor, not a fix.
 - Devices on different system versions can hold different canonical timezone
   lists, so a name one device writes may be refused by an older one. Inbound
   sync keeps the strict rule and does not rewrite a peer's value. A device on

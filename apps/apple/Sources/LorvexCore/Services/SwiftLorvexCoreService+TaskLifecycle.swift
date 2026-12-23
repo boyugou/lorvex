@@ -294,7 +294,7 @@ extension SwiftLorvexCoreService {
   private func applyDeferMutation(
     _ db: Database, hlc: HlcSession, deviceId: String, id: LorvexTask.ID, date: Date, reason: String?
   ) throws -> Bool {
-    let planned = SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: date)
+    let planned = try Self.dayKey(date)
     return try deferTaskInTransaction(
       db, hlc: hlc, deviceId: deviceId, id: id,
       plannedDay: planned, reason: reason

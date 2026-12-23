@@ -258,7 +258,8 @@ final class UndoAIChangeTests: XCTestCase {
     let created = try await service.createTask(title: "Read the draft", notes: "")
     _ = try await service.startTaskReturningTask(id: created.id)
     let changeID = try await assistantDefer(
-      service, taskID: created.id, until: Date().addingTimeInterval(3 * 86_400))
+      service, taskID: created.id,
+      until: PlannedDayBridge.storageDate(forLocalInstant: Date().addingTimeInterval(3 * 86_400)))
     try service.withWrite { db, _, _ in
       try db.execute(
         sql: """

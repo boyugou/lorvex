@@ -122,6 +122,17 @@ public struct TaskBatchCancelByIdResult: Equatable, Sendable {
   }
 }
 
+/// Tasks that a deferral moves to one day.
+public struct TaskDeferralMove: Equatable, Sendable {
+  public let ids: [LorvexTask.ID]
+  public let until: Date
+
+  public init(ids: [LorvexTask.ID], until: Date) {
+    self.ids = ids
+    self.until = until
+  }
+}
+
 public struct TaskBatchLifecycleResult: Equatable, Sendable {
   public var snapshot: TodaySnapshot
   public var changedIDs: [LorvexTask.ID]

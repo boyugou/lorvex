@@ -55,7 +55,8 @@ struct WidgetDelegationMarkerTests {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "America/Los_Angeles") ?? .current
     let day = WidgetSnapshotProjector.localDateOnlyString(from: clock(), calendar: calendar)
-    let task = try await core.createTask(TaskCreateDraft(title: "Book flights", dueDate: clock()))
+    let task = try await core.createTask(
+      TaskCreateDraft(title: "Book flights", dueDate: LorvexDateFormatters.utcMidnight(ofDayKey: day)))
 
     func projected() async throws -> WidgetSnapshot {
       let source = try await core.loadWidgetSnapshotSource(date: day)

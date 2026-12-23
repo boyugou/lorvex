@@ -16,7 +16,7 @@ public struct MobileSetupPreferences {
   static let allKeys = [
     completedKey, badgeEnabledKey, cloudSyncModeKey, eventKitEnabledKey,
     eventKitCalendarFilterModeKey, eventKitIncludedCalendarIDsKey,
-    eventKitExcludedCalendarIDsKey,
+    eventKitExcludedCalendarIDsKey, LorvexCalendarOffer.dismissedKey,
   ]
 
   let defaults: UserDefaults

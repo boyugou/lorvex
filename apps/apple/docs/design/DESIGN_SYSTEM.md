@@ -2795,3 +2795,22 @@ a menu button, and its tasks had dots that looked like circles but did nothing.
 
 Compare `lists`, `tasks-inspector-assistant`, `settings-mcpHost`,
 `settings-permissions`, `reviews-weekly` and `menubar`, in both appearances.
+
+### 2026-12-22 · First launch is one page, and the calendar asks for itself
+
+Welcome already took a first task, an assistant or an existing iCloud plan.
+Behind "Sync with iCloud" and then "Not Now" stood three more pages about
+permissions that most people never saw, and that explained features away from
+where they are used.
+
+- Setup is Welcome and the optional sync page. Not Now returns to Welcome.
+- The Calendar page offers the system calendar while the system has never been
+  asked for it: a strip under the title on the Mac, a card above the tab bar on
+  iPhone and iPad (`LorvexCalendarOffer`). Turn On asks for access, Not Now
+  hides the offer for good, and Settings keeps the switch.
+- Notifications are asked for with the first reminder, as before.
+- An assistant connects on the Mac. iPhone says so beside iCloud sync, the way
+  its work arrives there.
+
+Compare `setup-welcome`, `setup-cloudSync` and `calendar-offer` on iPhone, and
+`calendar` with `-uiPreviewCalendarOffer` on the Mac, in both appearances.

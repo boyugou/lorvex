@@ -86952,6 +86952,746 @@
           }
         }
       }
+    },
+    "calendar.offer.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعرض أحداث تقويمك هنا"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "আপনার ক্যালেন্ডারের ইভেন্ট এখানে দেখান"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Kalenderereignisse hier anzeigen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εμφάνιση των γεγονότων του ημερολογίου σας εδώ"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show your calendar events here"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra aquí los eventos de tu calendario"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نمایش رویدادهای تقویم شما در اینجا"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afficher ici les événements de votre calendrier"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הצגת אירועי לוח השנה שלך כאן"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपने कैलेंडर के इवेंट यहाँ दिखाएँ"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tampilkan acara kalender Anda di sini"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostra qui gli eventi del tuo calendario"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "カレンダーのイベントをここに表示"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "캘린더 이벤트를 여기에 표시"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तुमच्या दिनदर्शिकेतील इव्हेंट येथे दाखवा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunjukkan peristiwa kalendar anda di sini"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toon hier je agenda-activiteiten"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pokaż tutaj wydarzenia ze swojego kalendarza"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostre aqui os eventos do seu calendário"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afișați aici evenimentele din calendarul dvs."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показывать здесь события вашего календаря"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உங்கள் கேலண்டர் நிகழ்வுகளை இங்கே காட்டவும்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "మీ క్యాలెండర్ ఇవెంట్‌లను ఇక్కడ చూపండి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "แสดงกิจกรรมจากปฏิทินของคุณที่นี่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Takvim etkinliklerini burada göster"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Показувати тут події вашого календаря"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنے کیلنڈر کے ایونٹس یہاں دکھائیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiển thị sự kiện trong lịch của bạn tại đây"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在这里显示日历中的事件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在這裡顯示行事曆中的事件"
+          }
+        }
+      }
+    },
+    "calendar.offer.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استيراد عناوين الأحداث وأوقاتها ومواقعها وملاحظاتها وتفاصيل تكرارها لأغراض التخطيط. قد تكون بيانات التقويم متاحة للمساعدين المتصلين."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "প্ল্যানিংয়ের জন্য ইভেন্টের শিরোনাম, সময়, লোকেশন, নোট ও পুনরাবৃত্তির বিবরণ ইম্পোর্ট করুন। ক্যালেন্ডার ডেটা সংযুক্ত অ্যাসিস্ট্যান্টদের কাছে উপলব্ধ হতে পারে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importiert Titel, Zeiten, Orte, Notizen und Wiederholungsdetails von Ereignissen für die Planung. Kalenderdaten können für verbundene Assistenten verfügbar sein."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εισάγει τίτλους γεγονότων, ώρες, τοποθεσίες, σημειώσεις και λεπτομέρειες επανάληψης για τον προγραμματισμό. Τα δεδομένα του ημερολογίου μπορεί να είναι διαθέσιμα στους συνδεδεμένους βοηθούς."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import event titles, times, locations, notes, and recurrence details for planning. Calendar data may be available to connected assistants."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa títulos, horas, ubicaciones, notas y detalles de repetición de los eventos para planificar. Los asistentes conectados pueden tener acceso a los datos del calendario."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عنوان، زمان، مکان، یادداشت و جزئیات تکرار رویدادها را برای برنامه‌ریزی وارد می‌کند. داده‌های تقویم ممکن است در دسترس دستیارهای متصل باشد."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importe les titres, horaires, lieux, notes et détails de répétition des événements pour la planification. Les données du calendrier peuvent être accessibles aux assistants connectés."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ייבוא כותרות, שעות, מיקומים, הערות ופרטי חזרה של אירועים לצורך תכנון. נתוני לוח השנה עשויים להיות זמינים לעוזרים מחוברים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्लानिंग के लिए इवेंट के शीर्षक, समय, स्थान, नोट और दोहराव का ब्योरा इंपोर्ट करें। कैलेंडर डेटा जुड़े हुए असिस्टेंट को उपलब्ध हो सकता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impor judul acara, waktu, lokasi, catatan, dan detail pengulangan untuk perencanaan. Data kalender dapat tersedia bagi asisten yang terhubung."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa titoli, orari, luoghi, note e dettagli di ripetizione degli eventi per la pianificazione. I dati del calendario possono essere accessibili agli assistenti connessi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "計画に使うため、イベントのタイトル、時刻、場所、メモ、繰り返しの詳細を読み込みます。カレンダーのデータは、接続したアシスタントが利用できる場合があります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "계획에 활용하기 위해 이벤트 제목, 시간, 위치, 메모, 반복 세부 정보를 가져옵니다. 캘린더 데이터는 연결된 어시스턴트가 사용할 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "प्लॅनिंगसाठी इव्हेंटची शीर्षके, वेळा, स्थाने, नोट्स आणि पुनरावृत्तीचे तपशील इम्पोर्ट करा. दिनदर्शिका डेटा कनेक्ट केलेल्या सहाय्यकांना उपलब्ध असू शकतो."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import tajuk peristiwa, masa, lokasi, nota dan butiran perulangan untuk perancangan. Data kalendar mungkin tersedia kepada pembantu AI yang disambungkan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importeert titels, tijden, locaties, notities en herhalingsgegevens van activiteiten voor de planning. Agendagegevens kunnen beschikbaar zijn voor verbonden assistenten."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import tytułów, godzin, miejsc, notatek i szczegółów powtarzania wydarzeń na potrzeby planowania. Dane kalendarza mogą być dostępne dla połączonych asystentów."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importa títulos, horários, locais, notas e detalhes de repetição dos eventos para o planejamento. Os dados do calendário podem ficar disponíveis para assistentes conectados."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importă titlurile, orele, locațiile, notițele și detaliile de repetare ale evenimentelor pentru planificare. Datele din calendar pot fi disponibile pentru asistenții conectați."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Импорт названий, времени, мест, заметок и подробностей повторения событий для планирования. Данные календаря могут быть доступны подключённым ассистентам."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "திட்டமிடலுக்காக நிகழ்வுத் தலைப்புகள், நேரங்கள், இருப்பிடங்கள், குறிப்புகள், தொடர்வு விவரங்களை இம்போர்ட் செய்யவும். கேலண்டர் தரவு இணைக்கப்பட்ட அசிஸ்டென்ட்களுக்குக் கிடைக்கலாம்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ప్లానింగ్ కోసం ఇవెంట్ టైటిల్‌లు, సమయాలు, లొకేషన్‌లు, నోట్స్, పునరావృత వివరాలను ఇంపోర్ట్ చేయండి. క్యాలెండర్ డేటా కనెక్ట్ చేసిన అసిస్టెంట్‌లకు అందుబాటులో ఉండవచ్చు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "นำเข้าชื่อกิจกรรม เวลา สถานที่ โน้ต และรายละเอียดการทำประจำเพื่อใช้วางแผน ผู้ช่วยที่เชื่อมต่ออยู่อาจเข้าถึงข้อมูลปฏิทินได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Planlama için etkinlik başlıklarını, saatleri, konumları, notları ve yineleme ayrıntılarını içe aktarır. Takvim verileri bağlı asistanlar tarafından kullanılabilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Імпорт назв, часу, місць, нотаток і подробиць повторення подій для планування. Дані календаря можуть бути доступні підключеним асистентам."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "منصوبہ بندی کے لیے ایونٹس کے عنوان، اوقات، مقامات، نوٹس اور تکرار کی تفصیلات امپورٹ کریں۔ کیلنڈر ڈیٹا منسلک اسسٹنٹس کو دستیاب ہو سکتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhập tiêu đề, thời gian, vị trí, ghi chú và chi tiết lặp lại của sự kiện để lập kế hoạch. Dữ liệu lịch có thể được cung cấp cho các trợ lý được kết nối."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入事件的标题、时间、地点、备注和重复详情，用于规划。已连接的助手可能能够访问日历数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "匯入事件的標題、時間、位置、備註與重複詳細資料，以供規劃使用。已連接的助理可能可以存取行事曆資料。"
+          }
+        }
+      }
+    },
+    "calendar.offer.turn_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تشغيل"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "চালু করুন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivieren"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ενεργοποίηση"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn On"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activar"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روشن کردن"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפעלה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चालू करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nyalakan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Attiva"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オンにする"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "켜기"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "चालू करा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktifkan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schakel in"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Włącz"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ativar"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activați"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ஆன் செய்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఆన్ చేయండి"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เปิด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Увімкнути"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آن کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开启"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "開啟"
+          }
+        }
+      }
+    },
+    "calendar.offer.not_now": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ليس الآن"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এখন নয়"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Später"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Όχι τώρα"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Now"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahora no"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "حالا نه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plus tard"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא עכשיו"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अभी नहीं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nanti"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non ora"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今はしない"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "나중에"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आत्ता नाही"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bukan Sekarang"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet nu"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie teraz"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agora não"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu acum"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не сейчас"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இப்போது வேண்டாம்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఇప్పుడు వద్దు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ใช่ตอนนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi değil"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не зараз"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابھی نہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để sau"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "以后再说"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時不要"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

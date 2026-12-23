@@ -33,8 +33,15 @@ jobs:
       - uses: ./.github/actions/iphone-products
 
   run:
-    name: iPhone app on iOS 18
+    name: iPhone app on iOS 18 (${{ matrix.name }})
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: iphone, type: iPhone-16}
+          - {name: iphone-se, type: iPhone-SE-3rd-generation}
+          - {name: ipad, type: iPad-10th-generation}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -61,7 +68,7 @@ jobs:
           print(oldest["identifier"])')
           echo "Runtime $runtime"
           udid=$(xcrun simctl create "Lorvex iOS 18" \
-            com.apple.CoreSimulator.SimDeviceType.iPhone-16 "$runtime")
+            "com.apple.CoreSimulator.SimDeviceType.${{ matrix.type }}" "$runtime")
           echo "LORVEX_SIM_UDID=$udid" >> "$GITHUB_ENV"
       - name: Open the main screens
         working-directory: apps/apple
@@ -77,8 +84,9 @@ jobs:
           ./script/ios_sim_screenshots.sh "$RUNNER_TEMP/screens" dark \
             today calendar task-detail settings || status=$?
           exit "$status"
+      # The tests know the layout of one phone; the other devices are looked at.
       - name: Act on tasks, habits and the schedule
-        if: success() || failure()
+        if: matrix.name == 'iphone' && (success() || failure())
         working-directory: apps/apple
         run: |
           set -euo pipefail
@@ -124,7 +132,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-18-screens
+          name: ios-18-${{ matrix.name }}-screens
           path: ${{ runner.temp }}/screens/
           if-no-files-found: ignore
           retention-days: 7

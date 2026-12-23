@@ -94,10 +94,9 @@
 # (that habit's field popovers), sheet-createList, sheet-editList, and
 # sheet-createHabit (the list and habit create sheets and the list edit
 # sheet), sheet-createEvent and sheet-editEvent (the calendar event forms),
-# and setup-welcome, setup-cloudSync,
-# setup-permissions, setup-permissions-answered (Calendar allowed and
-# Notifications denied, the page's tallest state), and setup-done (the
-# first-run wizard's pages); plus tour-<appearance>.log.
+# and setup-welcome and setup-cloudSync (the first-run sheet's pages); plus
+# tour-<appearance>.log. `-uiPreviewCalendarOffer` shows the Calendar page's
+# offer to bring in the system calendar.
 set -u
 APPEARANCE="${1:-light}"
 OUT="${2:?usage: ui_tour_macos.sh <light|dark> <outdir>}"

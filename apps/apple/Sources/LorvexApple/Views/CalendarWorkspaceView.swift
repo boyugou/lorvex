@@ -28,6 +28,9 @@ struct CalendarWorkspaceView: View {
   /// The most rows each day shows in the day and week grids' all-day strip,
   /// which the person sets by dragging the strip's bottom edge.
   @AppStorage("calendar.workspace.allDayRows") private var allDayRows = CalendarAllDayRows.defaultRows
+  @Environment(AppSettingsStore.self) private var settings: AppSettingsStore?
+  @AppStorage(LorvexCalendarOffer.dismissedKey) private var calendarOfferDismissed = false
+  @State private var systemHasNotAsked = false
   /// The day a search result moved the grid to. A step, a mode switch, or the
   /// Today button changes the period without it, which ends the search; moving
   /// to this day does not.
@@ -102,6 +105,7 @@ struct CalendarWorkspaceView: View {
     }
     .background(WorkspaceToolbarOwner(layout: toolbarLayout))
     .onAppear {
+      systemHasNotAsked = LorvexCalendarOffer.systemHasNotAsked
       if toolbarLayout.isRetired { toolbarLayout = WorkspaceToolbarLayout(workspace: .calendar) }
       toolbarLayout.calendarMode = $mode
       toolbarContext?.prepare(toolbarLayout)
@@ -179,11 +183,33 @@ struct CalendarWorkspaceView: View {
     )
   }
 
+  private var offersSystemCalendar: Bool {
+    guard !calendarOfferDismissed, !store.hasActiveSearch else { return false }
+    #if DEBUG
+      if LorvexUIPreview.isActive { return CommandLine.arguments.contains("-uiPreviewCalendarOffer") }
+    #endif
+    return systemHasNotAsked && store.eventKitCoordinator != nil && !store.eventKitIntegrationEnabled
+  }
+
   private func calendarColumn(planBelow: Bool) -> some View {
     VStack(spacing: 0) {
       CalendarWorkspaceHeader(title: periodTitle, subtitle: dayLoad ?? "", toolbar: toolbar(planBelow: planBelow))
 
       Divider()
+
+      if let settings, offersSystemCalendar {
+        LorvexCalendarOffer(
+          turnOn: {
+            await store.turnOnSystemCalendar(settings: settings)
+            systemHasNotAsked = LorvexCalendarOffer.systemHasNotAsked
+          },
+          dismiss: { calendarOfferDismissed = true }
+        )
+        .controlSize(.small)
+        .padding(.horizontal, WorkspaceTaskColumns.edge)
+        .padding(.vertical, LorvexDesign.Spacing.s)
+        Divider()
+      }
 
       Group {
         switch mode {

@@ -135,7 +135,16 @@ struct MobileStoreSettingsCloudSyncSection: View {
         .font(LorvexDesign.Typography.secondaryText)
         .accessibilityIdentifier("mobileSettings.sync.incomingWarning")
       } else {
-        Text(modeDetail)
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          Text(modeDetail)
+          // The one way an assistant's work reaches this device.
+          Text(
+            String(
+              localized: "settings.sync.assistant_detail",
+              defaultValue:
+                "Connect Claude or another assistant in Lorvex’s settings on your Mac, and it adds tasks and plans your day with you.",
+              table: "Localizable", bundle: MobileL10n.bundle))
+        }
       }
     }
   }

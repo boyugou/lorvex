@@ -176,7 +176,6 @@ struct MacAccessibilityStructureTests {
     let pins = [
       ("Views/MenuBarStatusView.swift", "Image(systemName: \"plus.circle.fill\")"),
       ("Views/LorvexDateChip.swift", "Image(systemName: includesTime ? \"bell\" : \"calendar\")"),
-      ("Onboarding/SetupWizardPermissionsStep.swift", "Image(systemName: icon)"),
       ("Views/CalendarEventInspector.swift", "Image(systemName: icon)"),
     ]
     for (path, image) in pins {

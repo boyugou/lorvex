@@ -27,7 +27,7 @@
 # seed, which takes a few seconds to write.
 # Routes: today today-workload today-suggestion tasks calendar calendar-week calendar-month
 #         habits review
-#         review-week setup-welcome setup-cloudSync setup-notifications setup-done
+#         review-week calendar-offer setup-welcome setup-cloudSync
 #         settings settings-bottom settings-export settings-end settings-backups
 #         settings-backups-list memory lists task-detail
 #         habit-detail
@@ -101,10 +101,11 @@
 #         review-end and review-week-end open the Day and Week reviews at
 #         their end (-lorvexScrollReviewToEnd), where the day rows and the
 #         task lists sit on a page taller than the screen.
-#         setup-welcome, setup-cloudSync, setup-notifications, and setup-done
-#         open the first-run wizard on that page (the DEBUG -lorvexSetupStep
-#         hook) over Today, with the setup-completed flag cleared for that
-#         launch only.
+#         calendar-offer opens the week with the offer to show the system
+#         calendar (the DEBUG -lorvexCalendarOffer hook).
+#         setup-welcome and setup-cloudSync open the first-run wizard on that
+#         page (the DEBUG -lorvexSetupStep hook) over Today, with the
+#         setup-completed flag cleared for that launch only.
 #         settings-bottom opens Settings scrolled to its Diagnostics section
 #         (the DEBUG -lorvexScrollSettingsToDiagnostics hook), which puts the
 #         summary card and the newest failure rows on screen together;
@@ -159,7 +160,7 @@ url_for() {
   case "$1" in
     lorvex://*) echo "$1" ;;
     today|tasks|calendar|habits|review) echo "lorvex://tab/$1" ;;
-    calendar-week) echo "lorvex://tab/calendar/week" ;;
+    calendar-week|calendar-offer) echo "lorvex://tab/calendar/week" ;;
     calendar-month) echo "lorvex://tab/calendar/month" ;;
     review-week|review-week-end) echo "lorvex://tab/review/week" ;;
     review-end) echo "lorvex://tab/review" ;;
@@ -220,6 +221,7 @@ extra_args_for() {
     widgets-large) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection large" ;;
     widgets-lock) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection lock" ;;
     widgets-more) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection more" ;;
+    calendar-offer) echo "-lorvexCalendarOffer" ;;
     setup-*) echo "-lorvexSetupStep ${1#setup-}" ;;
     *) echo "" ;;
   esac

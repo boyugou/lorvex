@@ -1,16 +1,14 @@
 import LorvexCore
 import SwiftUI
 
-// MARK: - iCloud Sync
-
 /// The iCloud sync page. Sync is off until someone turns it on; Turn On does
-/// what the Settings picker does (sync starts at once), and Not Now leaves
-/// sync off. Its points answer what a person weighs before turning it on:
+/// what the Settings picker does (sync starts at once), and Not Now returns to
+/// the welcome page with sync off. Its points answer what a person weighs before turning it on:
 /// what it does, where the data lives, and whether the choice is final.
 struct CloudSyncStep: View {
   let store: AppStore
   let settings: AppSettingsStore
-  let onNext: () -> Void
+  let onDecline: () -> Void
   let onSync: () -> Void
 
   var body: some View {
@@ -49,7 +47,7 @@ struct CloudSyncStep: View {
     } actions: {
       Button(
         String(localized: "setup.not_now", defaultValue: "Not Now", table: "Localizable", bundle: LorvexL10n.bundle),
-        action: onNext
+        action: onDecline
       )
       .accessibilityIdentifier("setup.sync.notNow")
       SetupWizardPrimaryButton(
@@ -61,53 +59,6 @@ struct CloudSyncStep: View {
         onSync()
       }
       .accessibilityIdentifier("setup.sync.turnOn")
-    }
-  }
-}
-
-// MARK: - Done
-
-/// The last page names the two ways work gets into Lorvex. Get Started
-/// closes setup; Connect an Assistant closes it and opens Settings on the
-/// Assistant category, where a client is connected.
-struct DoneStep: View {
-  let onConnectAssistant: () -> Void
-  let onDone: () -> Void
-
-  var body: some View {
-    SetupWizardPage(
-      systemImage: "checkmark.seal.fill",
-      iconTint: LorvexDesign.Palette.success,
-      title: LocalizedStringResource(
-        "setup.done.title", defaultValue: "You’re ready.", table: "Localizable", bundle: LorvexL10n.bundle)
-    ) {
-      SetupWizardFeatureList {
-        SetupWizardFeatureRow(
-          systemImage: "plus.circle",
-          title: LocalizedStringResource(
-            "setup.done.capture.title", defaultValue: "Capture it yourself", table: "Localizable",
-            bundle: LorvexL10n.bundle),
-          detail: LocalizedStringResource(
-            "setup.done.capture.detail", defaultValue: "Press ⌘N anywhere in Lorvex to add a task.",
-            table: "Localizable", bundle: LorvexL10n.bundle))
-        SetupWizardFeatureRow(
-          systemImage: "sparkles",
-          title: LocalizedStringResource(
-            "setup.done.assistant.title", defaultValue: "Or let your assistant add it", table: "Localizable",
-            bundle: LorvexL10n.bundle),
-          detail: LocalizedStringResource(
-            "setup.done.assistant.detail",
-            defaultValue:
-              "Connect Claude or another assistant in Settings under Assistant, and it adds tasks and plans your day with you.",
-            table: "Localizable", bundle: LorvexL10n.bundle))
-      }
-    } actions: {
-      Button(SetupWizardSheet.connectAssistantTitle, action: onConnectAssistant)
-        .accessibilityIdentifier("setup.done.connectAssistant")
-      SetupWizardPrimaryButton(
-        String(
-          localized: "setup.done.get_started", defaultValue: "Get Started", table: "Localizable",
-          bundle: LorvexL10n.bundle), action: onDone)
     }
   }
 }

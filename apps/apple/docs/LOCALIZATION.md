@@ -895,10 +895,7 @@ on the Mac, iPhone, watch, widgets, and in Shortcuts.
   format, which attaches و to the next item, so the "and N more" that ends a
   Siri reply (`system.list.more`) is only "%lld أخرى".
 - No bidirectional control characters are written into a catalog unless a
-  capture shows a string rendering wrongly. One string carries a left-to-right
-  isolate (U+2066 and U+2069) because the surrounding Arabic reorders what is
-  inside it: the keyboard shortcut on the last page of the first-run wizard
-  (`setup.done.capture.detail`) displays "⌘N" as "N⌘" otherwise. The capture
+  capture shows a string rendering wrongly. The capture
   hint (`capture.footer.words`) needs none, since its examples hold no Latin
   text: a Latin word that follows a number inside Arabic text is laid out right
   to left together with the number ("20 min" would display as "min 20").
@@ -1719,10 +1716,7 @@ in Shortcuts.
   and what the English opens with moves behind it. Short labels, window titles,
   accessibility labels, and format names that are one Latin name ("Lorvex",
   "CSV", "JSON", "CloudKit", "Spotlight") stay as they are. No other
-  bidirectional control character is written into a catalog, except one
-  left-to-right isolate (U+2066 and U+2069) around the keyboard shortcut on
-  the last page of the first-run wizard (`setup.done.capture.detail`), which
-  displays "⌘N" as "N⌘" otherwise.
+  bidirectional control character is written into a catalog.
 - Compact surfaces (the watch, widgets, the menu bar panel, toolbar
   buttons, segmented controls, and App Shortcut short titles) use shorter
   wording than a literal translation ("هفت روز آینده" for the menu bar panel's
@@ -1828,9 +1822,7 @@ Shortcuts.
   Lorvex"). Noun-phrase titles that name a Latin product first ("Apple فیچرز",
   "Lorvex فہرست"), window titles, accessibility labels, Siri entity type
   names, and format names stay as they are. No other bidirectional control
-  character is written into a catalog, except one left-to-right isolate
-  (U+2066 and U+2069) around the keyboard shortcut on the last page of the
-  first-run wizard (`setup.done.capture.detail`).
+  character is written into a catalog.
 - Compact surfaces (the watch, widgets, the menu bar panel, toolbar
   buttons, segmented controls, and App Shortcut short titles) use shorter
   wording than a literal translation ("اگلے 7 دن" for the menu bar panel's Next
@@ -1958,9 +1950,7 @@ in Shortcuts.
   what the English opens with moves behind it. Short labels, window titles,
   accessibility labels, and format names that are one Latin name ("Lorvex",
   "CSV", "JSON", "CloudKit", "Spotlight") stay as they are. No other
-  bidirectional control character is written into a catalog, except one
-  left-to-right isolate (U+2066 and U+2069) around the keyboard shortcut on the
-  last page of the first-run wizard (`setup.done.capture.detail`).
+  bidirectional control character is written into a catalog.
 - Compact surfaces (the watch, widgets, the menu bar panel, toolbar
   buttons, segmented controls, and App Shortcut short titles) use shorter
   wording than a literal translation ("7 הימים הקרובים" for the menu bar panel's

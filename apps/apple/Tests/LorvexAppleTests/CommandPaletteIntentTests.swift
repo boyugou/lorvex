@@ -113,7 +113,7 @@ struct CommandPaletteIntentTests {
 
   @Test("A place whose name only holds the line never comes before one it begins")
   func begunPlacesComeFirst() {
-    #expect(groups("al", []).first?.results.map(\.localizedTitle).first == "All Tasks")
+    #expect(groups("al", []).first?.results.map(\.localizedTitle).first == "Go to All Tasks")
     #expect(
       groups("le", [], lists: [paletteList("Learning")]).prefix(2).map(\.title) == ["Lists", "Navigation"])
   }

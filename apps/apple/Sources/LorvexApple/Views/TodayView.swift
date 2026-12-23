@@ -244,11 +244,9 @@ private struct TodayPage: View {
       ? TodayPageMetrics.columnTrailingInsetBesideRail : TodayPageMetrics.columnLeadingInset
   }
 
-  /// The day's column. Its date line is Today's title, so the column insets by
-  /// the amount every other workspace's title does
-  /// (``WorkspaceHeaderTitleMetrics/titleInset``) and the title stays on one
-  /// edge when the user switches workspaces. Beside the rail its trailing
-  /// inset is the smaller one a divider needs.
+  /// The day's column. Its rows and its date line, which is Today's title,
+  /// stand on the columns of every other page (``WorkspaceTaskColumns``), so
+  /// nothing moves sideways when the user switches between pages.
   private func mainColumn(_ content: TodayColumnContent) -> some View {
     TodayColumn(store: store, content: content)
       .padding(.leading, TodayPageMetrics.columnLeadingInset)

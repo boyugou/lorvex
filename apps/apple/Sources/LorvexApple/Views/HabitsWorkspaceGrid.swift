@@ -47,6 +47,17 @@ enum HabitCadenceBucket: Int, CaseIterable, Hashable {
   }
 }
 
+enum HabitBoardMetrics {
+  static let ringDiameter: CGFloat = 34
+  /// From a row's highlight to its ring, which centers the ring over the
+  /// glyph in the page's header.
+  static let ringInset =
+    WorkspaceTaskColumns.markerLeading - WorkspaceTaskColumns.edge
+    - (ringDiameter - WorkspaceTaskColumns.markerWidth) / 2
+  /// The gap that puts the habit's name on the page's text column.
+  static let nameSpacing = LorvexTaskRow.titleInset - ringInset - ringDiameter
+}
+
 /// All rows in one cadence use precisely the same column widths and dates.
 /// At compact widths the marks move under the name, leaving room to read it.
 struct HabitBoardLayout {

@@ -274,14 +274,15 @@ struct TodayNowLine: View {
   }
 }
 
-/// A section label in Today's main column ("Schedule", "Tasks"), inset to
-/// line up with the rows' circles.
+/// A section label in Today's main column ("Schedule", "Tasks"), on the rows'
+/// text column.
 struct TodayColumnLabel: View {
   let title: String
 
   var body: some View {
     LorvexPageLabel(title)
-      .padding(.horizontal, LorvexDesign.Spacing.s)
+      .padding(.leading, LorvexTaskRow.titleInset)
+      .padding(.trailing, LorvexDesign.Spacing.s)
       .padding(.bottom, LorvexDesign.Spacing.xxs)
   }
 }

@@ -55,7 +55,7 @@ struct TasksView: View {
 
   private var quickAdd: some View {
     quickAddRow
-      .padding(.horizontal, LorvexDesign.Spacing.m)
+      .padding(.horizontal, WorkspaceTaskColumns.edge)
       .padding(.top, LorvexDesign.Spacing.s)
   }
 
@@ -83,7 +83,7 @@ struct TasksView: View {
       if showsSuggestions {
         WorkspaceReviewLane {
           TaskSuggestionsEntry(store: store, session: suggestionSession)
-            .padding(.horizontal, LorvexDesign.Spacing.m)
+            .padding(.horizontal, WorkspaceTaskColumns.edge)
             .padding(.bottom, LorvexDesign.Spacing.s)
         }
       }
@@ -181,7 +181,6 @@ struct TasksView: View {
         }
       }
     }
-    .background(LorvexDesign.Palette.card)
     .task(id: store.taskWorkspaceLoadSignature) {
       // A typed query waits for a typing pause, so a keystroke doesn't fire a
       // six-query workspace load each time; `loadTaskWorkspace` discards the

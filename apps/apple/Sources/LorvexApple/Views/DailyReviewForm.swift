@@ -40,7 +40,6 @@ struct DailyReviewForm: View {
       // The scroll bar can appear while writing. Let it use the trailing
       // page margin, without taking a line fragment away from the editor.
       let pageWidth = page.width
-      let margin = max(0, (geometry.size.width - pageWidth) / 2)
       let hasContext = wide || !habits.isEmpty || !dayEvents.isEmpty || tomorrowWithPlans != nil
       let layout =
         wide
@@ -82,7 +81,7 @@ struct DailyReviewForm: View {
         }
         .frame(width: pageWidth, alignment: .leading)
         .padding(.vertical, LorvexDesign.Spacing.xl)
-        .padding(.leading, margin)
+        .padding(.leading, ReviewPageLayout.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
       }
     }

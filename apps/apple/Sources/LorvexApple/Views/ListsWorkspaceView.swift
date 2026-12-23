@@ -65,8 +65,6 @@ struct ListsWorkspaceView: View {
     VStack(spacing: 0) {
       ListsWorkspaceHeader(subtitle: subtitle)
 
-      Divider()
-
       listOverview
     }
     .navigationTitle(
@@ -132,7 +130,7 @@ struct ListsWorkspaceView: View {
             .frame(maxWidth: OverviewMetrics.rowMaxWidth, alignment: .leading)
           }
         }
-        .padding(.horizontal, LorvexDesign.Spacing.l)
+        .padding(.horizontal, WorkspaceTaskColumns.edge)
         .padding(.vertical, LorvexDesign.Spacing.s)
       }
     }

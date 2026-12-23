@@ -190,7 +190,7 @@ struct MobileWorkspaceViewTests {
 
     #expect(navigationSource.contains("case habit(LorvexHabit.ID)"))
     #expect(habitsSource.contains("detailRoute: { .habit($0.id) }"))
-    #expect(sectionSource.contains("NavigationLink(value: detailRoute)"))
+    #expect(sectionSource.contains("MobileRowLink(value: detailRoute)"))
     #expect(routeSource.contains("case .habit(let id):"))
     #expect(routeSource.contains("MobileHabitDetailPanel("))
     #expect(routeSource.contains("await store.loadHabitDetail(id: id)"))

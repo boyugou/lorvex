@@ -57,6 +57,10 @@ struct LorvexTaskRow: View {
   /// How many tasks a drag of this row carries; the drag image shows a count
   /// badge above one.
   var dragCount: Int = 1
+  /// See ``TaskReadingLayout/actionsWidth``.
+  var actionsWidth: CGFloat = 0
+  /// See ``TaskReadingLayout/contextInset``.
+  var contextInset: CGFloat = 0
   /// Tap-to-complete from the leading circle. When `nil` the circle is read-only
   /// (e.g. previews, or surfaces that don't own a completion action).
   var onToggleComplete: (() -> Void)?
@@ -69,7 +73,9 @@ struct LorvexTaskRow: View {
   static let tagLimit = 3
 
   nonisolated static let completionTarget: CGFloat = 24
-  static var titleInset: CGFloat { LorvexDesign.Spacing.s + completionTarget + LorvexDesign.Spacing.m }
+  /// From the row's highlight to its title.
+  nonisolated static let titleInset: CGFloat =
+    LorvexDesign.Spacing.s + completionTarget + LorvexDesign.Spacing.m
 
   private var isDone: Bool { task.status == .completed }
   private var isCancelled: Bool { task.status == .cancelled }
@@ -88,7 +94,7 @@ struct LorvexTaskRow: View {
     let plan = LorvexTaskRowPlan(
       task, timeZone: productTimeZone, dayInHeading: rowDay,
       timeAlreadyShown: timeLabel != nil)
-    TaskReadingLayout {
+    TaskReadingLayout(actionsWidth: actionsWidth, contextInset: contextInset) {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Text(taskTitle: task.title, matching: searchQuery)
           .font(isFeatured ? LorvexDesign.Typography.leadTitle : LorvexDesign.Typography.primaryEmphasis)
@@ -132,7 +138,7 @@ struct LorvexTaskRow: View {
     .padding(.top, (Self.completionTarget - LorvexDesign.Spacing.l) / 2)
     .frame(minHeight: Self.completionTarget, alignment: .topLeading)
     .overlay(alignment: .topLeading) { completionCircle }
-    .padding(.vertical, LorvexDesign.Spacing.m)
+    .padding(.vertical, LorvexDesign.Spacing.s)
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .background(rowBackground)
     .contentShape(Rectangle())
@@ -357,6 +363,10 @@ struct TaskRowItem: View {
   var dragPayload: (() -> LorvexTaskRef)? = nil
   /// See ``LorvexTaskRow/dragCount``.
   var dragCount: Int = 1
+  /// See ``TaskReadingLayout/actionsWidth``.
+  var actionsWidth: CGFloat = 0
+  /// See ``TaskReadingLayout/contextInset``.
+  var contextInset: CGFloat = 0
   @Environment(\.undoManager) private var undoManager
 
   var showsSelectionBackground = true
@@ -379,7 +389,8 @@ struct TaskRowItem: View {
       chips: chips,
       searchQuery: searchQuery,
       searchMatch: task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit),
-      dragPayload: dragPayload, dragCount: dragCount
+      dragPayload: dragPayload, dragCount: dragCount,
+      actionsWidth: actionsWidth, contextInset: contextInset
     ) {
       Task { await store.toggleTaskCompletion(task, undoManager: undoManager) }
     }

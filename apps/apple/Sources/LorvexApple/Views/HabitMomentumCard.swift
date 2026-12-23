@@ -230,7 +230,8 @@ struct HabitMomentumCard: View {
 
   private func boardRow(_ layout: HabitBoardLayout) -> some View {
     HStack(spacing: LorvexDesign.Spacing.m) {
-      ring
+      ring(diameter: HabitBoardMetrics.ringDiameter)
+        .padding(.trailing, HabitBoardMetrics.nameSpacing - LorvexDesign.Spacing.m)
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         name
         if layout.progressWidth == nil {
@@ -243,8 +244,10 @@ struct HabitMomentumCard: View {
       }
       rhythmRow.frame(width: layout.historyWidth)
     }
-    .padding(LorvexDesign.Spacing.m)
-    .frame(minHeight: 74)
+    .padding(.leading, HabitBoardMetrics.ringInset)
+    .padding(.trailing, LorvexDesign.Spacing.m)
+    .padding(.vertical, LorvexDesign.Spacing.s)
+    .frame(minHeight: 60)
     .background {
       RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
         .fill(isSelected ? Color.accentColor.opacity(0.12) : (hovering ? LorvexDesign.Palette.insetFill : .clear))
@@ -317,7 +320,7 @@ struct HabitMomentumCard: View {
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
       name
       Spacer(minLength: 0)
-      ring
+      ring()
     }
   }
 
@@ -346,13 +349,13 @@ struct HabitMomentumCard: View {
     .fixedSize(horizontal: false, vertical: true)
   }
 
-  private var ring: some View {
+  private func ring(diameter: CGFloat = 38) -> some View {
     HabitProgressRing(
       completed: progress.completed,
       target: progress.required,
       tint: tint,
       icon: LorvexSymbol.name(for: habit.icon, fallback: "repeat.circle"),
-      diameter: 38,
+      diameter: diameter,
       isSkipped: habit.isSkipped,
       segments: habit.ringSegments,
       checkIn: ringAction,

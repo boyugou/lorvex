@@ -321,7 +321,7 @@ extension AppStore {
   /// `ingestingEventKit: false` to read the window from the store as it stands,
   /// without fetching EventKit again.
   func refreshCalendarTimeline(
-    anchorDate: Date? = nil, dayCount: Int = 14, requestCalendarAccess: Bool = false,
+    anchorDate: Date? = nil, dayCount: Int = TodayFirstRead.calendarDays, requestCalendarAccess: Bool = false,
     ingestingEventKit: Bool = true
   ) async throws {
     let from =

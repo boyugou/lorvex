@@ -1,6 +1,12 @@
 import LorvexCore
 import SwiftUI
 
+private enum CalendarWorkspaceDayMetrics {
+  /// Past this a single day's blocks are bars whose title and end sit an arm's
+  /// length apart.
+  static let maxWidth: CGFloat = 720
+}
+
 struct CalendarWorkspaceView: View {
   @Bindable var store: AppStore
   @Environment(MainWindowLayout.self) private var windowLayout: MainWindowLayout?
@@ -163,7 +169,7 @@ struct CalendarWorkspaceView: View {
       anchorDate: $anchorDate,
       mode: $mode,
       showsPlanRail: planRailVisibility,
-      rangeTitle: rangeTitle,
+      periodTitle: periodTitle,
       isViewingCurrent: isViewingCurrent,
       step: step,
       jumpToCurrent: jumpToCurrent,
@@ -175,7 +181,7 @@ struct CalendarWorkspaceView: View {
 
   private func calendarColumn(planBelow: Bool) -> some View {
     VStack(spacing: 0) {
-      CalendarWorkspaceHeader(toolbar: toolbar(planBelow: planBelow))
+      CalendarWorkspaceHeader(title: periodTitle, subtitle: dayLoad ?? "", toolbar: toolbar(planBelow: planBelow))
 
       Divider()
 
@@ -196,7 +202,11 @@ struct CalendarWorkspaceView: View {
               eventActions.activeSheet = store.newCalendarEventDraft(
                 date: date, minutes: minutes, durationMinutes: duration, dayCalendar: calendar)
             },
-            allDayRows: $allDayRows
+            // The page's title already names the one day.
+            showsDayHeader: false,
+            allDayRows: $allDayRows,
+            maxDisplayedLanes: 6,
+            maxDayWidth: CalendarWorkspaceDayMetrics.maxWidth
           )
         case .week:
           CalendarWeekGridView(
@@ -334,16 +344,17 @@ struct CalendarWorkspaceView: View {
       ?? calendar.startOfDay(for: Date())
   }
 
-  private var rangeTitle: String {
-    switch mode {
-    case .day:
-      LorvexDateFormatters.string(anchorDate, dateStyle: .medium, timeZone: calendar.timeZone)
-    case .week:
-      LorvexDateFormatters.weekRange(startingOn: weekStart, now: logicalTodayAnchor, calendar: calendar)
-    case .month:
-      LorvexDateFormatters.string(
-        monthAnchor, template: "yMMMM", timeZone: calendar.timeZone, position: .leading)
-    }
+  private var periodTitle: String { mode.periodTitle(of: anchorDate, today: logicalTodayAnchor, calendar: calendar) }
+
+  /// How full the one day on screen is, which the week's header says under
+  /// each day's number.
+  private var dayLoad: String? {
+    guard mode == .day else { return nil }
+    let day = CalendarGridModel.buildDays(
+      rangeStart: visiblePeriod.start, dayCount: 1, calendar: calendar,
+      events: store.calendarTimeline?.events ?? [], tasks: store.scheduledTasks,
+      dayKeyFor: { AppStore.ymdFormatter.string(from: $0) })
+    return store.calendarLoad(day).days.first.flatMap(CalendarWeekDayLoadCaption.init)?.sentence
   }
 
   /// Moves `anchorDate` by one visible period. A week step keeps the weekday

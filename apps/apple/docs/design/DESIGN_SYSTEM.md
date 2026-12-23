@@ -584,7 +584,7 @@ them and in the platform module otherwise.
 | `WorkspaceTaskColumns` (macOS) | the edges every page shares, from the pane's leading edge: 22 to a row's fill, a field or a card; 30 to 54 for the mark (completion circle, glyph, disclosure); 68 for text (`textLeading`). Lanes start at the leading edge and are never centered, so nothing moves when the window grows or an inspector opens. `ReviewPageLayout.leading` and `TodayPageMetrics.columnLeadingInset` repeat them, and `WorkspaceHeaderGlyphTests` compares the drawn edges |
 | `LorvexTaskRow` (macOS) / `MobileTaskRow` (mobile) | the single task row: completion circle, title, the facts line, and on the Mac the list's name at the end |
 | `LorvexTaskFactsLine` + `LorvexTaskFact` | what a row says about a task under its title, the same on Mac and iPhone: Started, Blocked, the hand-off, a time today (clock), the planned day (calendar), Hidden until (eye), Pushed, the deadline (flag, filled once it has passed), the list on a search result, repeat, then the length and tags. Facts wrap whole and are never cut; the length and tags drop from the end. Only the hand-off's reply, a running time and Started take the accent, and only an approaching or passed deadline its own tint |
-| `.lorvexCalendarTaskSurface(...)` | the one shape a task wears on a calendar — a timed block, an all-day pill, a month chip — on every platform: a faint accent wash inside a hollow dashed outline, where an event wears its calendar's solid fill and leading rail; running or selected firms the outline, done fades it. Blocks and pills also lead with the task's completion circle |
+| `.lorvexCalendarTaskSurface(...)` | the one shape a task wears on a calendar — a timed block or an all-day pill — on every platform: a plain opaque card with a thin outline, where an event wears its calendar's color and leading rail. Running or selected takes the accent, done fades the outline. Blocks and pills lead with the task's circle in its priority's color; a month draws the circle and title on the bare cell. A dashed line on a calendar means a time that is not saved yet: the draft of a new event and a suggested time |
 | `LorvexIconButton` (macOS) | the one icon-only button: a semibold secondary glyph in a 28 pt circular hit area that fills faintly on hover, with its label as tooltip and VoiceOver name; inspector pin and close (`InspectorCloseButton`), pager arrows, and remove buttons in editors |
 | `LorvexIconMenu` (macOS) | the icon-only menu: `LorvexIconButton`'s glyph, 28 pt hit area, and hover, opening a menu through the plain button style with no indicator; the calendar event inspector's More menu (Copy as Text, Share) |
 | `InspectorColumn` + `InspectorPanel` (macOS) | the trailing inspector's content column (top-leading, at most 500 pt wide, shared insets) and the faint grouped card each of its sections sits in; the header's panel draws no card, and inside a popover no panel does. The task and habit inspectors are both built from them |
@@ -707,8 +707,8 @@ that hides two items behind an extra hover.
   use one leading period-navigation item sized by the available window space.
   The step arrows and current-period action lead the date and stay in place
   as the range changes. When the space contracts, the actions use icons with
-  full help and VoiceOver labels. Calendar shows the period below its title
-  when the picker uses an icon. The native
+  full help and VoiceOver labels. Calendar's page
+  title is the period itself, so its toolbar has the date button without a date. The native
   search item narrows and then becomes a magnifying-glass button when space is
   tight; Find (⌘F) opens and focuses search within the same width budget, and
   Escape clears/exits search.
@@ -2688,8 +2688,8 @@ guidance, consulted December 20, 2026.
   too. `LorvexTaskFactsLine` is now the one line under a title on Mac and
   iPhone: the calendar is the day it is planned for, the flag its deadline.
 - The planned day is a label ("Tomorrow · 9:00 AM"), not a sentence
-  ("Planned for tomorrow"), and a shared day shows both facts, so the flag
-  is always where a deadline is. A deadline counts back for a week ("Due 3
+  ("Planned for tomorrow"). A task planned for the day it is due shows the
+  deadline alone, unless the plan has a time. A deadline counts back for a week ("Due 3
   days ago") and is a weekday or a date otherwise.
 - Started, Blocked and Pushed were filled capsules on a line of their own,
   the heaviest thing on the row after the title. They are facts now, so a
@@ -2704,3 +2704,27 @@ guidance, consulted December 20, 2026.
   itself in Today, All Tasks, its list, the table, a search and the iPhone;
   the words and marks should be identical. Repeat in German and at the
   largest text size.
+
+### 2026-12-22 · A calendar where color means something
+
+On the Mac the week was mostly blue: dashed blue outlines and washes for every
+task, a blue bar under each busy day, blue for the current task, the selected
+one and today. Nothing blue stood out, and a month of tasks was a page of
+dashed boxes.
+
+- A task is a plain card with a thin outline and its row's circle, in its
+  priority's color. Events keep their calendar's color. The accent marks
+  today, the running task and the selected one, on both platforms.
+- In a month a task is its circle and title, without a box. On the Mac the
+  circle completes it.
+- A day that is not today has a gray load bar.
+- The page's title is the period ("December 2026", "Tuesday, December 22").
+  It said "Calendar", beside a sidebar that already does, while the date sat
+  small in the toolbar.
+- One day has no column header of its own, and its blocks stop at 720 pt with
+  room for six side by side. They ran the window's width, so a title and its
+  end stood a hand apart.
+- An event's text clears its rail by 5.5 pt instead of 1.5.
+
+Compare `calendar`, `calendar-day` and `calendar-month` from the Mac tour and
+`calendar-week` and `calendar-month` on iPhone, in both appearances.

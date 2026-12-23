@@ -5,7 +5,7 @@ extension CalendarWeekGridView {
   // MARK: Header
 
   func header(_ columns: [CalendarGridDay]) -> some View {
-    let load = weekLoad(columns)
+    let load = store.calendarLoad(columns)
     return HStack(spacing: 0) {
       // Fixed-width *and* fixed-height spacer: a bare `Color.clear.frame(width:)`
       // stays vertically greedy, so the header HStack would compete with the
@@ -48,7 +48,7 @@ extension CalendarWeekGridView {
                   .accessibilityHidden(true)
               }
             }
-          CalendarWeekDayLoadLine(caption: caption, description: loadDescription, isPast: isPast)
+          CalendarWeekDayLoadLine(caption: caption, description: loadDescription, isToday: today)
         }
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
@@ -152,6 +152,8 @@ extension CalendarWeekGridView {
       } action: { pitch in
         allDayMeasured(rowPitch: pitch)
       }
+      .frame(maxWidth: maxDayWidth)
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
     .padding(
       .vertical,
@@ -232,15 +234,15 @@ extension CalendarWeekGridView {
 
   /// A task in the all-day strip speaks the timed blocks' task vocabulary,
   /// never an event pill's fill and rail: a leading circle that completes it,
-  /// on the calendar task surface. A finished task stays, struck through and
-  /// faded, as the day's record. A task past its due day ends with the
+  /// on the plain card tasks wear on a calendar. A finished task stays, struck
+  /// through and faded, as the day's record. A task past its due day ends with the
   /// overdue flag Today's rows use, since the circle's tint already speaks
   /// for priority. The pill opens the task on a click, Return, or Space.
   private func allDayTaskPill(_ task: LorvexTask, on day: CalendarGridDay) -> some View {
     let isDone = task.status == .completed
     let isOverdue = store.isOverdue(task)
     return HStack(spacing: LorvexDesign.Spacing.xxs) {
-      taskCompletionCircle(for: task)
+      CalendarTaskCompletionCircle(store: store, task: task)
         .accessibilityIdentifier("calendar.allDay.task.complete")
       Text(task.title)
         .font(LorvexDesign.Typography.tertiaryText)
@@ -281,7 +283,7 @@ extension CalendarWeekGridView {
         : ""
     )
     .accessibilityAction { openTask(task) }
-    .accessibilityAction(named: taskCompletionLabel(isDone: isDone)) { toggleCompletion(of: task) }
+    .accessibilityAction(named: CalendarTaskCompletionCircle.label(isDone: isDone)) { toggleCompletion(of: task) }
   }
 
   /// The "+N more" pill capping a busy all-day column. Opens a popover listing

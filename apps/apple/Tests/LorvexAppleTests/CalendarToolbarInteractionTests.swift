@@ -9,7 +9,7 @@
     @Published var date = Date(timeIntervalSince1970: 1_800_000_000)
     @Published var mode = CalendarPresentationMode.week
     @Published var showsRail = false
-    @Published var rangeTitle = "Nov 29 – Dec 5"
+    @Published var periodTitle = "December 2026"
     @Published var isViewingCurrent = false
     let layout = WorkspaceToolbarLayout(workspace: .calendar)
     var steps: [Int] = []
@@ -24,7 +24,7 @@
         .toolbar {
           CalendarWorkspaceToolbar(
             anchorDate: $fixture.date, mode: $fixture.mode, showsPlanRail: $fixture.showsRail,
-            rangeTitle: fixture.rangeTitle, isViewingCurrent: fixture.isViewingCurrent,
+            periodTitle: fixture.periodTitle, isViewingCurrent: fixture.isViewingCurrent,
             step: { fixture.steps.append($0) },
             jumpToCurrent: { fixture.currentJumps += 1 }, createEvent: {}, toolbarLayout: fixture.layout)
         }
@@ -99,9 +99,9 @@
       let next = NSPoint(x: initialFrame.minX + 44, y: initialFrame.midY)
       let current = NSPoint(x: initialFrame.minX + 108, y: initialFrame.midY)
 
-      let ranges = ["Dec 13–19", "Dec 27, 2026 – Jan 2, 2027", "27. Dezember 2026 bis 2. Januar 2027"]
-      for (index, title) in ranges.enumerated() {
-        fixture.rangeTitle = title
+      let titles = ["December 2026", "Tuesday, December 22", "Dezember 2026 – Januar 2027"]
+      for (index, title) in titles.enumerated() {
+        fixture.periodTitle = title
         try await Task.sleep(for: .milliseconds(250))
         #expect(navigation.convert(navigation.bounds, to: nil) == initialFrame)
         try capture(window, name: "wide-\(index)")

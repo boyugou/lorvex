@@ -8,17 +8,17 @@ import SwiftUI
 /// holds today, which days are already past. Today's column counts the same
 /// tasks as Today's page (see ``loadTasks(scheduled:todaysList:)``), so the
 /// two state one overrun for one day.
-extension CalendarWeekGridView {
-  /// The load of the visible columns, one day per column in column order,
+extension AppStore {
+  /// The load of a calendar's columns, one day per column in column order,
   /// measured against the stored working hours.
-  func weekLoad(_ columns: [CalendarGridDay]) -> LorvexWeekLoad {
+  func calendarLoad(_ columns: [CalendarGridDay]) -> LorvexWeekLoad {
     let workStart =
-      store.workdayStartMinutes
+      workdayStartMinutes
       ?? WorkingHoursPreference.minutesOfDay(WorkingHoursPreference.defaultWindow.start) ?? 8 * 60
     let workEnd =
-      store.workdayEndMinutes
+      workdayEndMinutes
       ?? WorkingHoursPreference.minutesOfDay(WorkingHoursPreference.defaultWindow.end) ?? 18 * 60
-    let todayKey = store.logicalTodayDateString
+    let todayKey = logicalTodayDateString
     return LorvexWeekLoad.build(
       days: columns.map { day in
         LorvexWeekLoad.DayInput(
@@ -28,12 +28,12 @@ extension CalendarWeekGridView {
           events: day.timedBlocks.map(\.event) + day.allDayEvents.filter { !$0.allDay },
           tasks: Self.loadTasks(
             scheduled: day.scheduledTasks + day.taskBlocks.map(\.task),
-            todaysList: day.dayKey == todayKey ? store.today.tasks : nil))
+            todaysList: day.dayKey == todayKey ? today.tasks : nil))
       },
       todayKey: todayKey,
       workStart: workStart,
       workEnd: max(workEnd, workStart + 60),
-      nowMinutes: store.nowMinutesInProductDay)
+      nowMinutes: nowMinutesInProductDay)
   }
 
   /// The tasks one column's load counts: those scheduled on its day or
@@ -137,12 +137,12 @@ enum CalendarWeekDayLoadCaption: Equatable {
 
 /// The line under a day number in the week header: the overrun in words, or
 /// the load bar, on a line as tall as a caption so every column's number
-/// stays level whether or not its day has anything planned. A past day's bar
-/// takes the secondary style, as its number does.
+/// stays level whether or not its day has anything planned. Only today's bar
+/// takes the accent, as its number does.
 struct CalendarWeekDayLoadLine: View {
   let caption: CalendarWeekDayLoadCaption?
   let description: String?
-  let isPast: Bool
+  let isToday: Bool
 
   @ScaledMetric(relativeTo: .caption) private var barWidth: CGFloat = 36
   @ScaledMetric(relativeTo: .caption) private var barHeight: CGFloat = 4
@@ -164,7 +164,7 @@ struct CalendarWeekDayLoadLine: View {
           .frame(width: barWidth, height: barHeight)
           .overlay(alignment: .leading) {
             Capsule()
-              .fill(isPast ? AnyShapeStyle(.secondary) : AnyShapeStyle(LorvexDesign.Palette.accent))
+              .fill(isToday ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(.secondary))
               .frame(width: max(barHeight, barWidth * caption.fill), height: barHeight)
           }
       }

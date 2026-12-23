@@ -34,6 +34,32 @@ enum CalendarPresentationMode: String, Hashable, CaseIterable {
     return moved ?? anchor
   }
 
+  /// The page's title for the period around `anchor`. A day names its year
+  /// only when it is not today's. The week's columns already carry its days,
+  /// so a week is titled by its month, or by both months it touches.
+  func periodTitle(
+    of anchor: Date, today: Date, calendar: Calendar, locale: Locale = LorvexClockFormat.displayLocale
+  ) -> String {
+    let zone = calendar.timeZone
+    let start = periodStart(containing: anchor, calendar: calendar)
+    let template: String
+    switch self {
+    case .day:
+      template = calendar.isDate(start, equalTo: today, toGranularity: .year) ? "EEEEMMMMd" : "yEEEEMMMMd"
+    case .week:
+      let last = calendar.date(byAdding: .day, value: 6, to: start) ?? start
+      if !calendar.isDate(start, equalTo: last, toGranularity: .month) {
+        return LorvexDateFormatters.range(
+          from: start, to: last, template: "yMMMM", timeZone: zone, locale: locale, position: .leading)
+      }
+      template = "yMMMM"
+    case .month:
+      template = "yMMMM"
+    }
+    return LorvexDateFormatters.string(
+      start, template: template, timeZone: zone, locale: locale, position: .leading)
+  }
+
   /// The accessibility label of the Day/Week/Month choice as a whole.
   static var pickerLabel: String {
     String(

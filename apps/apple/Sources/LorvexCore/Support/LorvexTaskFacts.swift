@@ -108,7 +108,8 @@ public struct LorvexTaskFact: Equatable, Sendable {
       facts.append(.handoff(marker, label: words.handoff(marker)))
     }
     if let timeLabel { facts.append(.time(timeLabel, isRunning: timeIsRunning)) }
-    if let plan { facts.append(.planned(plan)) }
+    // One day is said once: the deadline names it when the plan adds no time.
+    if let plan, !(plan.sharesDeadline && plan.isDayOnly) { facts.append(.planned(plan)) }
     if let day = task.hiddenUntilShortLabel(now: now, timeZone: timeZone) { facts.append(.hidden(day, words)) }
     if let pushedLabel { facts.append(.pushed(pushedLabel)) }
     if let due = due(task.dueDate, isActive: task.status.isActive, now: now, timeZone: timeZone) {

@@ -16,8 +16,8 @@ enum CalendarMonthGridDayCellMetrics {
 /// `maxVisibleChips`, which the grid sizes to the row (``chipsFitting(in:)``).
 /// A chip names its title, then its time in the secondary color where the
 /// width allows (``LorvexCalendarStripLabel``): an event's start on the day it
-/// starts and "Until 6:00 AM" on a later day it ends, a timed task's start. A
-/// task wears the calendar task surface rather than an event's fill and rail.
+/// starts and "Until 6:00 AM" on a later day it ends, a timed task's start. An
+/// event fills its line with its color; a task is its circle and its title.
 /// The "+N" chip opens a popover listing the whole day under its date.
 ///
 /// Clicking anywhere in the cell background (including the day number) opens
@@ -52,6 +52,7 @@ struct CalendarMonthGridDayCell: View {
   /// Called with the ids of the tasks dropped on this day.
   let onDropTasks: ([LorvexTask.ID]) -> Void
   @Environment(\.calendar) private var calendar
+  @Environment(\.undoManager) private var undoManager
   @State private var isDropTargeted = false
   let onOpenDay: () -> Void
   @Binding var isOverflowPresented: Bool
@@ -161,37 +162,68 @@ struct CalendarMonthGridDayCell: View {
           event: event, select: onSelectEvent, edit: onEditEvent, requestDelete: onDeleteEvent)
       }
     case .task(let task):
-      taskChip(
-        title: task.title, time: nil, isDone: task.status == .completed,
-        isOverdue: store.isOverdue(task)
-      )
-      .openingAndDraggable(task, open: onOpenTask)
-      .contextMenu { WorkspaceTaskContextMenu(store: store, task: task) }
-      .opacity(day.isCurrentMonth ? 1 : 0.55)
+      let isOverdue = store.isOverdue(task)
+      taskButton(
+        task, label: calendarAllDayTaskAccessibilityLabel(task.title), isOverdue: isOverdue,
+        line: taskLine(task, time: nil, isOverdue: isOverdue))
     case .timedTask(let task, let time):
-      taskChip(
-        title: task.title, time: lorvexClockTimeLabel(minutes: time.lowerBound),
-        isDone: task.status == .completed, isOverdue: false
-      )
-      .openingAndDraggable(task, open: onOpenTask)
-      .contextMenu { WorkspaceTaskContextMenu(store: store, task: task) }
-      .opacity(day.isCurrentMonth ? 1 : 0.55)
-      .accessibilityLabel(
-        calendarTimedTaskAccessibilityLabel(
-          title: task.title, startMinutes: time.lowerBound, endMinutes: time.upperBound))
+      taskButton(
+        task,
+        label: calendarTimedTaskAccessibilityLabel(
+          title: task.title, startMinutes: time.lowerBound, endMinutes: time.upperBound),
+        isOverdue: false,
+        line: taskLine(task, time: lorvexClockTimeLabel(minutes: time.lowerBound), isOverdue: false))
     }
   }
 
-  /// A task's chip, timed or not, wears the calendar task surface: a hollow
-  /// dashed outline in the accent tint rather than an event's solid fill and
-  /// rail, so time set aside for the user's own work never reads like a
-  /// meeting. A finished task is struck through and faded. `time` follows the
-  /// title where the width allows. `isOverdue` ends the chip with the overdue
-  /// flag, as the week's all-day strip does for a task past its due day; a
-  /// timed task's chip, like its week block, leaves it off.
-  private func taskChip(title: String, time: String?, isDone: Bool, isOverdue: Bool) -> some View {
-    HStack(spacing: LorvexDesign.Spacing.xxs) {
-      LorvexCalendarStripLabel(title: title, time: time)
+  /// A task's `line` as one control: a click opens the task, an open task
+  /// drags by id to another day, and completing it is a named VoiceOver
+  /// action. A finished or cancelled task opens but does not drag, since a
+  /// plan change would not move it.
+  @ViewBuilder
+  private func taskButton(
+    _ task: LorvexTask, label: String, isOverdue: Bool, line: some View
+  ) -> some View {
+    let base =
+      line
+      .contentShape(Rectangle())
+      .onTapGesture { onOpenTask(task) }
+      .calendarPointingHandCursor()
+      .contextMenu { WorkspaceTaskContextMenu(store: store, task: task) }
+      .opacity(day.isCurrentMonth ? 1 : 0.55)
+      .accessibilityElement(children: .ignore)
+      .accessibilityAddTraits(.isButton)
+      .accessibilityLabel(label)
+      .accessibilityValue(
+        isOverdue
+          ? String(
+            localized: "task_detail.pill.overdue", defaultValue: "Overdue", table: "Localizable",
+            bundle: LorvexL10n.bundle) : ""
+      )
+      .accessibilityAction(.default) { onOpenTask(task) }
+      .accessibilityAction(named: CalendarTaskCompletionCircle.label(isDone: task.status == .completed)) {
+        Task { await store.toggleCalendarTaskCompletion(id: task.id, undoManager: undoManager) }
+      }
+    if task.status.isActionable {
+      base.draggable(LorvexTaskRef(id: task.id, title: task.title)) {
+        TaskDragPreview(title: task.title, count: 1)
+      }
+    } else {
+      base
+    }
+  }
+
+  /// A task's line: its circle, which completes it, and its title on the bare
+  /// cell, where an event fills its line with its calendar's color. A finished
+  /// task is struck through. `time` follows the title where the width allows.
+  /// `isOverdue` ends the line with the overdue flag, as the week's all-day
+  /// strip does for a task past its due day; a timed task's line, like its
+  /// week block, leaves it off.
+  private func taskLine(_ task: LorvexTask, time: String?, isOverdue: Bool) -> some View {
+    let isDone = task.status == .completed
+    return HStack(spacing: LorvexDesign.Spacing.xxs) {
+      CalendarTaskCompletionCircle(store: store, task: task)
+      LorvexCalendarStripLabel(title: task.title, time: time)
         .font(LorvexDesign.Typography.tertiaryText)
         .strikethrough(isDone)
         .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
@@ -200,17 +232,9 @@ struct CalendarMonthGridDayCell: View {
         Image(systemName: "flag.fill")
           .font(LorvexDesign.Typography.tertiaryText)
           .foregroundStyle(LorvexDesign.Palette.overdue)
-          .accessibilityLabel(
-            String(
-              localized: "task_detail.pill.overdue", defaultValue: "Overdue", table: "Localizable",
-              bundle: LorvexL10n.bundle))
       }
     }
-    .padding(.horizontal, LorvexDesign.Spacing.xs)
-    .padding(.vertical, LorvexDesign.Spacing.hairline)
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .lorvexCalendarTaskSurface(
-      isDone: isDone, cornerRadius: CalendarMonthGridDayCellMetrics.chipCornerRadius)
+    .padding(.trailing, LorvexDesign.Spacing.xs)
   }
 
   /// An event's chip: its title and `time` (``LorvexCalendarStripLabel``) on
@@ -218,7 +242,8 @@ struct CalendarMonthGridDayCell: View {
   private func chip(title: String, time: String?, color: Color) -> some View {
     LorvexCalendarStripLabel(title: title, time: time)
       .font(LorvexDesign.Typography.tertiaryText)
-      .padding(.horizontal, LorvexDesign.Spacing.xs)
+      .padding(.leading, LorvexDesign.Spacing.sm)
+      .padding(.trailing, LorvexDesign.Spacing.xs)
       .padding(.vertical, LorvexDesign.Spacing.hairline)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(
@@ -281,32 +306,5 @@ struct CalendarMonthGridDayCell: View {
           bundle: LorvexL10n.bundle),
         base)
       : base
-  }
-}
-
-extension View {
-  /// A task chip's behavior: a click opens the task, an open task drags by id
-  /// to another day, and VoiceOver reads it as a button that opens the task. A
-  /// finished or cancelled task opens but does not drag, since a plan change
-  /// would not move it.
-  @ViewBuilder
-  fileprivate func openingAndDraggable(
-    _ task: LorvexTask, open: @escaping (LorvexTask) -> Void
-  ) -> some View {
-    let base =
-      self
-      .contentShape(Rectangle())
-      .onTapGesture { open(task) }
-      .calendarPointingHandCursor()
-      .accessibilityElement(children: .combine)
-      .accessibilityAddTraits(.isButton)
-      .accessibilityAction(.default) { open(task) }
-    if task.status.isActionable {
-      base.draggable(LorvexTaskRef(id: task.id, title: task.title)) {
-        TaskDragPreview(title: task.title, count: 1)
-      }
-    } else {
-      base
-    }
   }
 }

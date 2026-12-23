@@ -338,9 +338,9 @@ func calendarNowLineRunsUnderOpaqueBlocks() throws {
   }
   for (path, opaqueFill) in [
     ("Sources/LorvexApple/Views/CalendarWeekGridEventBlock.swift", ".lorvexOpaqueTintBackground("),
-    ("Sources/LorvexApple/Views/CalendarWeekGridTaskBlock.swift", "hidesContentBeneath: true"),
+    ("Sources/LorvexApple/Views/CalendarWeekGridTaskBlock.swift", ".lorvexCalendarTaskSurface("),
     ("Sources/LorvexMobile/MobileCalendarEventBlock.swift", ".lorvexOpaqueTintBackground("),
-    ("Sources/LorvexMobile/MobileCalendarTaskBlock.swift", "hidesContentBeneath: true"),
+    ("Sources/LorvexMobile/MobileCalendarTaskBlock.swift", ".lorvexCalendarTaskSurface("),
   ] {
     let source = try String(contentsOf: root.appending(path: path), encoding: .utf8)
     #expect(source.contains(opaqueFill), "\(path) fills its block see-through")

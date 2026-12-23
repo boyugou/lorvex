@@ -194,9 +194,9 @@ deep editing. Tab-first with `NavigationStack`.
   in every language. The grid's all-day row is as tall as its pills, up to a
   limit, then scrolls; on a phone on its side each column header puts the
   weekday and the date on one line. ✅
-- The grid draws each day's timed tasks as blocks beside the events — a dashed
-  accent outline with a ring that completes the task, a solid frame while the
-  block is running. A block opens its task; the day's times themselves are
+- The grid draws each day's timed tasks as blocks beside the events — a plain
+  outlined card with the task's priority ring, which completes it, in the accent
+  while the block is running. A block opens its task; the day's times themselves are
   suggested, saved, and cleared on Today. On the Mac a block also moves by
   drag, in 15-minute steps and across days, and a task dropped on a time in a
   day column takes that time, keeping its length; every placement goes through

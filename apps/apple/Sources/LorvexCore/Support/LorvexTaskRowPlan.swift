@@ -13,6 +13,8 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
   public let namesDay: Bool
   public let deadline: String?
   public let sharesDeadline: Bool
+  /// Whether the plan is a day and nothing more.
+  public let isDayOnly: Bool
   public let overdue: Bool
   public let dueSoon: Bool
   /// The work date on a surface with a separate Due column.
@@ -35,6 +37,7 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
     let plan = String(localized: "task.row.planned_day", defaultValue: "Planned for \(day)", bundle: CoreL10n.bundle)
     sharesDeadline = task.dueDate.map { LorvexDateFormatters.ymdUTC.string(from: $0) == key } ?? false
     let clock = slot.map { lorvexClockRangeLabel(startMinutes: $0.lowerBound, endMinutes: $0.upperBound) }
+    isDayOnly = clock == nil
     workOnly = [plan, clock].compactMap { $0 }.joined(separator: " · ")
     if sharesDeadline {
       let both = Self.plannedAndDueLabel(day)

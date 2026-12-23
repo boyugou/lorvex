@@ -13,25 +13,28 @@ import SwiftUI
 /// before it goes; the screen then closes because deleting a list pops its
 /// routes. While
 /// the workspace is batch selecting, the menu steps aside so the toolbar holds
-/// only the selection's Done. A scope that is not a list (`listID == nil`)
-/// passes through unchanged.
+/// only the selection's Done. A scope that is not a list
+/// passes through unchanged. The page of a list's completed, cancelled or
+/// someday tasks names the list under its title and has no menu.
 struct MobileListScopeChrome: ViewModifier {
   @Bindable var store: MobileStore
-  let listID: LorvexList.ID?
+  let scope: MobileTasksScope
   let isBatchSelecting: Bool
   let isSearching: Bool
   @State private var editingList: LorvexList?
   @State private var listAwaitingDelete: LorvexList?
 
   private var list: LorvexList? {
-    guard let listID else { return nil }
+    guard let listID = scope.listID else { return nil }
     return store.lists?.lists.first { $0.id == listID }
   }
+
+  private var isHistory: Bool { scope.baseStatus != .open }
 
   func body(content: Content) -> some View {
     subtitle(content)
       .toolbar {
-        if let list, !isBatchSelecting {
+        if let list, !isHistory, !isBatchSelecting {
           ToolbarItem(placement: .primaryAction) {
             actionsMenu(list)
           }
@@ -49,7 +52,7 @@ struct MobileListScopeChrome: ViewModifier {
   @ViewBuilder
   private func subtitle(_ content: Content) -> some View {
     if #available(iOS 26, *) {
-      content.navigationSubtitle(list?.description ?? "")
+      content.navigationSubtitle((isHistory ? list?.displayName : list?.description) ?? "")
     } else {
       content
     }

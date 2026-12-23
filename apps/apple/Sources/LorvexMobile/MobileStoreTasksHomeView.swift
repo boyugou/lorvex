@@ -628,12 +628,7 @@ public struct MobileStoreTasksHomeView: View {
   }
 
   private func searchSectionTitle(_ status: MobileTaskWorkspaceStatus) -> String {
-    switch status {
-    case .open: MobileDestination.tasks.title
-    case .someday: MobileTasksScope.someday.displayTitle(store: store)
-    case .completed: MobileTasksScope.completed.displayTitle(store: store)
-    case .cancelled: MobileTasksScope.cancelled.displayTitle(store: store)
-    }
+    status == .open ? MobileDestination.tasks.title : status.collection.displayTitle(store: store)
   }
 
   // MARK: - Data

@@ -52,14 +52,15 @@ extension CoreBridgeClient {
       priority: try Self.priority(from: arguments["priority"]) ?? .p2,
       estimatedMinutes: try StrictScalarArguments.optionalInt(
         arguments["estimated_minutes"], field: "estimated_minutes"),
-      dueDate: try Self.resolveOptionalPlannedDate(
-        try StrictScalarArguments.optionalString(arguments["due_date"], field: "due_date")),
-      plannedDate: try Self.resolveOptionalPlannedDate(
-        try StrictScalarArguments.optionalString(arguments["planned_date"], field: "planned_date")),
+      dueDate: try Self.resolveOptionalDate(
+        try StrictScalarArguments.optionalString(arguments["due_date"], field: "due_date"), field: "due_date"),
+      plannedDate: try Self.resolveOptionalDate(
+        try StrictScalarArguments.optionalString(arguments["planned_date"], field: "planned_date"),
+        field: "planned_date"),
       plannedTime: try Self.plannedTime(from: arguments),
-      availableFrom: try Self.resolveOptionalPlannedDate(
+      availableFrom: try Self.resolveOptionalDate(
         try StrictScalarArguments.optionalString(
-          arguments["available_from"], field: "available_from")),
+          arguments["available_from"], field: "available_from"), field: "available_from"),
       tags: tags,
       dependsOn: dependsOn,
       status: try Self.taskStatus(from: arguments["status"]),
@@ -148,7 +149,7 @@ extension CoreBridgeClient {
         field: "original_id",
         expected: kind == .list
           ? "a canonical lowercase UUID (or 'inbox')" : "a canonical lowercase UUID",
-        actual: "\"\(id)\"")
+        actual: id)
     }
   }
 

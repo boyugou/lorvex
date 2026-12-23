@@ -3826,6 +3826,10 @@ and Cancelled. The folder beside a task names its list. Tags start with
 **#**. **Load More** fetches the next page. Archived items stay out of these
 results.
 
+Completed and Cancelled list what you finished last first, so a task you
+checked off by mistake is at the top. A completed task says the day it was
+completed, and its page the time too.
+
 Searching inside a list or collection checks only that view. For example,
 **All** shows open tasks. If nothing matches, tap **Search All Lists and
 History** to keep your words and look across lists and statuses. Finish

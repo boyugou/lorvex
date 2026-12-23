@@ -106,6 +106,32 @@ struct LorvexTaskFactsTests {
     #expect(facts().map(\.kind) == [.planned, .due])
   }
 
+  @Test("A completed task says the day it was completed in place of its plan and deadline")
+  func completed() throws {
+    let now = try #require(ISO8601DateFormatter().date(from: "2026-12-22T10:30:00Z"))
+    var row = task(.completed, due: try day("2026-12-24"), planned: try day("2026-12-20"))
+    func facts(in zone: TimeZone = .gmt, heading: String? = nil) -> [String?] {
+      LorvexTaskFact.row(
+        row, plan: LorvexTaskRowPlan(row, now: now, timeZone: zone), words: words, dayInHeading: heading, now: now,
+        timeZone: zone
+      ).map(\.text)
+    }
+    row.completedAt = "2026-12-21T23:30:00.000Z"
+    #expect(facts() == ["Yesterday"])
+    #expect(LorvexTaskFact.finished(row, now: now, timeZone: zone)?.symbol == "checkmark")
+    #expect(facts(in: try #require(TimeZone(identifier: "Asia/Tokyo"))) == ["Today"])
+    #expect(facts(heading: "2026-12-21").isEmpty, "the heading names the day")
+    row.completedAt = "2026-12-03T09:00:00.000Z"
+    #expect(facts() == ["Dec 3"])
+    #expect(row.completionLabel(timeZone: zone)?.hasPrefix("Completed · Dec 3, 2026") == true)
+    #expect(taskAccessibilityLabel(row, timeZone: zone).hasPrefix("Book the venue: P1, Completed, Dec 3"))
+
+    row.completedAt = nil
+    #expect(facts() == ["Dec 20", "Due Thursday"])
+    row.status = .open
+    #expect(row.completionLabel(timeZone: zone) == nil)
+  }
+
   @Test("A hide-until day is said while the task is unfinished")
   func hiddenUntil() throws {
     let today = try day("2026-12-22")

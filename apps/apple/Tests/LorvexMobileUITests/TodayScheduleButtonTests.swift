@@ -83,7 +83,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(task.waitForExistence(timeout: 6), app.debugDescription)
     captureSchedule("Expanded")
     task.coordinate(withNormalizedOffset: CGVector(dx: 0.56, dy: 0.5)).tap()
-    let back = app.navigationBars["Task"].buttons["BackButton"]
+    let back = app.navigationBars["Task"].backButton
     XCTAssertTrue(back.waitForExistence(timeout: 8), app.debugDescription)
     captureSchedule("Inspect")
     return back
@@ -211,7 +211,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(task.isHittable)
     captureSchedule("Comparing")
     task.coordinate(withNormalizedOffset: CGVector(dx: 0.56, dy: 0.5)).tap()
-    let back = app.navigationBars["Task"].buttons["BackButton"]
+    let back = app.navigationBars["Task"].backButton
     XCTAssertTrue(back.waitForExistence(timeout: 8))
     back.tap()
     XCTAssertTrue(app.buttons["today.suggestion.use"].waitForExistence(timeout: 6))
@@ -494,7 +494,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(takeBack.waitForNonExistence(timeout: 8))
     XCTAssertTrue(start.waitForExistence(timeout: 5))
     XCTAssertTrue(start.isHittable)
-    app.navigationBars["Task"].buttons["BackButton"].tap()
+    app.navigationBars["Task"].backButton.tap()
     XCTAssertTrue(work.waitForExistence(timeout: 10))
     XCTAssertEqual(work.label, "Start")
     // Restore the seeded assignment for other scenarios in this installation.
@@ -634,7 +634,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     next.tap()
     XCTAssertTrue(app.buttons["task.detail.row.doOn"].waitForExistence(timeout: 8), app.debugDescription)
     XCTAssertTrue(app.buttons["Start"].firstMatch.exists, app.debugDescription)
-    app.navigationBars["Task"].buttons["BackButton"].tap()
+    app.navigationBars["Task"].backButton.tap()
     XCTAssertTrue(next.waitForExistence(timeout: 8))
     XCTAssertEqual(app.buttons[currentID].label, currentAction)
     let complete = app.buttons["Complete \(title)"]
@@ -669,7 +669,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(action.waitForExistence(timeout: 8))
     action.tap()
     XCTAssertTrue(app.buttons["task.detail.row.doOn"].waitForExistence(timeout: 10), app.debugDescription)
-    app.navigationBars["Task"].buttons["BackButton"].tap()
+    app.navigationBars["Task"].backButton.tap()
     let resume = app.buttons[taskActionID]
     XCTAssertTrue(resume.waitForExistence(timeout: 8), app.debugDescription)
     XCTAssertEqual(resume.label, "Continue")
@@ -701,7 +701,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(reply.waitForExistence(timeout: 6), app.debugDescription)
     reply.tap()
     XCTAssertTrue(app.buttons["task.detail.row.doOn"].waitForExistence(timeout: 10), app.debugDescription)
-    app.navigationBars["Task"].buttons["BackButton"].tap()
+    app.navigationBars["Task"].backButton.tap()
     XCTAssertTrue(summary.waitForExistence(timeout: 6))
     let pane = app.descendants(matching: .any)["today.schedulePane"].firstMatch
     XCTAssertTrue(pane.exists || app.buttons["today.schedule.open"].isHittable)

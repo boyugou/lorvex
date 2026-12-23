@@ -388,7 +388,7 @@ final class ReviewRecentDayTests: XCTestCase {
       let detail = app.navigationBars["Task"]
       XCTAssertTrue(detail.waitForExistence(timeout: 10))
       XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 5))
-      detail.buttons["BackButton"].tap()
+      detail.backButton.tap()
       XCTAssertTrue(row.waitForExistence(timeout: 5))
     }
   }
@@ -423,7 +423,7 @@ final class ReviewRecentDayTests: XCTestCase {
       capture("Expanded finished tasks in the \(scope) review")
       extra.tap()
       XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 8))
-      app.navigationBars["Task"].buttons["BackButton"].tap()
+      app.navigationBars["Task"].backButton.tap()
       XCTAssertTrue(disclosure.waitForExistence(timeout: 8))
       for _ in 0..<8 where !disclosure.isHittable { app.swipeUp() }
       disclosure.tap()
@@ -471,7 +471,7 @@ final class ReviewRecentDayTests: XCTestCase {
     task.tap()
     let detail = app.navigationBars["Task"]
     XCTAssertTrue(detail.waitForExistence(timeout: 8))
-    detail.buttons["BackButton"].tap()
+    detail.backButton.tap()
     for _ in 0..<12 where !day.isHittable { app.swipeUp() }
     XCTAssertEqual(day.label, "Show less")
     day.tap()

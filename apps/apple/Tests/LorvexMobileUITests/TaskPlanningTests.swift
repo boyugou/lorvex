@@ -230,7 +230,7 @@ final class TaskPlanningTests: XCTestCase {
     reading.tap()
     XCTAssertTrue(app.navigationBars["Reading"].waitForExistence(timeout: 8))
     XCTAssertTrue(app.buttons["mobileTasks.list.actions"].exists)
-    app.navigationBars["Reading"].buttons["BackButton"].tap()
+    app.navigationBars["Reading"].backButton.tap()
     XCTAssertTrue(reading.waitForExistence(timeout: 5))
     attach(app, "Returned to search")
     XCTAssertEqual(field.value as? String, "reading")
@@ -296,7 +296,7 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(result.isHittable)
     result.tap()
     XCTAssertTrue(app.staticTexts["Book the dentist appointment"].waitForExistence(timeout: 8))
-    app.navigationBars["Task"].buttons["BackButton"].tap()
+    app.navigationBars["Task"].backButton.tap()
     XCTAssertTrue(result.waitForExistence(timeout: 8))
     XCTAssertEqual(app.searchFields.firstMatch.value as? String, "dentist")
     app.searchFields.firstMatch.buttons.firstMatch.tap()
@@ -582,7 +582,7 @@ final class TaskPlanningTests: XCTestCase {
     }
     XCTAssertTrue(app.buttons["Delete Permanently"].waitForNonExistence(timeout: 5))
     if app.navigationBars["Task"].exists {
-      app.navigationBars["Task"].buttons["BackButton"].tap()
+      app.navigationBars["Task"].backButton.tap()
     }
     XCTAssertTrue(inbox.waitForExistence(timeout: 10))
     XCTAssertTrue(row.isHittable)
@@ -794,7 +794,7 @@ final class TaskPlanningTests: XCTestCase {
     app.buttons["task.field.done"].tap()
     XCTAssertTrue(when.waitForExistence(timeout: 8))
     XCTAssertTrue(when.label.contains("Today"), when.label)
-    app.navigationBars.buttons["BackButton"].firstMatch.tap()
+    app.navigationBars.firstMatch.backButton.tap()
     XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 5))
     XCTAssertTrue(second.label.contains("Today") && second.label.contains("2:30"), second.label)
     XCTAssertTrue(first.label.contains("9:15"), first.label)
@@ -843,7 +843,7 @@ final class TaskPlanningTests: XCTestCase {
       let heading = app.staticTexts[title].firstMatch
       XCTAssertTrue(heading.waitForExistence(timeout: 5), title)
       XCTAssertGreaterThanOrEqual(heading.frame.minY, app.navigationBars["Task"].frame.maxY)
-      app.navigationBars.buttons["BackButton"].firstMatch.tap()
+      app.navigationBars.firstMatch.backButton.tap()
       XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 5))
     }
   }

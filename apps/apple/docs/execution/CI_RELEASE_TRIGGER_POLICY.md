@@ -88,6 +88,11 @@ were wrong only there. A test that draws a view must give macOS 15 a turn of the
 run loop after a change: `layoutSubtreeIfNeeded()` alone does not bring the change
 to the views there.
 
+`-f locales='["de_DE","ar_EG"]'` runs them in those languages and regions instead of
+in English. Such a run fails, since many tests compare English text; read it for a
+failure with another cause, such as a wrong day or a number in other digits. The
+German and Arabic runs of 2026-12-23 held none.
+
 The file keeps the name it had when it tried the iPhone app alone: a manual run
 needs a workflow of that name on `main`.
 

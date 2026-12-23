@@ -101,6 +101,12 @@
         await emitStop("tasks-inspector")
         store.selectedTaskID = nil
       }
+      if let finished = store.taskWorkspaceCompletedTasks.first {
+        store.selectedTaskID = finished.id
+        try? await Task.sleep(for: .seconds(2.5))
+        await emitStop("tasks-inspector-completed")
+        store.selectedTaskID = nil
+      }
       if !usesEmptyStore {
         // A task that waits on an unfinished task: Start stays in place
         // but unavailable until that task is done.

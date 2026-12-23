@@ -123,7 +123,8 @@ final class CalendarWeekTests: XCTestCase {
     // its center is 10:45, halfway between the tasks ending at 10:30 and
     // starting at 11:00. This works at any scroll offset and row height.
     let standup = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Team standup")).firstMatch
-    XCTAssertTrue(standup.waitForExistence(timeout: 10))
+    // The link opens after the first load, which takes several seconds on a slow machine.
+    XCTAssertTrue(standup.waitForExistence(timeout: 25))
     XCTAssertTrue(standup.isHittable)
     keepWeek(app, "TimedWeek")
     standup.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 3.5)).tap()

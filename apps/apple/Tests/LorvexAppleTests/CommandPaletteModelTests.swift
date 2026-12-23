@@ -15,12 +15,13 @@
       return (store, CommandPaletteModel(store: store))
     }
 
+    /// Waits for the search itself. The tests of a process share its main thread, so a limit in
+    /// seconds would measure the other tests.
     private func settle(_ model: CommandPaletteModel, on line: String) async throws {
-      for _ in 0..<300 {
-        if model.shown.line == line, model.isSettled { return }
-        try await Task.sleep(for: .milliseconds(10))
-      }
-      Issue.record("the palette never answered \"\(line)\"")
+      while let search = model.searching { await search.value }
+      #expect(model.query == line)
+      #expect(model.isSettled)
+      #expect(model.shown.line == line)
     }
 
     @Test("Return pressed before the search answers opens the match it finds, not a new task")

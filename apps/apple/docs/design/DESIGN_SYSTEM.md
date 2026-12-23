@@ -422,8 +422,11 @@ No surface is raised. The current task sits on a flat card. A heavier title
 and the Start or Continue button distinguish it from other work. The Mac
 reserves selection color for the selected row (§8).
 
-Floating surfaces (toasts, celebrations, the command palette) use
-`lorvexFloatingGlass`, which is `glassEffect` on macOS 26 / iOS 26.
+Floating surfaces that are read (toasts, celebrations) use
+`lorvexFloatingGlass`, which is `glassEffect` on macOS 26 / iOS 26. The ones
+typed into on the Mac (the command palette, Quick Capture) use
+`floatingWritingSurface()`: an opaque `card` fill with a hairline and a shadow,
+so the text keeps its contrast over any window.
 
 ## 3. Shape and spacing
 
@@ -573,6 +576,7 @@ them and in the platform module otherwise.
 | Component | Role |
 |---|---|
 | `LorvexChip` | the one tinted capsule for status pills, count badges, and signal chips: `tertiaryText`, 12% tint fill, tint foreground |
+| `CaptureChip` (macOS) | one detail read out of a capture line, in the command palette, Quick Capture, the quick-add fields and the menu bar: 22 pt tall at `Radius.s`, `secondaryText`, a 10% tint fill in the color of the detail's role. It leads with the detail's symbol from the task's own fields (the calendar for the planned day, the flag for the deadline; a tag brings its `#`) and ends in a small chevron when it opens an editor |
 | `.lorvexCard()` / `.lorvexInsetPanel()` | the two panel chromes |
 | `LorvexListIconView` (macOS) / `MobileIconTile` (mobile) | the colored rounded-square icon tile that leads catalog rows, destination rows, and section leaders |
 | `LorvexEmptyStatePanel` (macOS) / `MobileEmptyState` (mobile) | calm empty states: a tinted glyph tile, a title, one line of copy, at most one action — and none when the toolbar ＋ already owns it, in which case the copy points at the ＋ (on mobile the tab bar holds a second ＋ that opens task capture, so a row whose copy names the toolbar ＋ sets `pointsAtToolbarAdd` and the copy's ＋ is drawn in the accent color the toolbar ＋ wears); `MobileEmptyState.search(text:)` is the no-results row for `.searchable` lists; never a bare `ContentUnavailableView` inside a `List` |
@@ -2827,3 +2831,37 @@ Compare `setup-welcome`, `setup-cloudSync` and `calendar-offer` on iPhone, and
 - A read-only event offers Open in Calendar in place of Edit and has a lock on
   its Calendar row. Compare `calendar-event`, `sheet-createEvent` and
   `sheet-editEvent` with `habits-inspector` and `sheet-createHabit`.
+
+### 2026-12-22 · The command palette and the capture chips on Mac
+
+Return in the palette created a task even when the search had found the one
+typed, and the panel was a fixed 560 × 420 however little it held.
+
+- Return opens the best match. A new task leads only when nothing is found,
+  when the line holds a detail capture reads (a day, a time, a length, a list,
+  a tag, a priority, a repeat), or when three or more words are found only
+  across a task's notes and not together in any title. A title that contains
+  the whole line wins over a detail: "weekly review" opens the task of that
+  name. `CommandPaletteIntent` holds the rule. New Task stays pinned under the
+  matches, and ⌘Return creates from any row. A Return pressed before the
+  search answers waits for it.
+- Places whose name the line begins lead, then tasks, habits, events, and
+  places that hold it inside a word.
+- The panel is as tall as its rows, and scrolls past 392 pt. The system centers
+  a sheet, so a sheet that grew with its rows would move the field while
+  typing. The sheet keeps one size and is clear; only the panel's lower edge
+  moves. Rows keep room for a scroll bar that is always shown, so the trailing
+  column does not shift when a list overflows.
+- A task row says what other task rows say, in their order and with their
+  symbols. Its circle and its list sit on the title's line. A long title takes
+  a second line, or the word that matched could be cut off.
+- The pointer moves the highlight only when it moves. Rows that slid under a
+  resting pointer used to take the highlight, and with it Return.
+- First pass. The sheet's own card showed around the panel. Capture mixed
+  capsules, icons and bare gray words in one line. Give every detail one chip.
+- Second pass. "Adds …" led the chips, so they moved with each letter of the
+  title, and three details wrapped. Put the chips first and the title beside
+  the switch that keeps it as typed; both rows now start at one edge.
+
+Capture with `-uiPreviewPaletteOnly`, also with `-lorvexSeedStressData`. Check
+CommandPaletteIntentTests, CommandPaletteModelTests and CaptureChipTests.

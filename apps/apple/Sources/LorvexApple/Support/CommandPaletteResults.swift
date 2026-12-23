@@ -1,5 +1,7 @@
 import Foundation
 import LorvexCore
+import LorvexDomain
+import SwiftUI
 
 /// A single actionable row in the command palette. The view switches on the
 /// case to perform the action against `AppStore`; the action is never captured
@@ -9,15 +11,16 @@ enum CommandPaletteResult: Identifiable, Equatable {
   case navigate(SidebarSelection)
   /// Select an existing task and jump to it in the Tasks workspace.
   ///
-  /// `subtitle` is the dimmed line under the title
-  /// (``CommandPaletteResults/taskSubtitle(_:listNames:now:timeZone:)``);
-  /// `nil` when the task has nothing worth surfacing. `isDone` marks a
-  /// completed or cancelled task, whose row leads with a check instead of an
-  /// empty circle. `excerpt` quotes where the query matched when the title does
-  /// not show it (``LorvexTask/searchMatch(for:visibleTagCount:)``); the row
-  /// shows no tags, so a tag match is quoted too.
+  /// `facts` are the quiet line under the title
+  /// (``CommandPaletteResults/taskFacts(_:now:timeZone:)``), `subtitle` says
+  /// them and the list in words for VoiceOver
+  /// (``CommandPaletteResults/taskSubtitle(_:listNames:now:timeZone:)``), and
+  /// `list` is the list that holds the task, named at the end of the row.
+  /// `excerpt` quotes where the query matched when the title does not show it
+  /// (``LorvexTask/searchMatch(for:visibleTagCount:)``); the row shows no tags,
+  /// so a tag match is quoted too.
   case openTask(
-    id: LorvexTask.ID, title: String, subtitle: String?, isDone: Bool = false,
+    LorvexTask, facts: [LorvexTaskFact] = [], subtitle: String? = nil, list: TaskRowListLabel? = nil,
     excerpt: LorvexTaskSearchMatch? = nil)
   /// Open a list in the Tasks workspace, as its sidebar row does. `icon` and
   /// `colorHex` are the list's own, so the row wears the sidebar's icon.
@@ -43,7 +46,7 @@ enum CommandPaletteResult: Identifiable, Equatable {
   var id: String {
     switch self {
     case .navigate(let selection): "navigate.\(selection.rawValue)"
-    case .openTask(let id, _, _, _, _): "task.\(id)"
+    case .openTask(let task, _, _, _, _): "task.\(task.id)"
     case .openList(let id, _, _, _): "list.\(id)"
     case .openHabit(let id, _, _, _, _): "habit.\(id)"
     case .openEvent(let event, _): "event.\(event.id)"
@@ -53,7 +56,9 @@ enum CommandPaletteResult: Identifiable, Equatable {
     }
   }
 
-  /// Localized row title shown in the palette UI, resolved at the view boundary.
+  /// The row's full name, resolved at the view boundary: what VoiceOver reads
+  /// and, except for a destination, whose row shows its bare name, what the row
+  /// shows.
   var localizedTitle: String {
     switch self {
     case .navigate(let selection):
@@ -65,8 +70,8 @@ enum CommandPaletteResult: Identifiable, Equatable {
           bundle: LorvexL10n.bundle
         ),
         String(localized: selection.macOSLocalizedTitle))
-    case .openTask(_, let title, _, _, _):
-      return title
+    case .openTask(let task, _, _, _, _):
+      return task.title
     case .openList(_, let name, _, _):
       return name
     case .openHabit(_, let name, _, _, _):
@@ -89,11 +94,23 @@ enum CommandPaletteResult: Identifiable, Equatable {
     }
   }
 
+  /// Whether the row has a line under its title.
+  var hasDetail: Bool {
+    switch self {
+    case .openTask(let task, let facts, _, _, let excerpt):
+      !facts.isEmpty || !CommandPaletteResults.taskLabels(task).isEmpty || excerpt != nil
+    case .openHabit(_, _, _, _, let cue): cue != nil
+    case .createTask(_, let preview): !preview.words.isEmpty
+    case .openEvent, .createOriginalTitle: true
+    case .navigate, .openList, .action: false
+    }
+  }
+
   /// SF Symbol shown beside the row.
   var systemImage: String {
     switch self {
     case .navigate(let selection): selection.systemImage
-    case .openTask(_, _, _, let isDone, _): isDone ? "checkmark.circle" : "circle"
+    case .openTask(let task, _, _, _, _): task.status.isResolved ? "checkmark.circle" : "circle"
     case .openList: "folder"
     case .openHabit: "repeat.circle"
     case .openEvent: "calendar"
@@ -106,13 +123,17 @@ enum CommandPaletteResult: Identifiable, Equatable {
 
 /// A titled group of command-palette results (Navigation, Tasks, …).
 struct CommandPaletteGroup: Identifiable, Equatable {
+  /// The title of the group that writes the line down as a task.
+  static let newTaskTitle = "New Task"
+
   let title: String
   let results: [CommandPaletteResult]
   var id: String { title }
+  var isNewTask: Bool { title == Self.newTaskTitle }
 
   var localizedTitle: String {
     switch title {
-    case "New Task":
+    case Self.newTaskTitle:
       String(
         localized: "app.commands.new_task",
         defaultValue: "New Task",
@@ -158,6 +179,9 @@ enum CommandPaletteResults {
   /// Maximum number of task matches surfaced, keeping the palette scannable.
   static let taskResultLimit = 8
 
+  /// Maximum number of list matches surfaced.
+  static let listResultLimit = 5
+
   /// Maximum number of habit matches surfaced.
   static let habitResultLimit = 3
 
@@ -172,24 +196,25 @@ enum CommandPaletteResults {
   /// the calendar events the query found; the palette lists up to
   /// ``eventResultLimit`` of them, those from `todayKey` on first, earliest
   /// first, then earlier ones, most recent first, as the Calendar's search
-  /// does. `now` dates the task rows' relative due labels.
+  /// does. `tasks` keep their order, the search's own: work still to do first.
   ///
-  /// - Empty query: shows every navigation destination plus the global actions,
-  ///   so the palette doubles as a launcher with nothing typed.
-  /// - Non-empty query: navigation destinations and lists whose name contains
-  ///   the query, up to ``taskResultLimit`` tasks matching via
-  ///   `LorvexTask.matchesSearch`, up to ``habitResultLimit`` habits, up to
-  ///   ``eventResultLimit`` calendar events, matching global actions, and a
-  ///   "New Task" group that captures the query as a task.
+  /// An empty query shows every navigation destination and the global actions,
+  /// so the palette doubles as a launcher with nothing typed.
   ///
-  /// The first row is what Return does, so it follows the query's intent. A
-  /// query that begins a destination's or a list's name, or one of its words,
-  /// is a jump, and those groups lead; any other query leads with capture.
-  /// Task, habit, and event matches never lead, so capturing a title an
-  /// existing task or habit shares still creates the new task. A task's due day is counted from the day
-  /// `now` falls on in `timeZone`, the product time zone. `capturePreview`
-  /// reads the query as a capture line, so the "New Task" row names the task
-  /// the line will create and the details it carries.
+  /// A typed query lists, in this order, the places (destinations and lists)
+  /// whose name, or a word of it, the query begins, the tasks, habits, and
+  /// events it finds, the places that hold it only inside a word, the actions,
+  /// and a "New Task" group that captures the query as a task. The first row is
+  /// what Return does: when the line reads as a new task
+  /// (``CommandPaletteIntent``), the "New Task" group moves to the top.
+  ///
+  /// A finished task with exactly the typed title is listed and does not count
+  /// as found, so writing down "Buy milk" again is still Return.
+  ///
+  /// `now` dates the task rows' facts, counted from the day `now` falls on in
+  /// `timeZone`, the product time zone. `capturePreview` reads the query as a
+  /// capture line, so the "New Task" row names the task the line will create
+  /// and the details it carries.
   static func groups(
     query rawQuery: String,
     tasks: [LorvexTask],
@@ -204,96 +229,78 @@ enum CommandPaletteResults {
     capturePreview: (String) -> LorvexCapturePreview = { _ in .empty }
   ) -> [CommandPaletteGroup] {
     let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-    let matchedDestinations =
-      query.isEmpty
-      ? destinations
-      : destinations.filter { names(of: $0).contains { $0.containsSearchTerm(query) } }
-    let matchedLists =
-      query.isEmpty
-      ? []
-      : lists.filter { !$0.isArchived && $0.displayName.containsSearchTerm(query) }
-
-    var jumps: [CommandPaletteGroup] = []
-    if !matchedDestinations.isEmpty {
-      jumps.append(
-        CommandPaletteGroup(title: "Navigation", results: matchedDestinations.map { .navigate($0) }))
-    }
-    if !matchedLists.isEmpty {
-      jumps.append(
-        CommandPaletteGroup(
-          title: "Lists",
-          results: matchedLists.map {
-            .openList(id: $0.id, name: $0.displayName, icon: $0.icon, colorHex: $0.color)
-          }))
+    guard !query.isEmpty else {
+      return [
+        group("Navigation", destinations.map { .navigate($0) }),
+        group("Actions", actions.map { .action($0) }),
+      ].compactMap { $0 }
     }
 
-    var groups: [CommandPaletteGroup] = []
-    if query.isEmpty {
-      groups = jumps
-    } else {
-      let preview = capturePreview(query)
-      var choices: [CommandPaletteResult] = [.createTask(line: query, preview: preview)]
-      if !preview.words.isEmpty { choices.append(.createOriginalTitle(query)) }
-      let capture = CommandPaletteGroup(title: "New Task", results: choices)
-      let isJump =
-        matchedDestinations.contains { names(of: $0).contains { beginsNameOrWord($0, query: query) } }
-        || matchedLists.contains { beginsNameOrWord($0.displayName, query: query) }
-      groups = isJump ? jumps + [capture] : [capture] + jumps
+    let foundDestinations = destinations.filter { names(of: $0).contains { $0.containsSearchTerm(query) } }
+    let foundLists = lists.filter { !$0.isArchived && $0.displayName.containsSearchTerm(query) }
+    let foundTasks = tasks.filter { $0.matchesSearch(query) }.prefix(taskResultLimit)
+    let foundHabits = habits.filter {
+      $0.name.containsSearchTerm(query) || ($0.cue?.containsSearchTerm(query) ?? false)
+    }.prefix(habitResultLimit)
+    let foundEvents = CalendarSearchDay.days(for: events, todayKey: todayKey).flatMap(\.events).prefix(eventResultLimit)
+    let foundActions = actions.filter { $0.title.containsSearchTerm(query) }
 
-      let listNames = Dictionary(
-        lists.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
-      let taskResults =
-        tasks
-        .filter { $0.matchesSearch(query) }
-        .prefix(taskResultLimit)
-        .map {
-          CommandPaletteResult.openTask(
-            id: $0.id, title: $0.title, subtitle: taskSubtitle($0, listNames: listNames, now: now, timeZone: timeZone),
-            isDone: $0.status.isResolved, excerpt: $0.searchMatch(for: query))
-        }
-      if !taskResults.isEmpty {
-        groups.append(CommandPaletteGroup(title: "Tasks", results: Array(taskResults)))
-      }
+    let begunLists = foundLists.filter { beginsNameOrWord($0.displayName, query: query) }
+    let otherLists = foundLists.filter { !beginsNameOrWord($0.displayName, query: query) }
+    let places = [
+      group("Navigation", foundDestinations.map { .navigate($0) }),
+      group(
+        "Lists",
+        (begunLists + otherLists).prefix(listResultLimit).map {
+          .openList(id: $0.id, name: $0.displayName, icon: $0.icon, colorHex: $0.color)
+        }),
+    ]
+    let placesLead =
+      !begunLists.isEmpty
+      || foundDestinations.contains { names(of: $0).contains { beginsNameOrWord($0, query: query) } }
 
-      let habitResults =
-        habits
-        .filter {
-          $0.name.containsSearchTerm(query) || ($0.cue?.containsSearchTerm(query) ?? false)
-        }
-        .prefix(habitResultLimit)
-        .map {
-          CommandPaletteResult.openHabit(
+    let listNames = Dictionary(lists.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
+    let labels = Dictionary(
+      lists.map {
+        ($0.id, TaskRowListLabel(name: $0.displayName, icon: $0.icon, tint: Color(lorvexHex: $0.color) ?? .secondary))
+      }, uniquingKeysWith: { first, _ in first })
+    let work = [
+      group(
+        "Tasks",
+        foundTasks.map {
+          .openTask(
+            $0, facts: taskFacts($0, now: now, timeZone: timeZone),
+            subtitle: taskSubtitle($0, listNames: listNames, now: now, timeZone: timeZone),
+            list: $0.listID.flatMap { labels[$0] }, excerpt: $0.searchMatch(for: query))
+        }),
+      group(
+        "Habits",
+        foundHabits.map {
+          .openHabit(
             id: $0.id, name: $0.name, icon: $0.icon, colorHex: $0.color,
             cue: $0.cue.flatMap { $0.isEmpty ? nil : $0 })
-        }
-      if !habitResults.isEmpty {
-        groups.append(CommandPaletteGroup(title: "Habits", results: Array(habitResults)))
-      }
+        }),
+      group("Events", foundEvents.map { .openEvent(event: $0, subtitle: eventSubtitle($0, todayKey: todayKey)) }),
+    ]
+    let matches =
+      (placesLead ? places + work : work + places) + [group("Actions", foundActions.map { .action($0) })]
 
-      let eventResults =
-        CalendarSearchDay.days(for: events, todayKey: todayKey)
-        .flatMap(\.events)
-        .prefix(eventResultLimit)
-        .map {
-          CommandPaletteResult.openEvent(
-            event: $0, subtitle: eventSubtitle($0, todayKey: todayKey))
-        }
-      if !eventResults.isEmpty {
-        groups.append(CommandPaletteGroup(title: "Events", results: Array(eventResults)))
-      }
-    }
+    let preview = capturePreview(query)
+    var capture: [CommandPaletteResult] = [.createTask(line: query, preview: preview)]
+    if !preview.words.isEmpty { capture.append(.createOriginalTitle(query)) }
+    let newTask = [group(CommandPaletteGroup.newTaskTitle, capture)]
 
-    let actionResults =
-      query.isEmpty
-      ? actions.map { CommandPaletteResult.action($0) }
-      : actions
-        .filter { $0.title.containsSearchTerm(query) }
-        .map { CommandPaletteResult.action($0) }
-    if !actionResults.isEmpty {
-      groups.append(CommandPaletteGroup(title: "Actions", results: actionResults))
-    }
+    let typedTitle = SearchFold.fold(query)
+    var titles = foundDestinations.flatMap(names(of:)) + foundLists.map(\.displayName)
+    titles += foundTasks.filter { !($0.status.isResolved && SearchFold.fold($0.title) == typedTitle) }.map(\.title)
+    titles += foundHabits.map(\.name) + foundEvents.map(\.title) + foundActions.map(\.title)
+    let intent = CommandPaletteIntent(line: query, readsDetails: !preview.words.isEmpty, found: titles)
+    return (intent == .create ? newTask + matches : matches + newTask).compactMap { $0 }
+  }
 
-    return groups
+  /// A group of `results`, or `nil` when there are none to title.
+  private static func group(_ title: String, _ results: [CommandPaletteResult]) -> CommandPaletteGroup? {
+    results.isEmpty ? nil : CommandPaletteGroup(title: title, results: results)
   }
 
   /// The names a destination answers to: its stable English title and the
@@ -319,7 +326,26 @@ enum CommandPaletteResults {
     groups.flatMap(\.results)
   }
 
-  /// The dimmed line under a task row: what tells two similar tasks apart. It
+  /// What a task row says under its title, as in every task row. A task that is
+  /// finished says nothing here: its status is the row's label
+  /// (``taskLabels(_:)``).
+  static func taskFacts(
+    _ task: LorvexTask, now: Date = Date(), timeZone: TimeZone = .current
+  ) -> [LorvexTaskFact] {
+    guard !task.status.isResolved else { return [] }
+    return LorvexTaskFact.row(
+      task, plan: LorvexTaskRowPlan(task, now: now, timeZone: timeZone), words: TaskDisplayText.facts,
+      now: now, timeZone: timeZone)
+  }
+
+  /// The word for a task that is finished or set aside, since the palette mixes
+  /// it with open work.
+  static func taskLabels(_ task: LorvexTask) -> [String] {
+    task.status.isResolved || task.status == .someday ? [task.status.localizedName] : []
+  }
+
+  /// What VoiceOver reads after a task row's title: what tells two similar tasks
+  /// apart, in words where the row shows symbols (``taskFacts(_:now:timeZone:)``). It
   /// names the list that holds the task (from `listNames`), then, for a task
   /// still to do, when it is due relative to `now` ("Due today") and its status
   /// unless it is simply open; a finished or cancelled task says so instead of
@@ -365,26 +391,5 @@ enum CommandPaletteResults {
       event.listTimeLabel(on: event.startDate, range: TodayCalmCopy.timeRange)
       ?? TodayCalmCopy.allDay
     return "\(day) · \(time)"
-  }
-
-  /// The case-insensitive ranges in `text` where `rawQuery` matches, in order and
-  /// non-overlapping. Used to bold the matched substring in a result row. An
-  /// empty or whitespace-only query, or no match, yields an empty array.
-  ///
-  /// Pure and deterministic so the row's highlight is unit-testable without a
-  /// view: the caller maps these `Range<String.Index>` onto styled text runs.
-  static func matchRanges(of rawQuery: String, in text: String) -> [Range<String.Index>] {
-    let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !query.isEmpty else { return [] }
-    var ranges: [Range<String.Index>] = []
-    var searchStart = text.startIndex
-    while searchStart < text.endIndex,
-      let range = text.range(
-        of: query, options: .caseInsensitive, range: searchStart..<text.endIndex)
-    {
-      ranges.append(range)
-      searchStart = range.upperBound
-    }
-    return ranges
   }
 }

@@ -613,6 +613,15 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
     own commit made (the Today task picker, the plan-tomorrow forecast).
   A presented confirmation dialog keeps the title, message and buttons it
   opened with until it is gone, so its title can read state its buttons clear.
+- **A Mac sheet is centered, so one that changes height moves its top edge.**
+  The command palette keeps its sheet at one size and draws a smaller panel
+  inside it. `.presentationBackground(.clear)` does not clear the sheet:
+  AppKit adds a material card behind the content view after the first layout,
+  and it can be hidden once `NSWindow.willBeginSheetNotification` is posted
+  (`CommandPaletteSheetWindow`).
+- **`onHover` fires for a row that slides under a pointer at rest.** In a list
+  whose rows change while the person types, move the highlight only when the
+  pointer's own location changes (`CommandPaletteModel.pointer(at:over:)`).
 - A root `.tint` reaches only views inside it. Put `.tint(.accentColor)` last
   in the root body, or sheets draw a black Cancel.
 - iPad sheets are floating cards sized by their detents, and

@@ -210,7 +210,8 @@ capture preview. For example, this saves “Watch The Day After Tomorrow” as
 the movie title. On Today the task still lands on today, and in a list it
 still lands in that list. The next entry reads dates and tags again.
 On iPhone or iPad the choice also applies to each line of a pasted batch.
-In the Mac command palette, choose the **Keep title as typed** result.
+In the Mac command palette, choose the **Keep title as typed** result. A task
+whose title already contains the whole line comes before both.
 
 ### Choose a list and a day on iPhone or iPad
 
@@ -4663,9 +4664,13 @@ re-index, use **Task → Refresh (⌘R)** on macOS.
 The numeric accelerators follow the sidebar from top to bottom, then Memory in
 its footer (⌘1–⌘6). Adding ⌥ opens the same destination in its own window
 (Workspace menu); Memory has no separate window. In the Command Palette (⌘K),
-type the start of a destination's or a list's name and press Return to go
-there; any other text becomes a new task on Return, with matching tasks listed
-below it to open instead. In Review, ⌘← and ⌘→ move the cursor instead while
+type the start of a destination's or a list's name, or words from a task, a
+habit, or an event, and press Return to open the first match; ↑ and ↓ choose
+another. When nothing matches, or the text names a day, a time, a list, or
+another detail that capture reads ("call the dentist tomorrow"), Return creates
+a new task instead, with any matches listed below it. A sentence of three or
+more words also becomes a new task unless one title has all of them. ⌘Return
+creates the task whatever matched. In Review, ⌘← and ⌘→ move the cursor instead while
 you type a note. Lists has no numeric shortcut and no sidebar row of its
 own — the sidebar's list rows scope the Tasks workspace. The Lists catalog is
 reached from the Navigate menu or the Command Palette (⌘K), and the Workspace

@@ -19,8 +19,8 @@ private func habitIDs(_ groups: [CommandPaletteGroup]) -> [String] {
   } ?? []
 }
 
-@Test("A typed query lists habits whose name or cue it finds, and a habit never leads")
-func paletteHabitsMatchNameOrCueAndNeverLead() {
+@Test("A typed query lists habits whose name or cue it finds, and one found alone leads")
+func paletteHabitsMatchNameOrCue() {
   let habits = [
     paletteHabit(id: "run", name: "Morning run", cue: "After coffee"),
     paletteHabit(id: "read", name: "Read", cue: "Before bed"),
@@ -30,7 +30,7 @@ func paletteHabitsMatchNameOrCueAndNeverLead() {
   let byName = CommandPaletteResults.groups(query: "morning", tasks: [], habits: habits)
   let byCue = CommandPaletteResults.groups(query: "after", tasks: [], habits: habits)
 
-  #expect(byName.map(\.title) == ["New Task", "Habits"])
+  #expect(byName.map(\.title) == ["Habits", "New Task"])
   #expect(habitIDs(byName) == ["run"])
   #expect(habitIDs(byCue) == ["run", "stretch"])
 }
@@ -67,7 +67,7 @@ func paletteHabitsSitBetweenTasksAndEvents() {
     query: "walk", tasks: [task], habits: [paletteHabit(id: "walk", name: "Walk")],
     events: [event], todayKey: "2026-06-10")
 
-  #expect(groups.map(\.title) == ["New Task", "Tasks", "Habits", "Events"])
+  #expect(groups.map(\.title) == ["Tasks", "Habits", "Events", "New Task"])
 }
 
 @Test("A habit result is titled by the habit, shows its cue, and wears the repeat symbol")
@@ -75,7 +75,7 @@ func paletteHabitResultIsTitledByTheHabit() {
   let groups = CommandPaletteResults.groups(
     query: "run", tasks: [],
     habits: [paletteHabit(id: "run", name: "Morning run", cue: "After coffee")])
-  let result = CommandPaletteResults.flatResults(groups).last
+  let result = CommandPaletteResults.flatResults(groups).first
 
   #expect(
     result
@@ -85,7 +85,7 @@ func paletteHabitResultIsTitledByTheHabit() {
   #expect(result?.id == "habit.run")
   #expect(result?.localizedTitle == "Morning run")
   #expect(result?.systemImage == "repeat.circle")
-  #expect(groups.last?.localizedTitle == String(localized: SidebarSelection.habits.macOSLocalizedTitle))
+  #expect(groups.first?.localizedTitle == String(localized: SidebarSelection.habits.macOSLocalizedTitle))
 }
 
 @Test("A habit with an empty cue shows no second line")
@@ -94,21 +94,8 @@ func paletteHabitWithAnEmptyCueHasNoSecondLine() {
     query: "run", tasks: [], habits: [paletteHabit(id: "run", name: "Run", cue: "")])
 
   #expect(
-    CommandPaletteResults.flatResults(groups).last
+    CommandPaletteResults.flatResults(groups).first
       == .openHabit(id: "run", name: "Run", icon: "figure.run", colorHex: "#34C759", cue: nil))
-}
-
-@Test("Choosing a habit opens it in the Habits workspace through the shared route")
-func paletteHabitOpensThroughTheHabitRoute() throws {
-  let url = URL(fileURLWithPath: #filePath)
-    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-    .appending(path: "Sources/LorvexApple/Views/CommandPaletteView.swift")
-  let text = try String(contentsOf: url, encoding: .utf8)
-
-  let open = try #require(text.range(of: "case .openHabit(let id, _, _, _, _):"))
-  let call = try #require(text.range(of: "store.applyRouteNavigation(.habit(id))"))
-  #expect(open.upperBound <= call.lowerBound)
-  #expect(text.distance(from: open.upperBound, to: call.lowerBound) < 40)
 }
 
 @MainActor

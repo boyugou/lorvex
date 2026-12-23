@@ -1,0 +1,225 @@
+#if os(macOS)
+  import AppKit
+  import LorvexCore
+  import SwiftUI
+  import Testing
+
+  @testable import LorvexApple
+
+  @MainActor
+  struct CommandPaletteModelTests {
+    private func palette(_ core: (any LorvexCoreServicing)? = nil) async throws -> (AppStore, CommandPaletteModel) {
+      let store: AppStore
+      if let core { store = AppStore(core: core) } else { store = AppStore(core: try await makeSeededInMemoryCore()) }
+      await store.refresh()
+      return (store, CommandPaletteModel(store: store))
+    }
+
+    private func settle(_ model: CommandPaletteModel, on line: String) async throws {
+      for _ in 0..<300 {
+        if model.shown.line == line, model.isSettled { return }
+        try await Task.sleep(for: .milliseconds(10))
+      }
+      Issue.record("the palette never answered \"\(line)\"")
+    }
+
+    @Test("Return pressed before the search answers opens the match it finds, not a new task")
+    func returnWaitsForTheSearch() async throws {
+      let (store, model) = try await palette()
+      var closed = 0
+      model.close = { closed += 1 }
+      model.query = "offsite venue"
+      model.runHighlighted()
+      #expect(closed == 0)
+      try await settle(model, on: "offsite venue")
+      #expect(closed == 1)
+      #expect(store.selectedTaskID == LorvexPreviewSeedID.venueTask)
+    }
+
+    @Test("A key typed after an early Return takes the Return back")
+    func typingOnCancelsAnEarlyReturn() async throws {
+      let (_, model) = try await palette()
+      var closed = 0
+      model.close = { closed += 1 }
+      model.query = "offsite"
+      model.runHighlighted()
+      model.query = "offsite v"
+      try await settle(model, on: "offsite v")
+      #expect(closed == 0)
+    }
+
+    @Test("A Return whose search fails runs nothing, and the palette says the search failed")
+    func aFailedSearchRunsNothing() async throws {
+      let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+      core.searchTasksGate = { _ in throw LorvexCoreError.unsupportedOperation("Injected search failure.") }
+      let (_, model) = try await palette(core)
+      var closed = 0
+      model.close = { closed += 1 }
+      model.query = "offsite"
+      model.runHighlighted()
+      try await settle(model, on: "offsite")
+      #expect(closed == 0)
+      #expect(model.searchError != nil)
+      #expect(model.shown.rows.last?.id == "create")
+    }
+
+    @Test("Escape takes back a Return that still waits for its search")
+    func closingCancelsAnEarlyReturn() async throws {
+      let (store, model) = try await palette()
+      var closed = 0
+      model.close = { closed += 1 }
+      model.query = "offsite venue"
+      model.runHighlighted()
+      model.cancel()
+      try await Task.sleep(for: .milliseconds(400))
+      #expect(closed == 1)
+      #expect(store.selectedTaskID == nil)
+    }
+
+    @Test("While a search is late, only the earlier rows that still match stay up")
+    func aLateSearchKeepsTheRowsThatMatch() async throws {
+      let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+      core.searchTasksGate = { query in
+        if query == "offsite ven" { try await Task.sleep(for: .milliseconds(700)) }
+      }
+      let (_, model) = try await palette(core)
+      model.query = "offsite"
+      try await settle(model, on: "offsite")
+      let matches = model.shown.groups.first { $0.title == "Tasks" }?.results.count ?? 0
+      #expect(matches > 1)
+      model.query = "offsite ven"
+      #expect(model.shown.line == "offsite")
+      for _ in 0..<60 where model.shown.line == "offsite" { try await Task.sleep(for: .milliseconds(10)) }
+      #expect(model.shown.line == "offsite ven")
+      #expect(!model.isSettled)
+      #expect(model.shown.groups.first?.results.map(\.localizedTitle) == ["Book the offsite venue"])
+      try await settle(model, on: "offsite ven")
+      #expect(model.shown.groups.first?.results.map(\.localizedTitle) == ["Book the offsite venue"])
+    }
+
+    @Test("Command-Return writes the line down whichever row is highlighted")
+    func commandReturnCreates() async throws {
+      let core = try await makeSeededInMemoryCore()
+      let (_, model) = try await palette(core)
+      model.query = "offsite"
+      try await settle(model, on: "offsite")
+      #expect(model.shown.pinned?.isNewTask == true)
+      model.createTask()
+      for _ in 0..<200 {
+        let found = try await core.searchTasks(query: "offsite", status: "all", limit: 20, offset: 0).tasks
+        if found.contains(where: { $0.title == "offsite" }) { return }
+        try await Task.sleep(for: .milliseconds(20))
+      }
+      Issue.record("the line was never written")
+    }
+
+    @Test("A row that slides under a resting pointer leaves the highlight on the first match")
+    func aRestingPointerDoesNotTakeTheHighlight() async throws {
+      let (_, model) = try await palette()
+      model.query = "offsite"
+      try await settle(model, on: "offsite")
+      let rest = CGPoint(x: 80, y: 200)
+      model.pointer(at: rest, over: 2)
+      #expect(model.highlightedIndex == 0)
+      model.pointer(at: rest, over: 1)
+      #expect(model.highlightedIndex == 0)
+      model.pointer(at: CGPoint(x: 81, y: 200), over: 1)
+      #expect(model.highlightedIndex == 1)
+    }
+
+    @Test("The highlight wraps, so one step up from the first match is New Task")
+    func theHighlightWraps() async throws {
+      let (_, model) = try await palette()
+      model.query = "offsite"
+      try await settle(model, on: "offsite")
+      model.moveHighlight(-1)
+      #expect(model.highlightedID == "create")
+      model.moveHighlight(1)
+      #expect(model.highlightedIndex == 0)
+    }
+
+    @Test("Choosing a habit or an event opens it where it lives")
+    func habitsAndEventsOpenWhereTheyLive() async throws {
+      let (store, model) = try await palette()
+      model.run(.openHabit(id: "habit-1", name: "Walk", icon: nil, colorHex: nil, cue: nil))
+      #expect(store.selection == .habits)
+      #expect(store.selectedHabitID == "habit-1")
+      let event = CalendarTimelineEvent(
+        id: "e1", title: "Dentist", source: "test", editable: true, startDate: "2026-06-12", startTime: "09:00",
+        endDate: "2026-06-12", endTime: "09:30", allDay: false, location: nil, color: nil, eventType: "event",
+        timezone: nil, isRecurring: false)
+      model.run(.openEvent(event: event, subtitle: ""))
+      #expect(store.selection == .calendar)
+      #expect(store.calendarPendingDayKey == "2026-06-12")
+    }
+
+    @Test("The panel fits its rows and scrolls past a limit, and the field never moves")
+    func thePanelGrowsDownwards() async throws {
+      let (store, _) = try await palette()
+      let host = NSHostingView(rootView: CommandPaletteView(store: store))
+      let panel = PaletteTestPanel(
+        contentRect: NSRect(origin: .zero, size: host.fittingSize), styleMask: [.borderless, .nonactivatingPanel],
+        backing: .buffered, defer: false)
+      panel.contentView = host
+      defer { panel.contentView = nil }
+      host.layoutSubtreeIfNeeded()
+      let size = host.fittingSize
+      let field = try #require(paletteField(host))
+      for _ in 0..<100 where field.currentEditor() == nil {
+        try await Task.sleep(for: .milliseconds(10))
+      }
+      let editor = try #require(field.currentEditor() as? NSTextView)
+      let place = field.convert(field.bounds, to: host)
+      var heights: [String: CGFloat] = [:]
+      for line in ["offsite", "zzzz", "e"] {
+        editor.insertText(line, replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
+        try await Task.sleep(for: .milliseconds(400))
+        host.layoutSubtreeIfNeeded()
+        #expect(host.fittingSize == size)
+        #expect(field.convert(field.bounds, to: host) == place)
+        let list = try #require(scrollView(host))
+        heights[line] = list.frame.height
+        #expect(list.frame.height <= CommandPaletteMetrics.listLimit)
+        if line != "e" {
+          #expect(abs((list.documentView?.frame.height ?? 0) - list.frame.height) < 1)
+        }
+      }
+      #expect(try #require(heights["zzzz"]) < #require(heights["offsite"]))
+      #expect(heights["e"] == CommandPaletteMetrics.listLimit)
+    }
+
+    @Test("A click beside the panel closes the palette, and one on it or in another window does not")
+    func clicksOutsideThePanel() async throws {
+      let (store, _) = try await palette()
+      let host = NSHostingView(rootView: CommandPaletteView(store: store, initialQuery: "zzzz"))
+      let panel = PaletteTestPanel(
+        contentRect: NSRect(origin: .zero, size: host.fittingSize), styleMask: [.borderless, .nonactivatingPanel],
+        backing: .buffered, defer: false)
+      panel.contentView = host
+      defer { panel.contentView = nil }
+      try await Task.sleep(for: .milliseconds(400))
+      host.layoutSubtreeIfNeeded()
+      let probe = try #require(first(CommandPaletteSheetWindow.Probe.self, in: host))
+      let field = try #require(paletteField(host))
+      #expect(probe.bounds.width == CommandPaletteMetrics.width)
+      #expect(probe.bounds.height < CommandPaletteMetrics.sheetHeight / 2)
+      let inField = field.convert(NSPoint(x: field.bounds.midX, y: field.bounds.midY), to: nil)
+      #expect(!probe.isOutsidePanel(inField, in: panel))
+      // The clear part of the sheet, under a panel that holds one row.
+      #expect(probe.isOutsidePanel(NSPoint(x: panel.frame.width / 2, y: 40), in: panel))
+      #expect(probe.isOutsidePanel(NSPoint(x: 4, y: inField.y), in: panel))
+      #expect(!probe.isOutsidePanel(.zero, in: NSWindow()))
+      #expect(!probe.isOutsidePanel(.zero, in: nil))
+    }
+
+    private func scrollView(_ view: NSView) -> NSScrollView? { first(NSScrollView.self, in: view) }
+
+    private func first<V: NSView>(_ type: V.Type, in view: NSView) -> V? {
+      if let match = view as? V { return match }
+      for child in view.subviews {
+        if let found = first(type, in: child) { return found }
+      }
+      return nil
+    }
+  }
+#endif

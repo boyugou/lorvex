@@ -9,34 +9,22 @@ extension AppStore {
   }
 }
 
-/// The preview beside the quick-add field: "Adds “Call the caterer”" followed by the
-/// recognized details as tinted words, so the user sees what Return will create
-/// before pressing it. `showsTitle` is false where the title is already on
-/// screen, as in a command-palette row, leaving the words alone.
+/// The details recognized in a line whose title is already on screen, as in a
+/// command-palette row: the chips alone, none of them editable.
 struct QuickAddPreviewLine: View {
   let preview: LorvexCapturePreview
-  var showsTitle = true
 
   var body: some View {
-    LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xxs, fillsWidth: true) {
-      if showsTitle {
-        Text(preview.addsLine)
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(.secondary)
-          .lineLimit(1)
-          .truncationMode(.middle)
-      }
-      ForEach(preview.words) { word in
-        LorvexCapturePreviewWordView(
-          word: word, horizontalPadding: 5, verticalPadding: 1, washOpacity: 0.1)
-      }
+    LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
+      ForEach(preview.words) { CaptureChip($0) }
     }
-    .accessibilityElement(children: .combine)
-    .accessibilityIdentifier("workspace.quickAdd.preview")
   }
 }
 
-/// The parsed details disappear as soon as the user chooses the original title.
+/// The recognized details, then how the title reads without them and the switch
+/// that keeps it as typed. The chips and the switch both start at the leading
+/// edge, so neither moves while the title grows. The parsed details disappear as
+/// soon as the user chooses the original title.
 struct QuickAddCaptureOptions: View {
   let reading: QuickAddReading
   @Binding var corrections: LorvexCaptureCorrections
@@ -65,7 +53,19 @@ struct QuickAddCaptureOptions: View {
           line
         }
       }
-      LorvexCaptureTitleToggle(keepsOriginalTitle: $keepsOriginalTitle)
+      LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
+        LorvexCaptureTitleToggle(keepsOriginalTitle: $keepsOriginalTitle)
+          .frame(minHeight: CaptureChip.height)
+        if !keepsOriginalTitle {
+          Text(reading.preview.addsLine)
+            .font(LorvexDesign.Typography.secondaryText)
+            .foregroundStyle(.secondary)
+            .lineLimit(1)
+            .truncationMode(.middle)
+            .frame(minHeight: CaptureChip.height)
+            .accessibilityIdentifier("workspace.quickAdd.title")
+        }
+      }
       if let embeddedDay, embeddedDay.wrappedValue {
         Divider()
         QuickAddDayPicker(reading: reading, corrections: $corrections, editingDay: editingDay, inline: true)

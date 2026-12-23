@@ -83,7 +83,7 @@ pane's own header.
 | Workspace (main) column | Workspace view chosen by selection, filling the full width; the switch is exhaustive over all seven `SidebarSelection` cases | `store.selection` (`switch`) | `Views/WorkspaceView.swift` |
 | Inspector | `TaskDetailView` while a task is selected, else `HabitDetailInspector` while a habit is, else `CalendarEventInspector` for an event opened from Today's schedule | `store.selectedTaskID` / `store.selectedHabitID` / `store.todayInspectorEvent` | `Views/ContentView.swift`; `Views/TaskDetailView.swift`; `Views/HabitDetailInspector.swift`; `Views/CalendarEventInspector.swift` |
 | Toolbar search | A `.searchable` field in the toolbar for All Tasks ("Search All Tasks", or a list-specific prompt while a list is scoped), Memory ("Search Memory"), and Calendar ("Search Events"); the other workspaces mount none | `store.searchText`; `AppStore.searchableSelections` | `Views/ContentView.swift`; `Views/WorkspaceSearchField.swift` |
-| Command palette sheet | `CommandPaletteView` (⌘K overlay) | `$store.showCommandPalette` | `Views/CommandPaletteView.swift` |
+| Command palette sheet | `CommandPaletteView` (⌘K): a panel as tall as its results, hanging from a fixed top edge inside a clear sheet of one size | `$store.showCommandPalette`; `CommandPaletteModel` holds the line, the rows and the highlight, `CommandPaletteIntent` decides whether Return opens or creates | `Views/CommandPaletteView.swift`; `Stores/CommandPaletteModel.swift`; `Support/CommandPaletteIntent.swift` |
 | Setup wizard sheet | `SetupWizardSheet` on first run | `showSetupWizard` (gated on `settings.setupCompleted`) | `Onboarding/SetupWizardSheet.swift` |
 
 ## Interaction (as built)

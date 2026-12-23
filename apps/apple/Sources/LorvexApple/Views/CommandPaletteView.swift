@@ -3,87 +3,90 @@ import SwiftUI
 
 /// ⌘K command palette: a focused search field over a grouped result list for
 /// fast keyboard-driven navigation to workspaces and lists, task search, quick
-/// capture, and global actions. Result building lives in
-/// `CommandPaletteResults` (pure, tested); this view owns presentation, focus,
-/// and keyboard handling.
+/// capture, and global actions. `CommandPaletteResults` builds the rows,
+/// `CommandPaletteIntent` decides which lead, and `CommandPaletteModel` holds
+/// the state; this view owns layout, focus, and keys.
+///
+/// The panel is as tall as its rows, up to a limit, and hangs from a fixed top
+/// edge. AppKit centers a sheet in its window, so a sheet that grew with the
+/// rows would move the field under the typing. The sheet therefore keeps one
+/// size, clear around the panel, and only the panel's lower edge moves.
 struct CommandPaletteView: View {
-  var store: AppStore
   @Environment(\.dismiss) private var dismiss
-
-  @State private var query: String
-  @State private var taskResults: [LorvexTask] = []
-  @State private var eventResults: [CalendarTimelineEvent] = []
-  @State private var highlightedIndex = 0
-  @FocusState private var fieldFocused: Bool
-  // Keyboard navigation and query resets scroll the highlighted row into view;
-  // pointer hover must not. Otherwise a trackpad scroll slides rows under the
-  // stationary cursor, each `onHover` moves the highlight, the resulting
-  // `scrollTo(anchor: .center)` recenters and fights the scroll, and the list
-  // oscillates in place. Set true only for keyboard/query-driven changes.
-  @State private var scrollsToHighlight = false
-  // A failed task search surfaces here, inline. The shared `.lorvexErrorAlert`
-  // lives on ContentView behind this `.sheet`, so on macOS it can't reliably
-  // present over the palette — without an inline banner a backend error reads
-  // as "no results."
-  @State private var searchError: String?
-
-  /// How many matching events the palette reads. It lists the first few from
-  /// today on (``CommandPaletteResults/eventResultLimit``), so the read has to
-  /// reach past the past events that match as well.
-  private static let eventSearchLimit = 50
+  @State private var model: CommandPaletteModel
 
   /// `initialQuery` opens the palette already filtered; the preview tour uses
   /// it to capture a typed state.
   init(store: AppStore, initialQuery: String = "") {
-    self.store = store
-    _query = State(initialValue: initialQuery)
-  }
-
-  private var groups: [CommandPaletteGroup] {
-    CommandPaletteResults.groups(
-      query: query, tasks: taskResults,
-      lists: store.orderedLists + store.orderedArchivedLists,
-      habits: store.orderedHabits, events: eventResults, todayKey: store.logicalTodayDateString,
-      now: LorvexPreviewClock.now(in: .current),
-      timeZone: store.logicalTimeZone,
-      capturePreview: { store.quickAddPreview($0) })
-  }
-
-  private var flatResults: [CommandPaletteResult] {
-    CommandPaletteResults.flatResults(groups)
+    _model = State(initialValue: CommandPaletteModel(store: store, query: initialQuery))
   }
 
   var body: some View {
     VStack(spacing: 0) {
-      searchField
+      CommandPaletteField(model: model)
       Divider()
-      resultsList
+      CommandPaletteList(model: model)
+      if let pinned = model.shown.pinned {
+        Divider()
+        CommandPaletteRows(rows: pinned.results, model: model)
+          .padding(.vertical, LorvexDesign.Spacing.sm)
+      }
     }
-    .frame(width: 560, height: 420)
-    .background(.regularMaterial)
+    .frame(width: CommandPaletteMetrics.width)
+    .background { CommandPaletteSheetWindow { model.cancel() } }
+    .floatingWritingSurface()
+    .frame(height: CommandPaletteMetrics.sheetHeight, alignment: .top)
+    .presentationBackground(.clear)
     // A single-line TextField does not consume vertical arrows, so the palette
     // can move the highlight while the field keeps text focus.
     .onKeyPress(.upArrow) {
-      moveHighlight(-1)
+      model.moveHighlight(-1)
       return .handled
     }
     .onKeyPress(.downArrow) {
-      moveHighlight(1)
+      model.moveHighlight(1)
       return .handled
     }
-    .onExitCommand { dismiss() }
-    .task { fieldFocused = true }
-    .task(id: query) {
-      scrollsToHighlight = true
-      highlightedIndex = 0
-      await loadResults()
+    .onExitCommand { model.cancel() }
+    .task {
+      model.close = { dismiss() }
+      model.start()
     }
   }
+}
 
-  private var searchField: some View {
+enum CommandPaletteMetrics {
+  static let width: CGFloat = 600
+  /// The tallest the list grows before it scrolls: about eight two-line rows.
+  static let listLimit: CGFloat = 392
+  /// The least a row takes: a title alone, and a title with a line under it.
+  static let rowMinHeight: CGFloat = 32
+  static let detailRowMinHeight: CGFloat = 44
+  /// Room for the field, the longest list, and the pinned New Task rows with
+  /// their chips on two lines, with the shadow's margin above and below.
+  static let sheetHeight: CGFloat = 600
+  static let iconWidth: CGFloat = 20
+
+  /// The width of what a row says. A scroll bar that is always shown takes its
+  /// room from a list only once the list overflows, so the room is kept from
+  /// the start and the trailing column stays put while results change.
+  @MainActor static var rowWidth: CGFloat {
+    let scrollBar =
+      NSScroller.preferredScrollerStyle == .legacy
+      ? NSScroller.scrollerWidth(for: .regular, scrollerStyle: .legacy) : 0
+    return width - 2 * LorvexDesign.Spacing.s - scrollBar
+  }
+}
+
+private struct CommandPaletteField: View {
+  @Bindable var model: CommandPaletteModel
+  @FocusState private var focused: Bool
+
+  var body: some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
       Image(systemName: "magnifyingglass")
         .foregroundStyle(.secondary)
+        .frame(width: CommandPaletteMetrics.iconWidth)
         .accessibilityHidden(true)
       TextField(
         String(
@@ -92,58 +95,74 @@ struct CommandPaletteView: View {
           table: "Localizable",
           bundle: LorvexL10n.bundle
         ),
-        text: $query
+        text: $model.query
       )
       .textFieldStyle(.plain)
-      .font(LorvexDesign.Typography.primaryText)
-      .focused($fieldFocused)
-      .onSubmit(activateHighlighted)
-      .lorvexSingleLine($query)
+      .focused($focused)
+      .onSubmit { model.runHighlighted() }
+      .lorvexSingleLine($model.query)
       .accessibilityIdentifier("commandPalette.field")
     }
-    .padding(.horizontal, LorvexDesign.Spacing.m)
+    .font(LorvexDesign.Typography.primaryText)
+    .padding(.horizontal, LorvexDesign.Spacing.s + LorvexDesign.Spacing.s)
     .padding(.vertical, LorvexDesign.Spacing.m)
+    .task { focused = true }
   }
+}
 
-  private var resultsList: some View {
-    let resultGroups = groups
-    let flat = CommandPaletteResults.flatResults(resultGroups)
-    // Resolve each result's flat index once per results set. Looking it up per
-    // row (`firstIndex(where:)`) would be O(N) per row -> O(N^2) per render.
-    let indexByID = Dictionary(
-      flat.enumerated().map { (offset, result) in (result.id, offset) },
-      uniquingKeysWith: { first, _ in first })
-    return ScrollViewReader { proxy in
+private struct CommandPaletteList: View {
+  let model: CommandPaletteModel
+
+  var body: some View {
+    let overflows = model.shown.overflows
+    ScrollViewReader { proxy in
       LorvexScrollView {
-        LazyVStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-          if let searchError {
-            errorBanner(searchError)
-          }
-          if flat.isEmpty {
-            if searchError == nil {
-              Text(
-                LocalizedStringResource(
-                  "command_palette.empty.no_results", defaultValue: "No results", table: "Localizable",
-                  bundle: LorvexL10n.bundle)
-              )
-              .font(LorvexDesign.Typography.secondaryText)
-              .foregroundStyle(.secondary)
-              .padding(LorvexDesign.Spacing.m)
-            }
+        // Fitting the panel to its rows builds and measures all of them. A list
+        // sure to scroll needs no fitting, so it builds only the rows in view.
+        Group {
+          if overflows {
+            LazyVStack(alignment: .leading, spacing: 0) { groups }
           } else {
-            ForEach(resultGroups) { group in
-              groupSection(group, indexByID: indexByID)
-            }
+            VStack(alignment: .leading, spacing: 0) { groups }
           }
         }
-        .padding(.vertical, LorvexDesign.Spacing.s)
+        .padding(.vertical, LorvexDesign.Spacing.sm)
+        .id(Self.top)
       }
-      .onChange(of: highlightedIndex) { _, index in
-        guard scrollsToHighlight else { return }
-        scrollsToHighlight = false
-        guard flat.indices.contains(index) else { return }
-        proxy.scrollTo(flat[index].id, anchor: .center)
+      .scrollBounceBehavior(.basedOnSize)
+      .frame(height: overflows ? CommandPaletteMetrics.listLimit : nil)
+      .frame(maxHeight: CommandPaletteMetrics.listLimit)
+      .fixedSize(horizontal: false, vertical: true)
+      .onChange(of: model.shown.line) { proxy.scrollTo(Self.top, anchor: .top) }
+      .onChange(of: model.keyboardMoves) {
+        // The first row brings its group's name back into view with it.
+        if model.highlightedIndex == 0 {
+          proxy.scrollTo(Self.top, anchor: .top)
+        } else if let id = model.highlightedID {
+          proxy.scrollTo(id)
+        }
       }
+    }
+  }
+
+  private static let top = "commandPalette.top"
+
+  @ViewBuilder private var groups: some View {
+    if let searchError = model.searchError {
+      errorBanner(searchError)
+    }
+    ForEach(model.shown.listed) { group in
+      // The New Task rows say what they do; every other group is named.
+      if !group.isNewTask {
+        Text(group.localizedTitle)
+          .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
+          .foregroundStyle(.secondary)
+          .padding(.horizontal, LorvexDesign.Spacing.s + LorvexDesign.Spacing.s)
+          .padding(.top, LorvexDesign.Spacing.s)
+          .padding(.bottom, LorvexDesign.Spacing.xs)
+          .accessibilityAddTraits(.isHeader)
+      }
+      CommandPaletteRows(rows: group.results, model: model)
     }
   }
 
@@ -168,107 +187,26 @@ struct CommandPaletteView: View {
     .padding(LorvexDesign.Spacing.m)
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(LorvexDesign.Palette.warning.opacity(0.10), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
-    .padding(.horizontal, LorvexDesign.Spacing.m)
+    .padding(.horizontal, LorvexDesign.Spacing.s)
+    .padding(.vertical, LorvexDesign.Spacing.xxs)
     .accessibilityIdentifier("commandPalette.searchError")
   }
+}
 
-  @ViewBuilder
-  private func groupSection(
-    _ group: CommandPaletteGroup, indexByID: [String: Int]
-  ) -> some View {
-    Text(group.localizedTitle)
-      .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-      .foregroundStyle(.secondary)
-      .padding(.horizontal, LorvexDesign.Spacing.m)
-      .padding(.top, LorvexDesign.Spacing.s)
+/// The rows of one group. The index a row runs as is its place among all the
+/// palette's rows.
+private struct CommandPaletteRows: View {
+  let rows: [CommandPaletteResult]
+  let model: CommandPaletteModel
 
-    ForEach(group.results) { result in
-      resultRow(result, index: indexByID[result.id] ?? 0)
-        .id(result.id)
-    }
-  }
-
-  private func resultRow(_ result: CommandPaletteResult, index: Int) -> some View {
-    CommandPaletteResultRow(
-      result: result,
-      query: query,
-      isHighlighted: index == highlightedIndex,
-      activate: {
-        activate(result)
-      },
-      hover: {
-        scrollsToHighlight = false
-        highlightedIndex = index
-      })
-  }
-
-  private func moveHighlight(_ delta: Int) {
-    let count = flatResults.count
-    guard count > 0 else { return }
-    scrollsToHighlight = true
-    highlightedIndex = (highlightedIndex + delta + count) % count
-  }
-
-  private func activateHighlighted() {
-    guard flatResults.indices.contains(highlightedIndex) else { return }
-    activate(flatResults[highlightedIndex])
-  }
-
-  private func activate(_ result: CommandPaletteResult) {
-    switch result {
-    case .navigate(let selection):
-      store.navigateToWorkspace(selection)
-    case .openTask(let id, _, _, _, _):
-      if let load = store.applyRouteNavigation(.task(id)) {
-        Task { await load() }
-      }
-    case .openList(let id, _, _, _):
-      Task { await store.openTaskListScopeAfterReading(id) }
-    case .openHabit(let id, _, _, _, _):
-      store.applyRouteNavigation(.habit(id))
-    case .openEvent(let event, _):
-      store.showEventInCalendar(event, onDayKey: event.startDate)
-    case .createOriginalTitle(let line):
-      Task { await store.captureLine(line, keepOriginalTitle: true) }
-    case .createTask(let line, _):
-      Task { await store.captureLine(line) }
-    case .action(let command):
-      command.perform(in: store)
-    }
-    dismiss()
-  }
-
-  /// Searches tasks and calendar events for the query on every keystroke: two
-  /// indexed queries are quick enough that the palette needs no typing pause.
-  /// A newer keystroke cancels this run without awaiting it, so a cancelled run
-  /// drops its reply rather than replace the newer query's results.
-  private func loadResults() async {
-    let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !trimmed.isEmpty else {
-      taskResults = []
-      eventResults = []
-      searchError = nil
-      return
-    }
-    do {
-      async let tasks = store.core.searchTasks(
-        query: trimmed,
-        status: "all",
-        limit: CommandPaletteResults.taskResultLimit,
-        offset: 0)
-      async let events = store.core.searchCalendarEvents(
-        query: trimmed, from: nil, to: nil, limit: Self.eventSearchLimit)
-      let (foundTasks, foundEvents) = try await (tasks, events)
-      guard !Task.isCancelled else { return }
-      taskResults = foundTasks.tasks
-      eventResults = foundEvents
-      searchError = nil
-    } catch {
-      guard !Task.isCancelled else { return }
-      taskResults = []
-      eventResults = []
-      searchError = await store.userFacingBannerMessage(
-        for: error, source: "macos.ui.command_palette.search_failed")
+  var body: some View {
+    let first = rows.first.flatMap { row in model.shown.rows.firstIndex { $0.id == row.id } } ?? 0
+    ForEach(Array(rows.enumerated()), id: \.element.id) { offset, result in
+      CommandPaletteResultRow(
+        result: result, query: model.shown.line, isHighlighted: first + offset == model.highlightedIndex,
+        index: first + offset, model: model
+      )
+      .equatable()
     }
   }
 }

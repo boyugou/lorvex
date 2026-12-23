@@ -50,6 +50,12 @@
 # data it also captures habits-history at the bottom of the habit board.
 # -uiPreviewMemoryOnly shows Memory, a deep search match and an open editor.
 # -uiPreviewCalendarOnly limits a run to Calendar and its detail stops.
+# -uiPreviewPaletteOnly limits a run to the places a line is typed: Quick
+# Capture (also on many details, a long title, and with the title kept), the
+# menu bar field, Today's quick-add, and the command palette, with four stops
+# of its own (palette-launcher, palette-sentence, palette-none, palette-long)
+# and then as the real sheet while its text changes (palette-sheet-0 to -4).
+# The log names the sheet's frame at each of those stops; it has to stay put.
 # LORVEX_TOUR_LAST_STOP=<stop> ends the tour once that stop is captured, for a
 # quick look at the first few stops while working on one surface: the tour
 # opens on today, today-suggestion and today-event.

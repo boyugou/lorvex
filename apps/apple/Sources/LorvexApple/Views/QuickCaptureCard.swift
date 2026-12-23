@@ -38,13 +38,7 @@ struct QuickCaptureCard: View {
     }
     .padding(LorvexDesign.Spacing.m)
     .frame(width: QuickCaptureMetrics.cardWidth, alignment: .leading)
-    .background {
-      let shape = RoundedRectangle(cornerRadius: QuickCaptureMetrics.cornerRadius, style: .continuous)
-      shape.fill(LorvexDesign.Palette.card)
-        .shadow(color: .black.opacity(0.16), radius: 10, y: 4)
-        .overlay { shape.strokeBorder(LorvexDesign.Palette.separator, lineWidth: 1) }
-    }
-    .padding(QuickCaptureMetrics.shadowMargin)
+    .floatingWritingSurface()
     .onGeometryChange(for: CGSize.self, of: { $0.size }, action: onSizeChange)
     .onChange(of: model.text) {
       editingDay = false
@@ -144,9 +138,6 @@ struct QuickCaptureCard: View {
 enum QuickCaptureMetrics {
   /// The writing surface's width.
   static let cardWidth: CGFloat = 520
-  static let cornerRadius: CGFloat = LorvexDesign.Radius.m * 2
-  /// Transparent room around the card for the card's shadow.
-  static let shadowMargin: CGFloat = LorvexDesign.Spacing.l
   /// The leading symbol's column.
   static let iconWidth: CGFloat = 20
   /// Lines the details up with the field's text, past the leading symbol.

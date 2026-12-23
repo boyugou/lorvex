@@ -1,10 +1,12 @@
 import XCTest
 
 extension XCUIElement {
-  /// A navigation bar's back button. iOS 26 gives it an identifier; before
-  /// that it is known only as the bar's first button.
+  /// The back button of a navigation bar, or of the app's first one. iOS 26
+  /// gives it an identifier; before that it is known only as the bar's first
+  /// button.
   @MainActor var backButton: XCUIElement {
-    if #available(iOS 26, *) { return buttons["BackButton"] }
-    return buttons.element(boundBy: 0)
+    if #available(iOS 26, *) { return buttons.matching(identifier: "BackButton").firstMatch }
+    let bar = self is XCUIApplication ? navigationBars.firstMatch : self
+    return bar.buttons.element(boundBy: 0)
   }
 }

@@ -198,7 +198,7 @@ public struct LorvexReviewTaskList: View {
   }
 
   private func row(_ task: ReviewTaskSummary) -> some View {
-    let completion = task.handoff == .withAssistant ? nil : self.completion
+    // The assistant plans a task it holds. Either of them can finish it.
     let deferral = task.handoff == .withAssistant ? nil : self.deferral
     return HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
       if let completion {

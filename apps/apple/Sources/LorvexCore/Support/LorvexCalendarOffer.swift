@@ -40,10 +40,13 @@
 
     private var words: some View {
       HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {
-        Image(systemName: "calendar")
-          .font(LorvexDesign.Typography.primaryEmphasis)
-          .foregroundStyle(.tint)
-          .accessibilityHidden(true)
+        // On the Mac the page's own calendar glyph stands right above.
+        #if os(iOS)
+          Image(systemName: "calendar")
+            .font(LorvexDesign.Typography.primaryEmphasis)
+            .foregroundStyle(.tint)
+            .accessibilityHidden(true)
+        #endif
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
           Text(
             String(

@@ -51,6 +51,13 @@ extension LorvexTaskServicing {
     try await deferTaskReturningTask(id: id, until: date, reason: reason, note: nil)
   }
 
+  /// Defer multiple tasks to the same day.
+  public func batchDeferTasks(ids: [LorvexTask.ID], until date: Date, reason: String?, note: String?)
+    async throws -> TaskBatchLifecycleResult
+  {
+    try await batchDeferTasks([TaskDeferralMove(ids: ids, until: date)], reason: reason, note: note)
+  }
+
   /// Convenience overload for surfaces that batch-defer without a reason or note.
   public func batchDeferTasks(ids: [LorvexTask.ID], until date: Date) async throws -> TodaySnapshot {
     try await batchDeferTasks(ids: ids, until: date, reason: nil, note: nil).snapshot

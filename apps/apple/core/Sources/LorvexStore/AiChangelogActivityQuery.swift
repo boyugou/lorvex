@@ -24,8 +24,22 @@ public struct AiChangelogActivityRow: Sendable, Equatable {
   public let mcpTool: String?
   /// Every item of a batch, or the one item of a single write.
   public let items: [Item]
-  /// True when the row recorded the item before and after the change.
-  public let hasBeforeAndAfter: Bool
+  /// True when the row recorded the item before and after the change, and an update moved something
+  /// its kind's ``AiChangelogComparison`` covers.
+  public let canCompare: Bool
+}
+
+/// What a recorded update of one kind of item can be compared by.
+public struct AiChangelogComparison: Sendable, Encodable {
+  /// The keys of the recorded item. An update that moved none of them has nothing to compare.
+  public let keys: [String]
+  /// Keys that must be empty before and after: those of an item too entangled to be put back.
+  public let empty: [String]
+
+  public init(keys: [String], empty: [String] = []) {
+    self.keys = keys
+    self.empty = empty
+  }
 }
 
 extension AiChangelogQueryRepo {
@@ -50,18 +64,30 @@ extension AiChangelogQueryRepo {
   /// for its answer, the boundary records an edited event series needs, and the single days of a
   /// series that go when the whole series is changed or deleted. A restored data file is the work of
   /// the person who restored it.
-  public static func listActivity(_ db: Database, limit: Int) throws -> [AiChangelogActivityRow] {
+  public static func listActivity(
+    _ db: Database, limit: Int, comparing comparisons: [EntityKind: AiChangelogComparison] = [:]
+  ) throws -> [AiChangelogActivityRow] {
     precondition(limit > 0, "the activity limit must be > 0")
     let kinds = Set(activityNames.keys).union(activityKindsNamedByID).map(\.rawValue).sorted()
     let rows = try Row.fetchAll(
       db,
       sql: """
         SELECT ac.id, ac.timestamp, ac.operation, ac.entity_type, ac.entity_id, ac.mcp_tool, ac.summary,
-               ac.before_json IS NOT NULL AND ac.after_json IS NOT NULL AS has_both,
+               ac.before_json IS NOT NULL AND ac.after_json IS NOT NULL AND (
+                 ac.operation <> 'update' OR (
+                   EXISTS (
+                     SELECT 1 FROM json_each(ac_rules.value, '$.keys') k
+                     WHERE json_extract(ac.before_json, '$.' || k.value)
+                       IS NOT json_extract(ac.after_json, '$.' || k.value))
+                   AND NOT EXISTS (
+                     SELECT 1 FROM json_each(ac_rules.value, '$.empty') k
+                     WHERE COALESCE(json_extract(ac.before_json, '$.' || k.value),
+                                    json_extract(ac.after_json, '$.' || k.value)) IS NOT NULL)))
+                 AS can_compare,
                COALESCE(json_extract(ac.after_json, '$.title'), json_extract(ac.after_json, '$.name'),
                         json_extract(ac.before_json, '$.title'), json_extract(ac.before_json, '$.name'))
                  AS recorded_name
-        FROM ai_changelog ac
+        FROM ai_changelog ac LEFT JOIN json_each(?) ac_rules ON ac_rules.key = ac.entity_type
         WHERE \(AiChangelogActorFilter.assistantActorFilterSql(forAlias: "ac"))
           AND ac.initiated_by IS NOT 'import'
           AND ac.entity_type IN (SELECT value FROM json_each(?))
@@ -70,7 +96,10 @@ extension AiChangelogQueryRepo {
         ORDER BY ac.timestamp DESC, ac.id DESC
         LIMIT ?
         """,
-      arguments: [try jsonArray(kinds), limit])
+      arguments: [
+        try json(Dictionary(uniqueKeysWithValues: comparisons.map { ($0.key.rawValue, $0.value) })),
+        try json(kinds), limit,
+      ])
 
     var batches: [String: [String]] = [:]
     let members = try Row.fetchAll(
@@ -79,7 +108,7 @@ extension AiChangelogQueryRepo {
         SELECT changelog_id, entity_id FROM ai_changelog_entities
         WHERE changelog_id IN (SELECT value FROM json_each(?)) ORDER BY rowid
         """,
-      arguments: [try jsonArray(rows.map { $0["id"] })])
+      arguments: [try json(rows.map { $0["id"] as String })])
     for member in members { batches[member["changelog_id"], default: []].append(member["entity_id"]) }
 
     var itemIDs: [EntityKind: Set<String>] = [:]
@@ -101,7 +130,7 @@ extension AiChangelogQueryRepo {
           SELECT id, \(source.column), \(day), \(isArchived) FROM \(source.table)
           WHERE id IN (SELECT value FROM json_each(?))
           """,
-        arguments: [try jsonArray(Array(ids))])
+        arguments: [try json(Array(ids))])
       for item in found { names[kind, default: [:]][item[0]] = (item[1], item[2], item[3]) }
     }
 
@@ -118,7 +147,7 @@ extension AiChangelogQueryRepo {
             id: id, name: name, day: current?.day, isArchived: current?.isArchived ?? false,
             isGone: current == nil && !activityKindsNamedByID.contains(kind))
         },
-        hasBeforeAndAfter: row["has_both"])
+        canCompare: row["can_compare"])
     }
   }
 
@@ -131,7 +160,7 @@ extension AiChangelogQueryRepo {
     return name.isEmpty || UUID(uuidString: name) != nil ? nil : name
   }
 
-  private static func jsonArray(_ values: [String]) throws -> String {
+  private static func json(_ values: some Encodable) throws -> String {
     String(decoding: try JSONEncoder().encode(values), as: UTF8.self)
   }
 }

@@ -106,6 +106,7 @@ public enum LorvexPreviewCoreFactory {
           _ = try await core.upsertMemory(
             key: text("work_rhythm"),
             content: text("Does deep work before lunch and keeps afternoons for meetings and email."))
+          if todaySchedule { try await seedEventMove(core) }
         }
         try await seedArchivedDuplicate(core, text: text)
         let meditate = try await core.createHabit(
@@ -131,6 +132,23 @@ public enum LorvexPreviewCoreFactory {
           timezone: previewTimezone)
       }
       return core
+    }
+
+    /// The assistant's move of the design review by half an hour, so Assistant Activity has an
+    /// event edit to review. The event ends where the sample day shows it.
+    private static func seedEventMove(_ core: SwiftLorvexCoreService) async throws {
+      let id = LorvexPreviewSeedID.previewDesignEvent
+      guard let event = try await core.getCalendarEvent(id: id) else { return }
+      func set(_ start: String?, _ end: String?) async throws {
+        _ = try await core.updateCalendarEvent(
+          id: id, title: nil, startDate: nil, endDate: nil, startTime: start, endTime: end, allDay: nil,
+          location: nil, notes: nil, recurrence: .unset, timezone: nil, url: nil, color: nil,
+          eventType: nil, personName: nil, attendees: .unset)
+      }
+      try await SwiftLorvexCoreService.$currentInitiator.withValue(
+        SwiftLorvexCoreService.ChangelogInitiator.user
+      ) { try await set("15:00", "16:00") }
+      try await set(event.startTime, event.endTime)
     }
 
     /// The tasks ``seedTodayPool(_:text:)`` adds that the seeded day hands to

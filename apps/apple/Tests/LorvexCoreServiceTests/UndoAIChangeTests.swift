@@ -78,9 +78,9 @@ final class UndoAIChangeTests: XCTestCase {
     } catch {}
     let id = try XCTUnwrap(edits.first?.id)
     let preview = try await service.previewAssistantEdit(id: id)
-    XCTAssertEqual(preview.before.notes, "West")
-    XCTAssertEqual(preview.after.notes, "East")
-    XCTAssertEqual(preview.current.notes, "North")
+    XCTAssertEqual(preview.before.task?.notes, "West")
+    XCTAssertEqual(preview.after.task?.notes, "East")
+    XCTAssertEqual(preview.current.task?.notes, "North")
     XCTAssertEqual(preview.protected, ["notes"])
     XCTAssertTrue(preview.canUndo)
     XCTAssertEqual(try changelogCount(service), count)
@@ -90,8 +90,8 @@ final class UndoAIChangeTests: XCTestCase {
     XCTAssertNil(refused)
     let changed = try await service.previewAssistantEdit(id: id)
     XCTAssertFalse(changed.canUndo)
-    XCTAssertEqual(changed.current.title, "My title")
-    XCTAssertEqual(changed.current.notes, "North")
+    XCTAssertEqual(changed.current.task?.title, "My title")
+    XCTAssertEqual(changed.current.task?.notes, "North")
   }
 
   func testUndoSelectedFieldsKeepsUnselectedAndProtectedValues() async throws {

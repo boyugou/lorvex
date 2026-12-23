@@ -1,4 +1,5 @@
 import Foundation
+import LorvexCore
 
 enum AssistantEditCopy {
   static var title: String {
@@ -31,9 +32,16 @@ enum AssistantEditCopy {
       localized: "assistant.task_edits.undone", defaultValue: "Undone",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
-  static var stale: String {
-    String(
-      localized: "assistant.task_edits.stale", defaultValue: "The task changed. Review it again.",
-      table: "Localizable", bundle: LorvexL10n.bundle)
+  static func stale(_ item: UndoAIChangeResult.Subject) -> String {
+    switch item {
+    case .task:
+      String(
+        localized: "assistant.task_edits.stale", defaultValue: "The task changed. Review it again.",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    case .calendarEvent:
+      String(
+        localized: "assistant.event_edits.stale", defaultValue: "The event changed. Review it again.",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    }
   }
 }

@@ -11,40 +11,59 @@ struct AssistantEditReview: View {
   /// Called with the task as it is once something was put back.
   var restored: (LorvexTask) -> Void = { _ in }
 
-  @State private var edit: AssistantTaskEdit?
+  @State private var edit: AssistantEdit?
+  @State private var loads = 0
   @State private var result: UndoAIChangeResult?
   @State private var problem: String?
 
   var body: some View {
-    Group {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       if let problem {
         Label(problem, systemImage: "exclamationmark.circle").foregroundStyle(.secondary)
-      } else if let edit {
-        AssistantEditComparison(edit: edit, result: result) { selection in
+      }
+      if let edit {
+        AssistantEditComparison(edit: edit, result: result, timeZone: store.logicalTimeZone) { selection in
           guard !isSaving else { return }
           isSaving = true
           Task { await restore(edit, fields: selection) }
         }
-      } else {
+        // What was left out of the edit is chosen anew once it reads differently.
+        .id(loads)
+      } else if problem == nil {
         ProgressView().controlSize(.small)
       }
     }
-    .task(id: entryID) {
-      do {
-        let loaded = try await store.core.previewAssistantEdit(id: entryID)
-        if !Task.isCancelled { edit = loaded }
-      } catch {
-        if !Task.isCancelled { problem = AssistantEditCopy.unavailable }
+    .task(id: entryID) { await load() }
+  }
+
+  private func load() async {
+    do {
+      let loaded = try await store.core.previewAssistantEdit(id: entryID)
+      if !Task.isCancelled {
+        edit = loaded
+        loads += 1
+      }
+    } catch {
+      if !Task.isCancelled {
+        edit = nil
+        problem = AssistantEditCopy.unavailable
       }
     }
   }
 
-  private func restore(_ edit: AssistantTaskEdit, fields: Set<String>) async {
+  private func restore(_ edit: AssistantEdit, fields: Set<String>) async {
     defer { isSaving = false }
+    let isBeingEdited =
+      edit.current.task.map { $0.id == store.selectedTaskID } == true && store.selectedTaskHasUnsavedEditorState
     do {
-      guard !(store.selectedTaskID == edit.current.id && store.selectedTaskHasUnsavedEditorState),
+      guard !isBeingEdited,
         let outcome = try await store.core.undoAssistantEdit(edit, fields: fields), !outcome.reverted.isEmpty
-      else { problem = AssistantEditCopy.stale; return }
+      else {
+        problem = AssistantEditCopy.stale(edit.current)
+        await load()
+        return
+      }
+      problem = nil
       result = outcome
       if let task = outcome.task { restored(task) }
       await store.refreshLocalSurfaces()

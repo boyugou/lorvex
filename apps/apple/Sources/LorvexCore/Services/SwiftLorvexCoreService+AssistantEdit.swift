@@ -4,28 +4,8 @@ import LorvexDomain
 import LorvexStore
 import LorvexWorkflow
 
-/// A local review of one recorded edit. The log itself (including raw JSON
-/// and any assistant context) is never exported or sent to a client here.
-public struct AssistantTaskEdit: Equatable, Sendable {
-  public let id: String
-  public let before: LorvexTask
-  public let after: LorvexTask
-  public let current: LorvexTask
-  public let fields: [String]
-  public let protected: Set<String>
-  public let dependencyTitles: [String: String]
-  fileprivate let version: String
-  public let listNames: [String: String]
-
-  public let isDeferral: Bool
-
-  public var restorable: Set<String> { Set(fields).subtracting(protected) }
-  public var canUndo: Bool { !restorable.isEmpty }
-  public var allowsSelection: Bool { !isDeferral && restorable.count > 1 }
-}
-
 extension LorvexSystemServicing {
-  public func undoAssistantEdit(_ reviewed: AssistantTaskEdit) async throws -> UndoAIChangeResult? {
+  public func undoAssistantEdit(_ reviewed: AssistantEdit) async throws -> UndoAIChangeResult? {
     try await undoAssistantEdit(reviewed, fields: nil)
   }
 
@@ -51,7 +31,7 @@ extension LorvexSystemServicing {
 }
 
 extension SwiftLorvexCoreService {
-  public func previewAssistantEdit(id: String) async throws -> AssistantTaskEdit {
+  public func previewAssistantEdit(id: String) async throws -> AssistantEdit {
     try read { db in
       try Self.preview(db, id: id, change: Self.recordedUpdate(db, changelogID: id))
     }
@@ -60,7 +40,7 @@ extension SwiftLorvexCoreService {
   /// Recheck the exact preview under the write lock. A field that was
   /// protected at review time must not silently become eligible later.
   public func undoAssistantEdit(
-    _ reviewed: AssistantTaskEdit, fields: Set<String>?
+    _ reviewed: AssistantEdit, fields: Set<String>?
   ) async throws -> UndoAIChangeResult? {
     let selection = fields ?? reviewed.restorable
     guard !selection.isEmpty, selection.isSubset(of: reviewed.restorable),
@@ -70,20 +50,17 @@ extension SwiftLorvexCoreService {
       let change = try Self.recordedUpdate(db, changelogID: reviewed.id)
       guard reviewed.canUndo, try Self.preview(db, id: reviewed.id, change: change) == reviewed
       else { return nil }
-      if change.kind == .task {
-        return try self.undoTaskUpdate(
-          db, hlc: hlc, deviceId: deviceId, change: change, selecting: selection)
-      }
-      return try self.applyUndo(db, hlc: hlc, deviceId: deviceId, change: change)
+      return try self.applyUndo(
+        db, hlc: hlc, deviceId: deviceId, change: change, selecting: selection)
     }
   }
 
   private static func preview(
     _ db: Database, id: String, change: RecordedUpdate
-  ) throws -> AssistantTaskEdit {
+  ) throws -> AssistantEdit {
+    if change.kind == .calendarEvent { return try eventEdit(db, id: id, change: change) }
     let taskID = TaskId(trusted: change.entityID)
-    guard change.kind != .calendarEvent,
-      let row = try TaskRepo.Read.getTask(db, taskId: taskID),
+    guard let row = try TaskRepo.Read.getTask(db, taskId: taskID),
       case .object(let now) = try TaskResponse.loadEnrichedTaskJSON(db, taskId: taskID)
     else { throw StoreError.staleVersion(entity: EntityName.task, id: change.entityID) }
     let before = try SwiftLorvexTaskDeserializers.task(.object(change.before))
@@ -151,9 +128,9 @@ extension SwiftLorvexCoreService {
       }
     }
     if row.lifecycle.archivedAt != nil { protected = Set(fields) }
-    return AssistantTaskEdit(
-      id: id, before: before, after: after, current: current, fields: fields,
-      protected: protected, dependencyTitles: titles, version: row.core.version,
+    return AssistantEdit(
+      id: id, before: .task(before), after: .task(after), current: .task(current), fields: fields,
+      protected: protected, version: row.core.version, dependencyTitles: titles,
       listNames: lists, isDeferral: change.kind == .taskDeferral)
   }
 }

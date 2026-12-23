@@ -11,6 +11,8 @@ public struct AiChangelogActivityRow: Sendable, Equatable {
     public let name: String?
     /// The day an event starts on, `YYYY-MM-DD`; nil for other items and for one that is gone.
     public let day: String?
+    /// True for a task in the Trash, which every list of tasks leaves out.
+    public let isArchived: Bool
     /// True when the item is no longer stored.
     public let isGone: Bool
   }
@@ -88,18 +90,19 @@ extension AiChangelogQueryRepo {
       itemIDs[kind, default: []].formUnion(ids)
       return (row, kind, ids)
     }
-    var names: [EntityKind: [String: (name: String, day: String?)]] = [:]
+    var names: [EntityKind: [String: (name: String, day: String?, isArchived: Bool)]] = [:]
     for (kind, ids) in itemIDs {
       guard let source = activityNames[kind] else { continue }
       let day = kind == .calendarEvent ? "start_date" : "NULL"
+      let isArchived = kind == .task ? "archived_at IS NOT NULL" : "0"
       let found = try Row.fetchAll(
         db,
         sql: """
-          SELECT id, \(source.column), \(day) FROM \(source.table)
+          SELECT id, \(source.column), \(day), \(isArchived) FROM \(source.table)
           WHERE id IN (SELECT value FROM json_each(?))
           """,
         arguments: [try jsonArray(Array(ids))])
-      for item in found { names[kind, default: [:]][item[0]] = (item[1], item[2]) }
+      for item in found { names[kind, default: [:]][item[0]] = (item[1], item[2], item[3]) }
     }
 
     return parsed.map { row, kind, ids in
@@ -112,7 +115,7 @@ extension AiChangelogQueryRepo {
           let current = names[kind]?[id]
           let name = activityKindsNamedByID.contains(kind) ? id : current?.name ?? recorded
           return .init(
-            id: id, name: name, day: current?.day,
+            id: id, name: name, day: current?.day, isArchived: current?.isArchived ?? false,
             isGone: current == nil && !activityKindsNamedByID.contains(kind))
         },
         hasBeforeAndAfter: row["has_both"])

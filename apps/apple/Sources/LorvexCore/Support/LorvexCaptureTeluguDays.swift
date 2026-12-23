@@ -104,13 +104,14 @@ extension LorvexCaptureVocabulary {
   /// number and a Gregorian month name, in either order, maybe with a year. A
   /// short month name is read only after its day number, since it is a word's
   /// first letters too ("ఆగ"). A month needs its day number, so "అక్టోబర్" alone
-  /// is no date.
+  /// is no date. A comma between the day and the month is read only with a year
+  /// after them, as macOS 15 and iOS 18 write a date ("15, అక్టోబర్ 2026").
   static var teluguMonthDatePattern: String {
     let full = teluguAlternation(of: teluguMonthRows.flatMap { $0.full })
     let short = teluguAlternation(of: teluguMonthRows.flatMap { $0.short })
     let year = #"(?:,?\s+(?:19|20)\d{2}(?!\p{N}))?"#
     return
-      #"(?:\#(teluguDayNumber)\s*(?:(?:\#(full))|(?:\#(short))\.?)\#(year)|(?:\#(full))\s*\#(teluguDayNumber)\#(teluguNoMoreDigits)\#(teluguNoAmountAfter)\#(year))"#
+      #"(?:\#(teluguDayNumber)\s*,\s+(?:\#(full))\s+(?:19|20)\d{2}(?!\p{N})|\#(teluguDayNumber)\s*(?:(?:\#(full))|(?:\#(short))\.?)\#(year)|(?:\#(full))\s*\#(teluguDayNumber)\#(teluguNoMoreDigits)\#(teluguNoAmountAfter)\#(year))"#
   }
 
   /// "15వ తేదీ", "15 తేదీ": a day of the month with no month, the stem of the

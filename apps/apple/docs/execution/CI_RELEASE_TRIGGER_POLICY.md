@@ -66,6 +66,7 @@ it keeps for seven days:
 ```bash
 gh workflow run ios-minimum-runtime.yml --ref <branch>            # both apps
 gh workflow run ios-minimum-runtime.yml --ref <branch> -f app=mac # or iphone
+gh workflow run ios-minimum-runtime.yml --ref <branch> -f app=mac-tests
 gh run download <run id> --name ios-18-iphone-screens --dir <folder> # or -iphone-se-, -ipad-
 gh run download <run id> --name macos-15-screens --dir <folder>   # or macos-26-screens
 ```

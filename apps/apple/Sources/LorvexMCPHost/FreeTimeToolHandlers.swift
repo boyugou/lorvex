@@ -70,7 +70,7 @@ extension CoreBridgeClient {
     ])
   }
 
-  private static func weekday(of day: String) -> String? {
+  static func weekday(of day: String) -> String? {
     guard let date = LorvexDateFormatters.ymdUTC.date(from: day) else { return nil }
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = .gmt

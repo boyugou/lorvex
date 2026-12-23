@@ -22,11 +22,14 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
     public let name: String?
     /// The day to open the Calendar on for an event, `YYYY-MM-DD`.
     public let day: String?
+    /// True when it was deleted since. The log may still know its name.
+    public let isGone: Bool
 
-    public init(id: String, name: String?, day: String? = nil) {
+    public init(id: String, name: String?, day: String? = nil, isGone: Bool = false) {
       self.id = id
       self.name = name
       self.day = day
+      self.isGone = isGone
     }
   }
 
@@ -53,7 +56,10 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
   init?(_ row: AiChangelogActivityRow) {
     guard let subject = Subject(row.entityType), let date = TaskReminderDateTime.instant(from: row.timestamp)
     else { return nil }
-    let action = Action(operation: row.operation, subject: subject, tool: row.mcpTool)
+    // A habit's reminder goes by the name of its habit, which such a write only changes.
+    let action =
+      row.entityType == .habitReminderPolicy
+      ? .changed : Action(operation: row.operation, subject: subject, tool: row.mcpTool)
     self.init(
       id: row.id, date: date, subject: subject, action: action,
       items: row.items.map { item in
@@ -61,17 +67,17 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
           id: item.id,
           name: subject == .list
             ? item.name.map { LorvexListNaming.displayName(id: item.id, name: $0) } : item.name,
-          day: item.day)
+          day: item.day, isGone: item.isGone)
       },
       isReviewable: subject == .task && ["update", "defer"].contains(row.operation)
-        && row.hasBeforeAndAfter && row.items.first?.name != nil && action != .deleted)
+        && row.hasBeforeAndAfter && row.items.first?.isGone == false && action != .deleted)
   }
 }
 
 extension AssistantActivity {
   /// Where one of the items can be looked at; nil when it is gone or has no place of its own.
   public func route(to item: Item) -> LorvexDeepLinkRoute? {
-    guard item.name != nil, action != .deleted else { return nil }
+    guard item.name != nil, !item.isGone, action != .deleted else { return nil }
     switch subject {
     case .task: return .task(item.id)
     case .list: return .list(item.id)

@@ -97,6 +97,25 @@ def changed_modules(known: dict[str, tuple[Path, set[str]]]) -> set[str]:
     return {name for name, (folder, _) in known.items() if any((ROOT / path).is_relative_to(folder) for path in paths)}
 
 
+def built_module(products: Path, name: str) -> Path | None:
+    """Where a build keeps a module: on its own, or in the framework that Xcode makes of it."""
+    inside = f"{name}.framework/Modules/{name}.swiftmodule"
+    places = (products / f"{name}.swiftmodule", products / "PackageFrameworks" / inside, products / inside)
+    return next((place for place in places if place.is_dir()), None)
+
+
+def built_at(module: Path) -> float:
+    return max(part.stat().st_mtime for part in (module, *module.iterdir()))
+
+
+def newest_build(found: list[Path]) -> Path:
+    """The build whose newest module is the latest. A build leaves alone what did not change, so the
+    time of any one module says little."""
+    patterns = ("*.swiftmodule", "*.framework/Modules/*.swiftmodule", "PackageFrameworks/*.framework/Modules/*.swiftmodule")
+    return max(found, key=lambda products: max(
+        built_at(module) for pattern in patterns for module in products.glob(pattern) if module.is_dir()))
+
+
 def last_build(pattern: str) -> Path | None:
     """The newest build products of this checkout, else of another worktree."""
     named = os.environ.get("LORVEX_BUILD_PRODUCTS")
@@ -109,7 +128,7 @@ def last_build(pattern: str) -> Path | None:
         # A build of one product has only the packages that product uses.
         found = [path for path in found if all((path / f"{name}.swiftmodule").exists() for name in ("GRDB", "Markdown"))]
         if found:
-            return max(found, key=lambda path: (path / "Markdown.swiftmodule").stat().st_mtime)
+            return newest_build(found)
     return None
 
 
@@ -128,10 +147,10 @@ def modules_built_from_other_code(known: dict[str, tuple[Path, set[str]]], produ
         paths += run("git", "diff", "--name-only", "--relative", head, "--", "*.swift", cwd=ROOT).splitlines()
     found: set[str] = set()
     for name, (folder, _) in known.items():
-        module = products / f"{name}.swiftmodule"
-        if not module.is_dir():
+        module = built_module(products, name)
+        if module is None:
             continue
-        built = max(part.stat().st_mtime for part in (module, *module.iterdir()))
+        built = built_at(module)
         sources = (theirs / folder.relative_to(ROOT)).rglob("*.swift")
         if any((ROOT / path).is_relative_to(folder) for path in paths) or any(
             source.stat().st_mtime > built for source in sources
@@ -226,8 +245,7 @@ def main() -> int:
             print(problem.replace(f"{ROOT}/", ""))
         print(f"{name}: {'failed' if result.returncode else 'ok'} ({time.monotonic() - started:.0f} s)", flush=True)
         if result.returncode:
-            built = time.strftime("%Y-%m-%d %H:%M", time.localtime((products / "GRDB.swiftmodule").stat().st_mtime))
-            print(f"Modules not named above are from the build of {built} in {products}.")
+            print(f"Modules not named above are from the build in {products}.")
             return 1
     return 0
 

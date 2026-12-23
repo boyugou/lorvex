@@ -167,9 +167,22 @@ public enum ChangelogWrite {
   public static func encodeStateJson(_ value: JSONValue?) throws -> String? {
     guard let value else { return nil }
     let raw = try canonicalizeJSON(value)
-    let originalByteCount = raw.utf8.count
-    if originalByteCount <= maxChangelogStateJsonBytes { return raw }
+    if raw.utf8.count <= maxChangelogStateJsonBytes { return raw }
 
+    // `defer_history` reads the reason and the note of a deferral from here, so they stay readable.
+    var kept: [String: JSONValue] = [:]
+    if case .object(let object) = value {
+      kept = object.filter { $0.key == AiChangelogDeferHistory.deferDetailKey }
+    }
+    let shortened = try kept.isEmpty ? nil : truncationSentinel(raw, keeping: kept)
+    guard let sentinel = try shortened ?? truncationSentinel(raw, keeping: [:]) else {
+      throw StoreError.invariant("changelog truncation sentinel exceeds byte budget")
+    }
+    return sentinel
+  }
+
+  /// The longest sentinel for `raw` within the byte budget; nil when `kept` leaves no room for one.
+  private static func truncationSentinel(_ raw: String, keeping kept: [String: JSONValue]) throws -> String? {
     // Binary-search a Unicode-scalar prefix because JSON string escaping can
     // expand quotes, backslashes, and controls. Measuring the final canonical
     // sentinel on every probe is the only reliable byte-budget calculation.
@@ -179,13 +192,11 @@ public enum ChangelogWrite {
     var best: String?
     while lowerBound <= upperBound {
       let count = lowerBound + (upperBound - lowerBound) / 2
-      let prefix = String(String.UnicodeScalarView(scalars.prefix(count))) + "…"
-      let candidate = try canonicalizeJSON(
-        .object([
-          "_lorvex_truncated": .bool(true),
-          "original_bytes": .int(Int64(originalByteCount)),
-          "preview": .string(prefix),
-        ]))
+      var sentinel = kept
+      sentinel["_lorvex_truncated"] = .bool(true)
+      sentinel["original_bytes"] = .int(Int64(raw.utf8.count))
+      sentinel["preview"] = .string(String(String.UnicodeScalarView(scalars.prefix(count))) + "…")
+      let candidate = try canonicalizeJSON(.object(sentinel))
       if candidate.utf8.count <= maxChangelogStateJsonBytes {
         best = candidate
         lowerBound = count + 1
@@ -193,9 +204,6 @@ public enum ChangelogWrite {
         if count == 0 { break }
         upperBound = count - 1
       }
-    }
-    guard let best else {
-      throw StoreError.invariant("changelog truncation sentinel exceeds byte budget")
     }
     return best
   }

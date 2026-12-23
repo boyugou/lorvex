@@ -1,6 +1,26 @@
 import LorvexCore
 import SwiftUI
 
+/// Which fields of an edit a person leaves as they are. It holds when the edit is read again.
+struct AssistantEditChoice {
+  private var omitted: Set<String> = []
+  private var hasChosen = false
+
+  func includes(_ field: String) -> Bool { !omitted.contains(field) }
+
+  mutating func set(_ field: String, included: Bool) {
+    hasChosen = true
+    if included { omitted.remove(field) } else { omitted.insert(field) }
+  }
+
+  func selection(of edit: AssistantEdit) -> Set<String> { edit.restorable.subtracting(omitted) }
+
+  /// Also for the last field that can be put back, once it may be one the person left out.
+  func isOffered(for edit: AssistantEdit) -> Bool {
+    edit.allowsSelection || hasChosen && edit.canUndo && !edit.isDeferral
+  }
+}
+
 /// Compare the recorded change before acting. Once committed, show the
 /// actual saved values so the historic arrow cannot imply another edit.
 struct AssistantEditComparison: View {
@@ -8,9 +28,10 @@ struct AssistantEditComparison: View {
   let result: UndoAIChangeResult?
   let timeZone: TimeZone
   let undo: (Set<String>) -> Void
-  @State private var omitted: Set<String> = []
+  @State private var choice = AssistantEditChoice()
 
-  private var selection: Set<String> { edit.restorable.subtracting(omitted) }
+  private var selection: Set<String> { choice.selection(of: edit) }
+  private var offersChoice: Bool { choice.isOffered(for: edit) }
   private var fields: AssistantEditFields { AssistantEditFields(edit: edit, timeZone: timeZone) }
 
   private var undoTitle: String {
@@ -21,7 +42,7 @@ struct AssistantEditComparison: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-      if edit.allowsSelection && result == nil {
+      if offersChoice && result == nil {
         Text(
           String(
             localized: "assistant.task_edits.choose", defaultValue: "Choose what to undo",
@@ -45,7 +66,8 @@ struct AssistantEditComparison: View {
       }
       ForEach(edit.fields, id: \.self) { field in
         if let result {
-          outcome(field, saved: result.subject, restored: result.reverted.contains(field))
+          outcome(
+            field, saved: result.subject, restored: edit.undone.contains(field) || result.reverted.contains(field))
         } else {
           comparison(field)
         }
@@ -57,7 +79,7 @@ struct AssistantEditComparison: View {
             undo(selection)
           } label: {
             Label {
-              if edit.allowsSelection {
+              if offersChoice {
                 Text(verbatim: "\(undoTitle) (\(selection.count.formatted()))")
                   .monospacedDigit()
               } else {
@@ -100,13 +122,10 @@ struct AssistantEditComparison: View {
   private func comparison(_ field: String) -> some View {
     let locked = edit.protected.contains(field)
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      if edit.allowsSelection && !locked {
+      if offersChoice && !locked {
         Toggle(
           isOn: Binding(
-            get: { !omitted.contains(field) },
-            set: { included in
-              if included { omitted.remove(field) } else { omitted.insert(field) }
-            }
+            get: { choice.includes(field) }, set: { choice.set(field, included: $0) }
           )
         ) {
           Text(label(field)).font(LorvexDesign.Typography.primaryEmphasis)
@@ -125,8 +144,12 @@ struct AssistantEditComparison: View {
           value(field, edit.after)
         }
         .font(LorvexDesign.Typography.primaryText)
-        .foregroundStyle(locked || omitted.contains(field) ? .secondary : .primary)
-        if locked {
+        .foregroundStyle(locked || !choice.includes(field) ? .secondary : .primary)
+        if edit.undone.contains(field) {
+          Label(AssistantEditCopy.undone, systemImage: "checkmark.circle")
+            .foregroundStyle(LorvexDesign.Palette.accent)
+            .font(LorvexDesign.Typography.secondaryText)
+        } else if locked {
           HStack(alignment: .firstTextBaseline) {
             Label(AssistantEditCopy.keep, systemImage: "lock.fill")
               .foregroundStyle(.secondary)

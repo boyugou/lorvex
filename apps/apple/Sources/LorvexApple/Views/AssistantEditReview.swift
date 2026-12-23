@@ -12,7 +12,6 @@ struct AssistantEditReview: View {
   var restored: (LorvexTask) -> Void = { _ in }
 
   @State private var edit: AssistantEdit?
-  @State private var loads = 0
   @State private var result: UndoAIChangeResult?
   @State private var problem: String?
 
@@ -27,8 +26,8 @@ struct AssistantEditReview: View {
           isSaving = true
           Task { await restore(edit, fields: selection) }
         }
-        // What was left out of the edit is chosen anew once it reads differently.
-        .id(loads)
+        // What a person left out of this edit stays out when it is read again.
+        .id(edit.id)
       } else if problem == nil {
         ProgressView().controlSize(.small)
       }
@@ -39,10 +38,9 @@ struct AssistantEditReview: View {
   private func load() async {
     do {
       let loaded = try await store.core.previewAssistantEdit(id: entryID)
-      if !Task.isCancelled {
-        edit = loaded
-        loads += 1
-      }
+      guard !Task.isCancelled else { return }
+      if edit == nil { problem = nil }
+      edit = loaded
     } catch {
       if !Task.isCancelled {
         edit = nil
@@ -67,9 +65,7 @@ struct AssistantEditReview: View {
       await store.refreshLocalSurfaces()
       Task { await store.runCloudSyncCycle() }
     } catch {
-      problem = String(
-        localized: "notification.action.failed", defaultValue: "Couldn’t perform that action.",
-        table: "Localizable", bundle: LorvexL10n.bundle)
+      problem = AssistantEditCopy.failed
     }
   }
 }

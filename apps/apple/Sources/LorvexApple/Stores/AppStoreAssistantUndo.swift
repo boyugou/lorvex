@@ -1,32 +1,54 @@
 import LorvexCore
 
 extension AppStore {
-  /// What came of undoing one recorded change: whether something was put back, and whether something
-  /// was left as it is now because it changed since.
+  /// What came of undoing one recorded change.
   struct AssistantUndoOutcome: Equatable {
+    /// Earlier values are back, by this undo or since before it.
     var restored = false
+    /// Something was left as it is now: it changed since, or an undo does not cover it.
     var kept = false
+    /// The undo was refused, and nothing changed.
+    var failed = false
   }
 
   /// Puts back several recorded changes, the last one first, each as far as it still can be. Later
   /// edits stay, and so does a task whose details have unsaved changes.
   func undoAssistantChanges(_ ids: [String]) async -> [String: AssistantUndoOutcome] {
     var outcomes: [String: AssistantUndoOutcome] = [:]
-    for id in ids.reversed() {
-      guard let edit = try? await core.previewAssistantEdit(id: id), !isEditing(edit),
-        let result = try? await core.undoAssistantEdit(edit)
-      else {
-        outcomes[id] = AssistantUndoOutcome(kept: true)
-        continue
+    var waiting = Array(ids.reversed())
+    // One change can stand in the way of another, as two that turned around what waits on what do.
+    // What was refused is tried again for as long as another one goes through.
+    while !waiting.isEmpty {
+      var refused: [String] = []
+      for id in waiting {
+        do {
+          outcomes[id] = try await undoAssistantChange(id)
+        } catch {
+          outcomes[id] = AssistantUndoOutcome(failed: true)
+          refused.append(id)
+        }
       }
-      outcomes[id] = AssistantUndoOutcome(
-        restored: !result.reverted.isEmpty, kept: !edit.protected.isEmpty || !result.kept.isEmpty)
+      if refused.count == waiting.count { break }
+      waiting = refused
     }
     if outcomes.values.contains(where: \.restored) {
       await refreshLocalSurfaces()
       Task { await runCloudSyncCycle() }
     }
     return outcomes
+  }
+
+  private func undoAssistantChange(_ id: String) async throws -> AssistantUndoOutcome {
+    let edit = try await core.previewAssistantEdit(id: id)
+    guard edit.canUndo else {
+      return AssistantUndoOutcome(restored: !edit.undone.isEmpty, kept: !edit.kept.isEmpty)
+    }
+    guard !isEditing(edit), let result = try await core.undoAssistantEdit(edit) else {
+      return AssistantUndoOutcome(kept: true)
+    }
+    let restored = edit.undone.union(result.reverted)
+    return AssistantUndoOutcome(
+      restored: !restored.isEmpty, kept: !restored.isSuperset(of: edit.fields))
   }
 
   /// True while the details of the edited task have changes that are not saved yet.

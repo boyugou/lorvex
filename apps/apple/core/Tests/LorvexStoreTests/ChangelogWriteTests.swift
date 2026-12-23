@@ -125,6 +125,24 @@ final class ChangelogWriteTests: XCTestCase {
     XCTAssertTrue(preview.hasSuffix("…"))
   }
 
+  func testAShortenedSnapshotKeepsTheReasonOfADeferral() throws {
+    func shortened(note: String) throws -> [String: JSONValue] {
+      let encoded = try ChangelogWrite.encodeStateJson(
+        .object([
+          "body": .string(String(repeating: "x", count: ChangelogWrite.maxChangelogStateJsonBytes * 2)),
+          "_defer": .object(["note": .string(note)]),
+        ]))
+      let text = try XCTUnwrap(encoded)
+      XCTAssertLessThanOrEqual(text.utf8.count, ChangelogWrite.maxChangelogStateJsonBytes)
+      XCTAssertEqual(AiChangelogDeferHistory.parseDeferDetail(text).note, note.count < 100 ? note : nil)
+      guard case .object(let sentinel)? = JSONValue.parse(text) else { return [:] }
+      return sentinel
+    }
+    XCTAssertEqual(try shortened(note: "Waiting for Sam")["_lorvex_truncated"], .bool(true))
+    let long = String(repeating: "y", count: ChangelogWrite.maxChangelogStateJsonBytes)
+    XCTAssertEqual(try shortened(note: long)["_lorvex_truncated"], .bool(true), "a note too long for it goes")
+  }
+
   func testSchemaRejectsInvalidBeforeAfterJson() throws {
     let store = try TestSupport.freshStore()
     try store.writer.write { db in

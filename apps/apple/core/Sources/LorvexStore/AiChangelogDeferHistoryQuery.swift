@@ -92,8 +92,8 @@ public enum AiChangelogDeferHistory {
   }
 
   /// Extract `structured_reason` / `note` from the reserved `_defer` object in a
-  /// defer row's `after_json`. Returns `(nil, nil)` when the JSON is absent,
-  /// represented by a size-capped truncation sentinel, or carries no `_defer`.
+  /// defer row's `after_json`, which keeps it when it is cut to size. Returns
+  /// `(nil, nil)` when the JSON is absent or carries no `_defer`.
   static func parseDeferDetail(
     _ afterJson: String?
   ) -> (structuredReason: String?, note: String?) {

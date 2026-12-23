@@ -11,10 +11,17 @@ struct AssistantActivityItems<Action: View>: View {
   @ViewBuilder let action: (AssistantActivity.Item) -> Action
 
   @State private var openedID: String?
-  /// What "Undo All" did to each change.
-  @State private var outcomes: [String: AppStore.AssistantUndoOutcome] = [:]
+  @State private var undo = AssistantBatchUndo()
+  /// Counts the changes to the store, each of which has the states read again.
+  @State private var changes = 0
+
+  private struct Reading: Equatable {
+    var isSaving: Bool
+    var changes: Int
+  }
 
   private var changeIDs: [String] { entry.items.compactMap(\.changeID) }
+  private var undoable: Int { undo.undoableCount(of: changeIDs) }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -33,19 +40,35 @@ struct AssistantActivityItems<Action: View>: View {
             .padding(.vertical, LorvexDesign.Spacing.xs)
         }
       }
-      if changeIDs.count > 1 && outcomes.isEmpty {
+      if changeIDs.count > 1 && undoable > 0 {
         Button(action: undoAll) {
           Label {
-            Text(verbatim: "\(Self.undoAllTitle) (\(changeIDs.count.formatted()))").monospacedDigit()
+            Text(verbatim: "\(Self.undoAllTitle) (\(undoable.formatted()))").monospacedDigit()
           } icon: {
             Image(systemName: "arrow.uturn.backward")
           }
         }
-        .disabled(isSaving)
+        .disabled(isSaving || undo.states == nil)
         .padding(.top, LorvexDesign.Spacing.s)
         .accessibilityIdentifier("assistant.activity.undo_all")
       }
     }
+    .task(id: Reading(isSaving: isSaving, changes: changes)) { await readStates() }
+    .task {
+      for await _ in NotificationCenter.default.notifications(named: DatabaseChangeSignal.didChangeNotification)
+        .map({ _ in () })
+      {
+        changes += 1
+      }
+    }
+  }
+
+  private func readStates() async {
+    guard !isSaving else { return }
+    // An assistant often writes several times in a row. One read covers them.
+    if undo.states != nil { try? await Task.sleep(for: .milliseconds(250)) }
+    let read = await store.core.assistantEditStates(ids: changeIDs)
+    if !Task.isCancelled { undo.read(read) }
   }
 
   private func disclosure(_ item: AssistantActivity.Item, _ changeID: String) -> some View {
@@ -58,7 +81,7 @@ struct AssistantActivityItems<Action: View>: View {
           .imageScale(.small).foregroundStyle(.secondary)
           .frame(width: LorvexDesign.Spacing.m).accessibilityHidden(true)
         name(item)
-        if let outcome = outcomes[changeID] { label(outcome) }
+        if let outcome = undo.outcome(of: changeID) { label(outcome) }
       }
       .contentShape(Rectangle())
     }
@@ -85,6 +108,9 @@ struct AssistantActivityItems<Action: View>: View {
       if outcome.kept {
         Label(AssistantEditCopy.keep, systemImage: "lock.fill").foregroundStyle(.secondary)
       }
+      if outcome.failed {
+        Label(AssistantEditCopy.failed, systemImage: "exclamationmark.circle").foregroundStyle(.secondary)
+      }
     }
     .font(LorvexDesign.Typography.secondaryText)
     .fixedSize()
@@ -95,7 +121,8 @@ struct AssistantActivityItems<Action: View>: View {
     isSaving = true
     openedID = nil
     Task {
-      outcomes = await store.undoAssistantChanges(changeIDs)
+      let outcomes = await store.undoAssistantChanges(changeIDs)
+      undo.finished(outcomes, leaving: await store.core.assistantEditStates(ids: changeIDs))
       isSaving = false
     }
   }

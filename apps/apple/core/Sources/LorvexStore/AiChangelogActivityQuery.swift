@@ -75,7 +75,9 @@ extension AiChangelogQueryRepo {
       db,
       sql: """
         SELECT ac.id, ac.timestamp, ac.operation, ac.entity_type, ac.entity_id, ac.mcp_tool, ac.summary,
-               ac.before_json IS NOT NULL AND ac.after_json IS NOT NULL AND (
+               ac.before_json IS NOT NULL AND ac.after_json IS NOT NULL
+                 AND json_extract(ac.before_json, '$._lorvex_truncated') IS NULL
+                 AND json_extract(ac.after_json, '$._lorvex_truncated') IS NULL AND (
                  ac.operation <> 'update' OR (
                    EXISTS (
                      SELECT 1 FROM json_each(ac_rules.value, '$.keys') k
@@ -143,7 +145,9 @@ extension AiChangelogQueryRepo {
 
     return writes.compactMap { rows in
       guard let first = rows.last, let kind = EntityKind.parse(first["entity_type"]) else { return nil }
-      // The log is read newest first; the items of a batch go in the order they were asked for.
+      // The log is read newest first; the items of a batch go in the order they were asked for. One
+      // write can log an item more than once, such as for each line added to its checklist.
+      var seen = Set<String>()
       let items = rows.reversed().flatMap { row in
         let ids = ids(of: row, batches)
         // Only a row about one item records it, so only there does a missing name have a fallback.
@@ -156,7 +160,7 @@ extension AiChangelogQueryRepo {
             isGone: current == nil && !activityKindsNamedByID.contains(kind),
             changeID: ids.count == 1 && row["can_compare"] ? row["id"] : nil)
         }
-      }
+      }.filter { seen.insert($0.id).inserted }
       return AiChangelogActivityRow(
         id: first["id"], timestamp: first["timestamp"], operation: first["operation"], entityType: kind,
         mcpTool: first["mcp_tool"], items: items)

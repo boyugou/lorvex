@@ -4635,6 +4635,13 @@ also be imported like any export. Import skips existing and deleted records.
 
 ### Database Recovery
 
+If Lorvex cannot open its database, it sets the file aside, starts an empty one
+and tells you. When this device has a daily backup from before, the notice names
+its day and offers **Restore Backup**. Anything already in the new database stays.
+With iCloud sync on, Lorvex fetches what your other devices have first and then
+restores only what is still missing. **Not Now** leaves the backup in **Daily
+Backups**.
+
 When Lorvex sets aside a database it cannot open, you can keep a copy for
 recovery. On iPhone or iPad, open **Settings → Database Recovery**, then tap
 **Save ZIP** under the archive's date and choose a location in Files. The ZIP

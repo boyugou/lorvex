@@ -13,6 +13,7 @@ extension MobileStore {
       databaseRecoveryMessage == nil
     else { return }
     presentedDatabaseRecoveryNotice = notice
+    databaseRecoveryBackup = await DatabaseRecoveryOffer.backup(before: notice, in: core)
     let format = String(
       localized: "database.recovery.notice",
       defaultValue: """
@@ -23,7 +24,27 @@ extension MobileStore {
       localized: "database.recovery.notice_export_location",
       defaultValue: "You can save a copy in Settings → Database Recovery.",
       table: "Localizable", bundle: MobileL10n.bundle)
-    databaseRecoveryMessage = String(format: format, notice.reason) + "\n\n" + exportLocation
+    databaseRecoveryMessage = [
+      String(format: format, notice.reason),
+      databaseRecoveryBackup.map { DatabaseRecoveryOffer.message(for: $0) } ?? exportLocation,
+    ].joined(separator: "\n\n")
+  }
+
+  /// Restores the backup the notice offered into the fresh database. The
+  /// notice counts as read once the backup is in: after a failure it is there
+  /// again at the next launch.
+  func restoreDatabaseRecoveryBackup() async {
+    guard let notice = presentedDatabaseRecoveryNotice, let backup = databaseRecoveryBackup else { return }
+    databaseRecoveryMessage = nil
+    do {
+      let data = try LorvexImportLimits.readBoundedFile(at: backup.url)
+      let (plan, decoded) = try LorvexDataImporter.plan(from: data)
+      let summary = try await applyDataImport(plan: plan, decoded: decoded)
+      errorMessage = DatabaseRecoveryOffer.problem(in: summary)
+      if summary.rejection == nil { await core.acknowledgeDatabaseRecoveryNotice(notice) }
+    } catch {
+      errorMessage = error.localizedDescription
+    }
   }
 
   /// The user has read the quarantine notice: close it and stop the fresh

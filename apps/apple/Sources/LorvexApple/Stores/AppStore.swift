@@ -412,6 +412,8 @@ final class AppStore {
   var databaseRecoveryMessage: String?
 
   /// The exact recovery notice last presented, used for dismissal and deduplication.
+  /// The daily backup the notice offers to restore, when there is one.
+  @ObservationIgnored var databaseRecoveryBackup: LorvexDailyBackup?
   @ObservationIgnored var presentedDatabaseRecoveryNotice: DatabaseRecoveryNotice?
 
   // MARK: - Services

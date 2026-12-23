@@ -75,10 +75,19 @@ public struct LorvexMobileStoreRootView: View {
           set: { if !$0 { store.dismissDatabaseRecoveryNotice() } }
         )
       ) {
+        if store.databaseRecoveryBackup != nil {
+          Button(DatabaseRecoveryOffer.restoreTitle) {
+            Task { await store.restoreDatabaseRecoveryBackup() }
+          }
+        }
         Button(
-          String(
-            localized: "common.ok", defaultValue: "OK", table: "Localizable",
-            bundle: MobileL10n.bundle), role: .cancel
+          store.databaseRecoveryBackup == nil
+            ? String(
+              localized: "common.ok", defaultValue: "OK", table: "Localizable",
+              bundle: MobileL10n.bundle)
+            : String(
+              localized: "setup.not_now", defaultValue: "Not Now", table: "Localizable",
+              bundle: MobileL10n.bundle), role: .cancel
         ) {
           store.dismissDatabaseRecoveryNotice()
         }

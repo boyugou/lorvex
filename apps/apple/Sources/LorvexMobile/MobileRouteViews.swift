@@ -64,6 +64,9 @@ struct MobileStoreRouteView: View {
               },
               resolveDependencyTasks: { ids in await store.dependencyTasks(for: ids) }
             )
+            // Words being written belong to this task, also where a split
+            // shows another one in the same place.
+            .id(task.id)
             .onAppear {
               store.selectTask(task.id)
             }

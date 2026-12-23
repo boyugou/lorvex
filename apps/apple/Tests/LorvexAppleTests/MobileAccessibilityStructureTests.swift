@@ -212,8 +212,6 @@ struct MobileAccessibilityStructureTests {
     let capture = try Self.source("Sources/LorvexMobile/MobileCaptureView.swift")
     #expect(capture.contains("accessibilityLabel: String("))
     #expect(!capture.contains(".accessibilityLabel(\n        String(\n          localized: \"capture.notes.a11y\""))
-    let edit = try Self.source("Sources/LorvexMobile/MobileTaskEditSheet.swift")
-    #expect(edit.contains(".accessibilityLabel(titleLabel)"))
   }
 
   @Test("decorative glyphs are not read")
@@ -237,7 +235,7 @@ struct MobileAccessibilityStructureTests {
   @Test("detail pages mark their titles and their section titles as headings")
   func detailTitlesAreHeadings() throws {
     let titles = [
-      ("MobileTaskDetailContent.swift", "Text(userContent: task.title)"),
+      ("MobileTaskWritingFields.swift", "onChange(of: focus.wrappedValue)"),
       ("MobileHabitDetailPanel.swift", "Text(userContent: habit.name)"),
       ("MobileMemoryDetailPanel.swift", "Text(userContent: entry.displayTitle)"),
       ("MobileHabitVisualizationSection.swift", "habits.detail.visualization.title"),

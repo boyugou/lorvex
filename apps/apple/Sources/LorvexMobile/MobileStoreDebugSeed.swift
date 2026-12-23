@@ -15,6 +15,7 @@
     enum Composer: String {
       case checklist
       case reminder
+      case notes
     }
 
     @MainActor static var initialComposer: Composer?
@@ -72,8 +73,8 @@
     }
   }
 
-  /// Dev/QA only: the `lorvex://sheet/newlist`, `lorvex://sheet/editlist`,
-  /// `lorvex://sheet/newhabit`, and `lorvex://firsttask/edit` screenshot hooks
+  /// Dev/QA only: the `lorvex://sheet/newlist`, `lorvex://sheet/editlist` and
+  /// `lorvex://sheet/newhabit` screenshot hooks
   /// name one tap-gated sheet for the screen that owns it to raise on its next
   /// appearance. A screen takes only the sheet it owns, and takes it once, so
   /// later visits start with the sheet closed. A `/appearance` suffix on the
@@ -84,7 +85,6 @@
       case newList
       case editList
       case newHabit
-      case editTask
     }
 
     @MainActor static var pending: Sheet?
@@ -673,11 +673,10 @@
       }
       // `lorvex://firsttask` opens the first seeded task's detail on the Today
       // stack (we don't know seeded IDs ahead of time) — a screenshot hook.
-      // `lorvex://firsttask/compose/<checklist|reminder>` also unfolds one of the
-      // detail's inline composers, `lorvex://firsttask/field/<field>` raises
-      // one sentence word's editor (`waitsOn`, `due`, …), and
-      // `lorvex://firsttask/edit` raises the full Edit sheet; all three are
-      // otherwise tap-gated.
+      // `lorvex://firsttask/compose/<checklist|reminder|notes>` also unfolds one
+      // of the detail's inline composers, and `lorvex://firsttask/field/<field>`
+      // raises one field's editor (`waitsOn`, `due`, …); both are otherwise
+      // tap-gated.
       if url.host == "firsttask",
         let id = snapshot.today.tasks.first?.id
       {
@@ -689,26 +688,24 @@
         if components.count >= 3, components[1] == "field" {
           MobileTaskDetailDebugState.initialField = MobileTaskField(rawValue: components[2])
         }
-        if components.count >= 2, components[1] == "edit" {
-          MobileSheetDebugState.pending = .editTask
-        }
         navigate(to: .task(id))
         return
       }
       // `lorvex://findtask/<title>` opens the seeded task with that title on
       // the Today stack, for a task detail that is not first on Today (a
       // repeating task, one with dependencies) — a screenshot hook;
-      // `lorvex://findtask/<title>/field/<field>` also raises one field's
-      // editor, and `lorvex://findtask/<title>/edit` the full Edit sheet, as
-      // `firsttask` does. The title is the seed's English one and is
-      // translated the way the seed wrote it.
+      // `lorvex://findtask/<title>/field/<field>` and `…/compose/<composer>`
+      // also raise one field's editor or unfold one composer, as `firsttask`
+      // does. The title is the seed's English one and is translated the way
+      // the seed wrote it.
       if url.host == "findtask", url.pathComponents.count >= 2 {
         let components = url.pathComponents
         if components.count >= 4, components[2] == "field" {
           MobileTaskDetailDebugState.initialField = MobileTaskField(rawValue: components[3])
         }
-        if components.count >= 3, components[2] == "edit" {
-          MobileSheetDebugState.pending = .editTask
+        if components.count >= 4, components[2] == "compose" {
+          MobileTaskDetailDebugState.initialComposer =
+            MobileTaskDetailDebugState.Composer(rawValue: components[3])
         }
         let seededTitle = LorvexSampleText(language: .running)(components[1])
         Task { @MainActor in

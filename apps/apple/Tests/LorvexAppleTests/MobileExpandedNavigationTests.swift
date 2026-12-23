@@ -322,14 +322,11 @@ struct MobileStoreWorkspaceViewsTests {
   func splitDetailPanesLeaveTheBarToTheList() throws {
     let splitSource = try appleSourceFile("Sources/LorvexMobile/MobileAdaptiveListDetail.swift")
     let taskContentSource = try appleSourceFile("Sources/LorvexMobile/MobileTaskDetailContent.swift")
-    let taskDetailSource = try appleSourceFile("Sources/LorvexMobile/MobileStoreTaskDetailView.swift")
 
     #expect(splitSource.contains(".environment(\\.mobileDetailPresentation, .pane)"))
     #expect(taskContentSource.contains(".mobileDetailScreenChrome("))
     #expect(!taskContentSource.contains(".navigationTitle("))
     #expect(taskContentSource.contains("if presentation == .pane {"))
-    #expect(taskDetailSource.contains("if presentation == .screen {"))
-    #expect(taskDetailSource.contains("} headerActions: {"))
   }
 
   @Test("Mobile Tasks workspace queries completed deferred and cancelled tasks from core")

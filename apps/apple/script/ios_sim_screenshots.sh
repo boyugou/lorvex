@@ -74,9 +74,9 @@
 #         sheet-newlist and sheet-editlist open the Tasks home with its New
 #         List sheet raised, or the Edit List sheet of the first list that has
 #         a description; sheet-newhabit opens Habits with its New Habit sheet
-#         raised; task-edit opens Today's first task with its full Edit sheet
-#         raised (the DEBUG lorvex://sheet/<newlist|editlist|newhabit> and
-#         lorvex://firsttask/edit hooks); event-detail opens Today on the
+#         raised (the DEBUG lorvex://sheet/<newlist|editlist|newhabit> hooks);
+#         task-writing opens Today's first task with its notes being written
+#         (lorvex://firsttask/compose/notes); event-detail opens Today on the
 #         read-only detail of a staged event mirrored from a device calendar
 #         (lorvex://sheet/eventdetail). event-detail-zone and event-edit-zone
 #         event-detail-combined shows the source picker for a combined event.
@@ -188,7 +188,7 @@ url_for() {
     sheet-newlist-appearance) echo "lorvex://sheet/newlist/appearance" ;;
     sheet-editlist-appearance) echo "lorvex://sheet/editlist/appearance" ;;
     sheet-newhabit-appearance) echo "lorvex://sheet/newhabit/appearance" ;;
-    task-edit) echo "lorvex://firsttask/edit" ;;
+    task-writing) echo "lorvex://firsttask/compose/notes" ;;
     event-detail) echo "lorvex://sheet/eventdetail" ;;
     event-detail-zone) echo "lorvex://sheet/eventdetail/timezone" ;;
     event-detail-combined) echo "lorvex://sheet/eventdetail/combined" ;;

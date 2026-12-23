@@ -227,21 +227,24 @@ struct MobileActionTaskRow: View {
 /// completes an open task with a symbol cross-fade to a filled check, a spring
 /// pop, and a success haptic, letting that land (300 ms) before the task
 /// resolves and the row leaves the list. Borderless so it owns only its own hit
-/// area — the rest of the row still navigates or selects. Disabled once the task
-/// is resolved. Shared by the compact action row and the regular/iPad workspace
-/// row so both give the same completion moment.
+/// area — the rest of the row still navigates or selects. A resolved task's
+/// circle reopens it where the host passes `reopen`, and is inert elsewhere.
+/// Shared by the compact row, the iPad workspace row and the task's own page,
+/// so all give the same completion moment.
 struct MobileTaskCompletionCircle: View {
   let task: LorvexTask
   let isMutating: Bool
   let complete: () async -> Void
+  var reopen: (() async -> Void)? = nil
+  var font: Font = .title3
   /// Drives the tap-to-complete animation: the circle springs to a filled check
   /// and pops before the row actually resolves and leaves the list.
   @State private var isCompleting = false
 
   var body: some View {
-    Button(action: triggerComplete) {
+    Button(action: act) {
       LorvexTaskStatusCircle(task: task, isCompleting: isCompleting)
-        .font(.title3)
+        .font(font)
         .contentTransition(.symbolEffect(.replace))
         .reduceMotionBounce(value: isCompleting)
         .reduceMotionPop(isActive: isCompleting)
@@ -252,9 +255,11 @@ struct MobileTaskCompletionCircle: View {
     }
     .buttonStyle(.borderless)
     .padding(-MobileTaskCircleFrame.tapOutset)
-    .disabled(isMutating || task.status.isResolved)
+    .disabled(isMutating || (task.status.isResolved && reopen == nil))
     .lorvexSensoryFeedback(.success, trigger: isCompleting) { _, now in now }
-    .accessibilityLabel(Self.spokenLabel(for: task))
+    .accessibilityLabel(
+      reopen != nil && task.status.isResolved ? MobileTodayDoneRow.reopenLabel(for: task) : Self.spokenLabel(for: task)
+    )
     .accessibilityIdentifier("mobile.task.complete.\(task.id)")
   }
 
@@ -277,8 +282,12 @@ struct MobileTaskCompletionCircle: View {
     }
   }
 
-  private func triggerComplete() {
-    guard !task.status.isResolved, !isMutating, !isCompleting else { return }
+  private func act() {
+    guard !isMutating, !isCompleting else { return }
+    if task.status.isResolved {
+      if let reopen { Task { await reopen() } }
+      return
+    }
     lorvexAnimated(LorvexDesign.Motion.pop) {
       isCompleting = true
     }

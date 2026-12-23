@@ -238,12 +238,13 @@ deep editing. Tab-first with `NavigationStack`.
   — capture is an action, not a tab. ✅
 - Settings › Data Export exports the events from today through the next 30
   days as an `.ics` file (Export Calendar, then Share Calendar). ✅
-- Task detail lists the set fields as rows (icon, name, value; the same
-  order and symbols as the macOS inspector), each opening that one field's
-  editor, and ends with an Add Detail menu for unset fields, a checklist, and
-  a reminder; the checklist and reminder sections appear once they have an
-  item. Edit sheet for title and notes; create sheets for
-  task/list/habit/event. ✅
+- Task detail is edited where it stands. The circle beside the title
+  completes or reopens the task, a tap on the title or the notes writes in
+  place and leaving the field saves, and each set field is a row (icon, name,
+  value; the same order and symbols as the macOS inspector) that opens its
+  own editor. An Add Detail menu ends the list with the unset fields, notes,
+  a checklist, and a reminder; those sections appear once they have content.
+  Create sheets for task/list/habit/event. ✅
 - Memory opens from a row on the Tasks tab home, alongside Lists; Settings
   opens from a toolbar button on Today. ✅
 - Settings, diagnostics, privacy and acknowledgments, data export/import, and notification toggles. ✅

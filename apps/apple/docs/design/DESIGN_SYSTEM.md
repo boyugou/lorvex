@@ -204,13 +204,10 @@ Rules that follow from the table:
   its button style draws. A bordered prominent button draws a white label in
   both appearances, and white on the system green measures 2.2:1 in light
   and 2.0:1 in dark, so a filled button that completes something (a habit's
-  Complete Today, the task pane's Complete) takes `Palette.doneFill`, a
-  deeper green of the same hue: white on it measures 4.7:1 in both
-  appearances, and the fill stands 3.6:1 off a dark card. A glass prominent
-  toolbar button draws its label white in light and black in dark, so the
-  task detail's Complete takes `doneFill` in light and `done` in dark, where
-  black on the system green measures 10.4:1. `done` stays the color of glyphs,
-  rings, and progress marks. Swipe actions keep the platform's vivid fills,
+  Complete Today) takes `Palette.doneFill`, a deeper green of the same hue:
+  white on it measures 4.7:1 in both appearances, and the fill stands 3.6:1
+  off a dark card. A task has no such button on any screen: its circle
+  completes it. `done` stays the color of glyphs, rings, and progress marks. Swipe actions keep the platform's vivid fills,
   as the system's own lists draw them.
 - The accent is the platform accent (`Color.accentColor`). There is no second
   brand blue; `Palette.accent` is an alias so call sites read semantically. On
@@ -2728,3 +2725,27 @@ dashed boxes.
 
 Compare `calendar`, `calendar-day` and `calendar-month` from the Mac tour and
 `calendar-week` and `calendar-month` on iPhone, in both appearances.
+
+### 2026-12-22 · A task page on iPhone that is edited where it stands
+
+A pencil opened an Edit Task form that repeated every field of the page behind
+it under other names, and a green Complete button sat in the toolbar over a
+bar that said "Task". Correcting one word took five taps.
+
+- The title and the notes are written on the page. Leaving the field saves,
+  Return ends the title, an emptied title keeps the old name and emptied notes
+  go away. While someone writes, More gives way to Done.
+- The Edit Task form is gone. Each field already had its own editor, and Add
+  Detail now offers notes too.
+- The circle beside the title completes the task, as it does in every list,
+  and reopens a finished one. A someday task offers Move to Open where an open
+  one offers Start.
+- The bar is empty under the headline and shows the task's own title once that
+  has scrolled away, so the back menu names it too.
+- After an assistant's reply its text stands under one heading, not two. The
+  second returns only beside the person's request.
+
+Compare `task-detail`, `task-writing`, `tasks+task-detail` and
+`lorvex://findtask/<title>` for a someday, finished and answered task, on
+iPhone and in the iPad's split. `testWriteTheTitleAndNotesOnTheTaskPage`
+writes both and leaves without pressing Done.

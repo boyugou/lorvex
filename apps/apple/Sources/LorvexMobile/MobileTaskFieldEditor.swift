@@ -363,15 +363,14 @@ enum MobileTaskFieldCopy {
   }
 }
 
-/// The single-property sheet keeps its editor open while a date is
-/// adjusted. In Edit Task, choosing a day returns to the unsaved task.
+/// A few near days as chips, a month grid, and No Date. Choosing a day keeps
+/// the editor open, so the day and its time are set in one visit.
 struct MobileTaskDayPicker: View {
   let title: String
   let hint: String
   let today: Date
   @Binding var hasDay: Bool
   @Binding var date: Date
-  var didChoose: () -> Void = {}
 
   /// The widest a month grid is drawn, in points. The system's grid stops
   /// growing at about 390 pt while its view keeps the full width of the row, so
@@ -438,6 +437,5 @@ struct MobileTaskDayPicker: View {
   func choose(_ day: Date?) {
     if let day { date = day }
     hasDay = day != nil
-    didChoose()
   }
 }

@@ -15,7 +15,8 @@ Usage:
   script/typecheck.py --ios              for the iPhone, with the interface tests
 
 The modules of the last build come from this checkout, or from another worktree of this
-repository. LORVEX_BUILD_PRODUCTS names another folder of build products.
+repository. A module that was built from other code than is here is checked anew as well.
+LORVEX_BUILD_PRODUCTS names another folder of build products.
 """
 
 from __future__ import annotations
@@ -110,6 +111,33 @@ def last_build(pattern: str) -> Path | None:
     return None
 
 
+def modules_built_from_other_code(known: dict[str, tuple[Path, set[str]]], products: Path) -> set[str]:
+    """The modules in `products` whose code was not what this checkout holds."""
+    tree = subprocess.run(
+        ("git", "-C", str(products), "rev-parse", "--show-toplevel"), check=False, capture_output=True, text=True
+    ).stdout.strip()
+    if not tree:
+        return set()
+    theirs = Path(tree) / "apps/apple"
+    paths: list[str] = []
+    if not theirs.samefile(ROOT):
+        paths += run("git", "diff", "--name-only", "--relative", "HEAD", "--", "*.swift", cwd=theirs).splitlines()
+        head = run("git", "rev-parse", "HEAD", cwd=theirs).strip()
+        paths += run("git", "diff", "--name-only", "--relative", head, "--", "*.swift", cwd=ROOT).splitlines()
+    found: set[str] = set()
+    for name, (folder, _) in known.items():
+        module = products / f"{name}.swiftmodule"
+        if not module.is_dir():
+            continue
+        built = max(part.stat().st_mtime for part in (module, *module.iterdir()))
+        sources = (theirs / folder.relative_to(ROOT)).rglob("*.swift")
+        if any((ROOT / path).is_relative_to(folder) for path in paths) or any(
+            source.stat().st_mtime > built for source in sources
+        ):
+            found.add(name)
+    return found
+
+
 def package_options(products: Path) -> list[str]:
     """What the compiler needs to read the modules of the packages the app uses."""
     checkouts = next(
@@ -132,10 +160,9 @@ def main() -> int:
     unknown = set(arguments.modules) - known.keys()
     if unknown:
         parser.error(f"no such module here: {', '.join(sorted(unknown))}; there are: {', '.join(known)}")
-    chosen = with_users(changed_modules(known), known)
-    if arguments.modules:
-        chosen = [name for name in known if name in arguments.modules or name in used_by(arguments.modules, known) & set(chosen)]
-    if not chosen:
+    differing = set(with_users(changed_modules(known), known))
+    asked = set(arguments.modules) or differing
+    if not asked:
         print("No Swift file differs from next.")
         return 0
 
@@ -145,6 +172,9 @@ def main() -> int:
     if products is None:
         print("No earlier build to check against. Build once, then use this.", file=sys.stderr)
         return 2
+    # A module it holds is of use only when it was built from the code that is here.
+    needed = differing | set(with_users(modules_built_from_other_code(known, products), known))
+    chosen = [name for name in known if name in asked or name in used_by(list(asked), known) & needed]
     developer = Path(run("xcode-select", "-p").strip())
     if not (developer / "Platforms").is_dir():
         developer = Path("/Applications/Xcode.app/Contents/Developer")
@@ -194,7 +224,7 @@ def main() -> int:
         print(f"{name}: {'failed' if result.returncode else 'ok'} ({time.monotonic() - started:.0f} s)", flush=True)
         if result.returncode:
             built = time.strftime("%Y-%m-%d %H:%M", time.localtime((products / "GRDB.swiftmodule").stat().st_mtime))
-            print(f"Modules that do not differ from next are from the build of {built} in {products}.")
+            print(f"Modules not named above are from the build of {built} in {products}.")
             return 1
     return 0
 

@@ -59,7 +59,8 @@ To skip the initial layout commit in local blame output, run
   step was skipped, not that the code is wrong.
 - `script/typecheck.py` checks that the changed modules, the modules that use
   them and the tests that name them compile, against the modules of an earlier
-  build of this checkout or of another worktree. It is one process of low
+  build of this checkout or of another worktree. A module that build made from
+  other code is checked as well. It is one process of low
   priority and does not wait for the queue; `--ios` does the same for the iPhone
   app and its interface tests. It does not link, run or check the resources, and
   it does not check the watchOS build.

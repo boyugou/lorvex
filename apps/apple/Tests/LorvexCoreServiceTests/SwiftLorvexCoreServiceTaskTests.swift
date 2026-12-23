@@ -205,7 +205,7 @@ final class SwiftLorvexCoreServiceTaskTests: XCTestCase {
     _ = try await service.completeTask(id: completed.id)
 
     let before = try await service.loadRuntimeDiagnostics().changelog.entries
-      .filter { $0.operation == "batch_defer" }.count
+      .filter { $0.operation == "defer" }.count
     // The diagnostics changelog is an assistant-facing read (`user` rows are
     // filtered out), so drive the batch defer under the assistant binding the
     // MCP host applies for the `batch_defer_tasks` tool.
@@ -218,12 +218,12 @@ final class SwiftLorvexCoreServiceTaskTests: XCTestCase {
         reason: nil, note: nil)
     }
     let batchEntries = try await service.loadRuntimeDiagnostics().changelog.entries
-      .filter { $0.operation == "batch_defer" }
+      .filter { $0.operation == "defer" }
 
     XCTAssertEqual(batchEntries.count, before + 1)
     let entry = try XCTUnwrap(batchEntries.first)
     XCTAssertEqual(entry.entityId, open.id)
-    XCTAssertTrue(entry.summary.contains("1 task"), "summary was \(entry.summary)")
+    XCTAssertTrue(entry.summary.contains("Open batch defer target"), "summary was \(entry.summary)")
   }
 
   /// The free-text defer note (and the structured reason) are captured on the

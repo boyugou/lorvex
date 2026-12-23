@@ -27,15 +27,20 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
     public let isArchived: Bool
     /// True when it was deleted since. The log may still know its name.
     public let isGone: Bool
+    /// What to compare and put back its change by (`previewAssistantEdit(id:)`); nil when that is
+    /// not possible.
+    public let changeID: String?
 
     public init(
-      id: String, name: String?, day: String? = nil, isArchived: Bool = false, isGone: Bool = false
+      id: String, name: String?, day: String? = nil, isArchived: Bool = false, isGone: Bool = false,
+      changeID: String? = nil
     ) {
       self.id = id
       self.name = name
       self.day = day
       self.isArchived = isArchived
       self.isGone = isGone
+      self.changeID = changeID
     }
   }
 
@@ -44,19 +49,13 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
   public let subject: Subject
   public let action: Action
   public let items: [Item]
-  /// Whether the values before and after can be compared and put back
-  /// (`previewAssistantEdit(id:)`).
-  public let isReviewable: Bool
 
-  public init(
-    id: String, date: Date, subject: Subject, action: Action, items: [Item], isReviewable: Bool = false
-  ) {
+  public init(id: String, date: Date, subject: Subject, action: Action, items: [Item]) {
     self.id = id
     self.date = date
     self.subject = subject
     self.action = action
     self.items = items
-    self.isReviewable = isReviewable
   }
 
   init?(_ row: AiChangelogActivityRow) {
@@ -66,6 +65,8 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
     let action =
       row.entityType == .habitReminderPolicy
       ? .changed : Action(operation: row.operation, subject: subject, tool: row.mcpTool)
+    let isUndoable =
+      SwiftLorvexCoreService.RecordedUpdate.Kind(operation: row.operation, entityType: row.entityType.rawValue) != nil
     self.init(
       id: row.id, date: date, subject: subject, action: action,
       items: row.items.map { item in
@@ -73,12 +74,9 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
           id: item.id,
           name: subject == .list
             ? item.name.map { LorvexListNaming.displayName(id: item.id, name: $0) } : item.name,
-          day: item.day, isArchived: item.isArchived, isGone: item.isGone)
-      },
-      isReviewable: row.canCompare && row.items.first?.isGone == false
-        && SwiftLorvexCoreService.RecordedUpdate.Kind(
-          operation: row.operation, entityType: row.entityType.rawValue) != nil
-    )
+          day: item.day, isArchived: item.isArchived, isGone: item.isGone,
+          changeID: isUndoable && !item.isGone ? item.changeID : nil)
+      })
   }
 }
 

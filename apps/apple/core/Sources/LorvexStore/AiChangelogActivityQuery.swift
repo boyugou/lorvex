@@ -2,7 +2,8 @@ import Foundation
 import GRDB
 import LorvexDomain
 
-/// One recorded assistant write with the items it is about, by name.
+/// One recorded assistant write with the items it is about, by name. The rows a batch tool wrote in
+/// one transaction are one write.
 public struct AiChangelogActivityRow: Sendable, Equatable {
   /// An item of the write. `name` is its current name, or the one the row recorded when
   /// the item is gone; nil when neither is known.
@@ -15,6 +16,9 @@ public struct AiChangelogActivityRow: Sendable, Equatable {
     public let isArchived: Bool
     /// True when the item is no longer stored.
     public let isGone: Bool
+    /// The log row to compare and undo this item's change by. Nil when the log did not keep the item
+    /// before and after, or an update moved nothing its kind's ``AiChangelogComparison`` covers.
+    public let changeID: String?
   }
 
   public let id: String
@@ -24,9 +28,6 @@ public struct AiChangelogActivityRow: Sendable, Equatable {
   public let mcpTool: String?
   /// Every item of a batch, or the one item of a single write.
   public let items: [Item]
-  /// True when the row recorded the item before and after the change, and an update moved something
-  /// its kind's ``AiChangelogComparison`` covers.
-  public let canCompare: Bool
 }
 
 /// What a recorded update of one kind of item can be compared by.
@@ -64,12 +65,15 @@ extension AiChangelogQueryRepo {
   /// for its answer, the boundary records an edited event series needs, and the single days of a
   /// series that go when the whole series is changed or deleted. A restored data file is the work of
   /// the person who restored it.
+  ///
+  /// `limit` counts writes, so a batch is never cut in two. Its rows share a timestamp and are next to
+  /// each other in the log's order, which is read only as far as needed.
   public static func listActivity(
     _ db: Database, limit: Int, comparing comparisons: [EntityKind: AiChangelogComparison] = [:]
   ) throws -> [AiChangelogActivityRow] {
     precondition(limit > 0, "the activity limit must be > 0")
     let kinds = Set(activityNames.keys).union(activityKindsNamedByID).map(\.rawValue).sorted()
-    let rows = try Row.fetchAll(
+    let cursor = try Row.fetchCursor(
       db,
       sql: """
         SELECT ac.id, ac.timestamp, ac.operation, ac.entity_type, ac.entity_id, ac.mcp_tool, ac.summary,
@@ -94,12 +98,21 @@ extension AiChangelogQueryRepo {
           AND NOT (ac.operation = 'delete'
             AND json_extract(ac.before_json, '$.recurrence_instance_date') IS NOT NULL)
         ORDER BY ac.timestamp DESC, ac.id DESC
-        LIMIT ?
         """,
       arguments: [
         try json(Dictionary(uniqueKeysWithValues: comparisons.map { ($0.key.rawValue, $0.value) })),
-        try json(kinds), limit,
+        try json(kinds),
       ])
+    var writes: [[Row]] = []
+    while let row = try cursor.next()?.copy() {
+      if let last = writes.last?.last, isSameBatch(last, row) {
+        writes[writes.count - 1].append(row)
+      } else if writes.count < limit {
+        writes.append([row])
+      } else {
+        break
+      }
+    }
 
     var batches: [String: [String]] = [:]
     let members = try Row.fetchAll(
@@ -108,16 +121,13 @@ extension AiChangelogQueryRepo {
         SELECT changelog_id, entity_id FROM ai_changelog_entities
         WHERE changelog_id IN (SELECT value FROM json_each(?)) ORDER BY rowid
         """,
-      arguments: [try json(rows.map { $0["id"] as String })])
+      arguments: [try json(writes.joined().map { $0["id"] as String })])
     for member in members { batches[member["changelog_id"], default: []].append(member["entity_id"]) }
 
     var itemIDs: [EntityKind: Set<String>] = [:]
-    let parsed = rows.compactMap { row -> (row: Row, kind: EntityKind, ids: [String])? in
-      guard let kind = EntityKind.parse(row["entity_type"]) else { return nil }
-      let single: String? = row["entity_id"]
-      let ids = batches[row["id"]] ?? [single].compactMap { $0 }
-      itemIDs[kind, default: []].formUnion(ids)
-      return (row, kind, ids)
+    for row in writes.joined() {
+      guard let kind = EntityKind.parse(row["entity_type"]) else { continue }
+      itemIDs[kind, default: []].formUnion(ids(of: row, batches))
     }
     var names: [EntityKind: [String: (name: String, day: String?, isArchived: Bool)]] = [:]
     for (kind, ids) in itemIDs {
@@ -134,21 +144,41 @@ extension AiChangelogQueryRepo {
       for item in found { names[kind, default: [:]][item[0]] = (item[1], item[2], item[3]) }
     }
 
-    return parsed.map { row, kind, ids in
-      // Only a single write records its item, so only there does a missing name have a fallback.
-      let recorded = ids.count == 1 ? row["recorded_name"] ?? quotedName(in: row["summary"]) : nil
-      return AiChangelogActivityRow(
-        id: row["id"], timestamp: row["timestamp"], operation: row["operation"], entityType: kind,
-        mcpTool: row["mcp_tool"],
-        items: ids.map { id in
+    return writes.compactMap { rows in
+      guard let first = rows.last, let kind = EntityKind.parse(first["entity_type"]) else { return nil }
+      // The log is read newest first; the items of a batch go in the order they were asked for.
+      let items = rows.reversed().flatMap { row in
+        let ids = ids(of: row, batches)
+        // Only a row about one item records it, so only there does a missing name have a fallback.
+        let recorded = ids.count == 1 ? row["recorded_name"] ?? quotedName(in: row["summary"]) : nil
+        return ids.map { id in
           let current = names[kind]?[id]
           let name = activityKindsNamedByID.contains(kind) ? id : current?.name ?? recorded
-          return .init(
+          return AiChangelogActivityRow.Item(
             id: id, name: name, day: current?.day, isArchived: current?.isArchived ?? false,
-            isGone: current == nil && !activityKindsNamedByID.contains(kind))
-        },
-        canCompare: row["can_compare"])
+            isGone: current == nil && !activityKindsNamedByID.contains(kind),
+            changeID: ids.count == 1 && row["can_compare"] ? row["id"] : nil)
+        }
+      }
+      return AiChangelogActivityRow(
+        id: first["id"], timestamp: first["timestamp"], operation: first["operation"], entityType: kind,
+        mcpTool: first["mcp_tool"], items: items)
     }
+  }
+
+  /// A batch tool writes everything in one transaction, whose rows carry one timestamp.
+  private static func isSameBatch(_ row: Row, _ other: Row) -> Bool {
+    let tool: String? = row["mcp_tool"]
+    return tool?.hasPrefix("batch_") == true
+      && ["timestamp", "mcp_tool", "operation", "entity_type"].allSatisfy {
+        row[$0] as String? == other[$0] as String?
+      }
+  }
+
+  /// The items of one row: those listed beside it, or the one it names itself.
+  private static func ids(of row: Row, _ batches: [String: [String]]) -> [String] {
+    let single: String? = row["entity_id"]
+    return batches[row["id"]] ?? [single].compactMap { $0 }
   }
 
   /// The name in a summary such as `Deleted task 'Water the plants'`. A row that kept nothing

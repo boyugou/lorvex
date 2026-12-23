@@ -455,7 +455,8 @@ compare with reality.
   it only for a task that should never have existed.
 - To take back an update you made to a task or to a one-off calendar event,
   find its entry in `get_ai_changelog` (marked `undoable`) and call
-  `undo_ai_change`. It restores what that change moved and leaves any field
+  `undo_ai_change`. Each task of a batch update or deferral has its own entry.
+  It restores what that change moved and leaves any field
   edited since as it is, so it never overwrites the user's own later edit. An
   event that repeats cannot be undone this way.
 

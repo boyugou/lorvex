@@ -53,10 +53,8 @@ struct AssistantEditReview: View {
 
   private func restore(_ edit: AssistantEdit, fields: Set<String>) async {
     defer { isSaving = false }
-    let isBeingEdited =
-      edit.current.task.map { $0.id == store.selectedTaskID } == true && store.selectedTaskHasUnsavedEditorState
     do {
-      guard !isBeingEdited,
+      guard !store.isEditing(edit),
         let outcome = try await store.core.undoAssistantEdit(edit, fields: fields), !outcome.reverted.isEmpty
       else {
         problem = AssistantEditCopy.stale(edit.current)

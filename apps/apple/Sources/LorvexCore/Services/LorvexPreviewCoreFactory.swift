@@ -165,13 +165,22 @@ public enum LorvexPreviewCoreFactory {
       _ core: SwiftLorvexCoreService, text: LorvexSampleText
     ) async throws -> TodayPool {
       let anchor = logicalDayAnchor()
-      _ = try await core.createTask(
-        TaskCreateDraft(
-          title: text("Read the GRPO paper"), plannedDate: day(anchor, daysAgo: -3)))
-      _ = try await core.createTask(
-        TaskCreateDraft(
-          title: text("Renew passport"), dueDate: day(anchor, daysAgo: -7),
-          plannedDate: day(anchor, daysAgo: -5)))
+      // The assistant planned these two in one go, so Assistant Activity has a batch to review.
+      let paper = try await core.createTask(TaskCreateDraft(title: text("Read the GRPO paper")))
+      let passport = try await core.createTask(
+        TaskCreateDraft(title: text("Renew passport"), dueDate: day(anchor, daysAgo: -7)))
+      if let paperDay = day(anchor, daysAgo: -3), let passportDay = day(anchor, daysAgo: -5) {
+        try await SwiftLorvexCoreService.$currentInitiator.withValue(
+          SwiftLorvexCoreService.ChangelogInitiator.assistant
+        ) {
+          try await SwiftLorvexCoreService.$currentMCPTool.withValue("batch_update_tasks") {
+            _ = try await core.batchUpdateTasks([
+              TaskUpdateDraft(id: paper.id, plannedDate: .set(paperDay)),
+              TaskUpdateDraft(id: passport.id, plannedDate: .set(passportDay)),
+            ])
+          }
+        }
+      }
       _ = try await core.createTask(
         TaskCreateDraft(
           title: text("Renew the car registration"), priority: .p2, estimatedMinutes: 20,

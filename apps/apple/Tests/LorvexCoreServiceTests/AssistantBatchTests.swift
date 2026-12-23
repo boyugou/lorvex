@@ -1,0 +1,99 @@
+import XCTest
+
+@testable import LorvexCore
+
+/// A batch of an assistant is one entry of its activity, and each task in it can be compared and put
+/// back alone.
+final class AssistantBatchTests: XCTestCase {
+  private func assist<Value: Sendable>(
+    _ tool: String, _ write: @Sendable () async throws -> Value
+  ) async throws -> Value {
+    try await SwiftLorvexCoreService.$currentInitiator.withValue(
+      SwiftLorvexCoreService.ChangelogInitiator.assistant
+    ) {
+      try await SwiftLorvexCoreService.$currentMCPTool.withValue(tool) { try await write() }
+    }
+  }
+
+  private func day(_ key: String) throws -> Date {
+    try XCTUnwrap(LorvexDateFormatters.ymdUTC.date(from: key))
+  }
+
+  func testEachTaskOfABatchUpdateCanBePutBack() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let first = try await service.createTask(title: "Call Anna", notes: "")
+    let second = try await service.createTask(title: "Buy milk", notes: "")
+    let same = try await service.createTask(title: "Water plants", notes: "")
+    _ = try await assist("batch_update_tasks") {
+      try await service.batchUpdateTasks([
+        .init(id: second.id, title: "Buy oat milk"), .init(id: first.id, title: "Call Anna back"),
+        .init(id: same.id, title: "Water plants"),
+      ])
+    }
+
+    let page = try await service.loadAssistantActivity(limit: 10)
+    XCTAssertEqual(page.entries.map(\.action), [.changed])
+    let items = try XCTUnwrap(page.entries.first?.items)
+    XCTAssertEqual(items.map(\.name), ["Buy oat milk", "Call Anna back"], "in the order asked for")
+    let review = try await service.previewAssistantEdit(id: XCTUnwrap(items[0].changeID))
+    XCTAssertEqual(review.fields, ["title"])
+    XCTAssertEqual(review.before.task?.title, "Buy milk")
+
+    let undone = try await service.undoAssistantEdit(review)
+    XCTAssertEqual(undone?.reverted, ["title"])
+    let titles = try await [service.loadTask(id: first.id).title, service.loadTask(id: second.id).title]
+    XCTAssertEqual(titles, ["Call Anna back", "Buy milk"])
+    let edits = try await service.recentAssistantTaskEdits(taskID: first.id)
+    XCTAssertEqual(edits.map(\.id), [try XCTUnwrap(items[1].changeID)])
+  }
+
+  func testEachTaskOfABatchDeferralGoesBackToItsDay() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let first = try await service.createTask(
+      TaskCreateDraft(title: "Call Anna", plannedDate: try day("2027-01-04")))
+    let second = try await service.createTask(title: "Buy milk", notes: "")
+    let done = try await service.createTask(title: "Water plants", notes: "")
+    _ = try await service.completeTask(id: done.id)
+    let later = try day("2027-01-06")
+    let moved = try await assist("batch_defer_tasks") {
+      try await service.batchDeferTasks(
+        [.init(ids: [first.id, done.id, "missing", second.id], until: later)], reason: "low_energy", note: "Busy")
+    }
+    XCTAssertEqual(moved.changedIDs, [first.id, second.id])
+    XCTAssertEqual(moved.skipped, [done.id, "missing"])
+
+    let entries = try await service.loadAssistantActivity(limit: 10).entries
+    XCTAssertEqual(entries.map(\.action), [.rescheduled])
+    XCTAssertEqual(entries.first?.items.map(\.id), [first.id, second.id])
+    for task in [first, second] {
+      let history = try await service.deferHistory(taskID: task.id, limit: 5)
+      XCTAssertEqual(history.map(\.note), ["Busy"])
+      XCTAssertEqual(history.map(\.structuredReason), ["low_energy"])
+    }
+
+    let change = try XCTUnwrap(entries.first?.items.first?.changeID)
+    let undone = try await service.undoAssistantEdit(service.previewAssistantEdit(id: change))
+    XCTAssertEqual(undone?.task?.plannedDate, try day("2027-01-04"))
+    let other = try await service.loadTask(id: second.id)
+    XCTAssertEqual(other.plannedDate, later)
+  }
+
+  func testAPageNeverCutsABatchInTwo() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    var ids: [LorvexTask.ID] = []
+    for number in 1...5 { ids.append(try await service.createTask(title: "Task \(number)", notes: "").id) }
+    let all = ids
+    _ = try await assist("start_task") { try await service.startTask(id: all[0]) }
+    _ = try await assist("batch_update_tasks") {
+      try await service.batchUpdateTasks(all.map { .init(id: $0, estimatedMinutes: .set(15)) })
+    }
+    _ = try await assist("complete_task") { try await service.completeTask(id: all[1]) }
+
+    let page = try await service.loadAssistantActivity(limit: 2)
+    XCTAssertEqual(page.entries.map(\.items.count), [1, 5])
+    XCTAssertTrue(page.hasEarlier)
+    let whole = try await service.loadAssistantActivity(limit: 3)
+    XCTAssertEqual(whole.entries.map(\.action), [.completed, .changed, .started])
+    XCTAssertFalse(whole.hasEarlier)
+  }
+}

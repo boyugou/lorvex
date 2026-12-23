@@ -6,7 +6,7 @@ extension SystemContextToolCatalog {
     title: "Undo AI Change",
     description:
       "Take back a task update, task deferral, or one-off calendar event update you made using "
-      + "its undoable entry in get_ai_changelog. Each field still holding the value you set goes "
+      + "its undoable entry in get_ai_changelog. Each task of a batch has its own entry. Each field still holding the value you set goes "
       + "back to its earlier value. Later edits are left in place and listed under kept. A "
       + "deferral can restore the prior plan, defer count and last defer details, resume work "
       + "it paused when the pause is verifiable, and restore unchanged reminders whose old and new times "

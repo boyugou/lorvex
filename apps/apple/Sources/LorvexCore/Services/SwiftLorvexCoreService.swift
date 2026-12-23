@@ -214,6 +214,10 @@ public final class SwiftLorvexCoreService: LorvexCoreServicing, LorvexNativeImpo
   /// re-resolving.
   @TaskLocal static var currentTransactionClock: HlcTransactionHandle?
 
+  /// The time on every `ai_changelog` row of the running write transaction. One time for all of them
+  /// lets a reader tell the rows of one batch from those of the next.
+  @TaskLocal static var currentWriteTime: String?
+
   /// Test seam: invoked by the write funnels (`withWrite`, `applyInbound`)
   /// immediately after `writeState()` resolves identity and before the store
   /// handle is re-resolved for the transaction. It exists so a test can

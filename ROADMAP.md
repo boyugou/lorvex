@@ -699,11 +699,12 @@ person living with the app, and then a decision.
   previous schedule, defer count and reason. It checks the paused status and
   shifted reminders against later edits. On Mac, the Assistant Activity window
   handles individual task updates, deferrals and updates of one-off events, and
-  Assistant Task Edits those of one task. Still open: rows of a batch (each batch row records the batch, not
-  one task's snapshot), repeating events and series edits (their occurrence
-  bookkeeping is not a field restore), and habits and lists. A record whose
-  snapshot exceeds the 4000-byte log cap (long notes) cannot be undone from
-  the log alone.
+  Assistant Task Edits those of one task. A batch update or deferral logs each
+  of its tasks (2026-12-23), so each can be taken back, or all of them. Still
+  open: a batch that moved tasks to another list, repeating events and series
+  edits (their occurrence bookkeeping is not a field restore), and habits and
+  lists. A record whose snapshot exceeds the 4000-byte log cap (long notes)
+  cannot be undone from the log alone.
 - Locale follow-ups. Lists of names are joined the way the system does, and the
   calendar starts its week as the system does. A habit's week starts on Monday
   everywhere, so that its count is the same on every device.

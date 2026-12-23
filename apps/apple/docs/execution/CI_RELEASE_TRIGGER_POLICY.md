@@ -71,6 +71,12 @@ gh run download <run id> --name ios-18-iphone-screens --dir <folder> # or -iphon
 gh run download <run id> --name macos-15-screens --dir <folder>   # or macos-26-screens
 ```
 
+`mac-tests` builds the Mac app's tests with Xcode 27 and runs them on macOS 15
+and 26. Its first run, on 2026-12-23, found a clock label and a Telugu date that
+were wrong only there. A test that draws a view must give macOS 15 a turn of the
+run loop after a change: `layoutSubtreeIfNeeded()` alone does not bring the change
+to the views there.
+
 The file keeps the name it had when it tried the iPhone app alone: a manual run
 needs a workflow of that name on `main`.
 

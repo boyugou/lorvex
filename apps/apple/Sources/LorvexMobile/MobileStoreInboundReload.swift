@@ -122,5 +122,6 @@ extension MobileStore {
     if InboundReloadScope.recomputesBadge(domains) {
       await updateBadge()
     }
+    if !domains.isDisjoint(with: [.tasks, .lists, .habits]) { await updateSystemSearch() }
   }
 }

@@ -83,6 +83,7 @@ struct LorvexMobileApp: App {
       habitReminderSchedulerFactory: {
         UserNotificationHabitReminderScheduler(body: MobileHabitReminderStrings.body)
       },
+      searchIndexerFactory: { (SpotlightTaskSearchIndexer(), SpotlightContentSearchIndexer()) },
       setBadge: BadgeCoordinator.liveBadgeSetter,
       notificationAuthorizationStatusProvider: {
         await UNUserNotificationCenter.current().notificationSettings().authorizationStatus
@@ -195,6 +196,7 @@ private extension Scene {
           await store.syncInBackgroundWake()
           await store.replenishReminderWindow()
           await store.publishWidgetSnapshotInBackgroundWake()
+          await store.updateSystemSearch()
         }
       }
     #else

@@ -1,9 +1,9 @@
 import CoreSpotlight
 import Foundation
-import LorvexCore
 import Testing
 
 @testable import LorvexApple
+@testable import LorvexCore
 
 @Test
 func spotlightTaskDocumentIndexesTitleAndDueDateOnly() async throws {
@@ -15,7 +15,7 @@ func spotlightTaskDocumentIndexesTitleAndDueDateOnly() async throws {
       title: "Index native Lorvex tasks", notes: "Private task notes.",
       dueDate: dueDate, tags: ["apple", "spotlight"]))
   let entry = try #require(try await core.loadSearchIndexTasks().first { $0.id == task.id })
-  let document = SpotlightTaskDocument(task: entry)
+  let document = SpotlightDocument(task: entry)
 
   #expect(entry.dueDate == dueDate)
   #expect(document.identifier == "lorvex-task:\(task.id)")
@@ -23,7 +23,7 @@ func spotlightTaskDocumentIndexesTitleAndDueDateOnly() async throws {
   // The stored due day is 2026-05-23; Spotlight reads the attribute in the
   // device's time zone, where it must still be that day.
   #expect(document.dueDate.map { LorvexDateFormatters.ymd.string(from: $0) } == "2026-05-23")
-  #expect(document.deepLink == LorvexDeepLinkRoute.task(task.id).url)
+  #expect(document.route.url == LorvexDeepLinkRoute.task(task.id).url)
 
   // Only the title and structured due date are indexed; notes, ai_notes,
   // checklist text, and tags never reach the system index.
@@ -38,10 +38,10 @@ func spotlightTaskDocumentIndexesTitleAndDueDateOnly() async throws {
 func spotlightTaskDocumentEscapesDeepLinkTaskIdentifiers() {
   let task = TaskSearchIndexEntry(id: "task with/slash", title: "Escaped Spotlight task", dueDate: nil)
 
-  let document = SpotlightTaskDocument(task: task)
+  let document = SpotlightDocument(task: task)
 
-  #expect(document.deepLink.absoluteString == "lorvex://task/task%20with%2Fslash")
-  #expect(LorvexDeepLinkRoute(url: document.deepLink) == .task("task with/slash"))
+  #expect(document.route.url.absoluteString == "lorvex://task/task%20with%2Fslash")
+  #expect(LorvexDeepLinkRoute(url: document.route.url) == .task("task with/slash"))
 }
 
 @Test

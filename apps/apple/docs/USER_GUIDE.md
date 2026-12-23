@@ -4664,15 +4664,16 @@ ZIP files. Copies already saved to Files stay at the location you chose.
 
 ### Spotlight Indexing
 
-The Lorvex Mac app indexes tasks in macOS CoreSpotlight automatically. Search
-for any task title in macOS Spotlight, and tapping a result opens the task
-detail view via a `lorvex://task/<id>` deep link. Lists, habits, calendar
-events, and daily reviews are indexed by name (or date) the same way. Only
-titles and names are indexed — never notes, checklist text, or other private
-free text.
+Lorvex adds your tasks, lists, and habits to the system's search: Spotlight on
+the Mac, and Search on iPhone and iPad. Search for a title, and the result opens
+it in Lorvex. On the Mac, calendar events and the day's review can be found too.
+Only titles, names, dates, and a task's due day are added — never notes,
+checklist text, or other private free text. The index stays on the device.
 
-Spotlight re-indexes whenever the app refreshes its snapshot. To force a
-re-index, use **Task → Refresh (⌘R)** on macOS.
+The Mac app updates the index after every change. The iPhone and iPad app does
+so when you leave it, and after a sync in the background. To leave Lorvex out of
+the search, turn it off in the system's settings for Siri and search. Erasing
+this device's data in Lorvex empties the index too.
 
 ---
 
@@ -4829,10 +4830,10 @@ access to the same database (either local or via CloudKit sync when available).
 
 ### Finding Tasks via Spotlight
 
-On **macOS**, press ⌘Space and type any part of a task title. Lorvex results
-appear under the Lorvex category. Pressing Return or clicking the result opens
-task detail inside the app. Spotlight indexing is a macOS feature; the iPhone
-and iPad apps do not index into iOS Search.
+On the **Mac**, press ⌘Space and type any part of a task title. On **iPhone** and
+**iPad**, swipe down on the Home Screen and type it there. Lorvex results appear
+under the app's name, and choosing one opens the task in the app. Lists and
+habits work the same way.
 
 Spotlight results carry `lorvex://task/<escaped-id>` links. If the app is not
 installed or the database is unavailable, the link cannot resolve.

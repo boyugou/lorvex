@@ -63,9 +63,13 @@ desktop abstraction. The default macOS scene model is:
   boundary from every system surface.
   `LorvexIntentHandoffStore` centralizes the single pending destination/task
   handoff keys consumed by both macOS and mobile navigation.
-- `CoreSpotlight` indexing for task search outside the app, fed by the same
-  `LorvexCoreServicing` snapshots as the SwiftUI workspace; indexed task
-  results carry canonical escaped `lorvex://task/...` links back into task detail
+- `CoreSpotlight` indexing for search outside the app, shared by the Mac and the
+  iPhone app (`SpotlightIndexer` in `LorvexCore`) and fed by the same
+  `LorvexCoreServicing` reads as the SwiftUI workspace. A summary of each group
+  is kept in the system's index, so a launch that finds nothing changed writes
+  nothing. The Mac updates the index after every change, the iPhone app as it
+  leaves the foreground and after background work. A chosen result comes back
+  through `LorvexDeepLinkRoute`
 - `lorvex://` deep links for system handoff back into destinations and task
   detail, registered in the packaged macOS app bundle. `LorvexDeepLinkContract`
   in `LorvexCore` owns the canonical scheme, hosts, and task-id path encoding;

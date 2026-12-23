@@ -97,6 +97,22 @@
       #expect(model.shown.groups.first?.results.map(\.localizedTitle) == ["Book the offsite venue"])
     }
 
+    @Test("A late search for a line typed over never brings its rows back")
+    func aSearchTypedOverStaysAway() async throws {
+      let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+      // Like the store's own reads, this one finishes whatever is cancelled.
+      core.searchTasksGate = { _ in await Task.detached { try? await Task.sleep(for: .milliseconds(500)) }.value }
+      let (_, model) = try await palette(core)
+      model.query = "offsite"
+      try await Task.sleep(for: .milliseconds(20))
+      model.query = ""
+      #expect(model.shown.line.isEmpty)
+      for _ in 0..<30 {
+        try await Task.sleep(for: .milliseconds(10))
+        #expect(model.shown.line.isEmpty)
+      }
+    }
+
     @Test("Command-Return writes the line down whichever row is highlighted")
     func commandReturnCreates() async throws {
       let core = try await makeSeededInMemoryCore()

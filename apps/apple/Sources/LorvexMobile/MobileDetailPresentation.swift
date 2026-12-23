@@ -18,6 +18,8 @@ extension EnvironmentValues {
   /// The presentation of the enclosing detail view: `.screen` unless a
   /// list+detail split placed it in its detail pane.
   @Entry var mobileDetailPresentation: MobileDetailPresentation = .screen
+  /// Where a detail screen's headline reports its height.
+  @Entry fileprivate var mobileDetailHeadlineHeight: Binding<CGFloat>?
 }
 
 extension View {
@@ -31,6 +33,22 @@ extension View {
   ) -> some View {
     modifier(MobileDetailScreenChrome(title: title, items: toolbar()))
   }
+
+  /// Marks the page's own title, however many lines it takes: the navigation
+  /// bar repeats it once it has scrolled away.
+  func mobileDetailHeadline() -> some View { modifier(MobileDetailHeadline()) }
+}
+
+private struct MobileDetailHeadline: ViewModifier {
+  @Environment(\.mobileDetailHeadlineHeight) private var height
+
+  func body(content: Content) -> some View {
+    content.onGeometryChange(for: CGFloat.self) {
+      $0.size.height
+    } action: {
+      height?.wrappedValue = $0
+    }
+  }
 }
 
 private struct MobileDetailScreenChrome<Items: ToolbarContent>: ViewModifier {
@@ -38,15 +56,16 @@ private struct MobileDetailScreenChrome<Items: ToolbarContent>: ViewModifier {
   let items: Items
   @State private var isPastHeadline = false
   @Environment(\.mobileDetailPresentation) private var presentation
-  @ScaledMetric(relativeTo: .title2) private var headlineHeight: CGFloat = 44
+  @State private var headlineHeight: CGFloat = 28
 
   func body(content: Content) -> some View {
     switch presentation {
     case .screen:
-      let headlineHeight = headlineHeight
+      let headlineEnd = headlineHeight + LorvexDesign.Spacing.m
       content
+        .environment(\.mobileDetailHeadlineHeight, $headlineHeight)
         .onScrollGeometryChange(for: Bool.self) { page in
-          page.contentOffset.y + page.contentInsets.top > headlineHeight
+          page.contentOffset.y + page.contentInsets.top > headlineEnd
         } action: { _, isPast in
           isPastHeadline = isPast
         }

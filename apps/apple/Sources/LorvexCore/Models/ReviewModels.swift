@@ -261,10 +261,11 @@ extension ReviewTaskSummary {
   }
 
   /// What a review page says about the task: the day it has already moved to,
-  /// when that is `tomorrow` or later, and its deadline as of `today`.
+  /// when that is `tomorrow` or later, and its deadline as of `today`. A day
+  /// that is both is said once, as the deadline.
   public func facts(today: String, tomorrow: String?) -> [LorvexTaskFact] {
     var facts: [LorvexTaskFact] = []
-    if let plannedDate, let tomorrow, plannedDate >= tomorrow,
+    if let plannedDate, let tomorrow, plannedDate >= tomorrow, plannedDate != dueDate,
       let day = LorvexDateFormatters.ymdUTC.date(from: plannedDate)
     {
       let name = LorvexDayPhrase.phrase(for: day, logicalDay: today, position: .leading)

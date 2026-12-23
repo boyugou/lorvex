@@ -115,6 +115,10 @@ struct CalendarWorkspaceView: View {
         }
       #endif
     }
+    // The system's question can be answered from Settings with this page open.
+    .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+      systemHasNotAsked = LorvexCalendarOffer.systemHasNotAsked
+    }
     .onDisappear {
       if let toolbarContext { toolbarContext.retire(toolbarLayout) } else { toolbarLayout.retire() }
       #if DEBUG

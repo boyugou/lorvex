@@ -103,7 +103,7 @@ struct MobileHabitDetailPanel: View {
       .font(LorvexDesign.Typography.detailTitle)
       .accessibilityAddTraits(.isHeader)
     let identity = VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      title.fixedSize(horizontal: false, vertical: true)
+      title.fixedSize(horizontal: false, vertical: true).mobileDetailHeadline()
       if !typeSize.isAccessibilitySize { facts }
     }
     return ViewThatFits(in: .horizontal) {

@@ -41,6 +41,7 @@ struct MobileTaskTitleField: View {
         if old == .title { finish() }
       }
       .onDisappear(perform: finish)
+      .mobileDetailHeadline()
       .accessibilityLabel(name)
       .accessibilityAddTraits(.isHeader)
       .accessibilityIdentifier("task.detail.title")
@@ -55,8 +56,9 @@ struct MobileTaskTitleField: View {
 }
 
 /// The task's notes, which read as text with working links until a tap turns
-/// them into an editor. Leaving the editor saves them; emptied notes take the
-/// section away again.
+/// them into an editor. Leaving the editor saves them, and it stays open until
+/// the task holds the words, so a save that fails loses none. Emptied notes
+/// take the section away again.
 struct MobileTaskNotesSection: View {
   let notes: String
   @Binding var isWriting: Bool
@@ -102,9 +104,10 @@ struct MobileTaskNotesSection: View {
     }
     .onChange(of: notes) { _, notes in draft.follow(notes) }
     .onChange(of: focus.wrappedValue) { old, _ in
-      guard old == .notes else { return }
-      finish()
-      isWriting = false
+      if old == .notes { finish() }
+    }
+    .onChange(of: draft.hasEdit || focus.wrappedValue == .notes) { _, needsEditor in
+      if !needsEditor { isWriting = false }
     }
     .onDisappear(perform: finish)
   }

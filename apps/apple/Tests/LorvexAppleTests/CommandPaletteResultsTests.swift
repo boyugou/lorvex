@@ -181,6 +181,13 @@ func taskSubtitleNamesTheListDueDayAndAnUnusualStatus() {
     CommandPaletteResults.taskSubtitle(filed, listNames: names, now: now, timeZone: calendar.timeZone)
       == "Apple Native · Due today")
 
+  // The row draws this one as a date beside a red flag.
+  filed.dueDate = now.addingTimeInterval(-20 * 86_400)
+  #expect(
+    CommandPaletteResults.taskSubtitle(filed, listNames: names, now: now, timeZone: calendar.timeZone)
+      == "Apple Native · overdue 20 days ago")
+  filed.dueDate = now
+
   filed.status = .inProgress
   #expect(
     CommandPaletteResults.taskSubtitle(filed, listNames: names, now: now, timeZone: calendar.timeZone)

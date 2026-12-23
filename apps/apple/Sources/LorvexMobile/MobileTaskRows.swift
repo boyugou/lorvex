@@ -38,28 +38,17 @@ struct MobileTaskRow: View, Equatable {
   var isFeatured = false
 
   var body: some View {
-    MobileRowLink(value: .task(task.id)) {
-      MobileTaskRowContent(
-        task: task, isBlocked: isBlocked, showsLeadingCircle: showsLeadingCircle,
-        timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
-        searchMatch: searchMatch, searchQuery: searchQuery, searchList: searchList,
-        timeZone: timeZone, rowDay: rowDay, isFeatured: isFeatured
-      )
-      .equatable()
-    }
-    .draggable(LorvexTaskRef(id: task.id, title: task.title))
-    .lorvexRowHoverEffect()
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(
-      taskAccessibilityLabel(
-        task, timeLabel: timeLabel,
-        details: [searchList, searchMatch?.additionalTaskDetail].compactMap { $0 } + (pushedLabel.map { [$0] } ?? [])
-          + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
-          + MobileTaskRowContent.delegationDetails(for: task)
-          + [task.hiddenUntilShortLabel(timeZone: timeZone).map(MobileTaskDisplayText.hiddenUntil)].compactMap { $0 },
-        timeZone: timeZone)
-    )
-    .accessibilityIdentifier("mobile.task.row.\(task.id)")
+    let content = MobileTaskRowContent(
+      task: task, isBlocked: isBlocked, showsLeadingCircle: showsLeadingCircle,
+      timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
+      searchMatch: searchMatch, searchQuery: searchQuery, searchList: searchList,
+      timeZone: timeZone, rowDay: rowDay, isFeatured: isFeatured)
+    MobileRowLink(value: .task(task.id)) { content.equatable() }
+      .draggable(LorvexTaskRef(id: task.id, title: task.title))
+      .lorvexRowHoverEffect()
+      .accessibilityElement(children: .combine)
+      .accessibilityLabel(content.spokenLabel)
+      .accessibilityIdentifier("mobile.task.row.\(task.id)")
   }
 }
 
@@ -156,6 +145,18 @@ struct MobileTaskRowContent: View, Equatable {
     return LorvexTaskFact.row(
       task, plan: plan, words: MobileTaskDisplayText.facts, isBlocked: isBlocked,
       timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, list: searchList,
+      timeZone: timeZone)
+  }
+
+  /// The row as VoiceOver reads it, with the priority and a passed deadline
+  /// that sighted readers get from a color.
+  var spokenLabel: String {
+    taskAccessibilityLabel(
+      task, timeLabel: timeLabel,
+      details: [searchList, searchMatch?.additionalTaskDetail, pushedLabel].compactMap { $0 }
+        + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
+        + Self.delegationDetails(for: task)
+        + [task.hiddenUntilShortLabel(timeZone: timeZone).map(MobileTaskDisplayText.hiddenUntil)].compactMap { $0 },
       timeZone: timeZone)
   }
 

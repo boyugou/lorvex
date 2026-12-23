@@ -47,6 +47,28 @@ struct MobileStoreTaskMutationReloadTests {
     return Fixture(store: store, core: core, ids: ids, today: today, window: window)
   }
 
+  @Test("Notes written while the task's completion is still being saved are saved after it")
+  func writingWaitsForAnotherSave() async throws {
+    let f = try await fixture(planning: ["Pack the demo"])
+    let id = try #require(f.ids.first)
+    let task = try await f.core.loadTask(id: id)
+    async let completed = f.store.completeTask(id)
+    while !f.store.taskIsMutating(id) { await Task.yield() }
+    #expect(await f.store.saveTaskWriting(task) { $0.notes = "Bring the adapter" })
+    #expect(await completed)
+    let saved = try await f.core.loadTask(id: id)
+    #expect(saved.notes == "Bring the adapter")
+    #expect(saved.status == .completed)
+  }
+
+  @Test("Notes the task cannot hold are refused with a reason")
+  func refusedWritingSaysWhy() async throws {
+    let f = try await fixture(planning: ["Pack the demo"])
+    let task = try await f.core.loadTask(id: try #require(f.ids.first))
+    #expect(await !f.store.saveTaskWriting(task) { $0.notes = String(repeating: "a", count: 60_000) })
+    #expect(f.store.errorMessage != nil)
+  }
+
   @Test("A batch complete shows each task done in the calendar window and the task cache")
   func batchCompleteUpdatesTheCalendarAndTheCache() async throws {
     let f = try await fixture(planning: ["Pack the demo", "Book the room"])

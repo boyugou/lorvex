@@ -106,11 +106,26 @@ struct LorvexTaskFactsTests {
     #expect(facts().map(\.kind) == [.planned, .due])
   }
 
+  @Test("A hide-until day is said while the task is unfinished")
+  func hiddenUntil() throws {
+    let today = try day("2026-12-22")
+    var row = task()
+    row.availableFrom = try day("2026-12-28")
+    func kinds() -> [LorvexTaskFact.Kind] {
+      LorvexTaskFact.row(row, plan: nil, words: words, now: today, timeZone: zone).map(\.kind)
+    }
+    #expect(kinds() == [.hidden])
+    row.status = .completed
+    #expect(kinds().isEmpty)
+  }
+
   @Test("A review says where unfinished work has moved, and a finished task's deadline is no longer urgent")
   func review() {
-    func facts(status: String = "open", planned: String?, tomorrow: String? = "2026-12-23") -> [LorvexTaskFact] {
+    func facts(
+      status: String = "open", due: String = "2026-12-21", planned: String?, tomorrow: String? = "2026-12-23"
+    ) -> [LorvexTaskFact] {
       ReviewTaskSummary(
-        id: "t", title: "Book the venue", status: status, deferCount: 0, dueDate: "2026-12-21", plannedDate: planned
+        id: "t", title: "Book the venue", status: status, deferCount: 0, dueDate: due, plannedDate: planned
       ).facts(today: "2026-12-22", tomorrow: tomorrow)
     }
     let overdue = LorvexTaskFact(.due, symbol: "flag.fill", text: "Due yesterday", tone: .overdue)
@@ -119,6 +134,7 @@ struct LorvexTaskFactsTests {
     #expect(
       facts(planned: "2026-12-23") == [LorvexTaskFact(.planned, symbol: "calendar", text: "Tomorrow"), overdue])
     #expect(facts(planned: "2026-12-23", tomorrow: nil) == [overdue])
+    #expect(facts(due: "2026-12-23", planned: "2026-12-23").map(\.text) == ["Due tomorrow"])
     #expect(facts(status: "completed", planned: nil).map(\.tone) == [.quiet])
   }
 

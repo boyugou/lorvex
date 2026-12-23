@@ -32,6 +32,7 @@ struct ListCatalogRow: View {
   let moveDown: () -> Void
   @State private var isShowingDeleteConfirmation = false
   @State private var isHovering = false
+  @FocusState private var menuIsFocused: Bool
   @Environment(\.openWindow) private var openWindow
 
   private var tint: Color {
@@ -89,7 +90,9 @@ struct ListCatalogRow: View {
         header
           .allowsHitTesting(false)
           .accessibilityHidden(true)
-        actionsMenu.opacity(isHovering ? 1 : 0)
+        actionsMenu
+          .focused($menuIsFocused)
+          .opacity(isHovering || menuIsFocused ? 1 : 0)
         openCount
       }
       if !previewTasks.isEmpty {

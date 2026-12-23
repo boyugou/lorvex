@@ -155,9 +155,8 @@ struct MobileCalendarWeekTaskRow: View {
               .foregroundStyle(.secondary)
           }
           if overdue, let due = task.dueDate {
-            let phrase = LorvexDayPhrase.phrase(
-              for: due, logicalDay: store.logicalTodayString, position: .inline)
-            Label(LorvexTaskRowPlan.dueLabel(phrase), systemImage: "clock.badge.exclamationmark")
+            let phrase = LorvexDayPhrase.deadline(due, logicalDay: store.logicalTodayString)
+            Label(LorvexTaskRowPlan.dueLabel(phrase), systemImage: "flag.fill")
               .font(LorvexDesign.Typography.secondaryText)
               .foregroundStyle(LorvexDesign.Palette.overdue.mix(with: .primary, by: 0.32))
           } else if time == nil, let subtitle = MobileCalendarAgendaTaskRow.subtitle(for: task, dayKey: dayKey) {

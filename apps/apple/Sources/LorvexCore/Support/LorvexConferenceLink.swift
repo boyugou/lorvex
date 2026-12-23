@@ -12,15 +12,20 @@ public struct LorvexConferenceLink: View {
   public var body: some View {
     Link(destination: url) {
       Label {
-        Text(
-          LocalizedStringResource(
-            "calendar.event.join_meeting", defaultValue: "Join Meeting",
-            table: "Localizable", bundle: CoreL10n.bundle))
+        Text(CalendarConferenceCopy.join)
       } icon: {
         Image(systemName: "video")
       }
     }
     .buttonStyle(.borderedProminent)
     .accessibilityIdentifier("calendar.event.joinMeeting")
+  }
+}
+
+public enum CalendarConferenceCopy {
+  public static var join: String {
+    String(
+      localized: "calendar.event.join_meeting", defaultValue: "Join Meeting", table: "Localizable",
+      bundle: CoreL10n.bundle)
   }
 }

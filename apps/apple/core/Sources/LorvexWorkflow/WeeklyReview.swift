@@ -56,6 +56,8 @@ public enum WeeklyReview {
     public let completedAt: String?
     public let dueDate: LorvexDate?
     public let deferCount: Int64
+    /// The priority tier 1 to 3, or `nil` for a task without one.
+    public let priority: Int?
   }
 
   public struct StalledList: Sendable, Equatable {
@@ -189,7 +191,7 @@ public enum WeeklyReview {
            AND created_at < ?2
     """
   static let completedItemsSQL = """
-    SELECT id, title, list_id, status, completed_at, due_date, defer_count
+    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority
          FROM tasks
          WHERE status = 'completed'
            AND tasks.archived_at IS NULL
@@ -221,7 +223,7 @@ public enum WeeklyReview {
         )
     """
   static let overdueItemsSQL = """
-    SELECT id, title, list_id, status, completed_at, due_date, defer_count
+    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority
          FROM tasks
          WHERE status IN (\(StatusName.actionableStatusSqlList))
            AND due_date IS NOT NULL
@@ -231,7 +233,7 @@ public enum WeeklyReview {
          LIMIT ?2
     """
   static let somedayItemsSQL = """
-    SELECT id, title, list_id, status, completed_at, due_date, defer_count
+    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority
          FROM tasks
          WHERE status = 'someday' AND tasks.archived_at IS NULL
          ORDER BY created_at DESC, id ASC
@@ -240,7 +242,7 @@ public enum WeeklyReview {
 
   static func deferredItemsSQL() -> String {
     """
-    SELECT id, title, list_id, status, completed_at, due_date, defer_count
+    SELECT id, title, list_id, status, completed_at, due_date, defer_count, priority
              FROM tasks
              WHERE status IN (\(StatusName.actionableStatusSqlList)) AND tasks.archived_at IS NULL AND defer_count >= ?1
              ORDER BY defer_count DESC, \(TaskRepo.taskOrderBy)
@@ -290,7 +292,7 @@ public enum WeeklyReview {
     }
     return TaskItem(
       id: row[0], title: row[1], listId: row[2], status: row[3], completedAt: row[4],
-      dueDate: due, deferCount: row[6])
+      dueDate: due, deferCount: row[6], priority: row[7])
   }
 
   static func loadTaskItems(_ db: Database, _ sql: String, _ args: StatementArguments) throws

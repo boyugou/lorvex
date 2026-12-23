@@ -266,11 +266,6 @@ enum MobileReviewCalmCopy {
     String(
       localized: "review.week.overdue_label", defaultValue: "Overdue", table: "Localizable", bundle: MobileL10n.bundle)
   }
-  /// "Due 3 days ago" from a relative phrase.
-  static func dueAgo(_ phrase: String) -> String {
-    String(
-      localized: "review.week.due_ago", defaultValue: "Due \(phrase)", table: "Localizable", bundle: MobileL10n.bundle)
-  }
   static func pushedCount(_ count: Int) -> String {
     String(
       localized: "review.week.pushed_count", defaultValue: "Pushed \(count) times", table: "Localizable",

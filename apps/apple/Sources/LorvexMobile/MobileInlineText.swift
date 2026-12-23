@@ -1,0 +1,57 @@
+/// Words changed in place on a page that shows them, with no sheet around
+/// them and no Save button: what is typed, and what the task holds.
+///
+/// The task can change underneath, by the assistant or on another device.
+/// Words being typed win; a field nobody has touched follows the task.
+struct MobileInlineText: Equatable {
+  private(set) var stored: String
+  var text: String
+  /// Words handed over to be saved, so leaving the field and then the page
+  /// saves them once.
+  private var saving: String?
+
+  init(_ stored: String) {
+    self.stored = stored
+    text = stored
+  }
+
+  /// Blank space at either end is no edit.
+  var hasEdit: Bool { Self.trimmed(text) != Self.trimmed(stored) }
+
+  mutating func follow(_ newValue: String) {
+    let isEdited = hasEdit
+    stored = newValue
+    saving = nil
+    if !isEdited { text = newValue }
+  }
+
+  /// The words to save when the person leaves the field, or nil when there is
+  /// nothing to save. A field that cannot be empty returns to its old words.
+  /// Until the task holds them the edit stands, so a failed save keeps the
+  /// words on screen, and leaving the field again tries once more.
+  mutating func finish(allowsEmpty: Bool) -> String? {
+    guard hasEdit, allowsEmpty || !Self.trimmed(text).isEmpty else {
+      text = stored
+      return nil
+    }
+    guard saving != text else { return nil }
+    saving = text
+    return text
+  }
+
+  mutating func saveFailed() { saving = nil }
+
+  /// A one-paragraph field after the text changed from `old` to `new`:
+  /// a typed Return ends the editing and leaves the words alone, and the line
+  /// breaks of a paste become spaces.
+  static func paragraph(from old: String, to new: String) -> (text: String, returned: Bool) {
+    guard new.contains(where: \.isNewline) else { return (new, false) }
+    let returned = new.count == old.count + 1 && new.filter { !$0.isNewline } == old
+    let joined = new.split(whereSeparator: \.isNewline).joined(separator: " ")
+    return (returned ? old : joined, returned)
+  }
+
+  private static func trimmed(_ text: String) -> String {
+    text.trimmingCharacters(in: .whitespacesAndNewlines)
+  }
+}

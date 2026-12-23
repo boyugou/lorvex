@@ -10,7 +10,8 @@ import SwiftUI
 /// active list names so due days and estimates fit in the narrow column.
 /// An archived list is still named to explain where an active task came from.
 ///
-/// Search covers every eligible task. Load More extends the visible list in place.
+/// Search covers every eligible task, and shows once there are more than a
+/// glance takes in. Load More extends the visible list in place.
 struct CalendarPlanRail: View {
   @Bindable var store: AppStore
   let openTask: (LorvexTask) -> Void
@@ -22,13 +23,18 @@ struct CalendarPlanRail: View {
   private var phrase: String { searchText.trimmingCharacters(in: .whitespacesAndNewlines) }
   @FocusState private var focusedTaskID: String?
 
+  /// Tasks a person can look through without searching.
+  static let glance = 8
+  /// Puts a row's circle on the header's edge.
+  private static let rowInset = LorvexDesign.Spacing.s + LorvexDesign.Spacing.xxs
+
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       let controls = belowGrid ? AnyLayout(HStackLayout(spacing: 0)) : AnyLayout(VStackLayout(spacing: 0))
       controls {
         header
         if !belowGrid { Divider() }
-        if store.calendarUnplannedTasks?.isEmpty != true || !searchText.isEmpty || searchFocused {
+        if store.calendarUnplannedTotal > Self.glance || !searchText.isEmpty || searchFocused {
           searchField
             .frame(maxWidth: belowGrid ? 256 : .infinity)
         }
@@ -132,7 +138,7 @@ struct CalendarPlanRail: View {
     .padding(.horizontal, LorvexDesign.Spacing.m)
     .padding(.vertical, LorvexDesign.Spacing.s)
     .background(.quaternary, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
-    .padding(.horizontal, LorvexDesign.Spacing.m)
+    .padding(.horizontal, WorkspaceTaskColumns.edge)
     .padding(.top, belowGrid ? 0 : LorvexDesign.Spacing.s)
   }
 
@@ -143,7 +149,7 @@ struct CalendarPlanRail: View {
           .font(LorvexDesign.Typography.tertiaryText)
           .foregroundStyle(.secondary)
           .fixedSize(horizontal: false, vertical: true)
-          .padding(.horizontal, LorvexDesign.Spacing.m)
+          .padding(.horizontal, WorkspaceTaskColumns.edge - Self.rowInset)
           .padding(.vertical, LorvexDesign.Spacing.s)
         let order = tasks.map(\.id)
         ForEach(tasks) { task in
@@ -157,7 +163,7 @@ struct CalendarPlanRail: View {
           .accessibilityIdentifier("calendar.planRail.more")
         }
       }
-      .padding(.horizontal, LorvexDesign.Spacing.xs)
+      .padding(.horizontal, Self.rowInset)
       .padding(.vertical, LorvexDesign.Spacing.xs)
     }
   }

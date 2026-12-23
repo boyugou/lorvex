@@ -44,7 +44,7 @@ struct SnoozeDaySheet: View {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Text(
           LocalizedStringResource(
-            "task.snooze.until", defaultValue: "Snooze until", table: "Localizable", bundle: LorvexL10n.bundle)
+            "task.snooze.until", defaultValue: "Hide until", table: "Localizable", bundle: LorvexL10n.bundle)
         )
         .font(LorvexDesign.Typography.detailTitle)
         .accessibilityAddTraits(.isHeader)

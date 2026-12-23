@@ -205,11 +205,9 @@ public final class MobileStore {
   public internal(set) var lastHabitReminderScheduleReport: TaskReminderScheduleReport = .disabled
   public var badgeEnabled: Bool
   /// Mirrors the local `setupCompleted` flag `MobileSetupWizard` writes.
-  /// `rescheduleReminders` uses it (via `ReminderOnboardingGate`) to withhold
-  /// the very first background reminder re-plan's authorization request until
-  /// the wizard's own Notifications row has had its chance, or setup
-  /// completes. Flipped by `LorvexMobileStoreRootView`'s wizard-completion
-  /// handler.
+  /// `rescheduleReminders` uses it (via `ReminderOnboardingGate`) to keep the
+  /// system's notification prompt from opening over the welcome page. Flipped
+  /// by `LorvexMobileStoreRootView`'s wizard-completion handler.
   public var isSetupCompleted: Bool
   /// True while one habit write runs, including the reads that show its result.
   /// Habit controls disable on it, and a write that starts while it is set is

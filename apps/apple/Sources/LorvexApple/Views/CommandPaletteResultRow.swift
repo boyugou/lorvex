@@ -85,9 +85,9 @@ struct CommandPaletteResultRow: View, Equatable {
 
   @ViewBuilder private var detail: some View {
     switch result {
-    case .openTask(_, let facts, _, _, let excerpt):
+    case .openTask(let task, let facts, _, _, let excerpt):
       if let excerpt { LorvexSearchExcerptLine(match: excerpt) }
-      if !facts.isEmpty { factsLine(facts) }
+      LorvexTaskFactsLine(facts, labels: CommandPaletteResults.taskLabels(task))
     case .openHabit(_, _, _, _, let cue):
       if let cue { quietLine(Text(userContent: cue.highlightingSearchTerms(query))) }
     case .openEvent(_, let subtitle):
@@ -108,20 +108,6 @@ struct CommandPaletteResultRow: View, Equatable {
       .font(LorvexDesign.Typography.tertiaryText)
       .foregroundStyle(LorvexDesign.Palette.taskMetadata)
       .lineLimit(1)
-  }
-
-  /// The facts wrap as whole units, as they do in every task row.
-  private func factsLine(_ facts: [CommandPaletteTaskFact]) -> some View {
-    LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xxs) {
-      ForEach(facts, id: \.text) { fact in
-        // A no-break space ties the symbol to its words.
-        (fact.symbol.map { Text("\(Image(systemName: $0))\u{00A0}\(fact.text)") } ?? Text(verbatim: fact.text))
-          .monospacedDigit()
-          .foregroundStyle(fact.color)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-    }
-    .font(LorvexDesign.Typography.secondaryText)
   }
 
   // MARK: - Edges
@@ -247,17 +233,6 @@ private struct CreatesTaskFromKeyboard: ViewModifier {
 
   func body(content: Content) -> some View {
     if isCreate { content.keyboardShortcut(.return, modifiers: .command) } else { content }
-  }
-}
-
-extension CommandPaletteTaskFact {
-  fileprivate var color: Color {
-    switch tone {
-    case .quiet: LorvexDesign.Palette.taskMetadata
-    case .accent: LorvexDesign.Palette.textTint(LorvexDesign.Palette.accent)
-    case .dueSoon: LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon)
-    case .overdue: LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue)
-    }
   }
 }
 

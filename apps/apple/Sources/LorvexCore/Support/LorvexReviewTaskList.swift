@@ -1,21 +1,12 @@
 import SwiftUI
 
-/// A labeled list of tasks on a review page. Each row shows the task's title
-/// and an optional quiet fact about it ("Due 3 days ago"), and opens the task
-/// when tapped. A disclosure chevron marks the destination on iPhone and iPad,
-/// and the row takes a hover fill under a pointer. When
-/// the list is a capped slice of a count the page's sentence states,
-/// `hiddenCount` is how many it leaves out, and a last line says so ("2 more")
-/// so the sentence and the list never seem to disagree.
-///
-/// A row sets its fact at the trailing end of the title's line. On macOS the
-/// title takes up to two lines beside it. On iPhone and iPad the fact keeps
-/// that place only while the title fits one line beside it; otherwise it
-/// stands under the title, which then has the whole width, so a long fact
-/// ("Planned for Wed, Oct 7") never narrows the title to a few words a line.
-/// At the accessibility text sizes the fact is always under the title, whose
-/// whole text it then shows, since beside a fact that large the title would
-/// hold a word a line.
+/// A labeled list of tasks on a review page. Each row reads as a task row does
+/// everywhere: the circle in its priority's color, the title on up to two
+/// lines, and the facts line under it. It opens the task when clicked or
+/// tapped, and takes a hover fill under a pointer. When the list is a capped
+/// slice of a count the page's sentence states, `hiddenCount` is how many it
+/// leaves out, and a last line says so ("2 more") so the sentence and the list
+/// never seem to disagree.
 ///
 /// With a ``Completion``, each row leads with a task circle that completes the
 /// task: the circle fills at once and stays filled while the save runs, and
@@ -74,7 +65,7 @@ public struct LorvexReviewTaskList: View {
   private let hiddenCount: Int
   private let moreLine: (Int) -> String
   private let identifier: String
-  private let detail: (ReviewTaskSummary) -> String?
+  private let facts: (ReviewTaskSummary) -> [LorvexTaskFact]
   private let completion: Completion?
   private let deferral: Deferral?
   private let openTask: (String) -> Void
@@ -88,7 +79,6 @@ public struct LorvexReviewTaskList: View {
   @State private var hoveredTaskID: String?
   @State private var completingTaskIDs: Set<String> = []
   @State private var movingTaskIDs: Set<String> = []
-  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   public init(
     handoffLabel: @escaping (LorvexTaskDelegationMarker) -> String,
@@ -98,7 +88,7 @@ public struct LorvexReviewTaskList: View {
     previewLimit: Int? = nil,
     moreLine: @escaping (Int) -> String,
     identifier: String,
-    detail: @escaping (ReviewTaskSummary) -> String? = { _ in nil },
+    facts: @escaping (ReviewTaskSummary) -> [LorvexTaskFact],
     completion: Completion? = nil,
     deferral: Deferral? = nil,
     openTask: @escaping (String) -> Void
@@ -109,7 +99,7 @@ public struct LorvexReviewTaskList: View {
     self.hiddenCount = hiddenCount
     self.moreLine = moreLine
     self.identifier = identifier
-    self.detail = detail
+    self.facts = facts
     self.handoffLabel = handoffLabel
     self.completion = completion
     self.deferral = deferral
@@ -208,7 +198,7 @@ public struct LorvexReviewTaskList: View {
   }
 
   private func row(_ task: ReviewTaskSummary) -> some View {
-    let completion = task.handoff == .withAssistant ? nil : self.completion
+    // The assistant plans a task it holds. Either of them can finish it.
     let deferral = task.handoff == .withAssistant ? nil : self.deferral
     return HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
       if let completion {
@@ -225,17 +215,23 @@ public struct LorvexReviewTaskList: View {
           Menu {
             planningActions(task, deferral: deferral)
           } label: {
-            Image(systemName: "ellipsis.circle")
-              .foregroundStyle(.secondary)
-              #if os(iOS)
+            #if os(iOS)
+              Image(systemName: "ellipsis.circle")
+                .foregroundStyle(Color.secondary)
                 .frame(width: 44, height: 44)
-              #else
-                .padding(LorvexDesign.Spacing.xs)
-              #endif
-              .contentShape(Rectangle())
+                .contentShape(Rectangle())
+            #else
+              Image(systemName: "ellipsis")
+                .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .frame(width: 24, height: 24)
+                .contentShape(Rectangle())
+            #endif
           }
           #if os(macOS)
-            .menuStyle(.borderlessButton)
+            .menuStyle(.button)
+            .buttonStyle(.plain)
+            .menuIndicator(.hidden)
           #else
             .buttonStyle(.borderless)
           #endif
@@ -310,11 +306,8 @@ public struct LorvexReviewTaskList: View {
     return Button {
       Task { await complete(task, with: completion) }
     } label: {
-      Image(systemName: isCompleting ? "checkmark.circle.fill" : "circle")
+      LorvexTaskStatusCircle(status: .open, priority: task.priority, isCompleting: isCompleting)
         .font(LorvexDesign.Typography.primaryText)
-        .foregroundStyle(
-          isCompleting ? AnyShapeStyle(LorvexDesign.Palette.done) : AnyShapeStyle(.secondary)
-        )
         .contentTransition(.symbolEffect(.replace))
         .padding(outset)
         .contentShape(.interaction, Circle())
@@ -340,87 +333,24 @@ public struct LorvexReviewTaskList: View {
     Button {
       openTask(task.id)
     } label: {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        taskLabel(task)
-        #if os(iOS)
-          Image(systemName: "chevron.forward")
-            .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(.tertiary)
-            .accessibilityHidden(true)
-        #endif
-      }
-      .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))
-      .contentShape(Rectangle())
+      taskLabel(task)
+        .padding(.vertical, LorvexReviewRowMetrics.rowPadding(LorvexDesign.Spacing.xxs))
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("\(identifier).\(task.id)")
   }
 
-  @ViewBuilder
   private func taskLabel(_ task: ReviewTaskSummary) -> some View {
-    let fact = detail(task)
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-      if dynamicTypeSize.isAccessibilitySize {
-        title(task)
-        if let fact { factText(fact) }
-      } else {
-        titleLine(task, fact: fact)
-      }
-      if let marker = task.handoff {
-        ScheduleHandoff(marker: marker, label: handoffLabel).caption
-      }
+    let handoff = task.handoff.map { [LorvexTaskFact.handoff($0, label: handoffLabel($0))] } ?? []
+    return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+      Text(userContent: task.title)
+        .font(LorvexDesign.Typography.primaryText)
+        .foregroundStyle(.primary)
+        .multilineTextAlignment(.leading)
+        .lineLimitUnlessAccessibilitySize(2)
+      LorvexTaskFactsLine(handoff + facts(task))
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  /// The title with its fact, if any, at the trailing end of the line. On
-  /// iOS a fact the title cannot sit beside on one line moves under it.
-  @ViewBuilder
-  private func titleLine(_ task: ReviewTaskSummary, fact: String?) -> some View {
-    #if os(iOS)
-      if let fact {
-        ViewThatFits(in: .horizontal) {
-          HStack(alignment: .firstTextBaseline) {
-            title(task)
-              .lineLimit(1)
-            Spacer(minLength: LorvexDesign.Spacing.s)
-            factText(fact)
-          }
-          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-            title(task)
-              .lineLimit(2)
-            factText(fact)
-          }
-          .frame(maxWidth: .infinity, alignment: .leading)
-        }
-      } else {
-        title(task)
-          .lineLimit(2)
-          .frame(maxWidth: .infinity, alignment: .leading)
-      }
-    #else
-      HStack(alignment: .firstTextBaseline) {
-        title(task)
-          .lineLimit(2)
-        Spacer(minLength: LorvexDesign.Spacing.s)
-        if let fact {
-          factText(fact)
-        }
-      }
-    #endif
-  }
-
-  private func title(_ task: ReviewTaskSummary) -> some View {
-    Text(userContent: task.title)
-      .font(LorvexDesign.Typography.primaryText)
-      .foregroundStyle(.primary)
-      .multilineTextAlignment(.leading)
-  }
-
-  private func factText(_ fact: String) -> some View {
-    Text(fact)
-      .font(LorvexDesign.Typography.tertiaryText)
-      .foregroundStyle(.secondary)
-      .monospacedDigit()
   }
 }

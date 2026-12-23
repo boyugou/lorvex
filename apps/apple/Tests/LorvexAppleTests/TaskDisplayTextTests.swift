@@ -9,6 +9,6 @@ func taskVocabularyUsesUserFacingNames() {
   #expect(LorvexTask.Priority.p1.localizedName == "High")
   #expect(LorvexTask.Priority.p3.localizedName == "Low")
   #expect(LorvexTask.Status.completed.localizedName == "Completed")
-  #expect(LorvexTask.Status.inProgress.localizedName == "In Progress")
+  #expect(LorvexTask.Status.inProgress.localizedName == "Started")
   #expect(LorvexTask.Status.cancelled.localizedName == "Cancelled")
 }

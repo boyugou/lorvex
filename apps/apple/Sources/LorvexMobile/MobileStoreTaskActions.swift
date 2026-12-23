@@ -96,7 +96,7 @@ extension MobileStore {
     return isDone ? await reopenTask(task.id) : await completeTask(task.id)
   }
 
-  /// Start a task (`open → in_progress`) — put the "In Progress" marker on.
+  /// Start a task (`open → in_progress`) — put the "Started" marker on.
   /// A dependency-blocked start surfaces the core's typed error.
   @discardableResult
   public func startTask(_ id: LorvexTask.ID) async -> Bool {

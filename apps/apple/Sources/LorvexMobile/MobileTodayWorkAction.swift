@@ -21,7 +21,7 @@ struct MobileTodayWorkAction: View {
         .disabled(store.taskIsMutating(item.id))
       }
       if showsCountdown, let next = cue.upcoming {
-        let duration = LorvexDurationFormat.hoursAndMinutes(next.minutesAway)
+        let duration = LorvexDurationFormat.minutes(next.minutesAway)
         Text(
           String(
             localized: "today.work.before_event", defaultValue: "\(duration) until \(next.title)",

@@ -119,7 +119,7 @@ extension AppStore {
     at tick: Date, placement: TodaySchedulePlacement? = nil
   ) -> TodayColumnContent {
     let day = logicalTodayDateString
-    let now = LorvexPreviewClock.now(in: LorvexDateFormatters.gregorianCalendar(timeZone: logicalTimeZone), tick: tick)
+    let now = todayInstant(at: tick)
     let nowMinutes = LorvexProductDayClock.nowMinutes(on: day, in: logicalTimeZone, at: now)
     let events = todayScheduleEvents
     let hold = todayStorage.completionHold
@@ -160,6 +160,13 @@ extension AppStore {
     let held = hold.ids
     return hold.tasksAsCompleted(today.tasks).filter(\.status.isActionable)
       + doneTodayTasks.filter { !held.contains($0.id) }
+  }
+
+  /// The instant Today compares events with: `tick`, or the pinned minute of
+  /// its day when a preview run pins the clock, so it names the same moment as
+  /// ``nowMinutesInProductDay``.
+  func todayInstant(at tick: Date = Date()) -> Date {
+    LorvexPreviewClock.now(in: LorvexDateFormatters.gregorianCalendar(timeZone: logicalTimeZone), tick: tick)
   }
 
   /// Minutes since midnight in the product day's own timezone, or `nil` when the

@@ -272,7 +272,7 @@ struct ReviewTomorrowPlanSheet: View {
   }
 
   private func duration(_ minutes: Int) -> String {
-    LorvexDurationFormat.hoursAndMinutes(minutes)
+    LorvexDurationFormat.minutes(minutes)
   }
 
   private func fact(_ label: String, _ value: String) -> some View {

@@ -1,7 +1,7 @@
 import LorvexCore
 import SwiftUI
 
-/// Shared chrome for the panels of the task and habit inspectors.
+/// Shared chrome for the panels of the task, habit, and event inspectors.
 ///
 /// An inspector should read as one coherent desktop surface. Keeping the panel
 /// material, border, radius, padding, and accessibility identifier here avoids
@@ -27,7 +27,9 @@ struct InspectorPanel<Content: View>: View {
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(panelBackground)
       .overlay(panelBorder)
-      .clipShape(InspectorPanelMetrics.shape)
+      .clipShape(
+        effectiveChrome == .group ? AnyShape(InspectorPanelMetrics.shape) : AnyShape(Rectangle())
+      )
       .accessibilityIdentifier(accessibilityIdentifier)
   }
 

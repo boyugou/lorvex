@@ -83,7 +83,7 @@ struct MobileTaskBatchActionBar: View {
     .accessibilityLabel(
       Text(
         LocalizedStringResource(
-          "notification.action.defer_tomorrow", defaultValue: "Defer to Tomorrow",
+          "notification.action.defer_tomorrow", defaultValue: "Move to Tomorrow",
           table: "Localizable", bundle: MobileL10n.bundle)))
   }
 

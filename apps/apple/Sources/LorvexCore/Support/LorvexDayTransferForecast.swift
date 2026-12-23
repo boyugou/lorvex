@@ -109,7 +109,7 @@ public struct LorvexDayTransferForecast: View {
   }
 
   private func balance(_ minutes: Int) -> String {
-    let duration = lorvexUnbreakable(LorvexDurationFormat.hoursAndMinutes(abs(minutes)))
+    let duration = lorvexUnbreakable(LorvexDurationFormat.minutes(abs(minutes)))
     return minutes < 0
       ? String(
         localized: "calendar.week.load.over", defaultValue: "\(duration) over", table: "Localizable",

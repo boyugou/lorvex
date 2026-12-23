@@ -21,15 +21,15 @@ enum MobileTaskWorkShortcut {
 /// symbols before wrapping, and keep the font at the person's chosen size.
 struct MobileTaskActionSection: View {
   let task: LorvexTask
-  let statusBesideTitle: Bool
   let isMutating: Bool
   let isHeldUp: Bool?
   let actions: MobileTaskRowActions
   let markSomeday: () async -> Void
+  let moveToOpen: () async -> Void
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   enum Action: Hashable {
-    case start, pause, complete, deferTask, someday
+    case start, pause, moveToOpen, deferTask, someday
   }
 
   static func choices(for status: LorvexTask.Status, handoff: LorvexTaskDelegationMarker?) -> [Action] {
@@ -38,7 +38,7 @@ struct MobileTaskActionSection: View {
     case .pause: [.pause, .deferTask]
     case nil:
       switch status {
-      case .someday: [.complete, .deferTask]
+      case .someday: [.moveToOpen, .deferTask]
       case .open: [.deferTask, .someday]
       default: []
       }
@@ -98,14 +98,14 @@ struct MobileTaskActionSection: View {
       workButton(MobileTaskActionCopy.pause, symbol: "pause.fill", symbols: symbols, perform: actions.pause)
         .accessibilityIdentifier("task.detail.pause")
     }
-    if choices.contains(.complete) {
-      Button {
-        Task { await actions.complete() }
-      } label: {
-        secondaryLabel(MobileTaskActionCopy.complete, symbol: "checkmark", symbols: symbols)
-      }
-      .buttonStyle(LorvexTileButtonStyle())
-      .accessibilityIdentifier("task.detail.completeParked")
+    if choices.contains(.moveToOpen) {
+      workButton(
+        String(
+          localized: "action.move_to_open", defaultValue: "Move to Open", table: "Localizable",
+          bundle: MobileL10n.bundle),
+        symbol: "arrow.up.circle", symbols: symbols, perform: moveToOpen
+      )
+      .accessibilityIdentifier("task.detail.moveToOpen")
     }
     if choices.contains(.deferTask) {
       MobileDeferMenu(deferByDays: actions.deferByDays) {
@@ -129,11 +129,8 @@ struct MobileTaskActionSection: View {
     }
   }
 
-  // In a split pane or at large text sizes, Complete is already prominent
-  // in the content. After a reply, give the assistant's result precedence.
-  private var emphasizesWork: Bool {
-    !statusBesideTitle && LorvexTaskDelegationMarker(task: task) == nil
-  }
+  /// After a reply, the assistant's result comes first.
+  private var emphasizesWork: Bool { LorvexTaskDelegationMarker(task: task) == nil }
 
   @ViewBuilder
   private func workButton(

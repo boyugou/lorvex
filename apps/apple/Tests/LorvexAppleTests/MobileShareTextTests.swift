@@ -32,7 +32,7 @@ struct MobileShareTextTests {
     #expect(
       text == """
         Ship the release
-        In Progress
+        Started
 
         Coordinate with QA.
 

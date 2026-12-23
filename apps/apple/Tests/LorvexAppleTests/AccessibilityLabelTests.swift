@@ -71,7 +71,7 @@ func taskAccessibilityLabelIncludesTags() {
 func taskAccessibilityLabelNamesAStatusOtherThanOpen() {
   #expect(
     taskAccessibilityLabel(task("Ship widget", priority: .p1, status: .inProgress))
-      == "Ship widget: High priority, In Progress")
+      == "Ship widget: High priority, Started")
   #expect(taskAccessibilityLabel(task("Follow up", status: .someday)) == "Follow up: Someday")
   #expect(
     taskAccessibilityLabel(task("Sync notes", priority: .p3, status: .completed))
@@ -91,13 +91,14 @@ func taskAccessibilityLabelSpeaksTheRowsTimeAndDetails() {
   )
 }
 
-/// The due day is spoken in whole words, never in the abbreviation a row's
-/// chip draws ("in 4d"), which VoiceOver would spell out letter by letter.
+/// The due day is spoken in whole words, as the row draws it: a day of the
+/// coming week by its name.
 @Test
 func taskAccessibilityLabelSpeaksTheDueDayInWholeWords() {
   #expect(taskAccessibilityLabel(task("Plan the trip", dueDate: dueDay(0))) == "Plan the trip: due today")
   #expect(taskAccessibilityLabel(task("Plan the trip", dueDate: dueDay(1))) == "Plan the trip: due tomorrow")
-  #expect(taskAccessibilityLabel(task("Plan the trip", dueDate: dueDay(4))) == "Plan the trip: due in 4 days")
+  let weekday = LorvexDateFormatters.string(dueDay(4), template: "EEEE", timeZone: .gmt)
+  #expect(taskAccessibilityLabel(task("Plan the trip", dueDate: dueDay(4))) == "Plan the trip: due \(weekday)")
   #expect(taskAccessibilityLabel(task("Plan the trip", dueDate: dueDay(-3))) == "Plan the trip: overdue 3 days ago")
 }
 
@@ -109,20 +110,6 @@ func taskDueAccessibilityPhraseNamesAnOverdueDay() {
   #expect(taskDueAccessibilityPhrase(task("Plan", dueDate: dueDay(-3)), timeZone: .current) == "overdue 3 days ago")
   #expect(taskDueAccessibilityPhrase(task("Plan", dueDate: dueDay(0)), timeZone: .current) == "due today")
   #expect(taskDueAccessibilityPhrase(task("Plan"), timeZone: .current) == nil)
-}
-
-/// The table's Due cell and its estimate-and-tags line speak the list rows'
-/// wording instead of the abbreviations they draw.
-@Test
-func tasksTableCellsSpeakTheListRowWording() throws {
-  let source = try String(
-    contentsOf: URL(fileURLWithPath: #filePath)
-      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-      .appending(path: "Sources/LorvexApple/Views/TasksTableWorkspaceView.swift"),
-    encoding: .utf8)
-  #expect(source.contains(".accessibilityLabel(taskDueAccessibilityPhrase(task, timeZone: productTimeZone) ?? label)"))
-  #expect(source.contains("LorvexDurationFormat.minutes(minutes, style: .spoken)"))
-  #expect(source.contains(".accessibilityLabel(secondarySpokenText ?? secondaryText)"))
 }
 
 /// The Tasks table marks an open task whose dependencies are unfinished the way
@@ -157,21 +144,6 @@ func tasksTableMutesASomedayTitleLikeTheListRows() throws {
   #expect(body.contains("private var isDormant: Bool { isInactive || task.status == .someday }"))
   #expect(body.contains(".foregroundStyle(isDormant ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))"))
   #expect(body.contains(".strikethrough(isInactive, color: .secondary)"))
-}
-
-/// The Mac list row draws the quiet repeat glyph the iPhone row draws, after
-/// the due date, and leaves it to the spoken label to say "repeats".
-@Test
-func macTaskRowMarksARepeatingTask() throws {
-  let source = try String(
-    contentsOf: URL(fileURLWithPath: #filePath)
-      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-      .appending(path: "Sources/LorvexApple/Views/LorvexTaskRow.swift"),
-    encoding: .utf8)
-  let line = try #require(source.range(of: "private func metadataLine("))
-  let body = String(source[line.lowerBound...].prefix(5_500))
-  #expect(body.contains("let repeats = task.recurrence != nil"))
-  #expect(body.contains("Image(systemName: \"repeat\").foregroundStyle(.secondary).accessibilityHidden(true)"))
 }
 
 /// A repeating task says so, as its row shows a repeat glyph.

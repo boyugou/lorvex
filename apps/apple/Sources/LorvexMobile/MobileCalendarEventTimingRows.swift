@@ -108,7 +108,7 @@ struct MobileCalendarEventTimingRows: View {
           Button {
             lorvexAnimated { timing = adjusted }
           } label: {
-            let title = LorvexDurationFormat.hoursAndMinutes(minutes)
+            let title = LorvexDurationFormat.minutes(minutes)
             if length == minutes { Label(title, systemImage: "checkmark") } else { Text(title) }
           }
           .accessibilityIdentifier("\(idPrefix).minutes.\(minutes)")
@@ -122,7 +122,7 @@ struct MobileCalendarEventTimingRows: View {
     } label: {
       HStack(spacing: LorvexDesign.Spacing.xs) {
         Image(systemName: "timer")
-        Text(length.map { LorvexDurationFormat.hoursAndMinutes($0) } ?? label)
+        Text(length.map { LorvexDurationFormat.minutes($0) } ?? label)
         Image(systemName: "chevron.down").font(.caption.weight(.semibold))
       }
       .font(.subheadline.weight(.medium))
@@ -131,7 +131,7 @@ struct MobileCalendarEventTimingRows: View {
     }
     .buttonStyle(.borderless)
     .accessibilityLabel(label)
-    .accessibilityValue(length.map { LorvexDurationFormat.hoursAndMinutes($0, style: .spoken) } ?? "")
+    .accessibilityValue(length.map { LorvexDurationFormat.minutes($0, style: .spoken) } ?? "")
     .accessibilityIdentifier("\(idPrefix).duration")
   }
 

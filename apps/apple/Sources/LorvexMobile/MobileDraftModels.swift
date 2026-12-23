@@ -81,7 +81,7 @@ public struct MobileListDraft: Equatable, Sendable {
   public var description: String
   /// Lorvex hex color (e.g. "#34C759"); nil falls back to the accent.
   public var color: String?
-  /// SF Symbol name; nil falls back to the tray glyph.
+  /// SF Symbol name; nil falls back to a folder.
   public var icon: String?
   /// The draft as ``init(list:)`` filled it; nil for a draft of a new list.
   /// Saving an edit writes only the fields that differ from it, so a field

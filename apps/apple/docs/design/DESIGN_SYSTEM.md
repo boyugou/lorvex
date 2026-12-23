@@ -185,7 +185,7 @@ Rules that follow from the table:
   secondary text beside the tinted icon, so the only colored words on a row
   are the ones that state a date's condition, and the hand-off marker of a
   task the assistant handed back.
-- A task handed to the assistant leads its metadata line with the sparkles
+- A task handed to the assistant says so on its facts line with the sparkles
   glyph and a marker (`LorvexTaskDelegationMarker`): "With assistant" in the
   secondary style while the assistant holds it, since nothing waits on the
   person, and "Assistant replied" in the accent once it handed the task back,
@@ -204,13 +204,10 @@ Rules that follow from the table:
   its button style draws. A bordered prominent button draws a white label in
   both appearances, and white on the system green measures 2.2:1 in light
   and 2.0:1 in dark, so a filled button that completes something (a habit's
-  Complete Today, the task pane's Complete) takes `Palette.doneFill`, a
-  deeper green of the same hue: white on it measures 4.7:1 in both
-  appearances, and the fill stands 3.6:1 off a dark card. A glass prominent
-  toolbar button draws its label white in light and black in dark, so the
-  task detail's Complete takes `doneFill` in light and `done` in dark, where
-  black on the system green measures 10.4:1. `done` stays the color of glyphs,
-  rings, and progress marks. Swipe actions keep the platform's vivid fills,
+  Complete Today) takes `Palette.doneFill`, a deeper green of the same hue:
+  white on it measures 4.7:1 in both appearances, and the fill stands 3.6:1
+  off a dark card. A task has no such button on any screen: its circle
+  completes it. `done` stays the color of glyphs, rings, and progress marks. Swipe actions keep the platform's vivid fills,
   as the system's own lists draw them.
 - The accent is the platform accent (`Color.accentColor`). There is no second
   brand blue; `Palette.accent` is an alias so call sites read semantically. On
@@ -437,7 +434,7 @@ so the text keeps its contrast over any window.
 |---|---|
 | `Radius.s` | 6 — chips, row selection, small controls |
 | `Radius.m` | 10 — inset panels, editors |
-| `Radius.card` | 12 on macOS; 26 on iOS and iPadOS, the corner of an inset-grouped list section; 16 on watchOS |
+| `Radius.card` | 12 on macOS; the corner of an inset-grouped list section on iOS and iPadOS (26, or 10 before iOS 26); 16 on watchOS |
 | `Spacing.hairline` | 1 — optical alignment, dense calendar edges and tightly grouped marks |
 | `Spacing.xxs / xs / sm / s / m / l / xl` | 2 / 4 / 6 / 8 / 14 / 22 / 32 |
 | `Spacing.cardPadding` | 16 |
@@ -466,9 +463,10 @@ Mac task rows have two reading paths. The completion mark and
 `primaryEmphasis` title lead. Keep when, deadlines and assistant handoffs
 below that title in `secondaryText`. Wrap those facts before hiding one.
 Estimates and tags use remaining space and drop from the end as whole labels.
-Align list identity in a quiet trailing column. Stack it under the title
+Set the list's name against the row's trailing edge. Stack it under the title
 when the reading column would shrink below 320 points. Reserve space for
-actions even at rest so hover and keyboard focus never change the measure.
+actions even at rest so hover and keyboard focus never change the measure;
+they appear just before the name. A batch adds its circle after the name.
 Keep focus color for the active editor. A resting writing surface uses an
 inset fill with an explicit edge on hover or with increased contrast.
 
@@ -583,19 +581,20 @@ them and in the platform module otherwise.
 | `LorvexListIconView` (macOS) / `MobileIconTile` (mobile) | the colored rounded-square icon tile that leads catalog rows, destination rows, and section leaders |
 | `LorvexEmptyStatePanel` (macOS) / `MobileEmptyState` (mobile) | calm empty states: a tinted glyph tile, a title, one line of copy, at most one action — and none when the toolbar ＋ already owns it, in which case the copy points at the ＋ (on mobile the tab bar holds a second ＋ that opens task capture, so a row whose copy names the toolbar ＋ sets `pointsAtToolbarAdd` and the copy's ＋ is drawn in the accent color the toolbar ＋ wears); `MobileEmptyState.search(text:)` is the no-results row for `.searchable` lists; never a bare `ContentUnavailableView` inside a `List` |
 | `WorkspaceTaskSectionHeader` (macOS) | section leader with a neutral tint by default |
-| `WorkspaceHeaderIdentity` + `WorkspaceHeaderGlyph` (macOS) | a workspace's large title and its caption, led by a glyph centered in a 23 pt column (`WorkspaceHeaderTitleMetrics.glyphColumnWidth`, as wide as the widest workspace symbol on a 2x display; a list's own wider icon widens it), so every workspace's title starts on one edge whatever its symbol's width. Today's date line, which has no glyph, insets by `WorkspaceHeaderTitleMetrics.titleInset` to start on the same edge |
-| `LorvexTaskRow` (macOS) / `MobileTaskRow` (mobile) | the single task row: completion circle, title, metadata line, status chips |
-| `.lorvexCalendarTaskSurface(...)` | the one shape a task wears on a calendar — a timed block, an all-day pill, a month chip — on every platform: a faint accent wash inside a hollow dashed outline, where an event wears its calendar's solid fill and leading rail; running or selected firms the outline, done fades it. Blocks and pills also lead with the task's completion circle |
+| `WorkspaceHeaderIdentity` + `WorkspaceHeaderGlyph` (macOS) | a workspace's large title and its caption, led by a glyph centered over the rows' completion circles, in a column wider than any workspace symbol (`WorkspaceHeaderTitleMetrics.glyphColumnWidth`; a list's own wider icon widens it), so every workspace's title starts on the text column of `WorkspaceTaskColumns` |
+| `WorkspaceTaskColumns` (macOS) | the edges every page shares, from the pane's leading edge: 22 to a row's fill, a field or a card; 30 to 54 for the mark (completion circle, glyph, disclosure); 68 for text (`textLeading`). Lanes start at the leading edge and are never centered, so nothing moves when the window grows or an inspector opens. `ReviewPageLayout.leading` and `TodayPageMetrics.columnLeadingInset` repeat them, and `WorkspaceHeaderGlyphTests` compares the drawn edges |
+| `LorvexTaskRow` (macOS) / `MobileTaskRow` (mobile) | the single task row: completion circle, title, the facts line, and on the Mac the list's name at the end |
+| `LorvexTaskFactsLine` + `LorvexTaskFact` | what a row says about a task under its title, the same on Mac and iPhone: Started, Blocked, the hand-off, a time today (clock), the planned day (calendar), Hidden until (eye), Pushed, the deadline (flag, filled once it has passed), the list on a search result, repeat, then the length and tags. Facts wrap whole and are never cut; the length and tags drop from the end. Only the hand-off's reply, a running time and Started take the accent, and only an approaching or passed deadline its own tint |
+| `.lorvexCalendarTaskSurface(...)` | the one shape a task wears on a calendar — a timed block or an all-day pill — on every platform: a plain opaque card with a thin outline, where an event wears its calendar's color and leading rail. Running or selected takes the accent, done fades the outline. Blocks and pills lead with the task's circle in its priority's color; a month draws the circle and title on the bare cell. A dashed line on a calendar means a time that is not saved yet: the draft of a new event and a suggested time |
 | `LorvexIconButton` (macOS) | the one icon-only button: a semibold secondary glyph in a 28 pt circular hit area that fills faintly on hover, with its label as tooltip and VoiceOver name; inspector pin and close (`InspectorCloseButton`), pager arrows, and remove buttons in editors |
-| `LorvexIconMenu` (macOS) | the icon-only menu: `LorvexIconButton`'s glyph, 28 pt hit area, and hover, opening a menu through the plain button style with no indicator; the calendar event inspector's More menu (Copy as Text, Share) |
-| `InspectorColumn` + `InspectorPanel` (macOS) | the trailing inspector's content column (top-leading, at most 500 pt wide, shared insets) and the faint grouped card each of its sections sits in; the header's panel draws no card, and inside a popover no panel does. The task and habit inspectors are both built from them |
-| `InspectorProperties` (macOS) | a task's or a habit's set fields as rows (icon, field name, value) with a strip of labeled actions for unset fields; a row opens its field's popover editor, or a native menu for short fixed choices |
-| `InspectorGlyphLabelStyle` (macOS) | the label of an inspector panel's title or reading (a habit's Progress, History and By Weekday titles and its Progress readings, and the task inspector's Checklist and Notes titles): the glyph centered in a column as wide as the widest symbol of its face (`.inspectorPanelTitle` 20 pt, `.inspectorReading` 16 pt), on the title's first baseline, so sibling titles start on one edge whatever their symbols' widths |
-| `InspectorActionChip` (macOS) | the face of an action in an inspector's header row: a small semibold symbol and an optional short title in the primary color on a quiet fill, as tall as the row's tallest control (the row sizes itself to its content); the task inspector's Start, Defer and overflow controls and the habit inspector's overflow control wear it, a menu through the button menu style with the plain button style and no indicator; `isActive` draws a toggle's on state in the accent |
+| `InspectorColumn` + `InspectorPanel` (macOS) | the trailing inspector's content column (top-leading, at most 500 pt wide, shared insets) and the faint grouped card each of its sections sits in; the header's panel draws no card, and inside a popover no panel does. The task, habit and event inspectors are built from them |
+| `InspectorProperties` (macOS) | a task's or a habit's set fields as rows (icon, field name, value) with a strip of labeled actions for unset fields; a row opens its field's popover editor, or a native menu for short fixed choices. `InspectorFactRow` gives a fact that opens no editor, such as an event's time, the same columns |
+| `InspectorGlyphLabelStyle` (macOS) | the label of an inspector panel's title or reading (a habit's Progress, History and By Weekday titles and its Progress readings, the task inspector's Checklist title, and the Notes title of the task and event inspectors): the glyph centered in a column as wide as the widest symbol of its face (`.inspectorPanelTitle` 20 pt, `.inspectorReading` 16 pt), on the title's first baseline, so sibling titles start on one edge whatever their symbols' widths |
+| `InspectorActionChip` (macOS) | the face of an action in an inspector's header row: a small semibold symbol and an optional short title in the primary color on a quiet fill, as tall as the row's tallest control (the row sizes itself to its content); the task inspector's Start, Defer and overflow controls, the habit inspector's overflow control, and the event inspector's Join Meeting, Edit and overflow controls wear it, a menu through the button menu style with the plain button style and no indicator; `isActive` draws a toggle's on state in the accent |
 | `TaskDetailChoiceRow` (macOS) | a one-click choice in an editor: a title, an optional trailing detail, a hover fill, and an accent title with a checkmark when it is the current value |
 | `MobileFieldChip` (mobile) | a one-tap choice in a field editor (the quick days, the length presets): a neutral `.bordered` capsule with primary text, and the system `.borderedProminent` accent fill while it names the field's current value, with the selected trait for VoiceOver; the weekday pills of a habit's cadence wear the same on and off look |
 | `TaskDetailMonthCalendar` (macOS) | the month grid of every day field: round 32 pt day cells, the chosen day filled with the accent, today's number accent-colored, neighbouring months dimmed, `LorvexIconButton` arrows |
-| `CreationSheetLayout` + `CreationSheetHeader` (macOS) | the create and edit sheet: a small centered action title, the thing being made as a live preview (icon tile in its color, opening the icon and color picker; the name typed beside it), the remaining fields as a grouped form, then Cancel and the confirm button |
+| `CreationSheetLayout` + `CreationSheetHeader` (macOS) | the create and edit sheet: a small centered action title, the thing being made as a live preview (icon tile in its color, opening the icon and color picker; the name typed beside it), the remaining fields as a grouped form, then Cancel and the confirm button. An event, which has a color and no icon, leads with `CalendarEventSheetHeader`: a bar in its color beside its title and location. Delete, where a sheet offers it, stands at the footer's leading edge |
 | `MobileCreationHeader` (iOS) | the first row of the list and habit sheets, with no card behind it: a 56 pt live preview tile in its color with a pencil badge that opens the color and icon choices in a popover (`MobileIconColorPicker`), the name typed beside it in the detail-title face (wrapping rather than truncating), and a second line for the description or encouragement; the remaining fields are grouped sections below. At accessibility text sizes the tile sits above the text, and the badge stays at its default size. A create sheet puts the cursor in the name as it opens |
 | `mobileSheetTitle` (iOS) | the inline title of every sheet with a Cancel button: the system's headline size while it fits between the two bar buttons, the page-label size when only that fits, and two lines of the page-label size otherwise, in a title area two lines tall and capped at the default text size, so a long translation is never cut short with an ellipsis; the navigation title is still set for VoiceOver |
 
@@ -708,8 +707,8 @@ that hides two items behind an extra hover.
   use one leading period-navigation item sized by the available window space.
   The step arrows and current-period action lead the date and stay in place
   as the range changes. When the space contracts, the actions use icons with
-  full help and VoiceOver labels. Calendar shows the period below its title
-  when the picker uses an icon. The native
+  full help and VoiceOver labels. Calendar's page
+  title is the period itself, so its toolbar has the date button without a date. The native
   search item narrows and then becomes a magnifying-glass button when space is
   tight; Find (⌘F) opens and focuses search within the same width budget, and
   Escape clears/exits search.
@@ -1675,7 +1674,7 @@ iPhone, and iPad share them with their own copy tables.
 | Part | What it is | Component |
 |---|---|---|
 | Ground | the page background itself; the header, briefing, and wells sit directly on it | — |
-| Task list | every task the day holds, in one list with no section headers; a timed task's time leads its metadata line, after the hand-off marker of a task handed to the assistant, status chips ("Until 3:00 PM", "Started", "Pushed 3 times") sit under its title, and the current task leads with a heavier title | `LorvexTaskRow` (macOS), `MobileActionTaskRow` (iOS), `LorvexTaskRowChip` |
+| Task list | every task the day holds, in one list with no section headers; its facts line starts with Started, Blocked or the hand-off marker and goes on with a timed task's time, how often it was pushed and its deadline, and the current task leads with a heavier title | `LorvexTaskRow` (macOS), `MobileActionTaskRow` (iOS), `LorvexTaskRowChip` |
 | Labels | a row's estimate and tags on one line; the last ones drop whole when the line runs out of room, never cut to "w…" | `LorvexWholeLabelsLine` |
 | Ring | a task's circle grown into a timer; it fills as a running time passes, and is also the Done control (the menu bar panel, the task detail) | `LorvexTaskRing` |
 | Well | one question for the user with one verb: today is overbooked ("Move to Tomorrow"), or suggested times wait ("Use These Times"); the button moves under the words where they would not fit beside it | `LorvexDecisionWell` |
@@ -2662,6 +2661,176 @@ guidance, checked December 20, 2026.
 See Apple's [Searching](https://developer.apple.com/design/human-interface-guidelines/searching)
 and [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)
 guidance, consulted December 20, 2026.
+
+### 2026-12-22 · One set of columns for every Mac page
+
+- In a 1440 pt window the titles of Today, All Tasks, Habits, Review and
+  Memory started at five different places, and rows sat 14 pt to the right
+  of the title above them once the pane passed 1180 pt. Two lanes centered
+  themselves, so opening an inspector also moved every row. Put the page's
+  edge, marks and text on `WorkspaceTaskColumns` and keep lanes leading.
+- Rows lost 8 pt of height and the sidebar went from 44 to 28 pt a row, the
+  system's own size. Settings' sidebar uses the same row. The list's name
+  now ends the row, so a glance down the edge reads one column.
+- A header drew the bar material above a page of a fixed color. Dark mode
+  tints that material with the desktop, which cut Habits, Lists and Memory
+  in two. The page's container draws the one surface; headers draw none.
+- To check: run the tour in both appearances up to Memory, then compare the
+  first text on each page. Open the inspector in All Tasks: only the
+  trailing edge should move. Hover a row, then select two, and confirm the
+  actions stay beside the list's name.
+
+### 2026-12-22 · The same facts about a task on every screen
+
+- One deadline read "in 3d" with a calendar on All Tasks, "Due Thursday"
+  with no mark once the task had a planned day, "3d ago" with a clock in the
+  table and "Due 3 days ago" in Review. The planned day used the calendar
+  too. `LorvexTaskFactsLine` is now the one line under a title on Mac and
+  iPhone: the calendar is the day it is planned for, the flag its deadline.
+- The planned day is a label ("Tomorrow · 9:00 AM"), not a sentence
+  ("Planned for tomorrow"). A task planned for the day it is due shows the
+  deadline alone, unless the plan has a time. A deadline counts back for a week ("Due 3
+  days ago") and is a weekday or a date otherwise.
+- Started, Blocked and Pushed were filled capsules on a line of their own,
+  the heaviest thing on the row after the title. They are facts now, so a
+  row is never more than a title and that line.
+- Review's rows drew a gray circle for every task, put the date at the far
+  end of the title and ended with a chevron on iPhone. They have the priority
+  circle and the facts line under the title, like every other row, and an
+  overdue deadline is red there too.
+- Every length reads in hours and minutes. A 90-minute estimate no longer
+  reads "90 min" beside a total of "2 hr 30 min".
+- To check: put a task with a planned day, a deadline and an estimate beside
+  itself in Today, All Tasks, its list, the table, a search and the iPhone;
+  the words and marks should be identical. Repeat in German and at the
+  largest text size.
+
+### 2026-12-22 · A calendar where color means something
+
+On the Mac the week was mostly blue: dashed blue outlines and washes for every
+task, a blue bar under each busy day, blue for the current task, the selected
+one and today. Nothing blue stood out, and a month of tasks was a page of
+dashed boxes.
+
+- A task is a plain card with a thin outline and its row's circle, in its
+  priority's color. Events keep their calendar's color. The accent marks
+  today, the running task and the selected one, on both platforms.
+- In a month a task is its circle and title, without a box. On the Mac the
+  circle completes it.
+- A day that is not today has a gray load bar.
+- The page's title is the period ("December 2026", "Tuesday, December 22").
+  It said "Calendar", beside a sidebar that already does, while the date sat
+  small in the toolbar.
+- One day has no column header of its own, and its blocks stop at 720 pt with
+  room for six side by side. They ran the window's width, so a title and its
+  end stood a hand apart.
+- An event's text clears its rail by 5.5 pt instead of 1.5.
+
+Compare `calendar`, `calendar-day` and `calendar-month` from the Mac tour and
+`calendar-week` and `calendar-month` on iPhone, in both appearances.
+
+### 2026-12-22 · A task page on iPhone that is edited where it stands
+
+A pencil opened an Edit Task form that repeated every field of the page behind
+it under other names, and a green Complete button sat in the toolbar over a
+bar that said "Task". Correcting one word took five taps.
+
+- The title and the notes are written on the page. Leaving the field saves,
+  Return ends the title, an emptied title keeps the old name and emptied notes
+  go away. While someone writes, More gives way to Done.
+- The Edit Task form is gone. Each field already had its own editor, and Add
+  Detail now offers notes too.
+- The circle beside the title completes the task, as it does in every list,
+  and reopens a finished one. A someday task offers Move to Open where an open
+  one offers Start.
+- The bar is empty under the headline and shows the task's own title once that
+  has scrolled away, so the back menu names it too.
+- After an assistant's reply its text stands under one heading, not two. The
+  second returns only beside the person's request.
+
+Compare `task-detail`, `task-writing`, `tasks+task-detail` and
+`lorvex://findtask/<title>` for a someday, finished and answered task, on
+iPhone and in the iPad's split. `testWriteTheTitleAndNotesOnTheTaskPage`
+writes both and leaves without pressing Done.
+
+### 2026-12-22 · Toolbars in the system's ink, and an iPad that uses its width
+
+The app tinted its whole tree in the accent, so every glyph in every iPhone
+and iPad bar was blue, and Capture, the one that matters, looked like the rest.
+
+- Bars draw their glyphs in the label color, as the system's own apps do. On
+  systems that can fill one bar item, Capture is it.
+- On iPad the Day / Week / Month switch had a full-width row of its own above
+  the grid. It stands in the grid's header row, so the grid starts there.
+- Habits and Memory open on their first item in a wide window. The right half
+  of the screen was empty until something was tapped.
+- "Up next" is one line when it fits.
+- A list without a symbol is a folder, as on the Mac. It drew Inbox's tray,
+  so two different lists looked like Inbox.
+- Event times and the labels of an event's page use `Palette.taskMetadata`.
+  They measured 3.1:1 and 3.4:1 on their backgrounds.
+- An assistant's reply has the assistant's own symbol wherever it appears.
+
+Compare `calendar-week`, `habits`, `memory`, `lists` and `today` on iPad and
+iPhone, in both appearances.
+
+### 2026-12-22 · Lists, Settings and the menu bar on the Mac, finished
+
+A list's card carried a tile, a name, a sentence of counts, a progress bar and
+a menu button, and its tasks had dots that looked like circles but did nothing.
+
+- A list is its icon, name, description and how many tasks are open. The
+  counts sentence and the bar are gone, and "…" appears under the pointer. The
+  previewed tasks have the working circle and the facts line of every other
+  task row.
+- The assistant's note on a task is a panel like the rest of the inspector,
+  under the assistant's symbol. It was a tinted card that outranked the
+  person's own notes.
+- The Repeat, Reminder and Waits on editors open under their own title. They
+  opened as bare controls.
+- A permission that is granted is drawn in plain ink. Only one that needs
+  something is colored.
+- Assistant Task Edits and the remote access details open from the same kinds
+  of row as the rest of Settings.
+- The button that returns to the current period says "Today" in both reviews.
+- The menu bar's headline and its list are computed for one instant, so
+  they cannot disagree about which events are over.
+
+Compare `lists`, `tasks-inspector-assistant`, `settings-mcpHost`,
+`settings-permissions`, `reviews-weekly` and `menubar`, in both appearances.
+
+### 2026-12-22 · First launch is one page, and the calendar asks for itself
+
+Welcome already took a first task, an assistant or an existing iCloud plan.
+Behind "Sync with iCloud" and then "Not Now" stood three more pages about
+permissions that most people never saw, and that explained features away from
+where they are used.
+
+- Setup is Welcome and the optional sync page. Not Now returns to Welcome.
+- The Calendar page offers the system calendar while the system has never been
+  asked for it: a strip under the title on the Mac, a card above the tab bar on
+  iPhone and iPad (`LorvexCalendarOffer`). Turn On asks for access, Not Now
+  hides the offer for good, and Settings keeps the switch.
+- Notifications are asked for with the first reminder, as before.
+- An assistant connects on the Mac. iPhone says so beside iCloud sync, the way
+  its work arrives there.
+
+Compare `setup-welcome`, `setup-cloudSync` and `calendar-offer` on iPhone, and
+`calendar` with `-uiPreviewCalendarOffer` on the Mac, in both appearances.
+
+### 2026-12-22 · The event inspector and sheet on Mac
+
+- The event inspector was white where its siblings are gray, ended in a
+  button bar, and set the time as its faintest line. Build it from the task
+  inspector's column, cards, chips and property columns. The date and the time
+  share one style. Delete moved into the More menu and still asks first.
+- The event sheet nested gray wells in a gray panel and explained what an
+  event is. It now has the habit sheet's layout. The location is typed under
+  the title, and a one-off event fits at the default size. Check
+  CalendarEventEditorLayoutTests after adding a row.
+- A read-only event offers Open in Calendar in place of Edit and has a lock on
+  its Calendar row. Compare `calendar-event`, `sheet-createEvent` and
+  `sheet-editEvent` with `habits-inspector` and `sheet-createHabit`.
 
 ### 2026-12-22 · The command palette and the capture chips on Mac
 

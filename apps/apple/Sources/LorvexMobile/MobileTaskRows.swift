@@ -8,15 +8,8 @@ import SwiftUI
 ///   its glyph carrying status (open / done / cancelled / someday);
 /// - the title at body size, struck through and dimmed once resolved, on up
 ///   to three lines at larger sizes and unlimited at accessibility sizes;
-/// - chips for state that explains the row: Started, Blocked, and whatever the
-///   host adds ("Until 3:00 PM", "Pushed 4 times");
-/// - the metadata (``MobileTaskMetadataLine``) — the hand-off marker while the
-///   assistant holds the task or has replied (``LorvexTaskDelegationMarker``),
-///   the task's time today when the host supplies it, the due date (red when
-///   overdue), a repeat glyph,
-///   then estimate and tags. Essential facts wrap as units. Tags drop whole
-///   in tight spaces except at accessibility text sizes. Rendered
-///   only when there's something to say.
+/// - the facts line every surface shares (``LorvexTaskFactsLine``), only when
+///   there is something to say.
 ///
 /// Priority is carried by the circle's tint (and, with Differentiate Without
 /// Color on, by a mark inside the ring) and status by its glyph, so the row
@@ -33,8 +26,8 @@ struct MobileTaskRow: View, Equatable {
   var timeLabel: String? = nil
   /// See ``MobileTaskRowContent/timeIsRunning``.
   var timeIsRunning: Bool = false
-  /// See ``MobileTaskRowContent/chips``.
-  var chips: [LorvexTaskRowChip] = []
+  /// See ``MobileTaskRowContent/pushedLabel``.
+  var pushedLabel: String? = nil
   /// See ``MobileTaskRowContent/searchMatch``.
   var searchMatch: LorvexTaskSearchMatch? = nil
   var searchQuery = ""
@@ -45,25 +38,25 @@ struct MobileTaskRow: View, Equatable {
   var isFeatured = false
 
   var body: some View {
-    NavigationLink(value: MobileRoute.task(task.id)) {
+    MobileRowLink(value: .task(task.id)) {
       MobileTaskRowContent(
         task: task, isBlocked: isBlocked, showsLeadingCircle: showsLeadingCircle,
-        timeLabel: timeLabel, timeIsRunning: timeIsRunning, chips: chips,
+        timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
         searchMatch: searchMatch, searchQuery: searchQuery, searchList: searchList,
         timeZone: timeZone, rowDay: rowDay, isFeatured: isFeatured
       )
       .equatable()
     }
-    .navigationLinkIndicatorVisibility(.hidden)
     .draggable(LorvexTaskRef(id: task.id, title: task.title))
     .lorvexRowHoverEffect()
     .accessibilityElement(children: .combine)
     .accessibilityLabel(
       taskAccessibilityLabel(
         task, timeLabel: timeLabel,
-        details: [searchList, searchMatch?.additionalTaskDetail].compactMap { $0 } + chips.map(\.title)
+        details: [searchList, searchMatch?.additionalTaskDetail].compactMap { $0 } + (pushedLabel.map { [$0] } ?? [])
           + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
-          + MobileTaskRowContent.delegationDetails(for: task),
+          + MobileTaskRowContent.delegationDetails(for: task)
+          + [task.hiddenUntilShortLabel(timeZone: timeZone).map(MobileTaskDisplayText.hiddenUntil)].compactMap { $0 },
         timeZone: timeZone)
     )
     .accessibilityIdentifier("mobile.task.row.\(task.id)")
@@ -94,9 +87,8 @@ struct MobileTaskRowContent: View, Equatable {
   /// The time is running now, so `timeLabel` reads "Until 12:30 PM" and is
   /// drawn in the accent color.
   var timeIsRunning: Bool = false
-  /// Status chips the host supplies ("Until 3:00 PM", "Pushed 4 times"), drawn
-  /// beside the Started and Blocked badges. Display only.
-  var chips: [LorvexTaskRowChip] = []
+  /// "Pushed 3 times", for a task Today says has been put off often.
+  var pushedLabel: String? = nil
   /// Why the task is in a search result when its title does not show the match
   /// (``LorvexTask/rowSearchMatch(for:tagLimit:)``), quoted under the
   /// title. `nil` outside a search and for a task whose title explains it.
@@ -118,7 +110,6 @@ struct MobileTaskRowContent: View, Equatable {
   private var isDone: Bool { task.status == .completed }
   private var isCancelled: Bool { task.status == .cancelled }
   private var isSomeday: Bool { task.status == .someday }
-  private var isInProgress: Bool { task.status == .inProgress }
   private var isInactive: Bool { isDone || isCancelled }
   private var isDormant: Bool { isInactive || isSomeday }
 
@@ -138,76 +129,16 @@ struct MobileTaskRowContent: View, Equatable {
           .strikethrough(isInactive, color: .secondary)
           .modifier(MobileTaskTitleLimit())
         if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
-        if isInProgress || isBlocked || !chips.isEmpty {
-          LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs) {
-            ForEach(chips) { chip in
-              chipBadge(chip)
-            }
-            if isInProgress { inProgressBadge }
-            if isBlocked { blockedBadge }
-          }
-        }
-        metadataLine
+        LorvexTaskFactsLine(facts, labels: labels)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, LorvexDesign.Spacing.xs)
   }
 
-  /// A host's status chip, in the same capsule as the status badges.
-  private func chipBadge(_ chip: LorvexTaskRowChip) -> some View {
-    HStack(spacing: LorvexDesign.Spacing.xxs) {
-      if let systemImage = chip.systemImage {
-        Image(systemName: systemImage).imageScale(.small).accessibilityHidden(true)
-      }
-      Text(chip.title)
-    }
-    .font(.caption2.weight(.medium))
-    .foregroundStyle(chip.tint)
-    .padding(.horizontal, LorvexDesign.Spacing.sm)
-    .padding(.vertical, LorvexDesign.Spacing.xxs)
-    .background(chip.tint.opacity(0.14), in: Capsule())
-    .accessibilityElement(children: .combine)
-    .accessibilityIdentifier("mobile.task.row.chip.\(chip.id)")
-  }
-
-  /// A small accent capsule marking a started task, the "Started" the macOS
-  /// row, the widgets, and the watch show.
-  private var inProgressBadge: some View {
-    HStack(spacing: LorvexDesign.Spacing.xxs) {
-      Image(systemName: "play.fill").imageScale(.small).accessibilityHidden(true)
-      Text(
-        String(
-          localized: "task.row.started", defaultValue: "Started", table: "Localizable",
-          bundle: MobileL10n.bundle))
-    }
-    .font(.caption2)
-    .foregroundStyle(.tint)
-    .padding(.horizontal, LorvexDesign.Spacing.sm)
-    .padding(.vertical, LorvexDesign.Spacing.xxs)
-    .background(Color.accentColor.opacity(0.14), in: Capsule())
-    .accessibilityElement(children: .combine)
-  }
-
-  /// A muted capsule marking a task whose dependencies are still open. Quieter
-  /// than ``inProgressBadge`` and not tinted like an error: being blocked is a
-  /// fact about the day's shape, not something the user did wrong.
-  private var blockedBadge: some View {
-    HStack(spacing: LorvexDesign.Spacing.xxs) {
-      Image(systemName: "lock.fill").imageScale(.small).accessibilityHidden(true)
-      Text(MobileTaskDisplayText.blocked)
-    }
-    .font(.caption2)
-    .foregroundStyle(LorvexDesign.Palette.taskMetadata)
-    .padding(.horizontal, LorvexDesign.Spacing.sm)
-    .padding(.vertical, LorvexDesign.Spacing.xxs)
-    .background(Color.secondary.opacity(0.12), in: Capsule())
-    .accessibilityElement(children: .combine)
-  }
-
   /// Drop a redundant estimate when a saved range already gives its
   /// duration. Keep a different estimate. Today owns its live time label.
-  private var calmMetadata: [String] {
+  private var labels: [String] {
     var parts: [String] = []
     if timeLabel == nil, let minutes = task.estimatedMinutes, minutes != task.plannedTime?.count {
       parts.append(LorvexDurationFormat.minutes(minutes))
@@ -219,26 +150,13 @@ struct MobileTaskRowContent: View, Equatable {
     return parts
   }
 
-  @ViewBuilder
-  private var metadataLine: some View {
+  private var facts: [LorvexTaskFact] {
     let plan = LorvexTaskRowPlan(
-      task, timeZone: timeZone, dayInHeading: rowDay,
-      timeAlreadyShown: timeLabel != nil)
-    if let plan { LorvexTaskRowPlanLine(plan) }
-    let delegation = LorvexTaskDelegationMarker(task: task)
-    let dueLabel =
-      plan == nil
-      ? task.cachedDueRelativeLabel(timeZone: timeZone).map(LorvexTaskRowPlan.dueLabel) : nil
-    let calm = calmMetadata
-    if delegation != nil || timeLabel != nil || dueLabel != nil || task.recurrence != nil
-      || searchList != nil || !calm.isEmpty
-    {
-      MobileTaskMetadataLine(
-        delegation: delegation, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
-        dueLabel: dueLabel, isOverdue: task.isOverdue(timeZone: timeZone),
-        isDueSoon: task.isDueSoon(timeZone: timeZone), repeats: task.recurrence != nil,
-        calmLabels: calm, searchList: searchList)
-    }
+      task, timeZone: timeZone, dayInHeading: rowDay, timeAlreadyShown: timeLabel != nil)
+    return LorvexTaskFact.row(
+      task, plan: plan, words: MobileTaskDisplayText.facts, isBlocked: isBlocked,
+      timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, list: searchList,
+      timeZone: timeZone)
   }
 
   /// The hand-off marker's words for VoiceOver, when the row shows one.
@@ -268,8 +186,8 @@ struct MobileActionTaskRow: View {
   var timeLabel: String? = nil
   /// See ``MobileTaskRowContent/timeIsRunning``.
   var timeIsRunning: Bool = false
-  /// See ``MobileTaskRowContent/chips``.
-  var chips: [LorvexTaskRowChip] = []
+  /// See ``MobileTaskRowContent/pushedLabel``.
+  var pushedLabel: String? = nil
   /// The search the list is filtered by; empty outside a search. See
   /// ``LorvexTask/mobileSearchMatch(for:)``.
   var searchQuery = ""
@@ -290,7 +208,7 @@ struct MobileActionTaskRow: View {
       // `List(selection:)` row instead.
       MobileTaskRow(
         task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
-        timeIsRunning: timeIsRunning, chips: chips,
+        timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
         searchMatch: task.mobileSearchMatch(for: searchQuery), searchQuery: searchQuery, searchList: searchList,
         timeZone: productTimeZone, rowDay: rowDay, isFeatured: isFeatured
       )
@@ -309,21 +227,24 @@ struct MobileActionTaskRow: View {
 /// completes an open task with a symbol cross-fade to a filled check, a spring
 /// pop, and a success haptic, letting that land (300 ms) before the task
 /// resolves and the row leaves the list. Borderless so it owns only its own hit
-/// area — the rest of the row still navigates or selects. Disabled once the task
-/// is resolved. Shared by the compact action row and the regular/iPad workspace
-/// row so both give the same completion moment.
+/// area — the rest of the row still navigates or selects. A resolved task's
+/// circle reopens it where the host passes `reopen`, and is inert elsewhere.
+/// Shared by the compact row, the iPad workspace row and the task's own page,
+/// so all give the same completion moment.
 struct MobileTaskCompletionCircle: View {
   let task: LorvexTask
   let isMutating: Bool
   let complete: () async -> Void
+  var reopen: (() async -> Void)? = nil
+  var font: Font = .title3
   /// Drives the tap-to-complete animation: the circle springs to a filled check
   /// and pops before the row actually resolves and leaves the list.
   @State private var isCompleting = false
 
   var body: some View {
-    Button(action: triggerComplete) {
+    Button(action: act) {
       LorvexTaskStatusCircle(task: task, isCompleting: isCompleting)
-        .font(.title3)
+        .font(font)
         .contentTransition(.symbolEffect(.replace))
         .reduceMotionBounce(value: isCompleting)
         .reduceMotionPop(isActive: isCompleting)
@@ -334,9 +255,11 @@ struct MobileTaskCompletionCircle: View {
     }
     .buttonStyle(.borderless)
     .padding(-MobileTaskCircleFrame.tapOutset)
-    .disabled(isMutating || task.status.isResolved)
+    .disabled(isMutating || (task.status.isResolved && reopen == nil))
     .lorvexSensoryFeedback(.success, trigger: isCompleting) { _, now in now }
-    .accessibilityLabel(Self.spokenLabel(for: task))
+    .accessibilityLabel(
+      reopen != nil && task.status.isResolved ? MobileTodayDoneRow.reopenLabel(for: task) : Self.spokenLabel(for: task)
+    )
     .accessibilityIdentifier("mobile.task.complete.\(task.id)")
   }
 
@@ -359,8 +282,12 @@ struct MobileTaskCompletionCircle: View {
     }
   }
 
-  private func triggerComplete() {
-    guard !task.status.isResolved, !isMutating, !isCompleting else { return }
+  private func act() {
+    guard !isMutating, !isCompleting else { return }
+    if task.status.isResolved {
+      if let reopen { Task { await reopen() } }
+      return
+    }
     lorvexAnimated(LorvexDesign.Motion.pop) {
       isCompleting = true
     }

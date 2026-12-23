@@ -343,27 +343,15 @@
         emit("LORVEX_UI_PREVIEW_WINDOW=\(written.windowNumber)")
         await emitStop("quick-capture-done")
         written.orderOut(nil)
-        // The first-run wizard in a window of its own, a stop per page.
-        let wizardState = SetupWizardState()
-        let wizard = makeSetupWizardWindow(
-          store: store, settings: settings, state: wizardState, beside: window)
-        wizard.showForTour()
-        try? await Task.sleep(for: .seconds(2))
-        emit("LORVEX_UI_PREVIEW_WINDOW=\(wizard.windowNumber)")
+        // The first-run sheet in a window of its own, a stop per page.
         for step in SetupWizardStep.allCases {
-          wizardState.currentStep = step
-          try? await Task.sleep(for: .seconds(1.5))
+          let wizard = makeSetupWizardWindow(store: store, settings: settings, step: step, beside: window)
+          wizard.showForTour()
+          try? await Task.sleep(for: .seconds(2))
+          emit("LORVEX_UI_PREVIEW_WINDOW=\(wizard.windowNumber)")
           await emitStop("setup-\(step)")
-          if step == .permissions {
-            // Answered one each way, the page's tallest state: the denied
-            // row stacks Open Settings under its answer.
-            wizardState.calendarPermissionState = .granted
-            wizardState.notificationsPermissionState = .denied
-            try? await Task.sleep(for: .seconds(1))
-            await emitStop("setup-permissions-answered")
-          }
+          wizard.orderOut(nil)
         }
-        wizard.orderOut(nil)
         emit("LORVEX_UI_PREVIEW_TOUR_DONE")
       }
     }
@@ -543,14 +531,13 @@
       return listWindow
     }
 
-    /// The first-run wizard at its sheet's size, in a borderless window
-    /// centered on the main window's screen; the tour turns its pages through
-    /// `state`.
+    /// A page of the first-run sheet at its size, in a borderless window
+    /// centered on the main window's screen.
     @MainActor
     private static func makeSetupWizardWindow(
-      store: AppStore, settings: AppSettingsStore, state: SetupWizardState, beside main: NSWindow
+      store: AppStore, settings: AppSettingsStore, step: SetupWizardStep, beside main: NSWindow
     ) -> NSWindow {
-      let size = NSSize(width: 540, height: 480)
+      let size = NSSize(width: 540, height: step == .welcome ? 340 : 480)
       let screen = main.screen?.visibleFrame ?? main.frame
       let origin = NSPoint(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2)
       let wizard = NSWindow(
@@ -561,7 +548,7 @@
       wizard.isReleasedWhenClosed = false
       wizard.hasShadow = true
       wizard.contentView = NSHostingView(
-        rootView: SetupWizardSheet(store: store, settings: settings, wizardState: state, onDismiss: {})
+        rootView: SetupWizardSheet(store: store, settings: settings, step: step, onDismiss: {})
           .defaultAppStorage(previewDefaults))
       return wizard
     }

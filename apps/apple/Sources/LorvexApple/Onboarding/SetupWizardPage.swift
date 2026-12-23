@@ -1,31 +1,23 @@
 import LorvexCore
 import SwiftUI
 
-/// The frame every first-run page shares, so nothing the eye follows moves
-/// when the page turns: a tinted icon badge and a title anchored at one
-/// height under the step dots, with the page's subtitle under them when it
-/// has one; the page's own content next (feature rows, or the permission
-/// rows); and the page's buttons anchored at the bottom of the sheet.
+/// A first-run page after the welcome: a tinted icon badge and a title, the
+/// page's points under them, and its buttons anchored at the bottom of the
+/// sheet.
 struct SetupWizardPage<Content: View, Actions: View>: View {
   let systemImage: String
-  let iconTint: Color
   let title: LocalizedStringResource
-  let subtitle: LocalizedStringResource?
   let content: Content
   let actions: Actions
 
   init(
     systemImage: String,
-    iconTint: Color = .accentColor,
     title: LocalizedStringResource,
-    subtitle: LocalizedStringResource? = nil,
     @ViewBuilder content: () -> Content,
     @ViewBuilder actions: () -> Actions
   ) {
     self.systemImage = systemImage
-    self.iconTint = iconTint
     self.title = title
-    self.subtitle = subtitle
     self.content = content()
     self.actions = actions()
   }
@@ -38,15 +30,6 @@ struct SetupWizardPage<Content: View, Actions: View>: View {
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, LorvexDesign.Spacing.l)
-      if let subtitle {
-        Text(subtitle)
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(.secondary)
-          .multilineTextAlignment(.center)
-          .fixedSize(horizontal: false, vertical: true)
-          .frame(maxWidth: 380)
-          .padding(.top, LorvexDesign.Spacing.s)
-      }
       content
         .padding(.top, LorvexDesign.Spacing.l)
       Spacer(minLength: LorvexDesign.Spacing.m)
@@ -63,11 +46,11 @@ struct SetupWizardPage<Content: View, Actions: View>: View {
       .resizable()
       .scaledToFit()
       .fontWeight(.semibold)
-      .foregroundStyle(iconTint)
+      .foregroundStyle(.tint)
       .frame(width: 28, height: 28)
       .frame(width: 60, height: 60)
       .background(
-        iconTint.opacity(0.12),
+        .tint.opacity(0.12),
         in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
       )
       .accessibilityHidden(true)

@@ -9,8 +9,19 @@ enum WorkspacePeriodNavigationMetrics {
     return available < compactWidth
   }
 
-  static func width(available: CGFloat?) -> CGFloat {
-    min(420, max(compactWidth, available ?? 200))
+  static func width(available: CGFloat?, showsDate: Bool = true) -> CGFloat {
+    min(showsDate ? 420 : undatedWidth, max(compactWidth, available ?? 200))
+  }
+
+  /// The arrows, the return action in words and the date button.
+  static let undatedWidth: CGFloat = compactWidth + returnTitleWidth - returnIconWidth
+  static let returnTitleWidth: CGFloat = 72
+  static let returnIconWidth: CGFloat = 14
+
+  /// The date takes the space first. On smaller windows the return action
+  /// keeps the icon and its full spoken label.
+  static func returnWidth(in width: CGFloat, showsDate: Bool) -> CGFloat {
+    width >= (showsDate ? 348 : undatedWidth) ? returnTitleWidth : returnIconWidth
   }
 
   static func showsDateText(available: CGFloat?) -> Bool {
@@ -32,13 +43,17 @@ struct WorkspacePeriodNavigation<DatePicker: View>: View {
   let identifierPrefix: String
   let currentIdentifier: String
   let isViewingCurrent: Bool
+  /// Off where the page's title, which never scrolls away, is the period.
+  var showsDate = true
   var canStepForward = true
   var shortcutsEnabled = true
   let step: (Int) -> Void
   let jumpToCurrent: () -> Void
   @ViewBuilder let datePicker: (LorvexDateChip.Style) -> DatePicker
 
-  private var width: CGFloat { WorkspacePeriodNavigationMetrics.width(available: availableWidth) }
+  private var width: CGFloat {
+    WorkspacePeriodNavigationMetrics.width(available: availableWidth, showsDate: showsDate)
+  }
 
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.xs) {
@@ -69,9 +84,7 @@ struct WorkspacePeriodNavigation<DatePicker: View>: View {
           Image(systemName: "arrow.uturn.backward")
         }
         .font(LorvexDesign.Typography.secondaryText)
-        // Give the date the space first. On smaller windows the
-        // return action keeps the icon and its full spoken label.
-        .frame(width: width >= 348 ? 72 : 14)
+        .frame(width: WorkspacePeriodNavigationMetrics.returnWidth(in: width, showsDate: showsDate))
       }
       .help(currentTitle)
       .accessibilityLabel(currentTitle)
@@ -79,7 +92,7 @@ struct WorkspacePeriodNavigation<DatePicker: View>: View {
       .disabled(isViewingCurrent)
 
       datePicker(
-        WorkspacePeriodNavigationMetrics.showsDateText(available: availableWidth)
+        showsDate && WorkspacePeriodNavigationMetrics.showsDateText(available: availableWidth)
           ? .toolbarRange : .toolbarCompact
       )
       .accessibilityIdentifier("\(identifierPrefix).datepicker")

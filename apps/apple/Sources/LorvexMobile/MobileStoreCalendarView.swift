@@ -13,6 +13,8 @@ import SwiftUI
 public struct MobileStoreCalendarView: View {
   @Bindable var store: MobileStore
   @State private var searchQuery = ""
+  @AppStorage(LorvexCalendarOffer.dismissedKey) private var offerDismissed = false
+  @State private var systemHasNotAsked = false
 
   public init(store: MobileStore) {
     self.store = store
@@ -20,6 +22,16 @@ public struct MobileStoreCalendarView: View {
 
   private var isSearching: Bool {
     !searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
+
+  private var offersSystemCalendar: Bool {
+    guard !offerDismissed, !isSearching else { return false }
+    #if DEBUG
+      if CommandLine.arguments.contains("-lorvexSeedSampleData") {
+        return CommandLine.arguments.contains("-lorvexCalendarOffer")
+      }
+    #endif
+    return systemHasNotAsked && store.eventKitCoordinator != nil && !store.eventKitEnabled
   }
 
   public var body: some View {
@@ -33,6 +45,10 @@ public struct MobileStoreCalendarView: View {
         MobileCalendarMonthView(store: store)
       }
     }
+    .safeAreaInset(edge: .bottom) {
+      if offersSystemCalendar { offer }
+    }
+    .onAppear { systemHasNotAsked = LorvexCalendarOffer.systemHasNotAsked }
     // The grid stays in the hierarchy under the results, so the day it shows
     // and its scroll position are still there when the search closes; it is
     // hidden from VoiceOver while the results cover it.
@@ -42,9 +58,8 @@ public struct MobileStoreCalendarView: View {
         MobileCalendarSearchResults(store: store, query: searchQuery, calendar: .current)
       }
     }
-    // An iPad keeps the mode picker in the bar beside the open search field;
-    // choosing a mode leaves the search for that mode instead of changing a grid
-    // the results cover.
+    // Another mode, chosen from a link while results cover the grid, leaves the
+    // search for that mode.
     .onChange(of: store.calendarPresentationMode) { searchQuery = "" }
     .onChange(of: store.calendarPendingDayKey) { _, day in
       if day != nil { searchQuery = "" }
@@ -65,6 +80,22 @@ public struct MobileStoreCalendarView: View {
     #if os(iOS)
       .minimizeCalendarSearchToolbar()
     #endif
+  }
+
+  private var offer: some View {
+    let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
+    return LorvexCalendarOffer(
+      turnOn: {
+        await store.setEventKitEnabledFromSettings(true)
+        systemHasNotAsked = LorvexCalendarOffer.systemHasNotAsked
+      },
+      dismiss: { lorvexAnimated(LorvexDesign.Motion.quick) { offerDismissed = true } }
+    )
+    .padding(LorvexDesign.Spacing.l)
+    .frame(maxWidth: 560)
+    .background(.regularMaterial, in: shape)
+    .overlay { shape.stroke(Color.primary.opacity(0.08), lineWidth: 1) }
+    .padding(LorvexDesign.Spacing.m)
   }
 }
 

@@ -3,16 +3,10 @@ import LorvexCore
 import SwiftUI
 
 enum WorkspaceReviewLaneMetrics {
-  /// Upper bound on the reading lane's width. The lane fills the window up to
-  /// this cap, so a task list uses a large desktop window instead of sitting
-  /// marooned in a narrow centered column; past the cap the surplus becomes
-  /// balanced side margins so a row's due and tag signals never drift an arm's
-  /// length from its title on an ultra-wide display.
-  ///
-  /// The dashboard lane shares this cap so every primary workspace (reading
-  /// lists and card dashboards alike) centers at the same width — a title or
-  /// row therefore keeps its left edge when switching tabs, instead of shifting
-  /// because each surface centered a differently-sized column.
+  /// Upper bound on the reading lane's width, its outer margins included. The
+  /// lane fills the window up to this cap; past it the surplus stays on the
+  /// trailing side, so a row's list name never drifts an arm's length from its
+  /// title on an ultra-wide display and every title keeps its leading edge.
   static let maxWidth: CGFloat = 1180
 }
 
@@ -27,11 +21,12 @@ enum WorkspaceAuditLaneMetrics {
 /// Shared horizontal frame for task-review surfaces.
 ///
 /// Use this for headers and row columns that should share one visual axis. The
-/// lane fills the available width up to ``WorkspaceReviewLaneMetrics/maxWidth``
-/// and then centers, so the list grows with the window on common desktop sizes
-/// instead of sitting marooned in a narrow column, while the cap still bounds
-/// the reading measure on ultra-wide displays. Table and calendar geometry use
-/// their own wider lanes.
+/// lane starts at the pane's leading edge and fills the available width up to
+/// ``WorkspaceReviewLaneMetrics/maxWidth``. It never centers: a centered lane
+/// moves its rows sideways whenever the window or an inspector changes the
+/// pane's width. Content applies its margins inside the lane
+/// (``WorkspaceTaskColumns``). Table and calendar geometry use their own wider
+/// lanes.
 struct WorkspaceReviewLane<Content: View>: View {
   var alignment: Alignment = .leading
   @ViewBuilder let content: () -> Content
@@ -39,25 +34,24 @@ struct WorkspaceReviewLane<Content: View>: View {
   var body: some View {
     content()
       .frame(maxWidth: WorkspaceReviewLaneMetrics.maxWidth, alignment: alignment)
-      .frame(maxWidth: .infinity, alignment: .center)
+      .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
 /// Shared chrome for task-review and result headers.
 ///
-/// Use this when a workspace header should align with `WorkspaceTaskColumn` and
-/// carry the same quiet bar material as the primary Plan surfaces. It keeps
-/// task-review pages from accumulating private header padding/background rules.
+/// Use this when a workspace header should align with `WorkspaceTaskColumn`. It
+/// draws no surface of its own: the page scrolls below it, never beneath it,
+/// and a material would take the desktop's tint and split the page in two.
 struct WorkspaceReviewHeaderChrome<Content: View>: View {
   @ViewBuilder let content: () -> Content
 
   var body: some View {
     WorkspaceReviewLane {
       content()
+        .padding(.horizontal, WorkspaceTaskColumns.edge)
     }
-    .padding(.horizontal, LorvexDesign.Spacing.l)
     .padding(.vertical, LorvexDesign.Spacing.m)
-    .background(.bar)
   }
 }
 
@@ -65,7 +59,7 @@ struct WorkspaceReviewHeaderChrome<Content: View>: View {
 ///
 /// Today, Tasks, and Calendar have different content, but their identity,
 /// signals, and low-frequency controls should sit on one shared axis with the
-/// same bar material and spacing. Calendar's grid can still use full width; this
+/// same spacing. Calendar's grid can still use full width; this
 /// primitive only governs the header chrome.
 struct WorkspacePlanHeaderChrome<Content: View>: View {
   @ViewBuilder let content: () -> Content
@@ -83,21 +77,17 @@ struct WorkspacePlanHeaderChrome<Content: View>: View {
 enum WorkspaceHeaderTitleMetrics {
   /// The width of the column the glyph before a header's title is centered in.
   /// It is at least as wide as the widest SF Symbol a workspace header draws
-  /// in `Typography.sectionHeader`, so a title starts one column and one gap
-  /// after the header's leading edge instead of after its own symbol's width.
-  /// A symbol's width follows the display scale, because it rounds to the
-  /// pixel grid: the widest is the brain, 23 pt on a 2x display and 22 pt on a
-  /// 1x display, where the checklist symbol is as wide.
-  static let glyphColumnWidth: CGFloat = 31
-
-  /// How far a workspace title starts from the leading edge of the detail area
-  /// it heads, while that area is narrower than the reading lane's cap
-  /// (``WorkspaceReviewLaneMetrics/maxWidth``): the header chrome's horizontal
-  /// padding (`Spacing.l`), the glyph column, and the gap between the column
-  /// and the title (`Spacing.s`). A title set without a glyph beside it, such
-  /// as Today's date line, insets by this much to start on the same edge.
-  static let titleInset: CGFloat =
-    LorvexDesign.Spacing.l + glyphColumnWidth + LorvexDesign.Spacing.s
+  /// in `Typography.sectionHeader`: the brain, 23 pt on a 2x display and 22 pt
+  /// on a 1x display, where the checklist symbol is as wide.
+  static let glyphColumnWidth: CGFloat = 30
+  /// From the chrome's margin to the glyph column, which centers the glyph
+  /// over the rows' completion circles.
+  static let glyphInset =
+    WorkspaceTaskColumns.markerLeading - WorkspaceTaskColumns.edge
+    - (glyphColumnWidth - WorkspaceTaskColumns.markerWidth) / 2
+  /// The gap that puts the title on the rows' text column.
+  static let titleSpacing =
+    WorkspaceTaskColumns.textLeading - WorkspaceTaskColumns.edge - glyphInset - glyphColumnWidth
 }
 
 /// The glyph before a workspace header's title: an SF Symbol name, drawn in the
@@ -152,6 +142,7 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
   let icon: String?
   let accessibilityIdentifier: String
   let subtitleAccessibilityIdentifier: String?
+  let subtitleLineLimit: Int
   @ViewBuilder let accessory: () -> Accessory
 
   init(
@@ -160,6 +151,7 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
     icon: String? = nil,
     accessibilityIdentifier: String,
     subtitleAccessibilityIdentifier: String? = nil,
+    subtitleLineLimit: Int = 1,
     @ViewBuilder accessory: @escaping () -> Accessory
   ) {
     self.title = title
@@ -167,23 +159,28 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
     self.icon = icon
     self.accessibilityIdentifier = accessibilityIdentifier
     self.subtitleAccessibilityIdentifier = subtitleAccessibilityIdentifier
+    self.subtitleLineLimit = subtitleLineLimit
     self.accessory = accessory
   }
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-      HStack(alignment: .center, spacing: LorvexDesign.Spacing.s) {
+      HStack(alignment: .center, spacing: 0) {
         if let icon {
           WorkspaceHeaderGlyph(icon: icon)
+            .padding(.leading, WorkspaceHeaderTitleMetrics.glyphInset)
+            .padding(.trailing, WorkspaceHeaderTitleMetrics.titleSpacing)
         }
 
-        Text(title)
-          .font(LorvexDesign.Typography.screenTitle.weight(.bold))
-          .foregroundStyle(Color.primary)
-          .lineLimit(1)
-          .layoutPriority(1)
+        HStack(alignment: .center, spacing: LorvexDesign.Spacing.s) {
+          Text(title)
+            .font(LorvexDesign.Typography.screenTitle.weight(.bold))
+            .foregroundStyle(Color.primary)
+            .lineLimit(1)
+            .layoutPriority(1)
 
-        accessory()
+          accessory()
+        }
       }
 
       // A title-only header (e.g. Calendar, where the chip + picker already
@@ -192,9 +189,9 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
       if !subtitle.isEmpty {
         Text(subtitle)
           .font(LorvexDesign.Typography.secondaryText)
-          .padding(.leading, icon == nil ? 0 : WorkspaceHeaderTitleMetrics.glyphColumnWidth + LorvexDesign.Spacing.s)
+          .padding(.leading, icon == nil ? 0 : LorvexTaskRow.titleInset)
           .foregroundStyle(.secondary)
-          .lineLimit(1)
+          .lineLimit(subtitleLineLimit)
           .accessibilityIdentifier(subtitleAccessibilityIdentifier ?? "\(accessibilityIdentifier).subtitle")
       }
     }
@@ -210,14 +207,16 @@ extension WorkspaceHeaderIdentity where Accessory == EmptyView {
     subtitle: String,
     icon: String? = nil,
     accessibilityIdentifier: String,
-    subtitleAccessibilityIdentifier: String? = nil
+    subtitleAccessibilityIdentifier: String? = nil,
+    subtitleLineLimit: Int = 1
   ) {
     self.init(
       title: title,
       subtitle: subtitle,
       icon: icon,
       accessibilityIdentifier: accessibilityIdentifier,
-      subtitleAccessibilityIdentifier: subtitleAccessibilityIdentifier
+      subtitleAccessibilityIdentifier: subtitleAccessibilityIdentifier,
+      subtitleLineLimit: subtitleLineLimit
     ) {
       EmptyView()
     }
@@ -585,7 +584,7 @@ struct WorkspaceDashboardLane<Content: View>: View {
   var body: some View {
     content()
       .frame(maxWidth: WorkspaceDashboardLaneMetrics.maxWidth, alignment: alignment)
-      .frame(maxWidth: .infinity, alignment: .center)
+      .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
@@ -599,10 +598,9 @@ struct WorkspaceDashboardHeaderChrome<Content: View>: View {
   var body: some View {
     WorkspaceDashboardLane {
       content()
+        .padding(.horizontal, WorkspaceTaskColumns.edge)
     }
-    .padding(.horizontal, LorvexDesign.Spacing.l)
     .padding(.vertical, LorvexDesign.Spacing.m)
-    .background(.bar)
   }
 }
 
@@ -619,6 +617,6 @@ struct WorkspaceAuditLane<Content: View>: View {
   var body: some View {
     content()
       .frame(maxWidth: WorkspaceAuditLaneMetrics.maxWidth, alignment: alignment)
-      .frame(maxWidth: .infinity, alignment: .center)
+      .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

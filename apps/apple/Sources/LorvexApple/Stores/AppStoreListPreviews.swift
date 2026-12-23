@@ -2,7 +2,7 @@ import Foundation
 import LorvexCore
 
 extension AppStore {
-  /// How many open tasks a Lists catalog card previews.
+  /// How many open tasks a Lists catalog row previews.
   static let listPreviewTaskCount = 3
 
   /// What the Lists catalog's previews depend on; the catalog re-reads them when
@@ -20,8 +20,8 @@ extension AppStore {
   }
 
   /// Each list's first open tasks in the canonical order, for the Lists
-  /// catalog's cards. A list whose read fails is left out, so its card shows
-  /// only its counts.
+  /// catalog's rows. A list whose read fails is left out, so its row shows
+  /// only the list.
   ///
   /// Throws `CancellationError` once the calling task is cancelled instead of
   /// returning previews for only some lists or for lists that have since

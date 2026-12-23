@@ -1,7 +1,7 @@
 import Foundation
 
 extension LorvexTask.Status {
-  /// The status as the interface names it ("Open", "In Progress",
+  /// The status as the interface names it ("Open", "Started",
   /// "Completed", "Cancelled", "Someday"), in the app's language. The storage
   /// values (`in_progress`) never reach the screen.
   public var localizedName: String {
@@ -10,7 +10,7 @@ extension LorvexTask.Status {
       String(localized: "task.status.open", defaultValue: "Open", table: "Localizable", bundle: CoreL10n.bundle)
     case .inProgress:
       String(
-        localized: "task.status.in_progress", defaultValue: "In Progress", table: "Localizable",
+        localized: "task.status.in_progress", defaultValue: "Started", table: "Localizable",
         bundle: CoreL10n.bundle)
     case .completed:
       String(

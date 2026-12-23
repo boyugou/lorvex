@@ -112,9 +112,9 @@ struct CalendarSearchResultsView: View {
         }
       }
       .frame(maxWidth: Self.columnWidth)
-      .padding(.horizontal, LorvexDesign.Spacing.l)
+      .padding(.horizontal, WorkspaceTaskColumns.edge)
       .padding(.vertical, LorvexDesign.Spacing.m)
-      .frame(maxWidth: .infinity)
+      .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
 
@@ -130,7 +130,8 @@ struct CalendarSearchResultsView: View {
     .font(LorvexDesign.Typography.pageLabel)
     .foregroundStyle(.secondary)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, LorvexDesign.Spacing.s)
+    .padding(.leading, WorkspaceTaskColumns.textLeading - WorkspaceTaskColumns.edge)
+    .padding(.trailing, LorvexDesign.Spacing.s)
     .padding(.top, LorvexDesign.Spacing.m)
     .padding(.bottom, LorvexDesign.Spacing.xxs)
     .accessibilityElement(children: .combine)

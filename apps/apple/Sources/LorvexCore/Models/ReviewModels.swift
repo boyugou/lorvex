@@ -236,10 +236,11 @@ public struct ReviewTaskSummary: Identifiable, Equatable, Sendable {
   /// Existing time on a task being reconsidered in Today's planner.
   public var plannedTime: Range<Int>?
   public var estimatedMinutes: Int?
+  public var priority: LorvexTask.Priority
 
   public init(
     id: String, title: String, status: String, deferCount: Int, dueDate: String? = nil,
-    plannedDate: String? = nil, estimatedMinutes: Int? = nil
+    plannedDate: String? = nil, estimatedMinutes: Int? = nil, priority: LorvexTask.Priority = .p2
   ) {
     self.id = id
     self.title = title
@@ -248,6 +249,7 @@ public struct ReviewTaskSummary: Identifiable, Equatable, Sendable {
     self.dueDate = dueDate
     self.plannedDate = plannedDate
     self.estimatedMinutes = estimatedMinutes
+    self.priority = priority
   }
 }
 
@@ -258,10 +260,28 @@ extension ReviewTaskSummary {
     return plannedDate < day
   }
 
+  /// What a review page says about the task: the day it has already moved to,
+  /// when that is `tomorrow` or later, and its deadline as of `today`.
+  public func facts(today: String, tomorrow: String?) -> [LorvexTaskFact] {
+    var facts: [LorvexTaskFact] = []
+    if let plannedDate, let tomorrow, plannedDate >= tomorrow,
+      let day = LorvexDateFormatters.ymdUTC.date(from: plannedDate)
+    {
+      let name = LorvexDayPhrase.phrase(for: day, logicalDay: today, position: .leading)
+      facts.append(LorvexTaskFact(.planned, symbol: "calendar", text: name))
+    }
+    if let due = LorvexTaskFact.due(
+      dueDate.flatMap(LorvexDateFormatters.ymdUTC.date), isActive: status != "completed", logicalDay: today)
+    {
+      facts.append(due)
+    }
+    return facts
+  }
+
   /// A deadline remains visible while the task's working day changes.
   public func reviewDeadline(relativeTo today: String) -> String? {
     guard let dueDate, let date = PlannedDayBridge.storageDate(forLogicalDay: dueDate) else { return nil }
-    let day = LorvexDayPhrase.phrase(for: date, logicalDay: today, position: .inline)
+    let day = LorvexDayPhrase.deadline(date, logicalDay: today)
     return String(
       localized: "a11y.task.due_format", defaultValue: "due \(day)",
       table: "Localizable", bundle: CoreL10n.bundle)

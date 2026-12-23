@@ -248,14 +248,15 @@ extension LorvexDesign {
 
 extension LorvexDesign.Radius {
   /// Card / grouped-container radius, matching each platform's grouped
-  /// surfaces: 12 on macOS; 26 on iOS and iPadOS, the corner of an
-  /// inset-grouped list section, so a card drawn beside the list's own
-  /// sections has the same corners; 16 on watchOS.
+  /// surfaces: 12 on macOS; the corner of an inset-grouped list section on
+  /// iOS and iPadOS (26, or 10 before iOS 26), so a card drawn beside the
+  /// list's own sections has the same corners; 16 on watchOS.
   public static let card: CGFloat = {
     #if os(macOS)
       return 12
     #elseif os(iOS)
-      return 26
+      if #available(iOS 26, *) { return 26 }
+      return 10
     #else
       return 16
     #endif

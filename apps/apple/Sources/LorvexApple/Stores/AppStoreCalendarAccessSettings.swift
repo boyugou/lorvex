@@ -8,7 +8,7 @@ extension AppStore {
   /// (not a throwaway one) so the grant latches, the store is reset to see the
   /// newly-authorized calendars, and the current window re-ingests — the
   /// calendar and the calendar settings populate immediately, no app relaunch.
-  /// Used by the Permissions "Allow" button.
+  /// Used by the Permissions "Allow" button and the offer on the Calendar page.
   @discardableResult
   func requestCalendarAccessFromSettings() async -> Bool {
     guard let eventKitCoordinator else { return false }
@@ -22,6 +22,14 @@ extension AppStore {
       lastCalendarImportReport = .failed(operation: "eventkit-permission", error: error)
       return false
     }
+  }
+
+  /// What the Settings switch does, for the offer on the Calendar page: ask,
+  /// and once access is granted bring the calendar in.
+  func turnOnSystemCalendar(settings: AppSettingsStore) async {
+    guard await requestCalendarAccessFromSettings() else { return }
+    settings.eventKitEnabled = true
+    await applyEventKitSettings(enabled: true)
   }
 
   /// Apply the user's EventKit calendar settings — the enable/disable toggle and

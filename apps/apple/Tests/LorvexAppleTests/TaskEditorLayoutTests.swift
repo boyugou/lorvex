@@ -6,7 +6,7 @@ import Testing
 @testable import LorvexMobile
 
 @MainActor
-@Suite("Planning in Edit Task")
+@Suite("Planning a task on iPhone")
 struct TaskEditorLayoutTests {
   @Test func dateAndTimeUseASecondLineOnlyWhenNeeded() {
     for title in ["Due Date", "计划日期", "Verfügbar ab"] {
@@ -22,17 +22,6 @@ struct TaskEditorLayoutTests {
     }
   }
 
-  @Test func choosingAPriorityKeepsTheSameRowHeight() {
-    for width: CGFloat in [284, 350, 420] {
-      for priority in LorvexTask.Priority.allCases {
-        let control = MobileEditPriority(selection: .constant(priority))
-        let size = NSHostingController(rootView: control).sizeThatFits(in: CGSize(width: width, height: 600))
-        #expect(size.width <= width)
-        #expect(size.height == 44)
-      }
-    }
-  }
-
   @Test func movingAPlanKeepsTheTimeAndClearingItLeavesTheDeadlineAlone() throws {
     let task = LorvexTask(
       id: "field-test", title: "Plan", notes: "", priority: .p2, status: .open,
@@ -41,14 +30,11 @@ struct TaskEditorLayoutTests {
     var draft = MobileTaskEditDraft(task: task)
     let first = try #require(PlannedDayBridge.displayDate(forLogicalDay: "2026-12-31"))
     let next = try #require(PlannedDayBridge.displayDate(forLogicalDay: "2027-01-01"))
-    var choices = 0
     let picker = MobileTaskDayPicker(
       title: "Plan", hint: "", today: first,
       hasDay: Binding(get: { draft.hasPlannedDate }, set: { draft.hasPlannedDate = $0 }),
-      date: Binding(get: { draft.plannedDate }, set: { draft.plannedDate = $0 }),
-      didChoose: { choices += 1 })
+      date: Binding(get: { draft.plannedDate }, set: { draft.plannedDate = $0 }))
     #expect(!draft.hasPlannedDate)
-    #expect(choices == 0)
     picker.choose(first)
     draft.plannedTime = 600..<630
     picker.choose(next)
@@ -59,6 +45,5 @@ struct TaskEditorLayoutTests {
     #expect(!draft.hasPlannedDate)
     #expect(draft.plannedTime == nil)
     #expect(draft.dueDateForSave == task.dueDate)
-    #expect(choices == 3)
   }
 }

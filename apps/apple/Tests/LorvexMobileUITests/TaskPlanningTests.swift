@@ -194,10 +194,15 @@ final class TaskPlanningTests: XCTestCase {
 
   @MainActor
   private func startTaskSearch(_ app: XCUIApplication) -> XCUIElement {
+    let field = app.searchFields.firstMatch
+    // iOS 18 keeps the field under the title instead of behind a button.
+    guard !field.exists else {
+      field.tap()
+      return field
+    }
     let search = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "search")).firstMatch
     XCTAssertTrue(search.waitForExistence(timeout: 8))
     search.tap()
-    let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 8))
     return field
   }
@@ -290,8 +295,8 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertEqual(app.searchFields.firstMatch.value as? String, "dentist")
     XCTAssertTrue(result.isHittable)
     result.tap()
-    XCTAssertTrue(app.staticTexts["Book the dentist appointment"].waitForExistence(timeout: 8))
-    app.navigationBars["Task"].buttons["BackButton"].tap()
+    XCTAssertTrue(app.showsTask("Book the dentist appointment", timeout: 8))
+    app.backButton.tap()
     XCTAssertTrue(result.waitForExistence(timeout: 8))
     XCTAssertEqual(app.searchFields.firstMatch.value as? String, "dentist")
     app.searchFields.firstMatch.buttons.firstMatch.tap()
@@ -328,8 +333,7 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(done.waitForExistence(timeout: 8))
     attach(app, "Completed result")
     done.tap()
-    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 6))
-    XCTAssertTrue(app.staticTexts["Book the dentist appointment"].waitForExistence(timeout: 6))
+    XCTAssertTrue(app.showsTask("Book the dentist appointment", timeout: 6))
   }
 
   @MainActor
@@ -377,7 +381,7 @@ final class TaskPlanningTests: XCTestCase {
     }
     XCTAssertTrue(complete.isEnabled && deferButton.isEnabled && move.isEnabled)
     XCTAssertFalse(reopen.isEnabled)
-    XCTAssertEqual(deferButton.label, "Defer to Tomorrow")
+    XCTAssertEqual(deferButton.label, "Move to Tomorrow")
     XCTAssertLessThanOrEqual(complete.frame.maxY, reopen.frame.minY)
     XCTAssertLessThanOrEqual(deferButton.frame.maxY, move.frame.minY)
     XCTAssertLessThanOrEqual(move.frame.maxY - complete.frame.minY, app.frame.height * 0.24)
@@ -386,7 +390,7 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(row.waitForExistence(timeout: 6))
     XCTAssertEqual(row.identifier, prefix + id)
     row.tap()
-    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 8))
   }
 
   @MainActor
@@ -482,7 +486,7 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
-  func testSomedayTaskKeepsItsNavigationTitleAndFullStatusAction() {
+  func testSomedayTaskOffersToMoveItToOpen() {
     continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = [
@@ -499,9 +503,8 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(row.waitForExistence(timeout: 12))
     row.tap()
 
-    let bar = app.navigationBars["Task"]
-    XCTAssertTrue(bar.waitForExistence(timeout: 8))
-    XCTAssertTrue(bar.staticTexts["Task"].exists)
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 8))
+    let bar = app.navigationBars.firstMatch
     let action = app.buttons["task.detail.moveToOpen"]
     XCTAssertTrue(action.isHittable)
     XCTAssertEqual(action.label, "Move to Open")
@@ -576,8 +579,8 @@ final class TaskPlanningTests: XCTestCase {
       app.buttons["Cancel"].tap()
     }
     XCTAssertTrue(app.buttons["Delete Permanently"].waitForNonExistence(timeout: 5))
-    if app.navigationBars["Task"].exists {
-      app.navigationBars["Task"].buttons["BackButton"].tap()
+    if app.taskTitle.exists {
+      app.backButton.tap()
     }
     XCTAssertTrue(inbox.waitForExistence(timeout: 10))
     XCTAssertTrue(row.isHittable)
@@ -835,144 +838,76 @@ final class TaskPlanningTests: XCTestCase {
       XCTAssertTrue(row.waitForExistence(timeout: 5), title)
       XCTAssertTrue(row.isHittable, title)
       row.tap()
-      let heading = app.staticTexts[title].firstMatch
-      XCTAssertTrue(heading.waitForExistence(timeout: 5), title)
-      XCTAssertGreaterThanOrEqual(heading.frame.minY, app.navigationBars["Task"].frame.maxY)
+      XCTAssertTrue(app.showsTask(title, timeout: 5), title)
+      XCTAssertGreaterThanOrEqual(app.taskTitle.frame.minY, app.navigationBars.firstMatch.frame.maxY)
       app.navigationBars.buttons["BackButton"].firstMatch.tap()
       XCTAssertTrue(app.navigationBars["Saved tasks"].waitForExistence(timeout: 5))
     }
   }
 
   @MainActor
-  func testCancelWhileWritingTaskNotesCanResumeOrDiscard() {
-    continueAfterFailure = false
-    let app = XCUIApplication()
-    app.launchArguments = [
-      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-      "-lorvexSeedSampleData", "-lorvexOpenURL",
-      "lorvex://findtask/Reply%20to%20the%20investor%20update%20email/edit",
-    ]
-    app.launch()
-    let notes = app.textViews["Notes"].firstMatch
-    XCTAssertTrue(notes.waitForExistence(timeout: 20))
-    let original = notes.value as? String
-    notes.tap()
-    app.typeText("Keep the project history")
-    let edited = notes.value as? String
-    XCTAssertTrue(edited?.contains("Keep the project history") == true)
-    app.buttons["Cancel"].tap()
-    let alert = app.alerts["Discard unsaved changes?"]
-    XCTAssertTrue(alert.waitForExistence(timeout: 5))
-    attach(app, "Cancel while writing task notes")
-    alert.buttons["Keep Editing"].tap()
-    XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
-    XCTAssertEqual(notes.value as? String, edited)
-    app.buttons["Cancel"].tap()
-    alert.buttons["Discard"].tap()
-    XCTAssertTrue(notes.waitForNonExistence(timeout: 5))
-    let edit = app.buttons["Edit"]
-    XCTAssertTrue(edit.waitForExistence(timeout: 5))
-    edit.tap()
-    XCTAssertTrue(notes.waitForExistence(timeout: 5))
-    XCTAssertEqual(notes.value as? String, original)
-    app.buttons["Cancel"].tap()
-    XCTAssertTrue(notes.waitForNonExistence(timeout: 5))
-  }
-
-  @MainActor
-  func testPriorityChipsSaveAndCancelIndependently() {
+  func testWriteTheTitleAndNotesOnTheTaskPage() {
     continueAfterFailure = false
     let app = XCUIApplication()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
-    app.buttons["Capture"].firstMatch.tap()
-    let title = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
-    XCTAssertTrue(title.waitForExistence(timeout: 10))
-    title.tap()
-    title.typeText("Review the field notes")
-    app.buttons["mobileCapture.confirm"].tap()
-    let open = app.buttons["capture.receipt.button"]
-    XCTAssertTrue(open.waitForExistence(timeout: 10))
-    open.tap()
-    let edit = app.buttons["Edit"]
-    XCTAssertTrue(edit.waitForExistence(timeout: 10))
-    edit.tap()
+    let title = captureAndOpen("Review the field notes", in: app)
+    title.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+    let done = app.buttons["task.detail.writing.done"]
+    XCTAssertTrue(done.waitForExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["task.detail.more"].exists)
+    app.typeText(" twice\n")
+    XCTAssertTrue(done.waitForNonExistence(timeout: 5))
+    XCTAssertEqual(title.value as? String, "Review the field notes twice")
+    attach(app, "Title changed in place")
 
-    let high = app.buttons["task.edit.priority.P1"]
-    let low = app.buttons["task.edit.priority.P3"]
-    XCTAssertTrue(high.waitForExistence(timeout: 10))
-    high.tap()
-    XCTAssertTrue(high.isSelected)
-    attach(app, "High priority selected in Edit Task")
-    app.buttons["Save"].tap()
-    XCTAssertTrue(high.waitForNonExistence(timeout: 10))
-    edit.tap()
-    XCTAssertTrue(high.waitForExistence(timeout: 10))
-    XCTAssertTrue(high.isSelected)
-    low.tap()
-    XCTAssertTrue(low.isSelected)
-    app.buttons["Cancel"].tap()
-    XCTAssertTrue(low.waitForNonExistence(timeout: 10))
-    edit.tap()
-    XCTAssertTrue(high.waitForExistence(timeout: 10))
-    XCTAssertTrue(high.isSelected)
+    app.buttons["task.detail.add"].tap()
+    app.buttons["Notes"].firstMatch.tap()
+    let editor = app.textViews["task.detail.notes.editor"].firstMatch
+    XCTAssertTrue(editor.waitForExistence(timeout: 5))
+    XCTAssertTrue(done.waitForExistence(timeout: 5))
+    app.typeText("Bring the blue folder")
+    attach(app, "Writing notes on the page")
+    // Leaving the page saves what was written, without pressing Done.
+    app.backButton.tap()
+    XCTAssertTrue(title.waitForNonExistence(timeout: 8))
+    let saved = app.descendants(matching: .any).matching(
+      NSPredicate(format: "label BEGINSWITH %@", "Review the field notes twice")
+    ).firstMatch
+    app.terminate()
+    app.launchArguments += ["-lorvexOpenURL", "lorvex://list/inbox"]
+    app.launch()
+    openInboxRow(saved, in: app)
+    XCTAssertTrue(app.showsTask("Review the field notes twice", timeout: 8))
+    let notes = app.staticTexts["task.detail.notes"].firstMatch
+    XCTAssertTrue(notes.waitForExistence(timeout: 5))
+    XCTAssertEqual(notes.label, "Bring the blue folder")
+
+    // Emptied notes leave the page again.
+    notes.tap()
+    XCTAssertTrue(editor.waitForExistence(timeout: 5))
+    editor.press(forDuration: 1.2)
+    app.menuItems["Select All"].firstMatch.tap()
+    app.typeText(XCUIKeyboardKey.delete.rawValue)
+    done.tap()
+    XCTAssertTrue(editor.waitForNonExistence(timeout: 5))
+    XCTAssertFalse(notes.exists)
   }
 
   @MainActor
-  func testDueDateFieldSavesTheSelectedDay() {
+  func testAnEmptiedTitleKeepsTheTasksName() {
     continueAfterFailure = false
     let app = XCUIApplication()
-    // The first Today task can change after another test adds a task.
-    // Start with an existing deadline and a separate planned day.
-    app.launchArguments = [
-      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-      "-lorvexSeedSampleData", "-lorvexOpenURL",
-      "lorvex://findtask/Reply%20to%20the%20investor%20update%20email/edit",
-    ]
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
-    let field = app.buttons["task.edit.dueDate.picker"]
-    XCTAssertTrue(app.buttons["Save"].waitForExistence(timeout: 15))
-    for _ in 0..<4 where !field.isHittable { app.swipeUp() }
-    XCTAssertTrue(field.isHittable)
-    let originalDay = field.value as? String
-    XCTAssertFalse(originalDay?.isEmpty ?? true)
-    // The old calendar capsule still reported the right value to VoiceOver
-    // while growing hundreds of points tall and hiding the actual date.
-    XCTAssertLessThan(field.frame.height, 80)
-    let plan = app.buttons["task.edit.plannedDate.picker"]
-    let originalPlan = plan.value as? String
-    XCTAssertFalse(originalPlan?.isEmpty ?? true)
-    attach(app, "Compare the planned day and deadline")
-    field.tap()
-    let clear = app.buttons["task.field.day.clear"]
-    XCTAssertTrue(clear.waitForExistence(timeout: 8))
-    clear.tap()
-    XCTAssertTrue(clear.waitForNonExistence(timeout: 8))
-    let empty = field.value as? String
-    XCTAssertNotEqual(empty, originalDay)
-    XCTAssertEqual(plan.value as? String, originalPlan)
-    field.tap()
-    let tomorrow = app.buttons["task.field.day.1"]
-    XCTAssertTrue(tomorrow.waitForExistence(timeout: 8))
-    XCTAssertFalse(clear.exists)
-    app.buttons["Done"].firstMatch.tap()
-    XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 8))
-    XCTAssertEqual(field.value as? String, empty)
-    field.tap()
-    XCTAssertTrue(tomorrow.waitForExistence(timeout: 8))
-    attach(app, "Choose a task due date")
-    tomorrow.tap()
-    XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 5))
-    let chosenDay = field.value as? String
-    XCTAssertFalse(chosenDay?.isEmpty ?? true)
-    XCTAssertNotEqual(chosenDay, empty)
-    XCTAssertEqual(plan.value as? String, originalPlan)
-    app.buttons["Save"].tap()
-    XCTAssertTrue(field.waitForNonExistence(timeout: 8))
-    app.buttons["Edit"].tap()
-    for _ in 0..<4 where !field.isHittable { app.swipeUp() }
-    XCTAssertEqual(field.value as? String, chosenDay)
-    XCTAssertEqual(plan.value as? String, originalPlan)
+    let name = "Sharpen pencils"
+    let title = captureAndOpen(name, in: app)
+    title.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.5)).tap()
+    let done = app.buttons["task.detail.writing.done"]
+    XCTAssertTrue(done.waitForExistence(timeout: 5))
+    app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: name.count + 2))
+    done.tap()
+    XCTAssertTrue(app.showsTask(name, timeout: 5))
   }
 
   @MainActor
@@ -981,46 +916,55 @@ final class TaskPlanningTests: XCTestCase {
     let app = XCUIApplication()
     app.launchArguments = [
       "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
-      "-lorvexSeedSampleData", "-lorvexOpenURL",
-      "lorvex://findtask/Submit%20the%20weekly%20timesheet/edit",
+      "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://findtask/Submit%20the%20weekly%20timesheet",
     ]
     app.launch()
-    let plan = app.buttons["task.edit.plannedDate.picker"]
-    let due = app.buttons["task.edit.dueDate.picker"]
-    XCTAssertTrue(plan.waitForExistence(timeout: 15))
-    let deadline = due.value as? String
-    XCTAssertFalse(deadline?.isEmpty ?? true)
-    let empty = plan.value as? String
-    plan.tap()
-    let tomorrow = app.buttons["task.field.day.1"]
-    XCTAssertTrue(tomorrow.waitForExistence(timeout: 8))
-    tomorrow.tap()
+    let due = app.buttons["task.detail.row.due"]
+    XCTAssertTrue(due.waitForExistence(timeout: 15))
+    let deadline = due.label
+    let plan = app.buttons["task.detail.row.doOn"]
+    let choose = app.buttons["task.field.day.1"]
+    let clear = app.buttons["task.field.day.clear"]
+    let remove = app.buttons["task.field.time.remove"]
+    let save = app.buttons["task.field.done"]
+    func openPlan() {
+      for _ in 0..<4 where !plan.isHittable { app.swipeUp() }
+      plan.tap()
+      XCTAssertTrue(choose.waitForExistence(timeout: 8))
+    }
+    openPlan()
+    choose.tap()
     let add = app.buttons["task.field.time.add"]
     XCTAssertTrue(add.waitForExistence(timeout: 8))
     add.tap()
-    let remove = app.buttons["task.field.time.remove"]
     XCTAssertTrue(remove.waitForExistence(timeout: 8))
     attach(app, "Time on the planned day")
-    app.buttons["Save"].tap()
-    XCTAssertTrue(plan.waitForNonExistence(timeout: 8))
-    app.buttons["Edit"].tap()
+    save.tap()
+    XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+    openPlan()
     XCTAssertTrue(remove.waitForExistence(timeout: 8))
-    plan.tap()
-    let clear = app.buttons["task.field.day.clear"]
-    XCTAssertTrue(clear.waitForExistence(timeout: 8))
     clear.tap()
-    XCTAssertTrue(clear.waitForNonExistence(timeout: 8))
-    XCTAssertEqual(plan.value as? String, empty)
-    XCTAssertEqual(due.value as? String, deadline)
-    XCTAssertFalse(remove.exists)
-    XCTAssertFalse(add.exists)
-    app.buttons["Save"].tap()
-    XCTAssertTrue(plan.waitForNonExistence(timeout: 8))
-    app.buttons["Edit"].tap()
-    XCTAssertTrue(plan.waitForExistence(timeout: 8))
-    XCTAssertEqual(plan.value as? String, empty)
-    XCTAssertEqual(due.value as? String, deadline)
-    XCTAssertFalse(remove.exists)
+    XCTAssertTrue(remove.waitForNonExistence(timeout: 8))
+    save.tap()
+    XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+    XCTAssertEqual(due.label, deadline)
+    XCTAssertTrue(plan.label.localizedCaseInsensitiveContains("set date"), plan.label)
+  }
+
+  @MainActor
+  private func captureAndOpen(_ name: String, in app: XCUIApplication) -> XCUIElement {
+    let capture = app.buttons["Capture"].firstMatch
+    XCTAssertTrue(capture.waitForExistence(timeout: 15))
+    capture.tap()
+    let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 10))
+    app.typeText(name)
+    app.buttons["mobileCapture.confirm"].tap()
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 10))
+    open.tap()
+    XCTAssertTrue(app.showsTask(name, timeout: 10))
+    return app.taskTitle
   }
 
   @MainActor

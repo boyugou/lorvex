@@ -69,9 +69,10 @@ struct WeeklyReviewPage: View {
               style: .inline)
           }
         }
-        .padding(.horizontal, LorvexDesign.Spacing.xl)
+        .padding(.leading, ReviewPageLayout.leading)
+        .padding(.trailing, ReviewPageLayout.trailing)
         .padding(.vertical, LorvexDesign.Spacing.xl)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
     .sheet(
@@ -132,7 +133,6 @@ struct WeeklyReviewPage: View {
       daysLabel: Copy.daysLabel,
       pushedLabel: Copy.pushedLabel,
       overdueLabel: Copy.overdueLabel,
-      dueLine: Copy.dueAgo,
       dayLabel: Copy.dayLabel,
       pushedCount: Copy.pushedCount,
       moreLine: Copy.moreCount,

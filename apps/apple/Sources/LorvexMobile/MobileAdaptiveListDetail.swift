@@ -31,6 +31,10 @@ import SwiftUI
 /// passes, keeps the layout its window calls for instead of swapping in the
 /// narrow one, which would push its selection a second time.
 ///
+/// A host that names a `first` item never shows an empty pane: while nothing is
+/// chosen, the wide layout selects it. That choice is the layout's and not the
+/// person's, so a narrow width drops it instead of pushing its page.
+///
 /// A single `selection` binding drives both modes, so rotating wide↔narrow keeps
 /// the selection and renders the detail in whichever shape the new width calls
 /// for. The threshold is `700pt`: an iPad in portrait is ~768pt wide, which is
@@ -44,11 +48,14 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
   static var widthThreshold: CGFloat { 700 }
 
   @Binding var selection: ID?
+  private let first: ID?
   private let list: List
   private let detail: (ID) -> Detail
   private let placeholder: Placeholder
   /// The last real width measured, or nil before the first real layout.
   @State private var measuredWidth: CGFloat?
+  /// The item the wide layout selected on its own.
+  @State private var preselected: ID?
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
   /// Sensible list width for the wide (side-by-side) layout. Mirrors the
@@ -59,11 +66,13 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
 
   init(
     selection: Binding<ID?>,
+    first: ID? = nil,
     @ViewBuilder list: () -> List,
     @ViewBuilder detail: @escaping (ID) -> Detail,
     @ViewBuilder placeholder: () -> Placeholder
   ) {
     self._selection = selection
+    self.first = first
     self.list = list()
     self.detail = detail
     self.placeholder = placeholder()
@@ -101,6 +110,21 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
         measuredWidth = width
       }
     }
+    .onChange(of: isWide && measuredWidth != nil && selection == nil ? first : nil, initial: true) { _, first in
+      guard let first else { return }
+      preselected = first
+      selection = first
+    }
+    .onChange(of: isWide) { _, wide in
+      guard !wide, let preselected else { return }
+      if selection == preselected { selection = nil }
+      self.preselected = nil
+    }
+  }
+
+  /// What the narrow layout pushes: the person's own choice.
+  private var pushed: Binding<ID?> {
+    Binding(get: { selection == preselected ? nil : selection }, set: { selection = $0 })
   }
 
   private var wideBody: some View {
@@ -137,7 +161,7 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
 
   private var narrowBody: some View {
     list
-      .navigationDestination(item: $selection) { id in
+      .navigationDestination(item: pushed) { id in
         detail(id)
       }
   }

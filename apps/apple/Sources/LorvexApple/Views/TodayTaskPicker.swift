@@ -36,7 +36,7 @@ struct TodayTaskChoices {
       table: "Localizable", bundle: LorvexL10n.bundle)
     let estimates = selected.compactMap(\.estimatedMinutes)
     guard !selected.isEmpty, estimates.count == selected.count else { return count }
-    return count + " · " + LorvexDurationFormat.hoursAndMinutes(estimates.reduce(0, +))
+    return count + " · " + LorvexDurationFormat.minutes(estimates.reduce(0, +))
   }
 }
 
@@ -160,7 +160,7 @@ struct TodayTaskPicker: View {
     let checked = choices.selectedIDs.contains(task.id)
     let deadline = task.dueDate.map {
       LorvexTaskRowPlan.dueLabel(
-        LorvexDayPhrase.phrase(for: $0, logicalDay: store.logicalTodayDateString, position: .inline))
+        LorvexDayPhrase.deadline($0, logicalDay: store.logicalTodayDateString))
     }
     let handoff = LorvexTaskDelegationMarker(task: task).map(TaskDisplayText.delegation)
     let detail = [list, deadline, blocked.contains(task.id) ? TaskDisplayText.blocked : nil, handoff]
@@ -182,7 +182,7 @@ struct TodayTaskPicker: View {
         }
         Spacer(minLength: 0)
         if let estimate = task.estimatedMinutes {
-          Text(LorvexDurationFormat.hoursAndMinutes(estimate))
+          Text(LorvexDurationFormat.minutes(estimate))
             .font(LorvexDesign.Typography.secondaryText).monospacedDigit().foregroundStyle(.secondary)
         }
       }

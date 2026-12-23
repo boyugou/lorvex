@@ -37,13 +37,11 @@ struct MemoryWorkspaceView: View {
             .disabled(store.isSavingMemory)
             .padding(LorvexDesign.Spacing.l)
           }
-          .padding(.horizontal, LorvexDesign.Spacing.l)
         }
       } else {
         entriesArea
       }
     }
-    .background(LorvexDesign.Palette.card)
     .navigationTitle(
       String(localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle)
     )
@@ -142,31 +140,20 @@ struct MemoryWorkspaceView: View {
   // MARK: - Header
 
   private var header: some View {
-    MemoryReadingLane {
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-        Text(
-          String(
-            localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle)
-        )
-        .font(.system(.largeTitle, design: .serif).weight(.semibold))
-        .accessibilityAddTraits(.isHeader)
-        .accessibilityIdentifier("memory.header.identity")
-        Text(
-          String(
-            localized: "memory.workspace.subtitle",
-            defaultValue: "What the assistant remembers about you. You can add or edit entries too.",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle)
-        )
-        .font(LorvexDesign.Typography.primaryText)
-        .foregroundStyle(.secondary)
-        .lineLimit(3)
-        .accessibilityIdentifier("memory.header.subtitle")
-      }
-      .padding(.vertical, LorvexDesign.Spacing.l)
-      .padding(.horizontal, LorvexDesign.Spacing.m)
+    WorkspacePlanHeaderChrome {
+      WorkspaceHeaderIdentity(
+        title: String(
+          localized: "sidebar.item.memory", defaultValue: "Memory", table: "Localizable", bundle: LorvexL10n.bundle),
+        subtitle: String(
+          localized: "memory.workspace.subtitle",
+          defaultValue: "What the assistant remembers about you. You can add or edit entries too.",
+          table: "Localizable", bundle: LorvexL10n.bundle),
+        icon: SidebarSelection.memory.systemImage,
+        accessibilityIdentifier: "memory.header.identity",
+        subtitleAccessibilityIdentifier: "memory.header.subtitle",
+        subtitleLineLimit: 3
+      )
     }
-    .padding(.horizontal, LorvexDesign.Spacing.l)
   }
 
   // MARK: - Composer
@@ -187,7 +174,6 @@ struct MemoryWorkspaceView: View {
         onSaved: { isComposerPresented = false }
       )
     }
-    .padding(.horizontal, LorvexDesign.Spacing.l)
     .padding(.bottom, LorvexDesign.Spacing.s)
   }
 
@@ -199,8 +185,7 @@ struct MemoryWorkspaceView: View {
     if store.memory == nil {
       MemoryReadingLane {
         LorvexSkeletonRows(count: 3)
-          .padding(.horizontal, LorvexDesign.Spacing.l)
-          .padding(.vertical, LorvexDesign.Spacing.s)
+          .padding(LorvexDesign.Spacing.m)
       }
       .frame(maxHeight: .infinity, alignment: .top)
     } else if isEmptyWorkspace {
@@ -247,16 +232,13 @@ struct MemoryWorkspaceView: View {
               id: entry.id, order: order, focus: $focusedEntryID
             )
             .overlay(alignment: .top) {
-              if index > 0 || editingKey == nil {
+              if index > 0 {
                 Divider().padding(.horizontal, LorvexDesign.Spacing.m)
               }
             }
           }
         }
       }
-      // Padded outside the lane, like the header's chrome, so the rows start
-      // under the header's title at every window width.
-      .padding(.horizontal, LorvexDesign.Spacing.l)
       .padding(.bottom, LorvexDesign.Spacing.l)
     }
     .accessibilityIdentifier("memory.list")
@@ -279,14 +261,17 @@ struct MemoryWorkspaceView: View {
   }
 }
 
-/// A note reads as prose, so give it the same measure in the heading,
-/// open editor and scrolling list, even on a full-width desktop.
+/// A note reads as prose, so the open editor and the list share one measure
+/// even on a full-width desktop. A row pads its text by `Spacing.m`, which
+/// puts that text on the page's text column, under the title.
 private struct MemoryReadingLane<Content: View>: View {
   @ViewBuilder let content: () -> Content
 
   var body: some View {
     content()
-      .frame(maxWidth: 720, alignment: .leading)
-      .frame(maxWidth: .infinity)
+      .frame(maxWidth: 760, alignment: .leading)
+      .padding(.leading, WorkspaceTaskColumns.textLeading - LorvexDesign.Spacing.m)
+      .padding(.trailing, WorkspaceTaskColumns.edge)
+      .frame(maxWidth: .infinity, alignment: .leading)
   }
 }

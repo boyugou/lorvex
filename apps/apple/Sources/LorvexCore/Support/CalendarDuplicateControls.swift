@@ -74,7 +74,7 @@ public struct CalendarEventCopyPicker: View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       Label(CalendarDuplicateCopy.combined, systemImage: "square.on.square")
         .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
       Picker(selection: $selectedID) {
         ForEach(
           copies.sorted {

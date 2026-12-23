@@ -105,12 +105,7 @@ struct MobileCalendarMonthView: View {
     #endif
     .toolbar {
       MobileCalendarToolbar(
-        mode: .month,
-        gridDayCount: MobileCalendarDayView.adaptiveDayCount(
-          for: calendarWidth, isRegularWidth: horizontalSizeClass == .regular,
-          isCompactHeight: verticalSizeClass == .compact),
-        isCompactWidth: horizontalSizeClass != .regular,
-        switchMode: { switchMode(to: $0) },
+        modePicker: modePicker, isCompactWidth: horizontalSizeClass != .regular,
         createEvent: { createEvent(on: selectedDay) })
     }
     .onGeometryChange(for: CGFloat.self) {
@@ -141,6 +136,15 @@ struct MobileCalendarMonthView: View {
         )
       )
     }
+  }
+
+  private var modePicker: MobileCalendarModePicker {
+    MobileCalendarModePicker(
+      mode: .month,
+      gridDayCount: MobileCalendarDayView.adaptiveDayCount(
+        for: calendarWidth, isRegularWidth: horizontalSizeClass == .regular,
+        isCompactHeight: verticalSizeClass == .compact),
+      switchMode: { switchMode(to: $0) })
   }
 
   // MARK: Layout
@@ -175,7 +179,8 @@ struct MobileCalendarMonthView: View {
           visibleMonth, template: typeSize.isAccessibilitySize ? "yMMM" : "yMMMM",
           timeZone: calendar.timeZone, position: .leading),
         isOnToday: monthOffset == 0 && selectedKey == store.logicalTodayString,
-        goToToday: { choose(today) }, showsFullMonth: disclosure)
+        goToToday: { choose(today) }, showsFullMonth: disclosure,
+        modePicker: horizontalSizeClass == .regular ? modePicker : nil)
       weekdayRow
       // Only the seven fixed-width cells need a ceiling. Let the heading,
       // weekday initials and the reading surface follow the full text size.

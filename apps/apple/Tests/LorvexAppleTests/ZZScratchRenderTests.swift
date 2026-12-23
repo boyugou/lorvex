@@ -214,7 +214,7 @@
           ?? Date()
       }
       func sheet(_ draft: CalendarEventDraft) -> some View {
-        CalendarEventSheet(store: store, draft: draft, dismiss: {}).frame(width: 540, height: 760)
+        CalendarEventSheet(store: store, draft: draft, dismiss: {})
       }
 
       let create = store.newCalendarEventDraft()

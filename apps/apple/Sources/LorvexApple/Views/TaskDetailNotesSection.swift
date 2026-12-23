@@ -13,89 +13,58 @@ extension TaskDetailView {
       notes: notes, taskID: task.id, characterCount: notes.wrappedValue.count)
   }
 
-  func aiNotesContent(task: LorvexTask) -> some View {
+  func aiNotesContent(_ notes: String) -> some View {
     TaskDetailAINotesPanel(
-      aiNotes: task.aiNotes,
+      aiNotes: notes,
       clear: { Task { await store.clearSelectedTaskAINotes() } }
     )
   }
 }
 
 private struct TaskDetailAINotesPanel: View {
-  let aiNotes: String?
+  let aiNotes: String
   let clear: () -> Void
   @State private var confirmClear = false
 
   var body: some View {
     InspectorPanel(accessibilityIdentifier: "task.detail.aiNotes.panel") {
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-        if let aiNotes, !aiNotes.isEmpty {
-          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-            HStack(alignment: .center, spacing: LorvexDesign.Spacing.s) {
-              Text(
-                LocalizedStringResource(
-                  "task_detail.ai_notes.context_label",
-                  defaultValue: "Assistant Context",
-                  table: "Localizable",
-                  bundle: LorvexL10n.bundle
-                )
-              )
-              .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-              .foregroundStyle(.secondary)
-              .accessibilityAddTraits(.isHeader)
-              Spacer(minLength: LorvexDesign.Spacing.s)
-              Button(role: .destructive) {
-                confirmClear = true
-              } label: {
-                Label(
-                  String(
-                    localized: "task_detail.ai_notes.clear",
-                    defaultValue: "Clear",
-                    table: "Localizable",
-                    bundle: LorvexL10n.bundle
-                  ),
-                  systemImage: "trash")
-              }
-              .buttonStyle(.borderless)
-              .controlSize(.small)
-              .accessibilityIdentifier("task.detail.aiNotes.clear")
-            }
-            MarkdownSourceView(
-              aiNotes,
-              taskItemAccessibility: .init(
-                completedFormat: String(
-                  localized: "markdown.task.completed_a11y", defaultValue: "Completed: %@",
-                  table: "Localizable",
-                  bundle: LorvexL10n.bundle),
-                todoFormat: String(
-                  localized: "markdown.task.todo_a11y", defaultValue: "To do: %@",
-                  table: "Localizable",
-                  bundle: LorvexL10n.bundle))
-            )
-            .accessibilityIdentifier("task.detail.aiNotes.content")
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+          Label(
+            String(
+              localized: "task_detail.ai_notes.context_label", defaultValue: "Assistant Context",
+              table: "Localizable", bundle: LorvexL10n.bundle),
+            systemImage: LorvexTaskDelegationMarker.systemImage
+          )
+          .labelStyle(.inspectorPanelTitle)
+          .font(LorvexDesign.Typography.primaryEmphasis)
+          .accessibilityAddTraits(.isHeader)
+          Spacer(minLength: LorvexDesign.Spacing.s)
+          Button(
+            String(
+              localized: "task_detail.ai_notes.clear", defaultValue: "Clear", table: "Localizable",
+              bundle: LorvexL10n.bundle)
+          ) {
+            confirmClear = true
           }
-          .padding(LorvexDesign.Spacing.m)
-          .background(
-            AnyShapeStyle(.tint.opacity(0.06)),
-            in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
-        } else {
-          HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
-            Image(systemName: "sparkles")
-              .foregroundStyle(.tint)
-            Text(
-              LocalizedStringResource(
-                "task_detail.ai_notes.empty",
-                defaultValue: "No AI notes yet. Your assistant adds notes here.",
-                table: "Localizable",
-                bundle: LorvexL10n.bundle
-              )
-            )
-            .font(LorvexDesign.Typography.secondaryText)
-            .foregroundStyle(.secondary)
-          }
-          .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
-          .accessibilityIdentifier("task.detail.aiNotes.empty")
+          .buttonStyle(.plain)
+          .font(LorvexDesign.Typography.secondaryText)
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+          .accessibilityIdentifier("task.detail.aiNotes.clear")
         }
+        MarkdownSourceView(
+          aiNotes,
+          taskItemAccessibility: .init(
+            completedFormat: String(
+              localized: "markdown.task.completed_a11y", defaultValue: "Completed: %@",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle),
+            todoFormat: String(
+              localized: "markdown.task.todo_a11y", defaultValue: "To do: %@",
+              table: "Localizable",
+              bundle: LorvexL10n.bundle))
+        )
+        .accessibilityIdentifier("task.detail.aiNotes.content")
       }
     }
     .confirmationDialog(

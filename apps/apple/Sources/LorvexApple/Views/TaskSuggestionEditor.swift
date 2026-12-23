@@ -147,7 +147,7 @@ struct TaskSuggestionEditor: View {
           ForEach(lists) { list in LorvexListMenuLabel(list: list).tag(Optional(list.id)) }
         }.pickerStyle(.inline)
       } label: {
-        menuLabel(destination?.displayName ?? unavailable, symbol: "tray")
+        menuLabel(destination?.displayName ?? unavailable, symbol: "list.bullet")
       }
       .accessibilityLabel(Copy.addList)
       .accessibilityValue(Text(userContent: destination?.displayName ?? unavailable))
@@ -158,7 +158,7 @@ struct TaskSuggestionEditor: View {
           }
         }.pickerStyle(.inline)
       } label: {
-        menuLabel(proposal.draft.priority.localizedPhrase, symbol: "flag")
+        menuLabel(proposal.draft.priority.localizedPhrase, symbol: "exclamationmark.circle")
       }
       .fixedSize()
     }

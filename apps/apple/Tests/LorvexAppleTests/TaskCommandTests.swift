@@ -20,7 +20,7 @@ func taskCommandsExposeNativeMenuTitles() {
   #expect(TaskCommand.save.title == "Save Task")
   #expect(TaskCommand.toggleStarted.title(isStarted: false) == "Start Task")
   #expect(TaskCommand.toggleStarted.title(isStarted: true) == "Pause Task")
-  #expect(TaskCommand.deferToTomorrow.title == "Defer to Tomorrow")
+  #expect(TaskCommand.deferToTomorrow.title == "Move to Tomorrow")
   #expect(TaskCommand.complete.title == "Complete Task")
   #expect(TaskCommand.reopen.title == "Reopen Task")
   #expect(TaskCommand.cancel.title == "Cancel Task")

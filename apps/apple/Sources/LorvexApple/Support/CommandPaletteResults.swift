@@ -20,7 +20,7 @@ enum CommandPaletteResult: Identifiable, Equatable {
   /// (``LorvexTask/searchMatch(for:visibleTagCount:)``); the row shows no tags,
   /// so a tag match is quoted too.
   case openTask(
-    LorvexTask, facts: [CommandPaletteTaskFact] = [], subtitle: String? = nil, list: TaskRowListLabel? = nil,
+    LorvexTask, facts: [LorvexTaskFact] = [], subtitle: String? = nil, list: TaskRowListLabel? = nil,
     excerpt: LorvexTaskSearchMatch? = nil)
   /// Open a list in the Tasks workspace, as its sidebar row does. `icon` and
   /// `colorHex` are the list's own, so the row wears the sidebar's icon.
@@ -118,17 +118,6 @@ enum CommandPaletteResult: Identifiable, Equatable {
     case .action(let command): command.systemImage
     }
   }
-}
-
-/// One fact on the quiet line under a task row's title: a symbol, its words, and
-/// how much they ask for.
-struct CommandPaletteTaskFact: Equatable {
-  enum Tone: Equatable { case quiet, accent, dueSoon, overdue }
-
-  /// `nil` when the words say it alone.
-  var symbol: String? = nil
-  let text: String
-  var tone = Tone.quiet
 }
 
 /// A titled group of command-palette results (Navigation, Tasks, …).
@@ -336,46 +325,22 @@ enum CommandPaletteResults {
     groups.flatMap(\.results)
   }
 
-  /// The quiet line under a task row's title, in the order and with the symbols
-  /// every task row uses: started, the assistant's hand-off, the planned day
-  /// (the calendar) with its time, then the deadline (the flag). Only the
-  /// deadline takes a warning color. A task that is finished or set aside says
-  /// so in a word, since the palette mixes it with open work.
+  /// What a task row says under its title, as in every task row. A task that is
+  /// finished says nothing here: its status is the row's label
+  /// (``taskLabels(_:)``).
   static func taskFacts(
     _ task: LorvexTask, now: Date = Date(), timeZone: TimeZone = .current
-  ) -> [CommandPaletteTaskFact] {
-    guard !task.status.isResolved else { return [CommandPaletteTaskFact(text: task.status.localizedName)] }
-    let today = LorvexDateFormatters.ymdUTC.string(
-      from: PlannedDayBridge.storageDate(forLocalInstant: now, timeZone: timeZone))
-    var facts: [CommandPaletteTaskFact] = []
-    if task.status == .inProgress {
-      facts.append(CommandPaletteTaskFact(symbol: "play.fill", text: task.status.localizedName, tone: .accent))
-    }
-    if let marker = LorvexTaskDelegationMarker(task: task) {
-      facts.append(
-        CommandPaletteTaskFact(
-          symbol: LorvexTaskDelegationMarker.systemImage, text: TaskDisplayText.delegation(marker),
-          tone: marker.asksForAttention ? .accent : .quiet))
-    }
-    if let planned = task.plannedDate {
-      let day = LorvexDayPhrase.phrase(for: planned, logicalDay: today, position: .leading)
-      let time = task.plannedTime.map {
-        lorvexClockRangeLabel(startMinutes: $0.lowerBound, endMinutes: $0.upperBound)
-      }
-      facts.append(
-        CommandPaletteTaskFact(symbol: "calendar", text: [day, time].compactMap { $0 }.joined(separator: " · ")))
-    }
-    if let due = task.dueDate {
-      let isOverdue = task.isOverdue(now: now, timeZone: timeZone)
-      let isSoon = task.isDueSoon(now: now, timeZone: timeZone)
-      facts.append(
-        CommandPaletteTaskFact(
-          symbol: isOverdue ? "flag.fill" : "flag",
-          text: LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.phrase(for: due, logicalDay: today, position: .inline)),
-          tone: isOverdue ? .overdue : isSoon ? .dueSoon : .quiet))
-    }
-    if task.status == .someday { facts.append(CommandPaletteTaskFact(text: task.status.localizedName)) }
-    return facts
+  ) -> [LorvexTaskFact] {
+    guard !task.status.isResolved else { return [] }
+    return LorvexTaskFact.row(
+      task, plan: LorvexTaskRowPlan(task, now: now, timeZone: timeZone), words: TaskDisplayText.facts,
+      now: now, timeZone: timeZone)
+  }
+
+  /// The word for a task that is finished or set aside, since the palette mixes
+  /// it with open work.
+  static func taskLabels(_ task: LorvexTask) -> [String] {
+    task.status.isResolved || task.status == .someday ? [task.status.localizedName] : []
   }
 
   /// What VoiceOver reads after a task row's title: what tells two similar tasks
@@ -399,13 +364,8 @@ enum CommandPaletteResults {
       if let plan = LorvexTaskRowPlan(task, now: now, timeZone: timeZone) {
         parts.append(plan.work)
         if let deadline = plan.deadline { parts.append(deadline) }
-      } else if let due = task.cachedDueRelativeLabel(now: now, timeZone: timeZone) {
-        parts.append(
-          String(
-            format: String(
-              localized: "command_palette.task.due", defaultValue: "Due %@", table: "Localizable",
-              bundle: LorvexL10n.bundle),
-            due))
+      } else if let due = LorvexTaskFact.due(task.dueDate, isActive: true, now: now, timeZone: timeZone)?.text {
+        parts.append(due)
       }
       if task.status != .open {
         parts.append(task.status.localizedName)

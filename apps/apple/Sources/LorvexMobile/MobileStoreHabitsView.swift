@@ -187,7 +187,7 @@ public struct MobileStoreHabitsView: View {
   }
 
   private var regularBody: some View {
-    MobileAdaptiveListDetail(selection: habitSelection) {
+    MobileAdaptiveListDetail(selection: habitSelection, first: isBatchSelecting ? nil : activeHabits.first?.id) {
       regularList
     } detail: { id in
       // Resolve from the UNFILTERED active set: an active search filters

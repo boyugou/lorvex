@@ -184,7 +184,7 @@ func taskSubtitleNamesTheListDueDayAndAnUnusualStatus() {
   filed.status = .inProgress
   #expect(
     CommandPaletteResults.taskSubtitle(filed, listNames: names, now: now, timeZone: calendar.timeZone)
-      == "Apple Native · Due today · In Progress")
+      == "Apple Native · Due today · Started")
 
   // A finished task says so instead of when it was due.
   filed.status = .completed
@@ -194,35 +194,32 @@ func taskSubtitleNamesTheListDueDayAndAnUnusualStatus() {
 }
 
 @Test
-func taskFactsKeepTheOrderAndSymbolsOfATaskRow() throws {
+func aTaskSaysWhatItSaysInEveryTaskRowUntilItIsFinished() throws {
   let zone = try #require(TimeZone(secondsFromGMT: 0))
   // 2026-09-21, a Monday.
   let now = Date(timeIntervalSince1970: 1_790_000_000)
-  func facts(_ task: LorvexTask) -> [CommandPaletteTaskFact] {
-    CommandPaletteResults.taskFacts(task, now: now, timeZone: zone)
+  func kinds(_ task: LorvexTask) -> [LorvexTaskFact.Kind] {
+    CommandPaletteResults.taskFacts(task, now: now, timeZone: zone).map(\.kind)
   }
 
   var task = makeTask(id: "1", title: "Ship")
-  #expect(facts(task).isEmpty)
+  #expect(kinds(task).isEmpty)
+  #expect(CommandPaletteResults.taskLabels(task).isEmpty)
 
-  task.dueDate = try #require(PlannedDayBridge.storageDate(forLogicalDay: "2026-09-21"))
-  #expect(facts(task) == [CommandPaletteTaskFact(symbol: "flag", text: "Due today", tone: .dueSoon)])
-
+  task.dueDate = try #require(PlannedDayBridge.storageDate(forLogicalDay: "2026-09-18"))
   task.plannedDate = try #require(PlannedDayBridge.storageDate(forLogicalDay: "2026-09-22"))
   task.delegation = LorvexTaskDelegation(state: .assistant)
   task.status = .inProgress
-  #expect(facts(task).map(\.symbol) == ["play.fill", "sparkles", "calendar", "flag"])
-  #expect(facts(task).map(\.text) == ["In Progress", "With assistant", "Tomorrow", "Due today"])
-  #expect(facts(task).map(\.tone) == [.accent, .quiet, .quiet, .dueSoon])
+  #expect(kinds(task) == [.started, .handoff, .planned, .due])
+  #expect(CommandPaletteResults.taskLabels(task).isEmpty)
 
-  // A deadline that has passed fills its flag.
-  task.dueDate = try #require(PlannedDayBridge.storageDate(forLogicalDay: "2026-09-18"))
-  #expect(facts(task).last?.symbol == "flag.fill")
-  #expect(facts(task).last?.tone == .overdue)
-
-  // A finished task says so and nothing else.
+  // The palette mixes finished and set-aside tasks with open work, so a word
+  // tells them apart.
+  task.status = .someday
+  #expect(CommandPaletteResults.taskLabels(task) == [LorvexTask.Status.someday.localizedName])
   task.status = .completed
-  #expect(facts(task) == [CommandPaletteTaskFact(text: "Completed")])
+  #expect(kinds(task).isEmpty)
+  #expect(CommandPaletteResults.taskLabels(task) == [LorvexTask.Status.completed.localizedName])
 }
 
 @Test

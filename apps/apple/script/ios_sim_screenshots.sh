@@ -27,7 +27,7 @@
 # seed, which takes a few seconds to write.
 # Routes: today today-workload today-suggestion tasks calendar calendar-week calendar-month
 #         habits review
-#         review-week setup-welcome setup-cloudSync setup-notifications setup-done
+#         review-week calendar-offer setup-welcome setup-cloudSync
 #         settings settings-bottom settings-export settings-end settings-backups
 #         settings-backups-list memory lists task-detail
 #         habit-detail
@@ -74,9 +74,9 @@
 #         sheet-newlist and sheet-editlist open the Tasks home with its New
 #         List sheet raised, or the Edit List sheet of the first list that has
 #         a description; sheet-newhabit opens Habits with its New Habit sheet
-#         raised; task-edit opens Today's first task with its full Edit sheet
-#         raised (the DEBUG lorvex://sheet/<newlist|editlist|newhabit> and
-#         lorvex://firsttask/edit hooks); event-detail opens Today on the
+#         raised (the DEBUG lorvex://sheet/<newlist|editlist|newhabit> hooks);
+#         task-writing opens Today's first task with its notes being written
+#         (lorvex://firsttask/compose/notes); event-detail opens Today on the
 #         read-only detail of a staged event mirrored from a device calendar
 #         (lorvex://sheet/eventdetail). event-detail-zone and event-edit-zone
 #         event-detail-combined shows the source picker for a combined event.
@@ -101,10 +101,11 @@
 #         review-end and review-week-end open the Day and Week reviews at
 #         their end (-lorvexScrollReviewToEnd), where the day rows and the
 #         task lists sit on a page taller than the screen.
-#         setup-welcome, setup-cloudSync, setup-notifications, and setup-done
-#         open the first-run wizard on that page (the DEBUG -lorvexSetupStep
-#         hook) over Today, with the setup-completed flag cleared for that
-#         launch only.
+#         calendar-offer opens the week with the offer to show the system
+#         calendar (the DEBUG -lorvexCalendarOffer hook).
+#         setup-welcome and setup-cloudSync open the first-run wizard on that
+#         page (the DEBUG -lorvexSetupStep hook) over Today, with the
+#         setup-completed flag cleared for that launch only.
 #         settings-bottom opens Settings scrolled to its Diagnostics section
 #         (the DEBUG -lorvexScrollSettingsToDiagnostics hook), which puts the
 #         summary card and the newest failure rows on screen together;
@@ -159,7 +160,7 @@ url_for() {
   case "$1" in
     lorvex://*) echo "$1" ;;
     today|tasks|calendar|habits|review) echo "lorvex://tab/$1" ;;
-    calendar-week) echo "lorvex://tab/calendar/week" ;;
+    calendar-week|calendar-offer) echo "lorvex://tab/calendar/week" ;;
     calendar-month) echo "lorvex://tab/calendar/month" ;;
     review-week|review-week-end) echo "lorvex://tab/review/week" ;;
     review-end) echo "lorvex://tab/review" ;;
@@ -188,7 +189,7 @@ url_for() {
     sheet-newlist-appearance) echo "lorvex://sheet/newlist/appearance" ;;
     sheet-editlist-appearance) echo "lorvex://sheet/editlist/appearance" ;;
     sheet-newhabit-appearance) echo "lorvex://sheet/newhabit/appearance" ;;
-    task-edit) echo "lorvex://firsttask/edit" ;;
+    task-writing) echo "lorvex://firsttask/compose/notes" ;;
     event-detail) echo "lorvex://sheet/eventdetail" ;;
     event-detail-zone) echo "lorvex://sheet/eventdetail/timezone" ;;
     event-detail-combined) echo "lorvex://sheet/eventdetail/combined" ;;
@@ -220,6 +221,7 @@ extra_args_for() {
     widgets-large) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection large" ;;
     widgets-lock) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection lock" ;;
     widgets-more) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection more" ;;
+    calendar-offer) echo "-lorvexCalendarOffer" ;;
     setup-*) echo "-lorvexSetupStep ${1#setup-}" ;;
     *) echo "" ;;
   esac

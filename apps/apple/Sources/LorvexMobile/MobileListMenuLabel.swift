@@ -13,7 +13,7 @@ struct MobileListMenuLabel: View {
       Label {
         Text(userContent: list.displayName)
       } icon: {
-        Image(systemName: LorvexSymbol.name(for: list.icon, fallback: "tray.fill"))
+        Image(systemName: LorvexSymbol.name(for: list.icon, fallback: MobileIconTile.fallbackSymbol(for: list)))
       }
     }
   }

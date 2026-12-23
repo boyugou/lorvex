@@ -159,7 +159,7 @@ struct TaskDetailView: View {
   @ViewBuilder
   func assistantContextSection(task: LorvexTask) -> some View {
     if let notes = task.aiNotes, !notes.isEmpty {
-      aiNotesContent(task: task)
+      aiNotesContent(notes)
     }
   }
 
@@ -321,12 +321,19 @@ struct TaskDetailView: View {
         onClear: { store.setTaskDetailHasAvailableFrom(false) })
     case "estimate":
       TaskDetailLengthPicker(minutesText: $store.taskDetailEstimatedMinutesText)
-    case "repeat": recurrenceContent
-    case "reminders": remindersContent(task: task)
-    case "dependencies": dependenciesContent(task: task)
+    case "repeat": titledEditor(TaskDetailSentenceCopy.addRepeat) { recurrenceContent }
+    case "reminders": titledEditor(TaskDetailSentenceCopy.addReminder) { remindersContent(task: task) }
+    case "dependencies": titledEditor(TaskDetailSentenceCopy.addWaitsOn) { dependenciesContent(task: task) }
     case "tags":
       TaskDetailTagsPicker(tagsText: taskTagsBinding(for: task), loadKnownTags: { await store.loadKnownTags() })
     default: EmptyView()
+    }
+  }
+
+  private func titledEditor(_ title: String, @ViewBuilder content: () -> some View) -> some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+      InspectorEditorHeader(title: title, hint: nil)
+      content()
     }
   }
 

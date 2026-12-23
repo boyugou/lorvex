@@ -25,11 +25,11 @@ import SwiftUI
     }
 
     var summary: String? {
-      minutes.map { LorvexDurationFormat.hoursAndMinutes($0) + (missing == nil ? "" : "+") }
+      minutes.map { LorvexDurationFormat.minutes($0) + (missing == nil ? "" : "+") }
     }
 
     var spoken: [String] {
-      [minutes.map { LorvexDurationFormat.hoursAndMinutes($0, style: .spoken) }, missing].compactMap { $0 }
+      [minutes.map { LorvexDurationFormat.minutes($0, style: .spoken) }, missing].compactMap { $0 }
     }
   }
 
@@ -109,9 +109,9 @@ import SwiftUI
     private func totalText(_ total: Int) -> some View {
       HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {
         Image(systemName: "clock").accessibilityHidden(true).foregroundStyle(LorvexDesign.Palette.accent)
-        Text(verbatim: LorvexDurationFormat.hoursAndMinutes(total))
+        Text(verbatim: LorvexDurationFormat.minutes(total))
           .monospacedDigit()
-          .accessibilityLabel(Text(verbatim: LorvexDurationFormat.hoursAndMinutes(total, style: .spoken)))
+          .accessibilityLabel(Text(verbatim: LorvexDurationFormat.minutes(total, style: .spoken)))
       }
     }
   }
@@ -186,10 +186,10 @@ import SwiftUI
 
     @ViewBuilder private var amount: some View {
       if let minutes = item.workMinutes(nowMinutes: nowMinutes) {
-        Text(verbatim: LorvexDurationFormat.hoursAndMinutes(minutes))
+        Text(verbatim: LorvexDurationFormat.minutes(minutes))
           .monospacedDigit()
           .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-          .accessibilityLabel(Text(verbatim: LorvexDurationFormat.hoursAndMinutes(minutes, style: .spoken)))
+          .accessibilityLabel(Text(verbatim: LorvexDurationFormat.minutes(minutes, style: .spoken)))
       } else if !handedOff {
         Text(verbatim: missingEstimate)
           .font(LorvexDesign.Typography.secondaryText)

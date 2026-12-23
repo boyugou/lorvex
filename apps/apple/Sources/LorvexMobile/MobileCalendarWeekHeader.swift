@@ -10,6 +10,7 @@ struct MobileCalendarWeekHeader: View {
   @Binding var offset: Int
   let pageRange: ClosedRange<Int>
   let isOnToday: Bool
+  var modePicker: MobileCalendarModePicker? = nil
   let goToToday: () -> Void
   let toggleLayout: () -> Void
   @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -22,6 +23,7 @@ struct MobileCalendarWeekHeader: View {
           HStack(spacing: LorvexDesign.Spacing.s) {
             paging
             Spacer(minLength: 0)
+            modePicker?.fixedSize()
             layoutButton
           }
           // Only the symbols share this cap. The full date below scales freely.
@@ -32,6 +34,7 @@ struct MobileCalendarWeekHeader: View {
         HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
           dateTitle
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+          modePicker?.fixedSize().frame(minHeight: 44).padding(.trailing, LorvexDesign.Spacing.s)
           paging.fixedSize()
           layoutButton
         }

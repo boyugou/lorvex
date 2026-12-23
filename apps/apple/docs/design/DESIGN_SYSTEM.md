@@ -2749,3 +2749,24 @@ Compare `task-detail`, `task-writing`, `tasks+task-detail` and
 `lorvex://findtask/<title>` for a someday, finished and answered task, on
 iPhone and in the iPad's split. `testWriteTheTitleAndNotesOnTheTaskPage`
 writes both and leaves without pressing Done.
+
+### 2026-12-22 · Toolbars in the system's ink, and an iPad that uses its width
+
+The app tinted its whole tree in the accent, so every glyph in every iPhone
+and iPad bar was blue, and Capture, the one that matters, looked like the rest.
+
+- Bars draw their glyphs in the label color, as the system's own apps do. On
+  systems that can fill one bar item, Capture is it.
+- On iPad the Day / Week / Month switch had a full-width row of its own above
+  the grid. It stands in the grid's header row, so the grid starts there.
+- Habits and Memory open on their first item in a wide window. The right half
+  of the screen was empty until something was tapped.
+- "Up next" is one line when it fits.
+- A list without a symbol is a folder, as on the Mac. It drew Inbox's tray,
+  so two different lists looked like Inbox.
+- Event times and the labels of an event's page use `Palette.taskMetadata`.
+  They measured 3.1:1 and 3.4:1 on their backgrounds.
+- An assistant's reply has the assistant's own symbol wherever it appears.
+
+Compare `calendar-week`, `habits`, `memory`, `lists` and `today` on iPad and
+iPhone, in both appearances.

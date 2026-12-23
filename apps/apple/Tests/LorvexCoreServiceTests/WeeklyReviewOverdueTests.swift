@@ -10,14 +10,14 @@ struct WeeklyReviewOverdueTests {
   @Test("the snapshot carries overdue tasks with their due day, earliest first")
   func snapshotListsOverdueTasks() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
-    func task(_ title: String, due: String) async throws -> LorvexTask {
+    func task(_ title: String, due: String, priority: LorvexTask.Priority = .p2) async throws -> LorvexTask {
       let created = try await service.createTask(title: title, notes: "")
       return try await service.updateTask(
-        id: created.id, title: title, notes: "", priority: created.priority,
+        id: created.id, title: title, notes: "", priority: priority,
         estimatedMinutes: nil, dueDate: LorvexDateFormatters.ymdUTC.date(from: due),
         plannedDate: nil, availableFrom: nil, tags: [], dependsOn: [])
     }
-    let later = try await task("Renew passport", due: "2020-03-02")
+    let later = try await task("Renew passport", due: "2020-03-02", priority: .p1)
     let earlier = try await task("File taxes", due: "2020-01-15")
     _ = try await task("Plan the trip", due: "2099-01-15")
 
@@ -26,6 +26,7 @@ struct WeeklyReviewOverdueTests {
     #expect(review.overdueOpen == 2)
     #expect(review.overdueTasks.map(\.id) == [earlier.id, later.id])
     #expect(review.overdueTasks.map(\.dueDate) == ["2020-01-15", "2020-03-02"])
+    #expect(review.overdueTasks.map(\.priority) == [.p2, .p1])
   }
 
   @Test("each task appears once: the decision, then overdue, then pushed")

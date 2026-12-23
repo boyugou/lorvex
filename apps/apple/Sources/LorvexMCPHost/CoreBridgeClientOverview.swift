@@ -13,7 +13,8 @@ extension CoreBridgeClient {
       localChangeSequence: overview.localChangeSequence,
       briefing: overview.briefing,
       today: overview.todayTasks.map { Self.taskValue(from: $0, options: rows) },
-      tasks: overview.tasks.map { Self.taskValue(from: $0, options: rows) }
+      tasks: overview.tasks.map { Self.taskValue(from: $0, options: rows) },
+      otherTaskCount: overview.otherTaskCount
     )
   }
 }

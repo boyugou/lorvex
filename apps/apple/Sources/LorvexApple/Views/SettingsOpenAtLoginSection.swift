@@ -29,7 +29,9 @@ struct SettingsOpenAtLoginSection: View {
         approvalRow
       }
     } footer: {
-      SettingsOpenAtLoginFooter(failed: model.lastChangeFailed)
+      FormFooter {
+        SettingsOpenAtLoginFooter(failed: model.lastChangeFailed)
+      }
     }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) {
       _ in model.refresh()

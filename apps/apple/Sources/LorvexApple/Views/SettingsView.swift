@@ -98,9 +98,7 @@ struct SettingsView: View {
         settingsContent(for: selectedCategory)
       }
       .toolbar {
-        if #available(macOS 26, *) {
-          ToolbarSpacer(.flexible)
-        }
+        ToolbarFlexibleSpace()
       }
       .task(id: selectedCategory) {
         switch selectedCategory {

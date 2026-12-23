@@ -147,7 +147,9 @@ struct SettingsChangelogSection: View {
           localized: "settings.activity.ai_changelog", defaultValue: "AI Changelog", table: "Localizable",
           bundle: LorvexL10n.bundle))
     } footer: {
-      Text(footnote)
+      FormFooter {
+        Text(footnote)
+      }
     }
     .task {
       let policy = await store.loadChangelogRetentionPolicy()

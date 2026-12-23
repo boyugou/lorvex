@@ -438,6 +438,7 @@ so the text keeps its contrast over any window.
 | `Spacing.hairline` | 1 — optical alignment, dense calendar edges and tightly grouped marks |
 | `Spacing.xxs / xs / sm / s / m / l / xl` | 2 / 4 / 6 / 8 / 14 / 22 / 32 |
 | `Spacing.cardPadding` | 16 |
+| `mobilePageMargins()` | the sides of an iPhone page drawn in a scroll view: the margins of a list at compact width, so cards stay in place between pages; `Spacing.l` at regular width, `Spacing.xl` in a detail pane |
 | `TextColumn.page` | 680 — the widest Today and Review grow on iPad; lists and forms stop at 760 (`mobileReadableWidth`) |
 | `TextColumn.clockTime` | 60 on macOS, 72 on iOS and iPadOS — a column holding the widest clock time in `secondaryText`; views scale it with the text |
 
@@ -641,7 +642,10 @@ expand it and open any row's visible menu with a pointer, touch or VoiceOver.
 Settings copy that explains a control is a `Section` footer, never a
 secondary-text row inside the card. A control that needs its own explanation
 gets its own group so the footer sits directly under it, and a group whose
-only row already names the setting carries no header.
+only row already names the setting carries no header. On the Mac the footer's
+content sits in `FormFooter`: macOS 15 draws a bare footer in the body font and
+label color against the trailing edge. `script/verify_design_tokens.py` rejects
+a footer without it.
 
 A settings row that holds a value or a switch is plain text, with no leading
 glyph: the control at its trailing edge already says what kind of row it is,
@@ -829,7 +833,8 @@ that hides two items behind an extra hover.
   passes a numeric corner radius, names a fixed-direction glyph
   (`chevron.left`, `arrow.right.to.line`) where a mirroring `forward` /
   `backward` form belongs, trims a circle into a progress arc instead of
-  using `LorvexProgressArc` (§6), or passes a literal animation curve where a
+  using `LorvexProgressArc` (§6), leaves a Mac form's footer outside
+  `FormFooter`, or passes a literal animation curve where a
   `LorvexDesign.Motion` token belongs (§9). The exception list is in the
   script and is the complete inventory of intentional literals.
 - Visual verification is part of every UI change. iOS runs headlessly in the

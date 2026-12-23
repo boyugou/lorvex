@@ -1,10 +1,17 @@
-name: iPhone app on iOS 18
+name: Apps on iOS 18 and macOS 15
 
-# The app supports iOS 18, and Xcode 27 neither installs nor downloads an
-# iOS 18 runtime. The app and its interface tests are built with Xcode 27, then
-# run on the macOS 15 runner, which still carries one.
+# The oldest systems the apps support. Xcode 27 neither installs nor downloads
+# an iOS 18 runtime, and does not run on macOS 15. The apps and the iPhone's
+# interface tests are built with Xcode 27, then run on the macOS 15 runner,
+# which still carries an iOS 18 runtime.
 on:
   workflow_dispatch:
+    inputs:
+      app:
+        description: The app to try
+        type: choice
+        options: [both, iphone, mac]
+        default: both
 
 permissions:
   contents: read
@@ -14,6 +21,8 @@ env:
 
 jobs:
   build:
+    name: Build the iPhone app
+    if: inputs.app != 'mac'
     runs-on: xcode-27
     timeout-minutes: 60
     steps:
@@ -24,7 +33,15 @@ jobs:
       - uses: ./.github/actions/iphone-products
 
   run:
+    name: iPhone app on iOS 18 (${{ matrix.name }})
     needs: build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: iphone, type: iPhone-16}
+          - {name: iphone-se, type: iPhone-SE-3rd-generation}
+          - {name: ipad, type: iPad-10th-generation}
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -51,7 +68,7 @@ jobs:
           print(oldest["identifier"])')
           echo "Runtime $runtime"
           udid=$(xcrun simctl create "Lorvex iOS 18" \
-            com.apple.CoreSimulator.SimDeviceType.iPhone-16 "$runtime")
+            "com.apple.CoreSimulator.SimDeviceType.${{ matrix.type }}" "$runtime")
           echo "LORVEX_SIM_UDID=$udid" >> "$GITHUB_ENV"
       - name: Open the main screens
         working-directory: apps/apple
@@ -67,8 +84,9 @@ jobs:
           ./script/ios_sim_screenshots.sh "$RUNNER_TEMP/screens" dark \
             today calendar task-detail settings || status=$?
           exit "$status"
+      # The tests know the layout of one phone; the other devices are looked at.
       - name: Act on tasks, habits and the schedule
-        if: success() || failure()
+        if: matrix.name == 'iphone' && (success() || failure())
         working-directory: apps/apple
         run: |
           set -euo pipefail
@@ -114,7 +132,81 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-18-screens
+          name: ios-18-${{ matrix.name }}-screens
+          path: ${{ runner.temp }}/screens/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  build-mac:
+    name: Build the Mac app
+    if: inputs.app != 'iphone'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/xcode-27
+      - name: Build the preview app
+        working-directory: apps/apple
+        run: |
+          set -euo pipefail
+          swift build --product LorvexApple
+          mkdir -p "$RUNNER_TEMP/debug"
+          cp .build/debug/LorvexApple "$RUNNER_TEMP/debug/"
+          for bundle in .build/debug/*.bundle; do
+            ditto "$bundle" "$RUNNER_TEMP/debug/$(basename "$bundle")"
+          done
+          ditto -c -k --keepParent "$RUNNER_TEMP/debug" "$RUNNER_TEMP/MacPreview.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-preview-app
+          path: ${{ runner.temp }}/MacPreview.zip
+          retention-days: 2
+          compression-level: 0
+
+  # The newest system is what the release machine and the captures run on, so
+  # the one between it and the oldest is tried here too.
+  run-mac:
+    name: Mac app on macOS ${{ matrix.system }}
+    needs: build-mac
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [15, 26]
+    runs-on: macos-${{ matrix.system }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-preview-app
+          path: ${{ runner.temp }}
+      - name: Open every workspace, sheet and window
+        working-directory: apps/apple
+        run: |
+          set -euo pipefail
+          sw_vers
+          system_profiler SPDisplaysDataType | grep -E "Resolution|Display Type" || true
+          mkdir -p .build
+          ditto -x -k "$RUNNER_TEMP/MacPreview.zip" .build
+          status=0
+          for appearance in light dark; do
+            ./script/ui_tour_macos.sh "$appearance" "$RUNNER_TEMP/screens" || status=$?
+          done
+          exit "$status"
+      - name: Collect crash reports
+        if: failure()
+        run: |
+          mkdir -p "$RUNNER_TEMP/screens/crashes"
+          find ~/Library/Logs/DiagnosticReports -name 'LorvexApple*' \
+            -exec cp {} "$RUNNER_TEMP/screens/crashes/" \;
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: macos-${{ matrix.system }}-screens
           path: ${{ runner.temp }}/screens/
           if-no-files-found: ignore
           retention-days: 7

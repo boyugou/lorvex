@@ -74,14 +74,16 @@ struct SettingsAssistantConnectSection: View {
           table: "Localizable",
           bundle: LorvexL10n.bundle))
     } footer: {
-      Text(
-        LocalizedStringResource(
-          "settings.mcp.connect_blurb",
-          defaultValue:
-            "Paste the prompt into your assistant. It can read, change and delete Lorvex data. Manage tool approvals in your assistant.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
+      FormFooter {
+        Text(
+          LocalizedStringResource(
+            "settings.mcp.connect_blurb",
+            defaultValue:
+              "Paste the prompt into your assistant. It can read, change and delete Lorvex data. Manage tool approvals in your assistant.",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ))
+      }
     }
     .onAppear { claude = Self.installedClaude() }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

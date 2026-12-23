@@ -569,7 +569,7 @@ Check these at the start of a maintenance session. Dates are absolute.
   resolve 7.11.1. Watch the next TestFlight build for database lock errors.
 - **Crash reports.** A tester who taps Share on TestFlight's "Did Lorvex crash?"
   prompt creates a crash submission whose log App Store Connect keeps; it is the
-  only crash log a TestFlight build has. `script/testflight_crashes.py <dir>`
+  only complete crash log a TestFlight build has. `script/testflight_crashes.py <dir>`
   lists them and saves each log (the variable names `ASC_KEY_ID`,
   `ASC_ISSUER_ID`, and `ASC_KEY_PATH` come from `secrets/apple-developer.env`).
   Read the exception and termination lines first: an unfamiliar class is the

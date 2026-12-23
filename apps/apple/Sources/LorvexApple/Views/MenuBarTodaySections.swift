@@ -1,3 +1,4 @@
+import Foundation
 import LorvexCore
 
 /// What the menu bar panel's Today body lists, in its order: the lead task,

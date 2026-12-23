@@ -59726,6 +59726,936 @@
         }
       }
     },
+    "error.reason.circular_dependency": {
+      "comment": "Alert shown when a person makes a task wait on another task that already waits on it, directly or through other tasks.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تلك المهمة تنتظر هذه المهمة بالفعل، ولا يمكن أن تنتظر كل منهما الأخرى. اختر مهمة أخرى."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ওই টাস্কটি ইতিমধ্যেই এই টাস্কের উপর নির্ভর করে, তাই দুটি একে অপরের জন্য অপেক্ষা করতে পারে না। অন্য একটি টাস্ক বেছে নিন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jene Aufgabe wartet bereits auf diese. Zwei Aufgaben können nicht aufeinander warten. Wähle eine andere Aufgabe."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Εκείνη η εργασία περιμένει ήδη αυτήν εδώ και δεν μπορούν να περιμένουν η μία την άλλη. Επιλέξτε άλλη εργασία."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That task is already waiting on this one, so they can’t wait on each other. Choose another task."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esa tarea ya depende de esta y no pueden depender la una de la otra. Elige otra tarea."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آن کار از قبل به این کار وابسته است و دو کار نمی‌توانند منتظر یکدیگر باشند. کار دیگری را انتخاب کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette autre tâche dépend déjà de celle-ci : elles ne peuvent pas dépendre l’une de l’autre. Choisissez une autre tâche."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המשימה ההיא כבר תלויה במשימה הזו, והן לא יכולות להיות תלויות זו בזו. יש לבחור משימה אחרת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वह कार्य पहले से इस कार्य पर निर्भर है, इसलिए दोनों एक-दूसरे पर निर्भर नहीं हो सकते। कोई दूसरा कार्य चुनें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas itu sudah bergantung pada tugas ini, jadi keduanya tidak bisa saling menunggu. Pilih tugas lain."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quell’attività dipende già da questa e non possono dipendere l’una dall’altra. Scegli un’altra attività."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "そのタスクはすでにこのタスクに依存しているため、互いに依存させることはできません。別のタスクを選んでください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "그 할 일은 이미 이 할 일에 의존하고 있어 서로 의존하게 할 수 없습니다. 다른 할 일을 선택하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ते कार्य आधीच या कार्यावर अवलंबून आहे, त्यामुळे दोन्ही एकमेकांवर अवलंबून राहू शकत नाहीत. दुसरे कार्य निवडा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas itu sudah bergantung pada tugas ini, jadi kedua-duanya tidak boleh saling menunggu. Pilih tugas lain."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die taak wacht al op deze taak, dus ze kunnen niet op elkaar wachten. Kies een andere taak."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamto zadanie już czeka na to zadanie, więc nie mogą czekać na siebie nawzajem. Wybierz inne zadanie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquela tarefa já depende desta, e uma não pode depender da outra ao mesmo tempo. Escolha outra tarefa."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acea sarcină depinde deja de aceasta, deci nu pot depinde una de cealaltă. Alegeți altă sarcină."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Та задача уже зависит от этой, поэтому они не могут зависеть друг от друга. Выберите другую задачу."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அந்தப் பணி ஏற்கனவே இந்தப் பணியைச் சார்ந்துள்ளது; இரண்டும் ஒன்றையொன்று சார்ந்திருக்க முடியாது. வேறொரு பணியைத் தேர்ந்தெடுக்கவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఆ టాస్క్ ఇప్పటికే ఈ టాస్క్‌పై ఆధారపడి ఉంది, కాబట్టి రెండూ ఒకదానిపై ఒకటి ఆధారపడలేవు. వేరే టాస్క్‌ను ఎంచుకోండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "งานนั้นรองานนี้อยู่แล้ว จึงให้รอกันและกันไม่ได้ เลือกงานอื่น"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O görev zaten bu göreve bağlı, bu yüzden birbirlerini bekleyemezler. Başka bir görev seçin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Те завдання вже залежить від цього, тому вони не можуть залежати одне від одного. Виберіть інше завдання."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "وہ کام پہلے ہی اس کام پر منحصر ہے، اس لیے دونوں ایک دوسرے پر منحصر نہیں ہو سکتے۔ کوئی اور کام منتخب کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhiệm vụ đó đã phụ thuộc vào nhiệm vụ này nên hai nhiệm vụ không thể chờ lẫn nhau. Hãy chọn nhiệm vụ khác."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那个任务已经依赖这个任务，两者不能互相依赖。请选择其他任务。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "那個任務已經相依於這個任務，兩者不能互相相依。請選擇其他任務。"
+          }
+        }
+      }
+    },
+    "error.reason.too_many_tags": {
+      "comment": "Alert shown when a person gives a task more tags than the app accepts.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تحمل هذه المهمة وسومًا أكثر من اللازم. أزِل بعضها ثم حاول مرة أخرى."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই টাস্কে অনেক বেশি ট্যাগ আছে। কয়েকটি সরিয়ে আবার চেষ্টা করুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Aufgabe hat zu viele Tags. Entferne einige und versuche es erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτή η εργασία έχει πάρα πολλές ετικέτες. Αφαιρέστε μερικές και δοκιμάστε ξανά."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This task has too many tags. Remove some and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarea tiene demasiadas etiquetas. Quita algunas e inténtalo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این کار برچسب‌های بیش از حد زیادی دارد. چند مورد را حذف کنید و دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette tâche a trop de tags. Supprimez-en quelques-uns, puis réessayez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "למשימה הזו יש יותר מדי תגים. יש להסיר כמה מהם ולנסות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस कार्य में बहुत ज़्यादा टैग हैं। कुछ हटाकर फिर से कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas ini memiliki terlalu banyak label. Hapus beberapa lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa attività ha troppi tag. Rimuovine alcuni e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このタスクのタグが多すぎます。いくつか削除してからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 할 일에 태그가 너무 많습니다. 일부를 제거한 후 다시 시도하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या कार्याला खूप जास्त टॅग आहेत. काही काढून टाका आणि पुन्हा प्रयत्न करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas ini mempunyai terlalu banyak tag. Buang beberapa dan cuba lagi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze taak heeft te veel tags. Verwijder er een paar en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To zadanie ma za dużo tagów. Usuń kilka i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarefa tem etiquetas demais. Remova algumas e tente novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această sarcină are prea multe taguri. Eliminați câteva și încercați din nou."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У этой задачи слишком много тегов. Удалите несколько и попробуйте ещё раз."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தப் பணியில் குறிச்சொற்கள் மிக அதிகமாக உள்ளன. சிலவற்றை அகற்றி, மீண்டும் முயலவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ టాస్క్‌కు చాలా ఎక్కువ ట్యాగ్‌లు ఉన్నాయి. కొన్నింటిని తీసివేసి, మళ్ళీ ప్రయత్నించండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "งานนี้มีแท็กมากเกินไป ลบออกบ้างแล้วลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görevde çok fazla etiket var. Birkaçını kaldırıp yeniden deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "У цього завдання забагато тегів. Вилучіть кілька та спробуйте ще раз."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس کام میں بہت زیادہ ٹیگ ہیں۔ کچھ ہٹا کر دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhiệm vụ này có quá nhiều thẻ. Hãy xóa bớt rồi thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个任务的标签太多了，请删掉几个后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個任務的標籤太多了，請刪掉幾個後再試。"
+          }
+        }
+      }
+    },
+    "error.reason.too_many_dependencies": {
+      "comment": "Alert shown when a person makes a task wait on more tasks than the app accepts.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعتمد هذه المهمة على مهام أكثر من اللازم. أزِل بعضها ثم حاول مرة أخرى."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই টাস্কটি অনেক বেশি টাস্কের উপর নির্ভর করে। কয়েকটি সরিয়ে আবার চেষ্টা করুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Aufgabe wartet auf zu viele Aufgaben. Entferne einige und versuche es erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτή η εργασία εξαρτάται από πάρα πολλές εργασίες. Αφαιρέστε μερικές και δοκιμάστε ξανά."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This task waits on too many tasks. Remove some and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarea depende de demasiadas tareas. Quita algunas e inténtalo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این کار به کارهای بیش از حد زیادی وابسته است. چند مورد را حذف کنید و دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette tâche dépend de trop de tâches. Supprimez-en quelques-unes, puis réessayez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המשימה הזו תלויה ביותר מדי משימות. יש להסיר כמה מהן ולנסות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह कार्य बहुत ज़्यादा कार्यों पर निर्भर है। कुछ हटाकर फिर से कोशिश करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas ini bergantung pada terlalu banyak tugas. Hapus beberapa lalu coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa attività dipende da troppe attività. Rimuovine alcune e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このタスクの依存先が多すぎます。いくつか削除してからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 할 일이 의존하는 할 일이 너무 많습니다. 일부를 제거한 후 다시 시도하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "हे कार्य खूप जास्त कार्यांवर अवलंबून आहे. काही काढून टाका आणि पुन्हा प्रयत्न करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas ini bergantung pada terlalu banyak tugas. Buang beberapa dan cuba lagi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze taak wacht op te veel taken. Verwijder er een paar en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To zadanie zależy od zbyt wielu zadań. Usuń kilka i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta tarefa depende de tarefas demais. Remova algumas e tente novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această sarcină depinde de prea multe sarcini. Eliminați câteva și încercați din nou."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Эта задача зависит от слишком большого числа задач. Удалите несколько и попробуйте ещё раз."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தப் பணி மிக அதிகமான பணிகளைச் சார்ந்துள்ளது. சிலவற்றை அகற்றி, மீண்டும் முயலவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ టాస్క్ చాలా ఎక్కువ టాస్క్‌లపై ఆధారపడి ఉంది. కొన్నింటిని తీసివేసి, మళ్ళీ ప్రయత్నించండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "งานนี้ต้องรองานอื่นมากเกินไป ลบออกบ้างแล้วลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu görev çok fazla göreve bağlı. Birkaçını kaldırıp yeniden deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Це завдання залежить від надто багатьох завдань. Вилучіть кілька та спробуйте ще раз."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ کام بہت زیادہ کاموں پر منحصر ہے۔ کچھ ہٹا کر دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhiệm vụ này phụ thuộc vào quá nhiều nhiệm vụ. Hãy xóa bớt rồi thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个任务依赖的任务太多了，请删掉几个后再试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個任務相依的任務太多了，請刪掉幾個後再試。"
+          }
+        }
+      }
+    },
+    "error.reason.checklist_full": {
+      "comment": "Alert shown when a person adds an item to a checklist that already holds as many as the app accepts.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قائمة التحقق هذه ممتلئة. أزِل عنصرًا قبل إضافة آخر."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই চেকলিস্টটি পূর্ণ। আরেকটি যোগ করার আগে একটি আইটেম সরান।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Checkliste ist voll. Entferne einen Eintrag, bevor du einen weiteren hinzufügst."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αυτή η λίστα ελέγχου είναι γεμάτη. Αφαιρέστε ένα στοιχείο πριν προσθέσετε άλλο."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This checklist is full. Remove an item before adding another."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta lista de comprobación está llena. Quita un elemento antes de añadir otro."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "این چک‌لیست پر است. پیش از افزودن مورد دیگر، یکی را حذف کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette liste de contrôle est pleine. Supprimez un élément avant d’en ajouter un autre."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "רשימת התיוג הזו מלאה. יש להסיר פריט לפני הוספת פריט נוסף."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यह चेकलिस्ट भर गई है। दूसरा आइटम जोड़ने से पहले एक हटाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daftar centang ini sudah penuh. Hapus satu item sebelum menambahkan yang lain."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Questa lista di controllo è piena. Rimuovi un elemento prima di aggiungerne un altro."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このチェックリストはいっぱいです。項目を削除してから追加してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 체크리스트가 가득 찼습니다. 항목을 추가하려면 먼저 하나를 제거하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ही तपासणी यादी भरली आहे. दुसरा आयटम जोडण्यापूर्वी एक काढून टाका."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senarai semak ini sudah penuh. Buang satu item sebelum menambah yang lain."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deze checklist is vol. Verwijder een onderdeel voordat je er nog een toevoegt."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ta lista kontrolna jest pełna. Usuń pozycję, zanim dodasz kolejną."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta lista de verificação está cheia. Remova um item antes de adicionar outro."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Această listă de control este plină. Eliminați un element înainte de a adăuga altul."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот чек-лист заполнен. Удалите пункт, прежде чем добавлять новый."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தச் சரிபார்ப்புப் பட்டியல் நிரம்பிவிட்டது. வேறொன்றைச் சேர்க்கும் முன் ஓர் உருப்படியை அகற்றவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ చెక్‌లిస్ట్ నిండిపోయింది. మరొకటి జోడించే ముందు ఒక అంశాన్ని తీసివేయండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เช็คลิสต์นี้เต็มแล้ว ลบรายการหนึ่งออกก่อนเพิ่มรายการใหม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kontrol listesi dolu. Yeni bir öğe eklemeden önce birini kaldırın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Цей чек-лист заповнено. Вилучіть пункт, перш ніж додавати інший."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یہ چیک لسٹ بھر چکی ہے۔ نیا آئٹم شامل کرنے سے پہلے ایک ہٹائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checklist này đã đầy. Hãy xóa một mục trước khi thêm mục khác."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个清单已满，请先删掉一项再添加。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個核對清單已滿，請先刪掉一項再加入。"
+          }
+        }
+      }
+    },
+    "error.reason.repeat_ends_before_start": {
+      "comment": "Alert shown when a repeating event is moved to a day after the day its repeat ends.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ينتهي التكرار قبل ذلك اليوم. اختر يومًا أبكر، أو غيّر التكرار أولًا."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ওই দিনের আগেই পুনরাবৃত্তি শেষ হয়ে যায়। আগের কোনো দিন বেছে নিন, অথবা আগে পুনরাবৃত্তি বদলান।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Wiederholung endet vor diesem Tag. Wähle einen früheren Tag oder ändere zuerst die Wiederholung."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η επανάληψη λήγει πριν από εκείνη την ημέρα. Επιλέξτε νωρίτερη ημέρα ή αλλάξτε πρώτα την επανάληψη."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The repeat ends before that day. Choose an earlier day, or change the repeat first."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La repetición termina antes de ese día. Elige un día anterior o cambia primero la repetición."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تکرار پیش از آن روز پایان می‌یابد. روز زودتری را انتخاب کنید یا ابتدا تکرار را تغییر دهید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La répétition se termine avant ce jour. Choisissez un jour antérieur ou modifiez d’abord la répétition."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "החזרה מסתיימת לפני היום הזה. יש לבחור יום מוקדם יותר, או לשנות קודם את החזרה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दोहराव उस दिन से पहले समाप्त हो जाता है। कोई पहले का दिन चुनें या पहले दोहराव बदलें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengulangan berakhir sebelum hari itu. Pilih hari yang lebih awal atau ubah pengulangannya dahulu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La ripetizione termina prima di quel giorno. Scegli un giorno precedente o modifica prima la ripetizione."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "繰り返しはその日より前に終了します。もっと前の日を選ぶか、先に繰り返しを変更してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "반복이 그날 이전에 끝납니다. 더 이른 날을 선택하거나 먼저 반복을 변경하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पुनरावृत्ती त्या दिवसाआधीच संपते. आधीचा दिवस निवडा किंवा प्रथम पुनरावृत्ती बदला."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ulangan tamat sebelum hari itu. Pilih hari yang lebih awal atau ubah ulangan dahulu."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De herhaling eindigt vóór die dag. Kies een eerdere dag of wijzig eerst de herhaling."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Powtarzanie kończy się przed tym dniem. Wybierz wcześniejszy dzień lub najpierw zmień powtarzanie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A repetição termina antes desse dia. Escolha um dia anterior ou altere a repetição primeiro."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Repetarea se încheie înainte de acea zi. Alegeți o zi anterioară sau modificați mai întâi repetarea."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повтор заканчивается раньше этого дня. Выберите более ранний день или сначала измените повтор."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அந்த நாளுக்கு முன்பே தொடர் நிகழ்வு முடிவடைகிறது. முந்தைய நாளைத் தேர்ந்தெடுக்கவும் அல்லது முதலில் தொடர் நிகழ்வை மாற்றவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఆ రోజుకు ముందే రిపీట్ ముగుస్తుంది. ఇంకా ముందు రోజును ఎంచుకోండి లేదా ముందుగా రిపీట్‌ను మార్చండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การทำประจำสิ้นสุดก่อนวันนั้น เลือกวันที่เร็วกว่านั้น หรือเปลี่ยนการทำประจำก่อน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yineleme o günden önce bitiyor. Daha erken bir gün seçin veya önce yinelemeyi değiştirin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Повторення закінчується раніше за цей день. Виберіть раніший день або спершу змініть повторення."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تکرار اس دن سے پہلے ختم ہو جاتی ہے۔ کوئی پہلے کا دن منتخب کریں یا پہلے تکرار بدلیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch lặp lại kết thúc trước ngày đó. Hãy chọn ngày sớm hơn hoặc đổi lịch lặp lại trước."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重复在那天之前就结束了。请选择更早的日期，或先修改重复规则。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重複在那天之前就結束了。請選擇更早的日期，或先修改重複規則。"
+          }
+        }
+      }
+    },
     "error.reason.title_required": {
       "comment": "Alert shown when a task is saved without a title, for example from a Shortcuts action given a blank title.",
       "extractionState": "manual",
@@ -88061,6 +88991,192 @@
           "stringUnit": {
             "state": "translated",
             "value": "暫時不要"
+          }
+        }
+      }
+    },
+    "spotlight.daily_review.title": {
+      "comment": "The name of a day review in Spotlight results. %@ is the reviewed day as a date (\"Sep 29, 2026\").",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المراجعة اليومية %@"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "দৈনিক পর্যালোচনা %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tagesrückblick %@"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ημερήσια ανασκόπηση %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily Review %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisión diaria %@"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مرور روزانه %@"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bilan quotidien %@"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "סקירה יומית %@"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दैनिक समीक्षा %@"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinjauan Harian %@"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisione giornaliera %@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "日次の振り返り：%@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "일일 회고: %@"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "दैनिक आढावा %@"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Semakan Harian %@"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dagterugblik %@"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Podsumowanie dnia: %@"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revisão diária %@"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recapitulare zilnică %@"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Итоги дня: %@"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "தினசரி மீள்பார்வை %@"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రోజువారీ సమీక్ష %@"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "การทบทวนรายวัน %@"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük gözden geçirme %@"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Підсумки дня: %@"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "روزانہ جائزہ %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tổng kết ngày %@"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日回顾 %@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日回顧：%@"
           }
         }
       }

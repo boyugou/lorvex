@@ -28,6 +28,11 @@ class DesignTokenVerifierTests(unittest.TestCase):
             "Stepper(value: interval, in: 1...99) { Text(frequency.localizedEveryInterval(interval)) }"
         ), [])
 
+    def test_a_section_footer_uses_the_shared_footer(self) -> None:
+        self.assertEqual(len(self.scan("Section {\n} footer: {\n  // Why.\n  Text(detail)\n}")), 1)
+        self.assertEqual(self.scan("Section {\n} footer: {\n  FormFooter {\n    Text(detail)\n  }\n}"), [])
+        self.assertEqual(self.scan("} footer: {\n  DraftSheetFooter(idPrefix: id)\n}"), [])
+
     def test_raw_hues_in_color_positions_are_flagged(self) -> None:
         failures = self.scan(
             "\n".join(

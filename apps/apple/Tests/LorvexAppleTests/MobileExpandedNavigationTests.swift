@@ -420,7 +420,7 @@ struct MobileStoreWorkspaceViewsTests {
       let task = try await core.createTask(title: "Deferred paged mobile task \(index)", notes: "")
       _ = try await core.deferTask(
         id: task.id,
-        until: Date(timeIntervalSince1970: 1_779_494_400 + TimeInterval(index))
+        until: Date(timeIntervalSince1970: 1_779_494_400 + TimeInterval(index) * 86_400)
       )
       ids.append(task.id)
     }

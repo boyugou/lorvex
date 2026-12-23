@@ -180,13 +180,6 @@ public struct LorvexMobileStoreRootView: View {
             .toolbar {
               ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
             }
-            // Block with skeletons only on the first load. Refreshes keep
-            // existing content visible and use the native `.refreshable` affordance.
-            .overlay {
-              if store.isLoading, store.snapshot.today == .empty {
-                MobileInitialWorkspaceSkeleton()
-              }
-            }
             .navigationDestination(for: MobileRoute.self) { route in
               MobileStoreRouteView(route: route, store: store)
             }

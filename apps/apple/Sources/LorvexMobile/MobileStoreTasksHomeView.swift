@@ -70,6 +70,12 @@ public struct MobileStoreTasksHomeView: View {
       .toolbar(removing: horizontalSizeClass == .regular ? .title : nil)
     #endif
     .mobileTaskSearch(text: $searchQuery, presentHomeSearch: $presentingSearch)
+    .onChange(of: store.pendingTaskSearch, initial: true) { _, words in
+      guard let words else { return }
+      searchQuery = words
+      presentingSearch = true
+      store.pendingTaskSearch = nil
+    }
     .onAppear {
       // The outgoing list can dismiss its own search controller as we pop.
       // Restore the field on return so a visible result always has a query.

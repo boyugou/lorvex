@@ -3379,10 +3379,18 @@ new version. **Use Update Only** opens the new version on its own.
 Review the result and choose **Add** to create the task. If the update
 already includes all your edits, you can review it without choosing.
 
-If a task changed unexpectedly on Mac, open its **More** menu and choose
-**Assistant Task Edits**. The latest recorded edit opens first. For changes
-across tasks, open **Settings → Assistant → Assistant Task Edits**. Expand
-a row to compare **Before** with **Assistant**. When several fields can
+To see what an assistant did on your Mac, choose **Workspace → Assistant
+Activity**. The window lists each addition, change, completion and deletion
+by day, newest first, and follows along while an assistant works. The arrow
+at the end of a row shows the item in the main window. A row for several
+items at once opens to their names. **Settings → Assistant** has the same
+window, and **Keep assistant activity** there controls how long the log is
+kept. The log stays on this Mac.
+
+A changed task opens in its row to show the edit. To see only one task’s
+edits, open its **More** menu and choose **Assistant Task Edits**. The latest
+recorded edit opens first.
+Compare **Before** with **Assistant**. When several fields can
 be restored, clear the checkboxes for changes you want to keep. The
 number on **Undo** counts the fields you’ll restore. A planned day and
 its times count as one field. A deferral, including its history, is a
@@ -3395,11 +3403,14 @@ If the task changes while you read, refresh and review the edit again.
 A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 
-This view shows up to 30 recent single-task updates and deferrals with
-recorded snapshots on this Mac. List moves stay in place. Other actions,
-including creating a task, are outside this view. Incomplete records can
-appear as unavailable. **Settings → Diagnostics** controls how long the
-local log is kept. Restored task data follows your normal sync settings.
+Single-task updates and deferrals with recorded snapshots can be undone
+here. List moves stay in place. Other actions, including creating a task,
+appear in Assistant Activity without **Undo**. Incomplete records can
+appear as unavailable. Restored task data follows your normal sync settings.
+
+An assistant can archive a task, which takes it out of every list without
+deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
+put the task back as it was.
 
 When you return to **Today** on Mac after a meeting, look under the briefing.
 A task scheduled for the current time offers **Start**. An already-started
@@ -3476,7 +3487,8 @@ suggestion to move extra work to tomorrow. After **Assistant replied** or
 Tasks are placed in Today's order, each at the
 earliest free time long enough for it, so a short task can fill the gap before
 a meeting that a longer one did not fit, and a ten-minute break follows each
-task when there is room. On iPhone, tap **Schedule** on Today, then **Suggest Times** to
+task when there is room. A task that waits on another one of the day comes
+after it. On iPhone, tap **Schedule** on Today, then **Suggest Times** to
 open the full preview. On iPad and Mac, look for **Suggested Times** in
 Today's schedule.
 
@@ -4662,15 +4674,17 @@ ZIP files. Copies already saved to Files stay at the location you chose.
 
 ### Spotlight Indexing
 
-The Lorvex Mac app indexes tasks in macOS CoreSpotlight automatically. Search
-for any task title in macOS Spotlight, and tapping a result opens the task
-detail view via a `lorvex://task/<id>` deep link. Lists, habits, calendar
-events, and daily reviews are indexed by name (or date) the same way. Only
-titles and names are indexed — never notes, checklist text, or other private
-free text.
+Lorvex adds your tasks, lists, habits, and events to the system's search:
+Spotlight on the Mac, and Search on iPhone and iPad. Search for a title, and the
+result opens it in Lorvex. An event opens on its next day, or on its last one
+when it is over. Events of the system's calendars are left to the Calendar app,
+which adds them itself. On the Mac, the day's review can be found too. Only titles, names, dates, and a task's due day are added — never notes,
+checklist text, or other private free text. The index stays on the device.
 
-Spotlight re-indexes whenever the app refreshes its snapshot. To force a
-re-index, use **Task → Refresh (⌘R)** on macOS.
+The Mac app updates the index after every change. The iPhone and iPad app does
+so when you leave it, and after a sync in the background. To leave Lorvex out of
+the search, turn it off in the system's settings for Siri and search. Erasing
+this device's data in Lorvex empties the index too.
 
 ---
 
@@ -4827,10 +4841,11 @@ access to the same database (either local or via CloudKit sync when available).
 
 ### Finding Tasks via Spotlight
 
-On **macOS**, press ⌘Space and type any part of a task title. Lorvex results
-appear under the Lorvex category. Pressing Return or clicking the result opens
-task detail inside the app. Spotlight indexing is a macOS feature; the iPhone
-and iPad apps do not index into iOS Search.
+On the **Mac**, press ⌘Space and type any part of a task title. On **iPhone** and
+**iPad**, swipe down on the Home Screen and type it there. Lorvex results appear
+under the app's name, and choosing one opens the task in the app. Lists,
+habits, and events work the same way. **Search in App** goes on with the same words
+in the app's Tasks search.
 
 Spotlight results carry `lorvex://task/<escaped-id>` links. If the app is not
 installed or the database is unavailable, the link cannot resolve.

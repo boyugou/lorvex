@@ -29,11 +29,7 @@ public func validateTaskChecklistItemText(_ text: String) throws {
 /// Validate that the checklist item count is within the per-task cap.
 public func validateTaskChecklistItemCount(_ count: Int) throws {
   if count > maxTaskChecklistItems {
-    throw ValidationError.outOfRange(
-      field: "task_checklist_items",
-      min: 0,
-      max: Int64(maxTaskChecklistItems),
-      actual: Int64(count)
-    )
+    throw ValidationError.tooMany(
+      field: "task_checklist_items", max: maxTaskChecklistItems, actual: count)
   }
 }

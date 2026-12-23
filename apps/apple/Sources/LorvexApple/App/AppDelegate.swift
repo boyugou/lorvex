@@ -77,8 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
   /// Persist MetricKit crash/hang/CPU/disk diagnostics to the `error_logs` ring.
   /// Registered only for the real bundle (not the `--ui-preview` executable),
-  /// which `MXMetricManager` requires. macOS delivers `MXDiagnosticPayload` on
-  /// 12+, well under the app's 14 floor.
+  /// which `MXMetricManager` requires.
   private func registerMetricKitDiagnostics() {
     #if canImport(MetricKit)
       MetricKitDiagnosticsSubscriber.register()

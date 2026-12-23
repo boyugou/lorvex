@@ -41,6 +41,18 @@ class SourceHygieneVerifierTests(unittest.TestCase):
         with patch.object(vsh, "_read", return_value="SwiftUI.TextEditor(\n text: x)"):
             self.assertTrue(vsh.source_hygiene_failures([rule]))
 
+    def test_a_date_made_from_a_year_names_its_calendar(self) -> None:
+        rule = ("needs", ("file", "Days.swift"), r"DateComponents\(\s*year:", "gregorian", [])
+        made = "calendar.date(from: DateComponents(\n  year: 2026))"
+        with patch.object(vsh, "_read", return_value=f"// a gregorian day\n{made}"):
+            self.assertEqual(
+                vsh.source_hygiene_failures([rule]),
+                ["Days.swift:2: 'DateComponents(\\n  year:' without 'gregorian'"])
+            self.assertEqual(vsh.source_hygiene_failures([(*rule[:4], ["Days.swift"])]), [])
+        for source in (f"let calendar = gregorianCalendar(timeZone: zone)\n{made}", "DateComponents(day: 1)"):
+            with patch.object(vsh, "_read", return_value=source):
+                self.assertEqual(vsh.source_hygiene_failures([rule]), [])
+
     def test_real_tree_passes(self) -> None:
         self.assertEqual(vsh.source_hygiene_failures(), [])
 

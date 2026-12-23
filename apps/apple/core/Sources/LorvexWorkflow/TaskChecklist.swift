@@ -93,16 +93,12 @@ public enum TaskChecklist {
     _ db: Database, hlc: HlcSession, input: AddInput
   ) throws -> MutationResult {
     let text = UnicodeHygiene.sanitizeMultilineText(input.text)
-    do { try validateTaskChecklistItemText(text) } catch let e as ValidationError {
-      throw StoreError.validation(e.description)
-    }
+    try validateTaskChecklistItemText(text)
 
     let before = try TaskResponse.loadEnrichedTaskJSON(db, taskId: input.taskId)
     let title = TaskResponse.taskTitle(before)
     let existingItems = try fetchChecklistItemsForTask(db, taskId: input.taskId)
-    do { try validateTaskChecklistItemCount(existingItems.count + 1) } catch let e as ValidationError {
-      throw StoreError.validation(e.description)
-    }
+    try validateTaskChecklistItemCount(existingItems.count + 1)
 
     let insertIndex: Int
     if let p = input.position {
@@ -171,9 +167,7 @@ public enum TaskChecklist {
     _ db: Database, hlc: HlcSession, input: UpdateInput
   ) throws -> MutationResult {
     let text = UnicodeHygiene.sanitizeMultilineText(input.text)
-    do { try validateTaskChecklistItemText(text) } catch let e as ValidationError {
-      throw StoreError.validation(e.description)
-    }
+    try validateTaskChecklistItemText(text)
 
     let identity = try fetchChecklistItemIdentity(db, itemId: input.itemId)
     let before = try TaskResponse.loadEnrichedTaskJSON(db, taskId: identity.taskId)

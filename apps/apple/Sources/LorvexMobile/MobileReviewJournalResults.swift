@@ -169,7 +169,8 @@ private struct MobileJournalReader: View {
           }
         }
         .frame(maxWidth: LorvexDesign.TextColumn.page, alignment: .leading)
-        .padding(LorvexDesign.Spacing.l)
+        .mobilePageMargins()
+        .padding(.vertical, LorvexDesign.Spacing.l)
         .frame(maxWidth: .infinity)
       }
       .mobileSheetTitle(MobileTab.review.title)

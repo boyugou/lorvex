@@ -409,14 +409,10 @@ final class TaskBatchTests: XCTestCase {
         input: BatchUpdateTasksInput(updates: [
           TaskUpdateInput(id: b, dependsOn: [a])
         ]))
-    ) { e in
-      guard case StoreError.validation(let m) = e else {
-        XCTFail("expected validation cycle error, got \(e)"); return
-      }
-      XCTAssertTrue(
-        m.contains("batch_update_tasks") || m.contains("cycle")
-          || m.contains("dependency"),
-        m)
+    ) { error in
+      XCTAssertEqual(
+        error as? CircularDependencyError,
+        CircularDependencyError(path: [b, a, b], context: "batch_update_tasks for task \(b)"))
     }
   }
 }

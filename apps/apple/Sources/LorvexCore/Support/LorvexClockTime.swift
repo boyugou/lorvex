@@ -62,9 +62,21 @@ public func lorvexClockRangeLabel(
   guard isTwelveHour, (startMinutes < 720) == (endMinutes < 720) else {
     return "\(label(start))～\(label(end))"
   }
-  var withoutPeriod = Date.FormatStyle(locale: locale).hour(.defaultDigits(amPM: .omitted)).minute()
-  withoutPeriod.timeZone = .gmt
-  return "\(label(start))～\(end.formatted(withoutPeriod))"
+  return "\(label(start))～\(clockTimeWithoutPeriod(end, locale: locale))"
+}
+
+/// The time of a ``clockReferenceDate(_:)`` in the locale's clock without AM or
+/// PM ("4:05"), for a place where the words around it say which half of the day
+/// it is. Before macOS 27 and iOS 27 the system writes the hour of a 12-hour
+/// clock with two digits here ("04:05").
+func clockTimeWithoutPeriod(_ instant: Date, locale: Locale) -> String {
+  var style = Date.FormatStyle.dateTime.hour(.defaultDigits(amPM: .omitted)).minute(.twoDigits).locale(locale)
+  style.timeZone = .gmt
+  let time = style.format(instant)
+  let isTwelveHour = [.oneToTwelve, .zeroToEleven].contains(locale.hourCycle)
+  guard isTwelveHour, time.first?.wholeNumberValue == 0, time.dropFirst().first?.wholeNumberValue != nil
+  else { return time }
+  return String(time.dropFirst())
 }
 
 /// Locale-aware label for an event's stored `HH:MM` start and end: the span

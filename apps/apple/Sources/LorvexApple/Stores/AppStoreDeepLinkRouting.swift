@@ -48,6 +48,16 @@ extension AppStore {
       calendarPendingDayKey = day
       selection = .calendar
       return nil
+    case .event(let id):
+      searchText = ""
+      selection = .calendar
+      return { [weak self] in
+        guard let self, selection == .calendar,
+          let event = try? await core.foundOccurrence(ofEvent: id, today: logicalTodayDateString),
+          selection == .calendar
+        else { return }
+        showEventInCalendar(event, onDayKey: event.startDate)
+      }
     case .task(let id):
       setTaskWorkspaceListScope(nil)
       selectedTaskID = id

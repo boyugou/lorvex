@@ -192,7 +192,8 @@ extension MobileStore {
     guard let sourceCore = core as? any LorvexWidgetSnapshotSourceServicing else {
       throw WidgetSnapshotPublisherError.atomicSourceUnavailable
     }
-    let source = try await sourceCore.loadWidgetSnapshotSource(date: nil)
+    let source = try await sourceCore.loadWidgetSnapshotSource(
+      date: nil, includesNextDay: widgetSnapshotPublisher.wantsNextDay)
     return try await widgetSnapshotPublisher.publish(source: source)
   }
 

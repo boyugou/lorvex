@@ -8,6 +8,13 @@ public protocol MobileWidgetSnapshotPublishing: Sendable {
   /// generation orders the write.
   @MainActor
   func publish(source: WidgetSnapshotSource) async throws -> WidgetSnapshot
+  /// Whether the source should hold the day after its own as well, which only
+  /// a paired Watch uses. It costs a second read of the day on every write.
+  @MainActor var wantsNextDay: Bool { get }
+}
+
+extension MobileWidgetSnapshotPublishing {
+  public var wantsNextDay: Bool { false }
 }
 
 /// The no-op mobile publisher used when no App Group is configured: an engine
@@ -56,6 +63,7 @@ public struct MobileFileWidgetSnapshotPublisher: MobileWidgetSnapshotPublishing 
   private let focusFilterStore: FocusFilterStore?
   private let reloadTrigger: MobileWidgetReloadTrigger
   private let mirror: (@Sendable (WidgetSnapshot) async -> Void)?
+  private let mirrorIsReachable: @Sendable () -> Bool
 
   public init(
     snapshotURL: URL,
@@ -63,7 +71,8 @@ public struct MobileFileWidgetSnapshotPublisher: MobileWidgetSnapshotPublishing 
     projector: WidgetSnapshotProjector = WidgetSnapshotProjector(),
     focusFilterStore: FocusFilterStore? = nil,
     reloadTrigger: MobileWidgetReloadTrigger = .glanceSurfaces,
-    mirror: (@Sendable (WidgetSnapshot) async -> Void)? = nil
+    mirror: (@Sendable (WidgetSnapshot) async -> Void)? = nil,
+    mirrorIsReachable: @escaping @Sendable () -> Bool = { true }
   ) {
     self.snapshotURL = snapshotURL
     self.managedDatabasePath = managedDatabasePath
@@ -71,12 +80,17 @@ public struct MobileFileWidgetSnapshotPublisher: MobileWidgetSnapshotPublishing 
     self.focusFilterStore = focusFilterStore
     self.reloadTrigger = reloadTrigger
     self.mirror = mirror
+    self.mirrorIsReachable = mirrorIsReachable
   }
+
+  public var wantsNextDay: Bool { mirror != nil && mirrorIsReachable() }
 
   /// Returns a copy that forwards each published snapshot value to `mirror` (the
   /// paired watch on iPhone). `nil` leaves the publisher un-mirrored.
+  /// `isReachable` is false while there is no watch to send to.
   public func mirroring(
-    to mirror: (@Sendable (WidgetSnapshot) async -> Void)?
+    to mirror: (@Sendable (WidgetSnapshot) async -> Void)?,
+    isReachable: @escaping @Sendable () -> Bool = { true }
   ) -> MobileFileWidgetSnapshotPublisher {
     MobileFileWidgetSnapshotPublisher(
       snapshotURL: snapshotURL,
@@ -84,7 +98,8 @@ public struct MobileFileWidgetSnapshotPublisher: MobileWidgetSnapshotPublishing 
       projector: projector,
       focusFilterStore: focusFilterStore,
       reloadTrigger: reloadTrigger,
-      mirror: mirror
+      mirror: mirror,
+      mirrorIsReachable: isReachable
     )
   }
 
@@ -107,11 +122,12 @@ public struct MobileFileWidgetSnapshotPublisher: MobileWidgetSnapshotPublishing 
 
   public static func configuredFromEnvironment(
     _ environment: [String: String] = ProcessInfo.processInfo.environment,
-    mirror: (@Sendable (WidgetSnapshot) async -> Void)? = nil
+    mirror: (@Sendable (WidgetSnapshot) async -> Void)? = nil,
+    mirrorIsReachable: @escaping @Sendable () -> Bool = { true }
   ) -> (any MobileWidgetSnapshotPublishing)? {
     if let rawPath = environment["LORVEX_WIDGET_SNAPSHOT_PATH"], !rawPath.isEmpty {
       return MobileFileWidgetSnapshotPublisher(snapshotURL: URL(fileURLWithPath: rawPath))
-        .mirroring(to: mirror)
+        .mirroring(to: mirror, isReachable: mirrorIsReachable)
     }
 
     guard let appGroupID = configuredAppGroupID(environment) else {
@@ -132,7 +148,7 @@ public struct MobileFileWidgetSnapshotPublisher: MobileWidgetSnapshotPublishing 
       managedDatabasePath: managedDatabasePath,
       focusFilterStore: store
     )
-    .mirroring(to: mirror)
+    .mirroring(to: mirror, isReachable: mirrorIsReachable)
   }
 
   public static func configuredAppGroupID(

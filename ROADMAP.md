@@ -1038,10 +1038,10 @@ Found by read-only audits (2026-11-09) and a read-through of the Watch app
   miss it. The passes are tested against stand-ins for EventKit. How a real
   calendar account carries a copy between two Macs within the 45-second turns
   has not been checked.
-- The Watch complications show Today as unavailable from midnight until the
-  phone app publishes a snapshot for the new day (the Watch app asks the
-  phone for one when opened): the iPhone widgets rebuild their own file when
-  they reload, but that write never reaches the Watch.
+- The Watch turns to the new day at midnight from the copy iPhone sent the day
+  before. What changed on another device overnight reaches it with the next copy.
+  After two midnights without one it shows Today as unavailable, as it does after
+  the first when a very long list left no room for the next day.
 - A widget's Complete or check-in runs in the widget extension. It re-plans
   the reminders itself (`WidgetReminderReplan` over `ReminderReplan`), a
   repeat's next occurrence included, but the extension cannot read the badge

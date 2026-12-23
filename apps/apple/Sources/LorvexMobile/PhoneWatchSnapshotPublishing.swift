@@ -16,7 +16,8 @@ enum WatchReplicaSnapshotProjectionError: Error, Equatable {
 
 /// Converts the shared widget snapshot into the bounded subset the Watch app
 /// reads: the head of Today's list with each task's saved time and whether it
-/// waits on an unfinished task, today's habits, and the day's counts. Source
+/// waits on an unfinished task, today's habits, the day's counts, and the same
+/// of the day after, which the watch turns to at midnight. Source
 /// order is stable, so a constrained replica always holds the same leading
 /// tasks and habits for the same source value. The briefing and the list
 /// catalog stay on the phone; the watch shows neither.
@@ -40,7 +41,76 @@ struct WatchReplicaSnapshotProjector: Sendable {
       try Self.requireCanonicalDate(logicalDay, field: "logical_day")
     }
 
-    let tasks = try source.tasks.prefix(Self.maximumTasks).map { task in
+    let tasks = try Self.projected(source.tasks)
+    let habits = try Self.projected(source.habits)
+    var nextDay = try source.nextDay.map(Self.projected)
+    var taskCount = tasks.count
+    var habitCount = habits.count
+
+    // The direct reply and application context can deliver the same revision.
+    // Identical bytes let the watch preserve its original receipt timestamp.
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = .sortedKeys
+    while true {
+      let projected = WidgetSnapshot(
+        version: source.version,
+        generatedAt: source.generatedAt,
+        storageGeneration: source.storageGeneration,
+        focusFilterRevision: source.focusFilterRevision,
+        // The envelope fence carries the canonical lowercase id, and the watch
+        // pairs the two, so the embedded snapshot carries the same spelling.
+        workspaceInstanceID: source.workspaceInstanceID.lowercased(),
+        localChangeSequence: source.localChangeSequence,
+        timezone: source.timezone,
+        logicalDay: source.logicalDay,
+        stats: source.stats,
+        briefing: nil,
+        tasks: Array(tasks.prefix(taskCount)),
+        habits: Array(habits.prefix(habitCount)),
+        lists: [],
+        // The Watch draws no events.
+        listStats: [],
+        watchTerminalSequences: source.watchTerminalSequences,
+        nextDay: nextDay)
+      let data = try encoder.encode(projected)
+      if data.count <= LorvexWatchReplicaEnvelope.maximumSnapshotBytes {
+        return data
+      }
+      if let day = nextDay {
+        nextDay = Self.shortened(day)
+      } else if taskCount > Self.minimumTasksBeforeHabits {
+        taskCount -= 1
+      } else if habitCount > 0 {
+        habitCount -= 1
+      } else if taskCount > 0 {
+        taskCount -= 1
+      } else {
+        throw WatchReplicaSnapshotProjectionError.essentialFieldsExceedLimit
+      }
+    }
+  }
+
+  private static func projected(_ day: WidgetSnapshot.NextDay) throws -> WidgetSnapshot.NextDay {
+    try requireCanonicalDate(day.logicalDay, field: "next_day.logical_day")
+    return WidgetSnapshot.NextDay(
+      logicalDay: day.logicalDay, stats: day.stats, tasks: try projected(day.tasks),
+      habits: try projected(day.habits))
+  }
+
+  /// The next day with one task less, or nil once it would no longer show the
+  /// head of the list. It gives way to the transfer budget before anything of
+  /// the day itself does.
+  private static func shortened(_ day: WidgetSnapshot.NextDay) -> WidgetSnapshot.NextDay? {
+    guard day.tasks.count > minimumTasksBeforeHabits else { return nil }
+    return WidgetSnapshot.NextDay(
+      logicalDay: day.logicalDay, stats: day.stats, tasks: day.tasks.dropLast(),
+      habits: day.habits)
+  }
+
+  private static func projected(
+    _ tasks: [WidgetSnapshot.TodayTask]
+  ) throws -> [WidgetSnapshot.TodayTask] {
+    try tasks.prefix(Self.maximumTasks).map { task in
       try Self.requireCanonicalUUID(task.id, field: "tasks.id")
       guard task.isActionable else {
         throw WatchReplicaSnapshotProjectionError.invalidSemanticField("tasks.status")
@@ -68,7 +138,12 @@ struct WatchReplicaSnapshotProjector: Sendable {
         // Only ownership travels. Never include requests or reply bodies.
         delegation: task.delegationMarker)
     }
-    let habits = try source.habits.prefix(Self.maximumVisibleHabits).map { habit in
+  }
+
+  private static func projected(
+    _ habits: [WidgetSnapshot.HabitSummary]
+  ) throws -> [WidgetSnapshot.HabitSummary] {
+    try habits.prefix(Self.maximumVisibleHabits).map { habit in
       try Self.requireCanonicalUUID(habit.id, field: "habits.id")
       return WidgetSnapshot.HabitSummary(
         id: habit.id,
@@ -82,47 +157,6 @@ struct WatchReplicaSnapshotProjector: Sendable {
         // A color is a `#RRGGBB` token; anything longer is not one.
         color: habit.color.flatMap { $0.utf8.count <= 16 ? $0 : nil },
         isSkipped: habit.isSkipped)
-    }
-    var taskCount = tasks.count
-    var habitCount = habits.count
-
-    // The direct reply and application context can deliver the same revision.
-    // Identical bytes let the watch preserve its original receipt timestamp.
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = .sortedKeys
-    while true {
-      let projected = WidgetSnapshot(
-        version: source.version,
-        generatedAt: source.generatedAt,
-        storageGeneration: source.storageGeneration,
-        focusFilterRevision: source.focusFilterRevision,
-        // The envelope fence carries the canonical lowercase id, and the watch
-        // pairs the two, so the embedded snapshot carries the same spelling.
-        workspaceInstanceID: source.workspaceInstanceID.lowercased(),
-        localChangeSequence: source.localChangeSequence,
-        timezone: source.timezone,
-        logicalDay: source.logicalDay,
-        stats: source.stats,
-        briefing: nil,
-        tasks: Array(tasks.prefix(taskCount)),
-        habits: Array(habits.prefix(habitCount)),
-        lists: [],
-        // The Watch draws no events.
-        listStats: [],
-        watchTerminalSequences: source.watchTerminalSequences)
-      let data = try encoder.encode(projected)
-      if data.count <= LorvexWatchReplicaEnvelope.maximumSnapshotBytes {
-        return data
-      }
-      if taskCount > Self.minimumTasksBeforeHabits {
-        taskCount -= 1
-      } else if habitCount > 0 {
-        habitCount -= 1
-      } else if taskCount > 0 {
-        taskCount -= 1
-      } else {
-        throw WatchReplicaSnapshotProjectionError.essentialFieldsExceedLimit
-      }
     }
   }
 

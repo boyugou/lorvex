@@ -100,7 +100,8 @@ public struct WidgetSnapshotFreshnessPolicy: Equatable, Sendable {
     return Self.dayIdentifier(for: generatedAt, calendar: productCalendar) != currentDay
   }
 
-  /// Converts a decoded prior-day snapshot into the canonical fallback shared
+  /// Turns a decoded prior-day snapshot to the day it carries for today
+  /// (``WidgetSnapshot/nextDay``), or else into the canonical fallback shared
   /// by widgets, controls, complications, and the watch app. Keeping this
   /// transformation in one place prevents a secondary snapshot consumer from
   /// accidentally presenting yesterday's materialized Today data as current.
@@ -113,6 +114,11 @@ public struct WidgetSnapshotFreshnessPolicy: Equatable, Sendable {
       isForDifferentLogicalDay(snapshot, now: now, calendar: calendar)
     else {
       return result
+    }
+    if let turned = snapshot.turnedToNextDay(),
+      !isForDifferentLogicalDay(turned, now: now, calendar: calendar)
+    {
+      return .snapshot(turned)
     }
     return .fallback(
       .init(

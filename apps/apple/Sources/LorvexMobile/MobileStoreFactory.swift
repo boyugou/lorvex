@@ -61,7 +61,8 @@ public struct MobileStoreFactory {
           assertionFailure("Mobile core does not provide the Watch command contract")
           mirror = { _ in }
         }
-        return MobileFileWidgetSnapshotPublisher.configuredFromEnvironment(mirror: mirror)
+        return MobileFileWidgetSnapshotPublisher.configuredFromEnvironment(
+          mirror: mirror, mirrorIsReachable: { WCSessionWatchSnapshotPublisher.mayHaveWatchApp() })
           ?? NoopMobileWidgetSnapshotPublisher()
       #else
         return MobileFileWidgetSnapshotPublisher.configuredFromEnvironment()

@@ -72,6 +72,7 @@ enum LorvexWatchReplicaFile {
     let elementCount =
       snapshot.tasks.count + snapshot.habits.count
       + snapshot.lists.count + snapshot.listStats.count
+      + (snapshot.nextDay.map { $0.tasks.count + $0.habits.count } ?? 0)
     guard elementCount <= maximumSnapshotElements else {
       throw LorvexWatchReplicaStoreError.invalidSnapshot
     }

@@ -100,7 +100,7 @@ struct MobileStoreFactoryTests {
     #expect(source.contains("#if os(iOS)"))
     // The engine mirror seam forwards the projected snapshot value to the paired
     // watch's transport, replacing the former WatchMirroring* decorator.
-    #expect(source.contains("configuredFromEnvironment(mirror: mirror)"))
+    #expect(source.contains("mirror: mirror, mirrorIsReachable:"))
     #expect(source.contains("WatchSnapshotReplicaMirror("))
     #expect(source.contains("core as? any LorvexWatchCommandServicing"))
     #expect(source.contains("commandService: commandService"))

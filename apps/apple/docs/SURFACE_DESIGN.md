@@ -325,6 +325,11 @@ Complications on the face.
   commands whose acknowledgements arrived before the replica. A caught-up
   replica clears those applied commands from the journal. Older snapshots
   still use receipt time for pending habit check-ins.
+- A phone snapshot also carries the day after its own: the tasks that will be on
+  Today if nothing changes, the habits with nothing checked in, and the counts.
+  At midnight the watch app and the complications turn to it, since the phone
+  app is usually asleep then and the watch cannot read its database. The copy's
+  age keeps counting from when it was made. ✅
 - The Digital Crown moves through the watch's pages — Today, then habits, then
   capture — and scrolls each page's list, so every task is reachable without
   hidden gestures. ✅

@@ -143,7 +143,7 @@ struct WatchDayBoundaryTests {
     let store = LorvexWatchStore(snapshotURL: url, now: { now }, mutationForwarder: phone)
     store.updateDeliveryStatus(
       .init(pendingCommands: [
-        .init(id: "complete", sequence: 1, mutation: .completeTask(id: task))
+        .init(id: "complete", sequence: 1, mutation: .completeTask(id: task), createdAt: now)
       ]))
     await store.refreshTodayIfNeeded(onReconnect: true)
     #expect(await phone.requests == 0)

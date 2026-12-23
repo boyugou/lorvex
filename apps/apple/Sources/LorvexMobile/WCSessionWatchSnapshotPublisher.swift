@@ -84,6 +84,15 @@ enum WatchSnapshotTransferGate {
       self.session = session
     }
 
+    /// Whether a replica read now could reach a watch: this device has a paired
+    /// one with the app on it. The session answers that only once it has
+    /// activated, which can happen between reading a replica and sending it, so
+    /// until then a device that supports a watch counts as having one.
+    public static func mayHaveWatchApp(session: WCSession = .default) -> Bool {
+      guard WCSession.isSupported() else { return false }
+      return session.activationState != .activated || (session.isPaired && session.isWatchAppInstalled)
+    }
+
     @MainActor
     public func publish(replicaEnvelope: LorvexWatchReplicaEnvelope) async {
       guard WCSession.isSupported() else { return }

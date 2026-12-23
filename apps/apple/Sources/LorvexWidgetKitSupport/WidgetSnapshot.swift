@@ -4,7 +4,7 @@ import LorvexCore
 /// The App-Group snapshot the host app writes for widgets/complications to read.
 ///
 /// Codable is synthesized and strict for the v4 fields: every field
-/// except the nullable timezone, logical day, briefing, events and Watch command bounds must be present,
+/// except the nullable timezone, logical day, briefing, events, next day and Watch command bounds must be present,
 /// so a snapshot must carry `version` and all
 /// data arrays (empty arrays, never omitted). `WidgetSnapshotLoader` owns compat:
 /// it gates on `version == supportedVersion` and turns any decode failure into a
@@ -59,6 +59,11 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
   /// family draws them; the Watch replica leaves them out.
   public var events: [TodayEvent] { storedEvents ?? [] }
   private let storedEvents: [TodayEvent]?
+  /// The day after ``logicalDay`` as it stood when the snapshot was made. Only
+  /// the copy sent to the Watch carries it (``carrying(nextDay:)``): the widgets
+  /// rebuild their own file when the day turns
+  /// (``WidgetSnapshotDayRollover``), and the Watch cannot.
+  public let nextDay: NextDay?
   /// The list this snapshot was narrowed to by ``scoped(toList:)``, so a
   /// widget configured with a list can name it; nil for the whole day, and
   /// when the configured list is no longer in ``lists``. Not encoded: a
@@ -76,6 +81,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
       && logicalDay == other.logicalDay && stats == other.stats && briefing == other.briefing
       && tasks == other.tasks && habits == other.habits && lists == other.lists
       && listStats == other.listStats && events == other.events && scopeList == other.scopeList
+      && nextDay == other.nextDay
   }
 
   enum CodingKeys: String, CodingKey {
@@ -95,6 +101,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     case lists
     case listStats = "list_stats"
     case storedEvents = "events"
+    case nextDay = "next_day"
   }
 
   public init(
@@ -114,7 +121,8 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     listStats: [ListStats] = [],
     events: [TodayEvent] = [],
     scopeList: ListSummary? = nil,
-    watchTerminalSequences: [String: Int64]? = nil
+    watchTerminalSequences: [String: Int64]? = nil,
+    nextDay: NextDay? = nil
   ) {
     self.version = version
     self.generatedAt = generatedAt
@@ -133,6 +141,7 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
     self.listStats = listStats
     self.storedEvents = events.isEmpty ? nil : events
     self.scopeList = scopeList
+    self.nextDay = nextDay
   }
 
   /// The `version` of an encoded snapshot, read without decoding the rest. A

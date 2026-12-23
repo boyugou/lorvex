@@ -28,6 +28,9 @@ public struct WidgetSnapshotSource: Sendable, Equatable {
   /// Last terminal Watch command by installation, read alongside the same
   /// revision's tasks and habits. Nil means the bounds are unavailable.
   public let watchTerminalSequences: [String: Int64]?
+  /// The day after ``logicalDay`` as the same revision holds it, when the
+  /// reader asked for it.
+  public let nextDay: WidgetSnapshotNextDaySource?
 
   public init(
     storageGeneration: Int,
@@ -38,7 +41,8 @@ public struct WidgetSnapshotSource: Sendable, Equatable {
     lists: ListCatalogSnapshot?,
     stats: WidgetStatsSource?,
     events: [CalendarTimelineEvent] = [],
-    watchTerminalSequences: [String: Int64]? = nil
+    watchTerminalSequences: [String: Int64]? = nil,
+    nextDay: WidgetSnapshotNextDaySource? = nil
   ) {
     self.storageGeneration = max(0, storageGeneration)
     self.logicalDay = logicalDay
@@ -49,6 +53,28 @@ public struct WidgetSnapshotSource: Sendable, Equatable {
     self.stats = stats
     self.events = events
     self.watchTerminalSequences = watchTerminalSequences
+    self.nextDay = nextDay
+  }
+}
+
+/// What Today will list on the day after a ``WidgetSnapshotSource``'s own if
+/// nothing changes until then: the tasks still open and the ones planned or due
+/// that day, its habits with nothing checked in, and its counts. The Watch
+/// turns to it at midnight, when the phone may be asleep.
+public struct WidgetSnapshotNextDaySource: Sendable, Equatable {
+  public let logicalDay: String
+  public let today: TodaySnapshot
+  public let habits: HabitCatalogSnapshot?
+  public let stats: WidgetStatsSource?
+
+  public init(
+    logicalDay: String, today: TodaySnapshot, habits: HabitCatalogSnapshot?,
+    stats: WidgetStatsSource?
+  ) {
+    self.logicalDay = logicalDay
+    self.today = today
+    self.habits = habits
+    self.stats = stats
   }
 }
 
@@ -63,5 +89,14 @@ public protocol LorvexWidgetSnapshotSourceServicing: Sendable {
   /// `date == nil` is the production path: the core captures the configured
   /// product day from SQLite inside the same transaction as every dependent
   /// query. A concrete day is a deterministic test/backfill seam only.
-  func loadWidgetSnapshotSource(date: String?) async throws -> WidgetSnapshotSource
+  /// `includesNextDay` reads the day after it as well, for a paired Watch.
+  func loadWidgetSnapshotSource(
+    date: String?, includesNextDay: Bool
+  ) async throws -> WidgetSnapshotSource
+}
+
+extension LorvexWidgetSnapshotSourceServicing {
+  public func loadWidgetSnapshotSource(date: String?) async throws -> WidgetSnapshotSource {
+    try await loadWidgetSnapshotSource(date: date, includesNextDay: false)
+  }
 }

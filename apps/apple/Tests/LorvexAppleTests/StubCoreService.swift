@@ -195,11 +195,13 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   func loadSearchIndexTasks() async throws -> [TaskSearchIndexEntry] {
     try await preview.loadSearchIndexTasks()
   }
-  func loadWidgetSnapshotSource(date: String?) async throws -> WidgetSnapshotSource {
+  func loadWidgetSnapshotSource(
+    date: String?, includesNextDay: Bool
+  ) async throws -> WidgetSnapshotSource {
     // The fan-out's one read of the actionable tasks serves the badge and the
     // widget snapshot, so the gate that marks it sits here as well.
     await widgetStatsGate?()
-    return try await preview.loadWidgetSnapshotSource(date: date)
+    return try await preview.loadWidgetSnapshotSource(date: date, includesNextDay: includesNextDay)
   }
   func batchCancelTasksInList(listID: LorvexList.ID, statuses: [String]?, cancelSeries: Bool)
     async throws -> [LorvexTask]

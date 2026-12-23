@@ -112,6 +112,19 @@ extension TaskRepo {
       return try rows.map(TaskRepo.rowToTaskRow)
     }
 
+    /// The unfinished tasks ``getOpenTasksByPriority(_:today:limit:)`` chooses from.
+    public static func openTaskIDs(_ db: Database, today: String) throws -> [String] {
+      let visible = TaskReadBuckets.availableVisibilityPredicate(taskAlias: "tasks", datePlaceholder: ":today")
+      return try String.fetchAll(
+        db,
+        sql: """
+          SELECT id FROM tasks \
+          WHERE status IN (\(StatusName.actionableStatusSqlList)) AND tasks.archived_at IS NULL \
+          AND \(visible)
+          """,
+        arguments: ["today": today])
+    }
+
     /// The day surface's actionable pool: every task today holds, uncapped and
     /// in Today's order — started tasks first, then the rest, each group in
     /// canonical ``TaskRepo/taskOrderBy`` order. Membership is

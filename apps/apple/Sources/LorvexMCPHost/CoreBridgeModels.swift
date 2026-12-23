@@ -11,4 +11,6 @@ struct CoreBridgeOverview: Sendable {
   /// The most important open tasks across the workspace that are not on
   /// ``today``.
   let tasks: [Value]
+  /// How many open tasks are not on ``today``.
+  let otherTaskCount: Int
 }

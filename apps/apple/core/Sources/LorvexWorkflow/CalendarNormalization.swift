@@ -74,7 +74,9 @@ public enum CalendarNormalization {
     var endDate = try normalizeDatePatch(input.endDate, field: "end_date")
     // A single-day event stays a single day when its start moves: an end date that equals
     // the start follows it, however the row stores it. A multi-day event keeps its end date
-    // unless the caller moves that too, and a start moved past it is refused below.
+    // unless the caller moves that too, and a start moved past it is refused below. The app
+    // moves it (`SwiftLorvexCoreService.calendarEventEndPatches`); an undo, which puts the old
+    // days back one by one, does not.
     if case .unset = endDate, let newStart = input.startDate, newStart != existing.startDate,
       (existing.storedEndDate ?? existing.endDate) == existing.startDate
     {

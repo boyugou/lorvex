@@ -246,12 +246,11 @@ struct MobileHabitRow: View {
   /// No trailing disclosure chevron: the row is plainly tappable, and the
   /// chevron would sit between the summary and the completion ring.
   private var detailLabel: some View {
-    NavigationLink(value: detailRoute) {
+    MobileRowLink(value: detailRoute) {
       HStack(spacing: LorvexDesign.Spacing.m) {
         MobileHabitSummary(habit: habit)
         Spacer(minLength: LorvexDesign.Spacing.s)
       }
     }
-    .navigationLinkIndicatorVisibility(.hidden)
   }
 }

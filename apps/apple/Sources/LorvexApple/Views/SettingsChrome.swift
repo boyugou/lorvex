@@ -119,15 +119,15 @@ private struct SettingsSidebarRow: View {
     HStack(spacing: LorvexDesign.Spacing.s) {
       Image(systemName: category.systemImage)
         .foregroundStyle(.secondary)
-        .frame(width: 22, alignment: .center)
+        .frame(width: SidebarMetrics.iconWidth, alignment: .center)
         .accessibilityHidden(true)
       Text(category.title)
-        .font(LorvexDesign.Typography.primaryEmphasis)
+        .font(SidebarTypography.title)
         .foregroundStyle(.primary)
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
-    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+    .frame(maxWidth: .infinity, minHeight: SidebarMetrics.rowHeight, alignment: .leading)
   }
 }
 

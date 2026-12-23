@@ -5,7 +5,7 @@ private enum ListCatalogRowMetrics {
   static let iconSize: CGFloat = 24
   static let iconFontSize: CGFloat = 15
   static let cornerRadius: CGFloat = 7
-  static let horizontalPadding: CGFloat = LorvexDesign.Spacing.m
+  static let horizontalPadding: CGFloat = LorvexDesign.Spacing.s
   static let verticalPadding: CGFloat = 9
   static let progressMaxWidth: CGFloat = 76
 }

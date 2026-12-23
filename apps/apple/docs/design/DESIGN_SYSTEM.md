@@ -434,7 +434,7 @@ Floating surfaces (toasts, celebrations, the command palette) use
 |---|---|
 | `Radius.s` | 6 — chips, row selection, small controls |
 | `Radius.m` | 10 — inset panels, editors |
-| `Radius.card` | 12 on macOS; 26 on iOS and iPadOS, the corner of an inset-grouped list section; 16 on watchOS |
+| `Radius.card` | 12 on macOS; the corner of an inset-grouped list section on iOS and iPadOS (26, or 10 before iOS 26); 16 on watchOS |
 | `Spacing.hairline` | 1 — optical alignment, dense calendar edges and tightly grouped marks |
 | `Spacing.xxs / xs / sm / s / m / l / xl` | 2 / 4 / 6 / 8 / 14 / 22 / 32 |
 | `Spacing.cardPadding` | 16 |
@@ -463,9 +463,10 @@ Mac task rows have two reading paths. The completion mark and
 `primaryEmphasis` title lead. Keep when, deadlines and assistant handoffs
 below that title in `secondaryText`. Wrap those facts before hiding one.
 Estimates and tags use remaining space and drop from the end as whole labels.
-Align list identity in a quiet trailing column. Stack it under the title
+Set the list's name against the row's trailing edge. Stack it under the title
 when the reading column would shrink below 320 points. Reserve space for
-actions even at rest so hover and keyboard focus never change the measure.
+actions even at rest so hover and keyboard focus never change the measure;
+they appear just before the name. A batch adds its circle after the name.
 Keep focus color for the active editor. A resting writing surface uses an
 inset fill with an explicit edge on hover or with increased contrast.
 
@@ -579,7 +580,8 @@ them and in the platform module otherwise.
 | `LorvexListIconView` (macOS) / `MobileIconTile` (mobile) | the colored rounded-square icon tile that leads catalog rows, destination rows, and section leaders |
 | `LorvexEmptyStatePanel` (macOS) / `MobileEmptyState` (mobile) | calm empty states: a tinted glyph tile, a title, one line of copy, at most one action — and none when the toolbar ＋ already owns it, in which case the copy points at the ＋ (on mobile the tab bar holds a second ＋ that opens task capture, so a row whose copy names the toolbar ＋ sets `pointsAtToolbarAdd` and the copy's ＋ is drawn in the accent color the toolbar ＋ wears); `MobileEmptyState.search(text:)` is the no-results row for `.searchable` lists; never a bare `ContentUnavailableView` inside a `List` |
 | `WorkspaceTaskSectionHeader` (macOS) | section leader with a neutral tint by default |
-| `WorkspaceHeaderIdentity` + `WorkspaceHeaderGlyph` (macOS) | a workspace's large title and its caption, led by a glyph centered in a 23 pt column (`WorkspaceHeaderTitleMetrics.glyphColumnWidth`, as wide as the widest workspace symbol on a 2x display; a list's own wider icon widens it), so every workspace's title starts on one edge whatever its symbol's width. Today's date line, which has no glyph, insets by `WorkspaceHeaderTitleMetrics.titleInset` to start on the same edge |
+| `WorkspaceHeaderIdentity` + `WorkspaceHeaderGlyph` (macOS) | a workspace's large title and its caption, led by a glyph centered over the rows' completion circles, in a column wider than any workspace symbol (`WorkspaceHeaderTitleMetrics.glyphColumnWidth`; a list's own wider icon widens it), so every workspace's title starts on the text column of `WorkspaceTaskColumns` |
+| `WorkspaceTaskColumns` (macOS) | the edges every page shares, from the pane's leading edge: 22 to a row's fill, a field or a card; 30 to 54 for the mark (completion circle, glyph, disclosure); 68 for text (`textLeading`). Lanes start at the leading edge and are never centered, so nothing moves when the window grows or an inspector opens. `ReviewPageLayout.leading` and `TodayPageMetrics.columnLeadingInset` repeat them, and `WorkspaceHeaderGlyphTests` compares the drawn edges |
 | `LorvexTaskRow` (macOS) / `MobileTaskRow` (mobile) | the single task row: completion circle, title, metadata line, status chips |
 | `.lorvexCalendarTaskSurface(...)` | the one shape a task wears on a calendar — a timed block, an all-day pill, a month chip — on every platform: a faint accent wash inside a hollow dashed outline, where an event wears its calendar's solid fill and leading rail; running or selected firms the outline, done fades it. Blocks and pills also lead with the task's completion circle |
 | `LorvexIconButton` (macOS) | the one icon-only button: a semibold secondary glyph in a 28 pt circular hit area that fills faintly on hover, with its label as tooltip and VoiceOver name; inspector pin and close (`InspectorCloseButton`), pager arrows, and remove buttons in editors |
@@ -2658,3 +2660,21 @@ guidance, checked December 20, 2026.
 See Apple's [Searching](https://developer.apple.com/design/human-interface-guidelines/searching)
 and [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields)
 guidance, consulted December 20, 2026.
+
+### 2026-12-22 · One set of columns for every Mac page
+
+- In a 1440 pt window the titles of Today, All Tasks, Habits, Review and
+  Memory started at five different places, and rows sat 14 pt to the right
+  of the title above them once the pane passed 1180 pt. Two lanes centered
+  themselves, so opening an inspector also moved every row. Put the page's
+  edge, marks and text on `WorkspaceTaskColumns` and keep lanes leading.
+- Rows lost 8 pt of height and the sidebar went from 44 to 28 pt a row, the
+  system's own size. Settings' sidebar uses the same row. The list's name
+  now ends the row, so a glance down the edge reads one column.
+- A header drew the bar material above a page of a fixed color. Dark mode
+  tints that material with the desktop, which cut Habits, Lists and Memory
+  in two. The page's container draws the one surface; headers draw none.
+- To check: run the tour in both appearances up to Memory, then compare the
+  first text on each page. Open the inspector in All Tasks: only the
+  trailing edge should move. Hover a row, then select two, and confirm the
+  actions stay beside the list's name.

@@ -63,6 +63,8 @@ struct TaskSuggestionsEntry: View {
       HStack(spacing: LorvexDesign.Spacing.s) {
         Image(systemName: "sparkles")
           .foregroundStyle(LorvexDesign.Palette.accent)
+          .frame(width: WorkspaceTaskColumns.markerWidth)
+          .padding(.trailing, WorkspaceTaskColumns.markerSpacing - LorvexDesign.Spacing.s)
           .accessibilityHidden(true)
         Text(TodayCalmCopy.suggestions).fontWeight(.medium).layoutPriority(1)
         Text(cards.count, format: .number).monospacedDigit()
@@ -81,7 +83,7 @@ struct TaskSuggestionsEntry: View {
       }
       .font(LorvexDesign.Typography.secondaryText)
       .foregroundStyle(.secondary)
-      .padding(.horizontal, LorvexDesign.Spacing.m)
+      .padding(.horizontal, LorvexDesign.Spacing.s)
       .padding(.vertical, LorvexDesign.Spacing.s)
       .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
       .contentShape(Rectangle())

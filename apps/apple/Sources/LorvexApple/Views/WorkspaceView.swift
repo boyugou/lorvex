@@ -22,6 +22,7 @@ struct WorkspaceView: View {
       // jumping. `topLeading` keeps a workspace that does not fill anchored
       // where an unfilled pane child already sits.
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      .background(LorvexDesign.Palette.card)
   }
 
   @ViewBuilder

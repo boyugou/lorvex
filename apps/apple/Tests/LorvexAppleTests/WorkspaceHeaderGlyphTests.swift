@@ -33,15 +33,6 @@
       width(Image(systemName: symbol).font(face), scale: scale)
     }
 
-    private static func source(_ name: String) throws -> String {
-      let root = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-        .deletingLastPathComponent()
-      return try String(
-        contentsOf: root.appending(path: "Sources/LorvexApple/Views/\(name).swift"), encoding: .utf8)
-    }
-
     /// Guards the other tests: drawn at their own widths the workspace symbols
     /// differ, which is the drift the column removes.
     @Test func bareSymbolsDifferInWidth() {
@@ -89,35 +80,48 @@
       }
     }
 
-    /// The header's row draws its glyph through the column, and the inset
-    /// Today borrows is the sum of what lies before a title: the chrome's
-    /// padding, the column, and the row's gap.
-    @Test func theTitleInsetIsTheChromePaddingTheColumnAndTheGap() throws {
-      let header = try Self.source("WorkspaceTaskColumn")
-      #expect(header.contains("WorkspaceHeaderGlyph(icon: icon)"))
-
-      let expected = LorvexDesign.Spacing.l + Self.column + LorvexDesign.Spacing.s
-      #expect(WorkspaceHeaderTitleMetrics.titleInset == expected)
-
-      for chrome in ["struct WorkspaceReviewHeaderChrome", "struct WorkspaceDashboardHeaderChrome"] {
-        let start = try #require(header.range(of: chrome), "\(chrome) is missing")
-        #expect(
-          header[start.upperBound...].prefix(400).contains(".padding(.horizontal, LorvexDesign.Spacing.l)"),
-          "\(chrome) pads by Spacing.l")
+    /// The first ink at or after `start`, in points from the view's leading
+    /// edge, of `view` drawn `width` wide.
+    private func ink(_ view: some View, width: CGFloat, from start: Int = 0) throws -> CGFloat {
+      let renderer = ImageRenderer(
+        content: view.frame(width: width).background(.white).environment(\.colorScheme, .light))
+      renderer.scale = 2
+      let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+      for x in (start * 2)..<image.pixelsWide {
+        for y in stride(from: 0, to: image.pixelsHigh, by: 2) {
+          let color = try #require(image.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB))
+          if color.brightnessComponent < 0.5 { return CGFloat(x) / 2 }
+        }
       }
-
-      let start = try #require(header.range(of: "struct WorkspaceHeaderIdentity"))
-      let end = try #require(
-        header.range(of: "extension WorkspaceHeaderIdentity", range: start.upperBound..<header.endIndex))
-      #expect(
-        header[start.upperBound..<end.lowerBound].contains(
-          "HStack(alignment: .center, spacing: LorvexDesign.Spacing.s) {"))
+      return .infinity
     }
 
-    /// Today's date line is its title and has no glyph beside it, so Today's
-    /// column insets by the title inset to start the date on the same edge.
-    @Test func todayInsetsItsColumnByTheTitleInset() {
-      #expect(TodayPageMetrics.columnLeadingInset == WorkspaceHeaderTitleMetrics.titleInset)
+    /// A pane wider than the lane's cap used to center the rows and not the
+    /// header, so rows and titles drifted apart as the window grew and moved
+    /// when an inspector opened.
+    @Test(arguments: [700, 1208, 1700] as [CGFloat])
+    func everyTitleStartsOnTheRowsTextColumn(paneWidth: CGFloat) async throws {
+      let task = try await makeInMemoryCore().createTask(title: "HHH", notes: "")
+      // Past the glyph and the completion circle, which end before the text.
+      let gutter = Int(WorkspaceTaskColumns.textLeading) - 8
+      let title = try ink(
+        WorkspacePlanHeaderChrome {
+          WorkspaceHeaderIdentity(title: "HHH", subtitle: "", icon: "checklist", accessibilityIdentifier: "test")
+        }, width: paneWidth, from: gutter)
+      let row = try ink(
+        WorkspaceTaskColumn { LorvexTaskRow(task: task).padding(.horizontal, WorkspaceTaskColumns.edge) },
+        width: paneWidth, from: gutter)
+      for edge in [title, row] {
+        #expect((0...2.5).contains(edge - WorkspaceTaskColumns.textLeading), "\(edge) at \(paneWidth)")
+      }
+    }
+
+    @Test func todayReviewAndHabitsUseTheSameColumns() {
+      #expect(TodayPageMetrics.columnLeadingInset == WorkspaceTaskColumns.edge)
+      #expect(ReviewPageLayout.leading == WorkspaceTaskColumns.textLeading)
+      #expect(
+        WorkspaceTaskColumns.edge + HabitBoardMetrics.ringInset + HabitBoardMetrics.ringDiameter
+          + HabitBoardMetrics.nameSpacing == WorkspaceTaskColumns.textLeading)
     }
   }
 #endif

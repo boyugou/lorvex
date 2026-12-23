@@ -3,20 +3,20 @@ import LorvexCore
 
 /// The widths Today's page is built from.
 enum TodayPageMetrics {
-  /// The widest the column's text runs.
-  static let columnMaxWidth: CGFloat = 720
+  /// The widest the column's rows run.
+  static let columnMaxWidth: CGFloat = 760
   /// The narrowest column a rail may leave beside it: room for a task row's
   /// circle, its title, and a metadata line of a time, a list and a due date.
-  static let columnMinWidth: CGFloat = 480
+  static let columnMinWidth: CGFloat = 520
   /// The narrowest and the widest the day rail is drawn. At its narrowest it
   /// is as wide as a habit's or an event's inspector opens, so that
   /// inspector takes its place without moving the column.
   static let railMinWidth: CGFloat = MainWindowLayoutMetrics.inspectorIdealWidth
   static let railMaxWidth: CGFloat = 460
 
-  /// The column's leading inset, which puts its date line on the edge every
-  /// workspace title starts from.
-  static let columnLeadingInset = WorkspaceHeaderTitleMetrics.titleInset
+  /// The column's leading inset, which puts its rows and its date line on the
+  /// columns every other page uses.
+  static let columnLeadingInset = WorkspaceTaskColumns.edge
   /// The column's trailing inset beside the rail, where a divider already
   /// separates the two; with the schedule in the column it matches the
   /// leading inset.

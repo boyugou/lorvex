@@ -45,7 +45,7 @@ struct MobileTaskRow: View, Equatable {
   var isFeatured = false
 
   var body: some View {
-    NavigationLink(value: MobileRoute.task(task.id)) {
+    MobileRowLink(value: .task(task.id)) {
       MobileTaskRowContent(
         task: task, isBlocked: isBlocked, showsLeadingCircle: showsLeadingCircle,
         timeLabel: timeLabel, timeIsRunning: timeIsRunning, chips: chips,
@@ -54,7 +54,6 @@ struct MobileTaskRow: View, Equatable {
       )
       .equatable()
     }
-    .navigationLinkIndicatorVisibility(.hidden)
     .draggable(LorvexTaskRef(id: task.id, title: task.title))
     .lorvexRowHoverEffect()
     .accessibilityElement(children: .combine)

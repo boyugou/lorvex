@@ -69,9 +69,10 @@ struct WeeklyReviewPage: View {
               style: .inline)
           }
         }
-        .padding(.horizontal, LorvexDesign.Spacing.xl)
+        .padding(.leading, ReviewPageLayout.leading)
+        .padding(.trailing, ReviewPageLayout.trailing)
         .padding(.vertical, LorvexDesign.Spacing.xl)
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
     .sheet(

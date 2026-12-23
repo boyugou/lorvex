@@ -79,7 +79,7 @@ struct TasksTableWorkspaceView: View {
         .clipShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.m))
         .accessibilityIdentifier("tasks.table.auditSurface")
     }
-    .padding(.horizontal, LorvexDesign.Spacing.m)
+    .padding(.horizontal, WorkspaceTaskColumns.edge)
     .padding(.bottom, LorvexDesign.Spacing.m)
   }
 

@@ -25,7 +25,7 @@ extension HabitsWorkspaceView {
             Divider().opacity(0.4)
           }
         }
-        .padding(.horizontal, LorvexDesign.Spacing.l)
+        .padding(.horizontal, WorkspaceTaskColumns.markerLeading)
         .padding(.bottom, LorvexDesign.Spacing.m)
       }
       // Permanent delete from the archived list is irreversible (loses history);
@@ -71,7 +71,7 @@ extension HabitsWorkspaceView {
     HStack(spacing: LorvexDesign.Spacing.m) {
       Image(systemName: LorvexSymbol.name(for: habit.icon, fallback: "repeat.circle"))
         .foregroundStyle(.secondary)
-        .frame(width: 20)
+        .frame(width: WorkspaceTaskColumns.markerWidth)
       Text(habit.name)
         .font(LorvexDesign.Typography.primaryText)
         .lineLimit(1)

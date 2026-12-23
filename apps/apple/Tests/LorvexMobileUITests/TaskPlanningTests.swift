@@ -194,10 +194,15 @@ final class TaskPlanningTests: XCTestCase {
 
   @MainActor
   private func startTaskSearch(_ app: XCUIApplication) -> XCUIElement {
+    let field = app.searchFields.firstMatch
+    // iOS 18 keeps the field under the title instead of behind a button.
+    guard !field.exists else {
+      field.tap()
+      return field
+    }
     let search = app.navigationBars.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@", "search")).firstMatch
     XCTAssertTrue(search.waitForExistence(timeout: 8))
     search.tap()
-    let field = app.searchFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 8))
     return field
   }

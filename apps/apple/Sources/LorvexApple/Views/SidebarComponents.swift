@@ -3,8 +3,8 @@ import LorvexCore
 
 enum SidebarMetrics {
   static let iconWidth: CGFloat = 22
-  static let rowHeight: CGFloat = 44
-  static let compactRowHeight: CGFloat = 42
+  static let rowHeight: CGFloat = 28
+  static let footerRowHeight: CGFloat = 32
   static let rowLeadingPadding: CGFloat = 8
   static let rowTrailingPadding: CGFloat = 8
   /// How far the native sidebar list insets a row's selection capsule from the
@@ -49,8 +49,8 @@ enum SidebarMetrics {
 }
 
 enum SidebarTypography {
-  static let section = LorvexDesign.Typography.primaryText.weight(.semibold)
-  static let title = LorvexDesign.Typography.primaryEmphasis
+  static let section = LorvexDesign.Typography.secondaryText.weight(.semibold)
+  static let title = LorvexDesign.Typography.primaryText
 }
 
 /// A `List` `Section` header for the source list. Rendered inside the section's
@@ -63,6 +63,8 @@ struct SidebarSectionHeader: View {
     Text(title)
       .font(SidebarTypography.section)
       .foregroundStyle(.secondary)
+      // The system insets a section header less than the rows under it.
+      .padding(.leading, SidebarMetrics.rowLeadingPadding)
       .accessibilityAddTraits(.isHeader)
   }
 }
@@ -199,7 +201,7 @@ struct SidebarFooterRow<Icon: View, Title: View>: View {
     .font(SidebarTypography.title)
     .padding(.leading, SidebarMetrics.rowLeadingPadding + SidebarMetrics.capsuleContentPadding)
     .padding(.trailing, SidebarMetrics.rowTrailingPadding + SidebarMetrics.capsuleContentPadding)
-    .frame(maxWidth: .infinity, minHeight: SidebarMetrics.compactRowHeight, alignment: .leading)
+    .frame(maxWidth: .infinity, minHeight: SidebarMetrics.footerRowHeight, alignment: .leading)
     .background {
       if isSelected {
         RoundedRectangle(cornerRadius: LorvexDesign.Radius.s)

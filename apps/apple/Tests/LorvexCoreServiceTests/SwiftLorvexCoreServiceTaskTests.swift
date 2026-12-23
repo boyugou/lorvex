@@ -328,10 +328,10 @@ final class SwiftLorvexCoreServiceTaskTests: XCTestCase {
       id: task.id, until: Date(timeIntervalSince1970: 1_782_000_000),
       reason: "blocked", note: "first defer")
     _ = try await service.deferTaskReturningTask(
-      id: task.id, until: Date(timeIntervalSince1970: 1_782_100_000),
+      id: task.id, until: Date(timeIntervalSince1970: 1_782_086_400),
       reason: "low_energy", note: "second defer")
     _ = try await service.batchDeferTasks(
-      ids: [task.id], until: Date(timeIntervalSince1970: 1_782_200_000),
+      ids: [task.id], until: Date(timeIntervalSince1970: 1_782_172_800),
       reason: "not_today", note: "batch defer")
 
     let history = try await service.deferHistory(taskID: task.id, limit: 10)

@@ -65,6 +65,10 @@ struct MobileInlineTextTests {
     #expect(MobileInlineText.paragraph(from: "Buy stamps", to: "Buy\n stamps") == ("Buy stamps", true))
     #expect(MobileInlineText.paragraph(from: "Buy", to: "Buy stamps\nand tape") == ("Buy stamps and tape", false))
     #expect(MobileInlineText.paragraph(from: "Buy", to: "Buy s") == ("Buy s", false))
+    // A fast hand or a corrected word: letters and Return in one change.
+    #expect(MobileInlineText.paragraph(from: "Buy ", to: "Buy stamps\n") == ("Buy stamps", true))
+    #expect(MobileInlineText.paragraph(from: "Buy stmaps", to: "Buy stamps\n") == ("Buy stamps", true))
+    #expect(MobileInlineText.paragraph(from: "Buy", to: "Buy stamps\nand tape\n") == ("Buy stamps and tape", false))
   }
 
   @MainActor

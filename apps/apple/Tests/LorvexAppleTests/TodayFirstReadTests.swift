@@ -93,6 +93,25 @@ struct TodayFirstReadTests {
     #expect(store.calendarTimeline?.from == month.from)
   }
 
+  @Test("Habits and lists from before the first day are read again with it")
+  func olderHabitsAndLists() async throws {
+    let core = try await makeCore()
+    let phone = MobileStore(core: core)
+    let mac = AppStore(core: core)
+    let (habits, lists) = (try await core.loadHabits(date: seedToday()), try await core.loadLists())
+    (phone.habits, phone.lists) = (habits, lists)
+    (mac.habits, mac.lists) = (habits, lists)
+    _ = try await core.preview.createHabit(name: "Stretch", cue: nil, targetCount: 1)
+    _ = try await core.preview.createList(name: "Garden", description: nil)
+
+    _ = await phone.refresh()
+    await mac.refresh()
+    #expect(phone.habits?.habits.contains { $0.name == "Stretch" } == true)
+    #expect(phone.lists?.lists.contains { $0.name == "Garden" } == true)
+    #expect(mac.habits?.habits.contains { $0.name == "Stretch" } == true)
+    #expect(mac.lists?.lists.contains { $0.name == "Garden" } == true)
+  }
+
   @Test("A first load that fails says so until a retry reads the day")
   func failure() async throws {
     let core = StubCoreService(preview: try await makeSeededInMemoryCore())

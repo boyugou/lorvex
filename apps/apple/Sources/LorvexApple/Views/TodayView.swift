@@ -194,6 +194,10 @@ private struct TodayPage: View {
                   mainColumn(content)
                 } else if let failure = store.todayLoadFailureState() {
                   LorvexEmptyStatePanel(model: failure)
+                    .frame(maxWidth: TodayPageMetrics.columnMaxWidth)
+                    .padding(.horizontal, TodayPageMetrics.columnLeadingInset)
+                    .padding(.vertical, LorvexDesign.Spacing.xl)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
               }
               .workspaceTaskArrowKeyNavigation(

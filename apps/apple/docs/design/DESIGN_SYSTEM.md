@@ -2888,8 +2888,14 @@ CommandPaletteIntentTests, CommandPaletteModelTests and CaptureChipTests.
 - On iPad, Today and Review grow to one width (`TextColumn.page`), the week's
   chart is as wide as the cards under it, and Tasks no longer has a large title
   at the window's edge beside a centered column.
-- A menu in a list row takes touches on its label only. Give a one-line label
-  the row's height and take it back outside the menu, as Add Detail does.
+- A menu or a button in a list row takes touches on its label only. Let the
+  label reach the row's edges and give the space back outside the control, as
+  Add Detail and a calendar's task row do.
+- Notes stay in their editor until the task holds them. A save waits for
+  another change to the same task, and one that fails keeps the words on the
+  page.
+- A calendar row is spoken like every other task row: with its priority, and
+  with how long ago a deadline passed.
 
 Check TaskPlanningTests, HabitDayTests, WeekOverlapTests, CalendarWeekTests and
 FirstRunTests.

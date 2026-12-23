@@ -493,6 +493,19 @@ final class DayScheduleProposalTests: XCTestCase {
     XCTAssertTrue(proposal.unscheduled.isEmpty)
   }
 
+  func testATaskAskedForAtAnotherTimeLeavesTheTimeUnderWay() throws {
+    let store = try TestSupport.freshStore()
+    let proposals = try store.writer.write { db in
+      try self.seedTask(db, "t-1", "Answer email", estimatedMinutes: 30, plannedTime: 750..<810)
+      return try [16 * 60..<1440, 0..<(14 * 60)].map {
+        try self.propose(db, taskWindows: ["t-1": $0], notBefore: "13:00", compareKeepingTimes: true)
+      }
+    }
+
+    XCTAssertEqual(proposals.map(starts), [["16:00"], ["12:30"]], "a window that holds the time keeps it")
+    XCTAssertNil(proposals[0].keepingTimes, "its old time is not offered beside the one asked for")
+  }
+
   func testNotBeforeFillsTheGapBetweenTheTimeUnderWayAndTheNextEvent() throws {
     let store = try TestSupport.freshStore()
     let proposal = try store.writer.write { db in

@@ -15,7 +15,7 @@ extension DayPlanningToolCatalog {
       + "it fits. A task that waits on others of the day comes after them. Give a task its part of the day "
       + "in task_windows, such as before a meeting it prepares or after 15:00. A task without an "
       + "estimate takes 30 minutes. Today starts at the current time: a task whose time is under way "
-      + "keeps it, one whose time passed unfinished is placed again, and what no longer fits is in "
+      + "keeps it unless task_windows puts it elsewhere, one whose time passed unfinished is placed again, and what no longer fits is in "
       + "unscheduled. Work the assistant holds keeps its exact saved slot and is left out when it has "
       + "none. Include these slots when saving the whole day: saving clears the time of every unfinished "
       + "task it does not list. Returns {date, working_hours: {start, end}, eventkit_cache, "

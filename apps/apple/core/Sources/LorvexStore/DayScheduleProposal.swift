@@ -261,7 +261,12 @@ public enum DayScheduleProposal {
       (events.map { $0.start..<$0.end } + keepFree).map { $0.clamped(to: window) }.filter { !$0.isEmpty })
     let occupiedMinutes = occupancy.reduce(Int64(0)) { $0 + Int64($1.count) }
 
-    // The saved time the user is working through right now stays put.
+    func isWithinWindow(_ task: Task, _ start: Int64, _ end: Int64) -> Bool {
+      taskWindows[task.id].map { $0.lowerBound <= start && end <= $0.upperBound } ?? true
+    }
+
+    // The saved time the user is working through right now stays put, unless the task was asked for at
+    // another time.
     var underWay: (task: Task, start: Int64, end: Int64)?
     if let notBefore, hasWindow {
       let now = timeOfDayToMinutes(notBefore)
@@ -274,7 +279,7 @@ public enum DayScheduleProposal {
       {
         let start = max(time.lowerBound, startMinutes)
         let end = min(time.upperBound, endMinutes)
-        if end > windowStart { underWay = (task, start, end) }
+        if end > windowStart, isWithinWindow(task, windowStart, end) { underWay = (task, start, end) }
       }
     }
 
@@ -289,7 +294,8 @@ public enum DayScheduleProposal {
       var unplanned: [Task] = []
       for task in tasks {
         if task.plannedDate?.asString == day, let time = task.plannedTime, !time.isEmpty,
-          time.upperBound > (notBefore.map(timeOfDayToMinutes) ?? 0)
+          time.upperBound > (notBefore.map(timeOfDayToMinutes) ?? 0),
+          isWithinWindow(task, max(time.lowerBound, windowStart), time.upperBound)
         {
           fixed.append(Slot(task: task, start: time.lowerBound, end: time.upperBound))
         } else {

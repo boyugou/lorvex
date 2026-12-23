@@ -24,16 +24,20 @@ export HEAVY_LOCK_HELD=1
 
 # lockf gives the lock back when the command ends, however it ends. -k keeps the file,
 # so that everyone waits for the same one.
+waited=""
 if ! lockf -k -s -t 0 "$lock" true; then
+  waited=1
   echo "heavy.sh: waiting for: $(cat "$holder" 2>/dev/null || echo "another heavy command")" >&2
 fi
 exec lockf -k "$lock" bash -c '
   printf "%s (process %s, since %s)\n" "$2" "$$" "$(date +%H:%M)" > "$1"
-  shift 2
+  # The wait is over: from here on the command reads the files of its checkout.
+  [[ -z "$3" ]] || echo "heavy.sh: started at $(date +%H:%M)" >&2
+  shift 3
   if [[ -z "${JOBS:-}" ]]; then
     spare=$(( $(sysctl -n hw.ncpu) - $(sysctl -n vm.loadavg | awk "{ print int(\$2) }") ))
     JOBS=$(( spare < 4 ? 4 : spare > 8 ? 8 : spare ))
   fi
   export JOBS
   exec nice -n 10 "$@"
-' heavy "$holder" "$PWD: $*" "$@"
+' heavy "$holder" "$PWD: $*" "$waited" "$@"

@@ -420,12 +420,12 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   func batchMoveTasks(ids: [LorvexTask.ID], toListID listID: LorvexList.ID) async throws
     -> TaskBatchMoveResult
 
-  /// Defer multiple tasks to the same future work day. `reason`, when supplied,
+  /// Defer tasks, each to the day of its move, in one write. `reason`, when supplied,
   /// is a `DeferReason` category written to each task's `last_defer_reason`.
   /// `note`, when supplied, is the free-text detail; it and `reason` are stamped
   /// onto the shared batch changelog row (surfaced read-only in each task's
   /// `get_task` `defer_history`), mirroring the single `defer_task`.
-  func batchDeferTasks(ids: [LorvexTask.ID], until date: Date, reason: String?, note: String?)
+  func batchDeferTasks(_ moves: [TaskDeferralMove], reason: String?, note: String?)
     async throws -> TaskBatchLifecycleResult
 
   /// Cancel all open/someday tasks in a list. `statuses` nil defaults to

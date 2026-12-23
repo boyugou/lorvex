@@ -386,8 +386,8 @@ struct DetachedWindowConvergenceTests {
     // A peer defers the task far enough that it leaves Today's visible pool.
     // The following full refresh used to clear selectedTaskID and, through its
     // didSet, silently clear the user's draft.
-    _ = try await core.deferTask(
-      id: target, until: Date(timeIntervalSince1970: 4_000_000_000))
+    let farOff = try #require(LorvexDateFormatters.utcMidnight(ofDayKey: "2096-10-02"))
+    _ = try await core.deferTask(id: target, until: farOff)
     await store.refresh()
 
     #expect(store.selectedTaskID == target)

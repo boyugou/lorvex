@@ -229,6 +229,7 @@ extra_args_for() {
 mkdir -p "$OUT"
 xcrun simctl boot "$UDID" >/dev/null 2>&1 || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null 2>&1 || sleep 8
+require_ios_sim_launch "$UDID" || exit 1
 xcrun simctl install "$UDID" "$APP" || { echo "install failed on $UDID" >&2; exit 1; }
 # `simctl io screenshot` picks the display itself when the device has one
 # built-in display and fails when it has two, so name one there.

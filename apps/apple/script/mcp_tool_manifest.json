@@ -198,15 +198,13 @@
     "advertises_idempotency_key": true,
     "properties": {
       "idempotency_key": "string",
+      "moves": "array<object{task_ids:array<string>,until_date:string}required[task_ids,until_date]>",
       "reason": "string",
       "structured_reason": "enum[blocked,low_energy,needs_breakdown,needs_info,not_today]",
       "task_ids": "array<string>",
       "until_date": "string"
     },
-    "required": [
-      "task_ids",
-      "until_date"
-    ]
+    "required": []
   },
   "batch_move_tasks": {
     "advertises_idempotency_key": true,

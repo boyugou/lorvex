@@ -78,6 +78,10 @@ public enum DayScheduleProposal {
     public var events: [Event]
     /// The tasks that did not fit, in the day's order.
     public var unscheduled: [Task]
+    /// For a day after today, the unfinished tasks of the days before it, in
+    /// the order Today will show them. Each is on that day's list too unless it
+    /// is finished or moved first, and none of them is placed here.
+    public var carriedOver: [Task] = []
     /// Optional native preview using the very same tasks, clock and events.
     public var keepingTimes: Layout? = nil
   }
@@ -128,7 +132,8 @@ public enum DayScheduleProposal {
   /// returns it, which carries unfinished work from earlier days. For any other
   /// day they are the open tasks planned for or (with no planned date) due on
   /// that day (``TaskRepo/Read/getTasksOnDay(_:day:)``), so a suggestion for a
-  /// later day is not filled with today's work. `today` is the product's
+  /// later day is not filled with today's work. What that day's Today list
+  /// would hold besides them comes back as ``Proposal/carriedOver``. `today` is the product's
   /// current day as `YYYY-MM-DD`, read in `anchorTimezone` from the clock the
   /// caller takes `notBefore` from. Today's list comes started tasks first,
   /// then canonical order. In that order, each task takes
@@ -137,7 +142,9 @@ public enum DayScheduleProposal {
   /// fit, while a task earlier in the order always chooses first. A task takes
   /// its estimate, else the length of its saved time, else
   /// ``defaultTaskMinutes``, and a short break follows each placed task when it
-  /// fits. A day with no open tasks comes back with no placements and no
+  /// fits. A task that waits on others of the day comes after them: they choose
+  /// their time before it, and when one of them does not fit it does not either.
+  /// A started task leads all the same. A day with no open tasks comes back with no placements and no
   /// unscheduled tasks, still listing its events.
   ///
   /// `workingHoursStart`/`workingHoursEnd` (HH:MM) override the stored
@@ -191,6 +198,11 @@ public enum DayScheduleProposal {
       day == today
       ? try TaskRepo.Read.getTodayPoolTasks(db, today: day)
       : try TaskRepo.Read.getTasksOnDay(db, day: day)
+    var carriedOver: [TaskRow] = []
+    if day != today {
+      let planned = Set(rows.map(\.core.id))
+      carriedOver = try TaskRepo.Read.getTodayPoolTasks(db, today: day).filter { !planned.contains($0.core.id) }
+    }
     // Only plan work the person holds. Keep an assistant's explicit time
     // in the result, even outside working hours, since saving the full day
     // replaces its times. Never import an earlier day's reservation.
@@ -205,6 +217,8 @@ public enum DayScheduleProposal {
         reservations.append(Slot(task: task, start: time.lowerBound, end: time.upperBound))
       }
     }
+
+    let waitsOn = try TaskRepo.Read.dependencies(db, among: rows.map(\.core.id))
 
     let blocking =
       includeCalendarEvents
@@ -251,7 +265,7 @@ public enum DayScheduleProposal {
     }
 
     let free = FreeTime(from: windowStart, until: endMinutes, occupied: occupancy)
-    let flexible = pack(tasks, around: reservations, underWay: underWay, freeTime: free)
+    let flexible = pack(tasks, waitingOn: waitsOn, around: reservations, underWay: underWay, freeTime: free)
     var keepingTimes: Layout?
     if compareKeepingTimes {
       // Keep ongoing and upcoming blocks intact, even outside working hours.
@@ -268,7 +282,11 @@ public enum DayScheduleProposal {
         }
       }
       if !unplanned.isEmpty, fixed.count > reservations.count {
-        let preserved = pack(unplanned, around: fixed, underWay: nil, freeTime: free)
+        // What a kept time waits on chooses first, to end before it if it can.
+        let awaited = fixed.reduce(into: Set<String>()) { $0.formUnion(waitsOn[$1.task.id] ?? []) }
+        let ordered = unplanned.filter { awaited.contains($0.id) } + unplanned.filter { !awaited.contains($0.id) }
+        var preserved = pack(ordered, waitingOn: waitsOn, around: fixed, underWay: nil, freeTime: free)
+        preserved.unscheduled = unplanned.filter(preserved.unscheduled.contains)
         if preserved != flexible { keepingTimes = preserved }
       }
     }
@@ -279,11 +297,12 @@ public enum DayScheduleProposal {
       totalMinutesAvailable: endMinutes - windowStart - occupiedMinutes,
       longestFreeMinutes: free.longestStretch,
       slots: flexible.slots, events: events, unscheduled: flexible.unscheduled,
+      carriedOver: carriedOver.map(Task.init(row:)).filter { handoffs[$0.id]?.state != .assistant },
       keepingTimes: keepingTimes)
   }
 
   private static func pack(
-    _ tasks: [Task], around reservations: [Slot],
+    _ tasks: [Task], waitingOn waitsOn: [String: Set<String>], around reservations: [Slot],
     underWay: (task: Task, start: Int64, end: Int64)?, freeTime: FreeTime
   ) -> Layout {
     var free = freeTime
@@ -293,23 +312,35 @@ public enum DayScheduleProposal {
     if let underWay {
       free.take(underWay.task, from: underWay.start, until: underWay.end)
     }
-    var unscheduled: [Task] = []
-    unscheduled.reserveCapacity(tasks.count)
+    var ends = Dictionary(free.slots.map { ($0.task.id, $0.end) }, uniquingKeysWith: max)
+    var visited = Set(underWay.map { [$0.task.id] } ?? [])
+    var unscheduled = Set<String>()
 
-    for task in tasks where task.id != underWay?.task.id {
+    func place(_ task: Task) {
+      guard visited.insert(task.id).inserted else { return }
+      let blockers = task.status == StatusName.inProgress ? [] : waitsOn[task.id] ?? []
+      if !blockers.isEmpty {
+        for blocker in tasks where blockers.contains(blocker.id) { place(blocker) }
+      }
       let duration: Int64 = {
         if let estimate = task.estimatedMinutes, estimate > 0 { return estimate }
         if let time = task.plannedTime, !time.isEmpty { return time.upperBound - time.lowerBound }
         return defaultTaskMinutes
       }()
-      if let start = free.earliestStart(holding: duration) {
+      if blockers.isDisjoint(with: unscheduled),
+        let start = free.earliestStart(holding: duration, from: blockers.compactMap { ends[$0] }.max() ?? 0)
+      {
         free.take(task, from: start, until: start + duration)
+        ends[task.id] = start + duration
       } else {
-        unscheduled.append(task)
+        unscheduled.insert(task.id)
       }
     }
+    tasks.forEach(place)
 
-    return Layout(slots: free.slots.sorted { $0.start < $1.start }, unscheduled: unscheduled)
+    return Layout(
+      slots: free.slots.sorted { $0.start < $1.start },
+      unscheduled: tasks.filter { unscheduled.contains($0.id) })
   }
 
   // MARK: - Free time
@@ -337,9 +368,10 @@ public enum DayScheduleProposal {
 
     var longestStretch: Int64 { ranges.map { $0.upperBound - $0.lowerBound }.max() ?? 0 }
 
-    /// The start of the earliest free range that holds `duration` minutes.
-    func earliestStart(holding duration: Int64) -> Int64? {
-      ranges.first { $0.upperBound - $0.lowerBound >= duration }?.lowerBound
+    /// The earliest start, not before `floor`, of `duration` free minutes.
+    func earliestStart(holding duration: Int64, from floor: Int64) -> Int64? {
+      ranges.lazy.map { max($0.lowerBound, floor)..<max($0.upperBound, floor) }
+        .first { $0.upperBound - $0.lowerBound >= duration }?.lowerBound
     }
 
     /// Records `task` over `[start, end)` and takes that time out of every free

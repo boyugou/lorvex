@@ -225,6 +225,25 @@ extension TaskRepo {
       return Set(rows.compactMap { $0["task_id"] as String? })
     }
 
+    /// For each of `taskIDs`, the ones among them that it waits on.
+    public static func dependencies(
+      _ db: Database, among taskIDs: [String]
+    ) throws -> [String: Set<String>] {
+      guard taskIDs.count > 1 else { return [:] }
+      let rows = try Row.fetchAll(
+        db,
+        sql: """
+          SELECT task_id, depends_on_task_id FROM task_dependencies \
+          WHERE task_id IN (\(databaseQuestionMarks(count: taskIDs.count)))
+          """,
+        arguments: StatementArguments(taskIDs))
+      let among = Set(taskIDs)
+      return rows.reduce(into: [:]) { waitsOn, row in
+        let blocker: String = row["depends_on_task_id"]
+        if among.contains(blocker) { waitsOn[row["task_id"], default: []].insert(blocker) }
+      }
+    }
+
     /// Every started (`in_progress`) task, uncapped, in canonical
     /// ``TaskRepo/taskOrderBy`` order.
     ///

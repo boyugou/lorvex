@@ -19,8 +19,9 @@ public struct MobileNavigationTarget: Equatable, Sendable {
   /// Where a shared deep-link route lands. A task opens its detail over Today.
   /// A list opens its screen on the Tasks tab. A habit opens its detail above
   /// the Habits workspace on the Tasks tab, the same stack the Tasks home's
-  /// Habits row builds. A review day selects the Review tab; switching to the
-  /// day itself awaits a read, which the store runs after landing.
+  /// Habits row builds. A review day selects the Review tab and an event the
+  /// Calendar tab; the day itself awaits a read, which the store runs after
+  /// landing.
   public init(route: LorvexDeepLinkRoute) {
     switch route {
     case .task(let id):
@@ -31,7 +32,7 @@ public struct MobileNavigationTarget: Equatable, Sendable {
       self.init(selectedTab: .tasks, path: [.workspace(.habits), .habit(id)])
     case .review:
       self.init(selectedTab: .review)
-    case .calendarDay:
+    case .calendarDay, .event:
       self.init(selectedTab: .calendar)
     case .destination(let destination):
       self.init(destination: destination)

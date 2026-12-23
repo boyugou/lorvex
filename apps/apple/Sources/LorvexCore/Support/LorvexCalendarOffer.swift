@@ -12,7 +12,7 @@
     @State private var isTurningOn = false
 
     /// The preference both apps keep once someone has said Not Now.
-    public static let dismissedKey = "calendar.offerDismissed"
+    public nonisolated static let dismissedKey = "calendar.offerDismissed"
 
     public static var systemHasNotAsked: Bool {
       EKEventStore.authorizationStatus(for: .event) == .notDetermined

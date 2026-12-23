@@ -108,6 +108,12 @@ architecture change and requires an explicit ownership design first.
 # does not guarantee.
 ./script/verify_swift.sh
 
+# While working: only the tests that name what differs from `next`
+./script/verify_swift.sh --changed
+
+# The iPhone interface tests, or one class of them
+./script/ios_ui_tests.sh TaskPlanningTests
+
 # Check that this Mac is ready to build, test, and release (read-only)
 ./script/doctor.sh
 
@@ -486,16 +492,10 @@ mounted-to-installed content identity, exact executable launch, PlugInKit
 registration, stale-DMG refusal, and required runtime evidence without invoking
 the credentialed or destructive production command.
 
-**Ask a maintainer to run the full gate for a change that touches:**
-- `Package.swift`
-- Entitlement files
-- `Config/` or `script/`
-- `LorvexMCPHost` (tool registration or dispatch)
-- `LorvexCore` public protocol surface
-- `LorvexSystemIntents` or App Intent/Shortcuts behavior
-
-For every change, `./script/verify_swift.sh` (with `--filter` while iterating)
-and `./script/verify_static_gates.sh` are the bar.
+Open a pull request against `next`. The hosted gate runs on it and covers both
+test suites, the packaged Mac app, the iOS Release link and the iPhone interface
+tests. Before you push, `./script/verify_swift.sh --changed` and
+`./script/verify_static_gates.sh` are the bar.
 
 ---
 

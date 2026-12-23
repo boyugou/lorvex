@@ -316,10 +316,9 @@ upload. See [build 241](../../../docs/releases/1.0.7-241.md).
    that disagrees. The marketing version stays unchanged between TestFlight
    builds. Run the AppMetadata tests, commit, and push the verified source to
    GitHub. Each authorized feature batch includes this delivery step; do not
-   finish with local-only changes. Then dispatch the hosted check on that
-   commit, `gh workflow run apple-ci.yml --ref <branch>`, and read its result
-   when it finishes, about 80 minutes later; the steps below do not wait for
-   it.
+   finish with local-only changes. The hosted gate runs on that push. The
+   steps up to the upload do not wait for it; read its result before the build
+   goes to testers.
 4. `script/release_testflight.sh validate <log-dir>` archives and signs both
    channels and has App Store Connect validate each package, without
    uploading (about 15 minutes). The archives compile the working tree, so
@@ -579,12 +578,11 @@ Check these at the start of a maintenance session. Dates are absolute.
   database lock as the process was suspended; builds 129 and later refuse
   database work while the process is suspended
   (`docs/development/ENGINEERING_TRAPS.md`).
-- **Validation of record.** `script/verify_swift.sh`,
-  `script/verify_static_gates.sh`, and the release scripts are the gate before
-  every push and release. The hosted `Apple CI` run is dispatched on the
-  release commit as a second check from a clean checkout on a UTC machine; it
-  takes about 80 minutes and does not hold up the upload
-  (`docs/execution/CI_RELEASE_TRIGGER_POLICY.md`).
+- **Validation of record.** The hosted `Apple CI` run on the release commit,
+  from a clean checkout on a UTC machine
+  (`docs/execution/CI_RELEASE_TRIGGER_POLICY.md`), and on this Mac
+  `script/verify_swift.sh --core`, `script/verify_static_gates.sh` and the
+  release scripts.
 - After publishing the Mac DMG, run
   `gh workflow run mac-release-runtime.yml -f tag='v1.0.2+199'` with the
   published tag. A fresh Apple silicon runner on macOS 15 verifies the

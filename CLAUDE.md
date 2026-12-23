@@ -55,6 +55,9 @@ working repository: every tracked file is published when it is pushed.
 - Local-only files (`secrets/`, `CLAUDE.local.md`, tool state, build and
   capture output) are listed in `.gitignore`; add any new kind there.
 - Commit with a GitHub noreply address.
+- Work goes to the branch `next`; `main` holds what people have. Branches, what runs
+  where, sharing the Mac with other sessions, and when a version is released:
+  `docs/development/WORKFLOW.md`.
 - Setting up a machine, the local files a clone lacks, and the release steps:
   `docs/development/NEW_MACHINE.md`. Open work: `ROADMAP.md`.
 

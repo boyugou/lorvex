@@ -39,10 +39,19 @@ To skip the initial layout commit in local blame output, run
   `script/ios_sim_build.sh` to generate the project under
   `dist/xcode-LorvexMobileApp`.
 
+- `script/ios_ui_tests.sh [class[/test] ...]` builds the iPhone app, runs its
+  interface tests without Simulator.app and names the ones that failed. The
+  recording and the element tree of a failure are in `dist/ui-tests`. A test
+  launches `LorvexApp`, which passes `-lorvexFreshStore`: the simulator app
+  empties its store and settings once for each test, so a test never meets what
+  another one wrote. The hosted gate runs all of them on iOS 26.
 - `script/verify_swift.sh` is the one command for the whole Swift tree: it runs
-  `swift build -j 4 --build-tests`, `script/compile_xcstrings.sh`, and
-  `swift test --skip-build -j 4`, passes its arguments to `swift test`, and
-  `--core` adds the core package's suite. The native SwiftPM build system
+  `swift build --build-tests`, `script/compile_xcstrings.sh`, and
+  `swift test --skip-build`, passes its arguments to `swift test`, and
+  `--core` adds the core package's suite. `--changed` runs only the tests that
+  name a type, a function or a file that differs from `next`
+  (`script/changed_suites.py`). It can miss a test that reaches the change
+  through other code; the hosted gate runs the whole suite. The native SwiftPM build system
   (`--build-system native`) copies the string catalogs without compiling them,
   so a plain `swift build && swift test` there fails about thirty localization
   tests ("1 tasks", a missing `zh-Hans.lproj`). Swift Build, the default in
@@ -56,10 +65,11 @@ To skip the initial layout commit in local blame output, run
   iOS-only branches nor watchOS code. `#if os(iOS)` test files never compile
   under SwiftPM. Check iOS code with `script/ios_sim_build.sh` and watchOS code
   with `script/watch_sim_build.sh`.
-- Run the full `swift test -j 4` before every commit that touches Swift.
+- The full suite runs hosted on each push to `next`
+  ([how we work](../../../../docs/development/WORKFLOW.md#what-runs-where)).
   Some source checks still depend on file names and source fragments. The
   Python hygiene gate folds Swift line wraps. Prefer testing the behavior
-  directly when changing an implementation. Run the full suite before pushing.
+  directly when changing an implementation.
 - `--filter` matches type and function names, never a `@Suite("display name")`.
 - Gate on the test command's own exit code, never on a `grep` of its log.
 - A language server's background index (an editor's, or one an agent starts

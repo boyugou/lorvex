@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# verify_swift.sh - the check to run before a commit that touches Swift: builds every
-# target and test target, compiles the string catalogs into the resource bundles, and
-# runs the full Swift suite.
+# verify_swift.sh - builds every target and test target, compiles the string catalogs
+# into the resource bundles, and runs the Swift suite. While working, run the tests of
+# what changed; the whole suite runs on every push (docs/development/WORKFLOW.md at the
+# repository root) and here before a release build.
 #
 # Usage:
 #   script/verify_swift.sh                       build, compile catalogs, run every test
+#   script/verify_swift.sh --changed             the tests that name what differs from
+#                                                `next` (script/changed_suites.py)
 #   script/verify_swift.sh --filter MobileHabit  extra arguments go to `swift test`
 #   script/verify_swift.sh --core                also run the core package's own suite
 #
@@ -12,8 +15,7 @@
 # (`--build-system native`) copies the string catalogs without compiling them, so
 # about thirty localization tests fail on a plain run. Swift Build, the default in
 # Xcode 27, compiles them itself. The compile step is idempotent, so this script is
-# correct under either system. A `--filter` run skips the source-pin tests; run the whole
-# suite before committing.
+# correct under either system.
 #
 # It starts no app and reads or writes no Lorvex data. The exit status is the first
 # failing stage's.
@@ -29,6 +31,17 @@ RUN_CORE=0
 if [[ "${1:-}" == "--core" ]]; then
   RUN_CORE=1
   shift
+fi
+if [[ "${1:-}" == "--changed" ]]; then
+  shift
+  CHANGED="$(./script/changed_suites.py)"
+  if [[ -z "$CHANGED" ]]; then
+    echo "verify_swift: no test names what differs from next; building only"
+    set -- --filter '^$'
+  else
+    echo "verify_swift: running $(tr '|' '\n' <<<"$CHANGED" | wc -l | tr -d ' ') suites that name what differs from next"
+    set -- --filter "$CHANGED" "$@"
+  fi
 fi
 JOBS="${LORVEX_JOBS:-${JOBS:-4}}"
 

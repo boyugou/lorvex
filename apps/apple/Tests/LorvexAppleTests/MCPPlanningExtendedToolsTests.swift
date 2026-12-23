@@ -298,7 +298,10 @@ struct MCPDependencyUpcomingExtendedToolsTests {
 
     let result = try await mcpRegistryCall(
       registry, tool: "batch_defer_tasks",
-      arguments: ["moves": .array([move("2030-05-24", [ids[0]]), move("2030-05-27", [ids[1], ids[2]])])])
+      arguments: [
+        "moves": .array([move("2030-05-24", [ids[0]]), move("2030-05-27", [ids[1], ids[2]])]),
+        "task_ids": .null, "until_date": .null,
+      ])
     try #require(result.isError != true, "\(mcpTextContent(result))")
     let fields = try #require(result.structuredContent?.objectValue)
     let moved = (fields["results"]?.arrayValue ?? []).compactMap { $0.objectValue?["planned_date"]?.stringValue }

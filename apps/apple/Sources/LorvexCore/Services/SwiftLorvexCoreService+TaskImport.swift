@@ -56,23 +56,17 @@ extension SwiftLorvexCoreService {
       title: title,
       listId: listId.map { .set($0) } ?? .unset,
       priority: .set(UInt8(priority.tier)),
-      dueDate: dueDate.map {
-        .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-      } ?? .unset,
+      dueDate: try dueDate.map { .set(try Self.dayKey($0)) } ?? .unset,
       estimatedMinutes: estimatedMinutes.map { .set(UInt32(clamping: max(0, $0))) } ?? .unset,
       tags: tags,
       body: .set(notes),
       rawInput: rawInput.map { .set($0) } ?? .unset,
       aiNotes: aiNotes.map { .set($0) } ?? .unset,
       dependsOn: dependsOn,
-      plannedDate: plannedDate.map {
-        .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-      } ?? .unset,
+      plannedDate: try plannedDate.map { .set(try Self.dayKey($0)) } ?? .unset,
       plannedStartTime: plannedTimePatches.start,
       plannedEndTime: plannedTimePatches.end,
-      availableFrom: availableFrom.map {
-        .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-      } ?? .unset,
+      availableFrom: try availableFrom.map { .set(try Self.dayKey($0)) } ?? .unset,
       completed: status == .completed ? true : nil,
       status: statusPatch)
     let input = CreateTaskInput(id: id, task: taskInput)

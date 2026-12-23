@@ -9,12 +9,7 @@ extension SettingsView {
     Group {
       SettingsAssistantConnectSection()
       SettingsAssistantSessionsSection(loadSessions: store.core.loadAssistantSessions)
-      Section {
-        SettingsSheetLinkRow(title: AssistantEditCopy.title, systemImage: "clock.arrow.circlepath") {
-          showingAssistantEdits = true
-        }
-        .accessibilityIdentifier("settings.assistantEdits")
-      }
+      SettingsAssistantActivitySection(store: store)
       SettingsRemoteAccessSection(report: store.cloudSyncStatusReport, queue: store.runtimeDiagnostics?.sync)
       SettingsMCPConnectionPanel(setup: MCPClientSetup.current())
     }
@@ -74,14 +69,16 @@ struct SettingsAssistantConnectSection: View {
           table: "Localizable",
           bundle: LorvexL10n.bundle))
     } footer: {
-      Text(
-        LocalizedStringResource(
-          "settings.mcp.connect_blurb",
-          defaultValue:
-            "Paste the prompt into your assistant. It can read, change and delete Lorvex data. Manage tool approvals in your assistant.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
+      FormFooter {
+        Text(
+          LocalizedStringResource(
+            "settings.mcp.connect_blurb",
+            defaultValue:
+              "Paste the prompt into your assistant. It can read, change and delete Lorvex data. Manage tool approvals in your assistant.",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle
+          ))
+      }
     }
     .onAppear { claude = Self.installedClaude() }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

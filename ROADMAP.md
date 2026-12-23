@@ -102,7 +102,7 @@ person living with the app, and then a decision.
   open a task, switch a tab or workspace), the hitch rate while scrolling
   long lists and the calendar, and each animation's duration and curve.
   MetricKit on the owner's Mac has one data point already: a 3.3 s launch
-  against 0.7 to 1.2 s on other days (see "Disk writes and launch time"
+  against 0.7 to 1.2 s on other days (see "Slow launches on the owner's Mac"
   below). Then fix the slowest and the most visible first, and keep the
   measurements as a repeatable script.
 
@@ -132,7 +132,9 @@ person living with the app, and then a decision.
   9.1 ms after reducing the Spotlight task read to id, title, and due day
   (median of five calls to `reindexTasksForSpotlight`). The benchmark uses
   an inert Spotlight backend, so this covers the database read and index
-  preparation. The system index still receives the complete searchable set.
+  preparation. Since 2026-12-23 a launch that finds nothing changed writes
+  nothing to the system index. One that finds a change writes the whole set
+  once, and only the changes after that.
 
   The Spotlight content pass on the same fixture (including 1,000 calendar
   events) fell from 268.2 ms to 44.4 ms after the calendar index reused the
@@ -640,10 +642,10 @@ person living with the app, and then a decision.
      rows and detail views with `appEntityIdentifier` so "this task" resolves
      to what is on screen, which needs the iOS interface module to depend on
      the intents module; index tasks as `IndexedEntity` so Siri finds them
-     through Spotlight's semantic search (the Mac indexes tasks for Spotlight
-     already, iOS has no index); and give calendar events the `.calendar`
-     domain's entity with its create, update and delete intents. Limits as of
-     2026-11-22
+     through Spotlight's semantic search (both apps already write tasks,
+     lists and habits to the system's search index as plain items); and give
+     calendar events the `.calendar` domain's entity with its create, update
+     and delete intents. Limits as of 2026-11-22
      ([Apple's requirements](https://support.apple.com/en-us/127893)): Siri
      AI is in beta, supports six languages without Chinese, and does not
      work for an Apple Account in mainland China or on iPhone and iPad in
@@ -695,8 +697,8 @@ person living with the app, and then a decision.
   an assistant takes back its own task update, deferral, or one-off event
   update from the `ai_changelog` snapshots. Undoing a deferral restores its
   previous schedule, defer count and reason. It checks the paused status and
-  shifted reminders against later edits. On Mac, Assistant Task Edits in
-  Settings or on a task handles individual task updates and deferrals.
+  shifted reminders against later edits. On Mac, the Assistant Activity window
+  and Assistant Task Edits on a task handle individual task updates and deferrals.
   Still open: in-app review of one-off event updates,
   rows of a batch (each batch row records the batch, not
   one task's snapshot), repeating events and series edits (their occurrence
@@ -718,8 +720,7 @@ person living with the app, and then a decision.
     focused text field in the selection highlight (owner's screenshot,
     2026-11-10). Review the outline in an active Mac window before replacing
     it, including with Full Keyboard Access enabled.
-- Polish: Settings > Diagnostics and the activity log show English changelog
-  summaries; German Memory sheet titles truncated at 375 pt (rechecked
+- Polish: German Memory sheet titles truncated at 375 pt (rechecked
   2026-10-12 at 402 pt: "Neuer Gedächtniseintrag" wraps to two lines in the
   title bar's three-step fit, so only a 375 pt device could still show it;
   none is installed here); the Urdu Today medium widget shows one row; in
@@ -820,17 +821,21 @@ noticed.
   a device's own backups. On the Mac, assistants can compare every
   category with `compare_with_daily_backup` and recreate missing items
   or update changed fields.
-- Disk writes and launch time on a real store. MetricKit on the owner's Mac,
-  whose database is 2.5 MB, reported 28.5 MB written on 2026-11-22 and
-  10.2 MB on 2026-11-14, against 1.2 to 4.1 MB on three other days, and one
-  launch of 3.3 s against 0.7 to 1.2 s. The causes are not established; the
-  rewrite-whole sync caches under "CloudKit traffic and scale" below are the
-  first suspects. First step: attribute the writes on a day of normal use.
-  The day ending 2026-12-09 recorded a launch of 52.9 s while the app used
-  1 s of processor time. That log kept only the mean of MetricKit's launch
-  histogram, in which one launch in a wide bucket and a real slow launch read
-  the same. Later builds record the number of launches and the bounds of the
-  slowest bucket beside it: read those when a slow launch shows again.
+- Slow launches on the owner's Mac. MetricKit reported launches of about 1 s on
+  most days, a few days with a mean above 2 s, and one launch of 52.9 s in which
+  the app used 1 s of processor time. No version is the cause: on 2026-12-23
+  eight releases from 1.0.2 to 1.0.8 each started 24 times on hosted Macs, and
+  the medians after the first launch were between 0.90 and 1.10 s for all of them
+  (`compare` in `mac-release-runtime.yml`). What is left is the Mac itself, which
+  builds several projects at once, or a store larger than a new one. Builds from
+  1.0.8 on record the number of launches and the bounds of the slowest bucket:
+  look again only when they show a slow launch on a quiet Mac.
+- Disk writes on a real store. MetricKit reported 1 to 4 MB on most days and far
+  more on a few.
+  Measured on 2026-12-23 with 500 tasks, one change by an assistant writes 100
+  to 180 KB, opening the store 150 KB, and an idle host nothing, so 29 MB is
+  about 200 changes. The caches of sync append their changes and are
+  not written whole. Nothing to fix here.
 - Hosted CI. `Apple CI` runs on every push to `next` and `main` and answers in
   about 45 minutes, and with the iPhone interface tests in about 90
   ([its jobs and their times](apps/apple/docs/execution/CI_RELEASE_TRIGGER_POLICY.md)).
@@ -839,16 +844,6 @@ noticed.
   checkout renews them all, so restoring its build folder from a cache saves
   nothing by itself. Look for another way only when waiting for the result holds
   up the work.
-- The tests on a Mac whose language is not English. A contributor's first
-  full run on a Chinese-language Mac failed in tests that assert English
-  text, and passed once the test runner's language was set to English
-  (`AppleLanguages` and `AppleLocale` in the `swiftpm-testing-helper`,
-  `xctest`, and `com.apple.dt.xctest.tool` preference domains). Not
-  reproduced on the development Mac, which runs in English, so which tests
-  fail is not known. First step: run `script/verify_swift.sh` with those
-  domains set to another language and list the failures, then choose between
-  a script that pins the runner's language and assertions that read their
-  expected text from the catalog.
 
 ## Sync and data
 
@@ -859,9 +854,10 @@ Each is traced to the code; none is reproduced on devices.
   day is a UTC midnight (`PlannedDayBridge`), and nothing in the type stops a
   caller from passing a local instant instead; about fifty tests and the
   iPhone edit sheet's default day did so until 2026-11-23, and each was
-  wrong only in some time zones. A day type of its own (year, month, day)
-  would make the mistake a compile error. The change touches every surface's
-  model and draft types, so it is a planned refactor, not a fix.
+  wrong only in some time zones. A debug build refuses such a write
+  (`SwiftLorvexCoreService.dayKey`), so the tests find one. A day type of its
+  own (year, month, day) would make the mistake a compile error. The change
+  touches 377 files, so it is a planned refactor, not a fix.
 - Devices on different system versions can hold different canonical timezone
   lists, so a name one device writes may be refused by an older one. Inbound
   sync keeps the strict rule and does not rewrite a peer's value. A device on

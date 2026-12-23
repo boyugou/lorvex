@@ -66,10 +66,7 @@ struct MacQuickAddTests {
     host.layoutSubtreeIfNeeded()
     let field = try #require(editableField(host))
     let end = NSRange(location: original.utf16.count, length: 0)
-    for _ in 0..<100 {
-      if field.currentEditor()?.selectedRange == end { break }
-      try await Task.sleep(for: .milliseconds(10))
-    }
+    #expect(try await waitForUIState { field.currentEditor()?.selectedRange == end })
     let editor = try #require(field.currentEditor() as? NSTextView)
     #expect(editor.selectedRange() == end)
     #expect(draft.title == original)
@@ -119,10 +116,7 @@ struct MacQuickAddTests {
     #expect(host.fittingSize == blank)
     let write = try #require(model.submit())
     defer { write.cancel() }
-    for _ in 0..<200 {
-      if model.phase != .editing { break }
-      try await Task.sleep(for: .milliseconds(20))
-    }
+    _ = try await waitForUIState { model.phase != .editing }
     guard case .captured = model.phase else {
       Issue.record("Capture never reached confirmation")
       return
@@ -131,7 +125,11 @@ struct MacQuickAddTests {
     #expect(editableField(host) === field)
     #expect(host.fittingSize == blank)
     model.text = "Read tomorrow " + (0..<88).map { "#sample\($0)" }.joined(separator: " ")
-    host.layoutSubtreeIfNeeded()
+    // macOS 15 hands a change to the views in the next turn of the run loop.
+    for _ in 0..<100 where host.fittingSize.height <= blank.height {
+      try await Task.sleep(for: .milliseconds(20))
+      host.layoutSubtreeIfNeeded()
+    }
     let pasted = host.fittingSize
     #expect(pasted.width == blank.width)
     #expect(pasted.height > blank.height)

@@ -51,7 +51,7 @@ extension ToolRegistry {
     guard let moves = arguments["moves"], !moves.isNull else {
       return [(try untilDate(arguments, field: "until_date"), try batchTaskIDStrings(arguments))]
     }
-    guard arguments["task_ids"] == nil, arguments["until_date"] == nil else {
+    guard arguments["task_ids"]?.isNull != false, arguments["until_date"]?.isNull != false else {
       throw ValidationError.invalidFormat(
         field: "moves", expected: "moves alone, or task_ids with until_date", actual: "both")
     }

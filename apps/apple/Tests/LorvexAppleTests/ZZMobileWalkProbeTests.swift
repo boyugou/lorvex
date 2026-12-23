@@ -292,7 +292,8 @@ private final class MobileWalk {
           if task.status.isActionable, rng.next() % 2 == 0 {
             _ = try? await core.updateTask(TaskUpdateDraft(id: task.id, priority: .p1))
           } else if task.status.isActionable {
-            _ = try? await core.deferTask(id: task.id, until: Date().addingTimeInterval(4 * 86_400))
+            _ = try? await core.deferTask(
+              id: task.id, until: PlannedDayBridge.storageDate(forLocalInstant: Date().addingTimeInterval(4 * 86_400)))
           } else {
             _ = try? await core.reopenTask(id: task.id)
           }

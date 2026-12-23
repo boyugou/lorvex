@@ -328,15 +328,21 @@ Complications on the face.
 - The Digital Crown moves through the watch's pages — Today, then habits, then
   capture — and scrolls each page's list, so every task is reachable without
   hidden gestures. ✅
+- A plus button beside the clock on Today and on the habits opens the system's
+  text input, and its Done adds the task: one tap from opening the app. A note
+  at the bottom repeats the title for three seconds, since dictation can
+  mishear and the task goes to the inbox, not to the page in view. A title that
+  could not be saved waits in the capture page's field with a button to try
+  again, and the plus button then leads there. ✅
 - The lead is the phone's: a task whose saved time contains the clock, else
   the first task on Today, so the wrist and Today's page agree on what leads.
   While the lead's time runs, it heads the page with its title, "Until" and
   the time it ends, and a ring that fills as the time passes and completes the
   task when tapped; every other task is a row whose circle completes it.
-  Tapping a task's title opens its actions — Start or Pause, Tomorrow, and
-  Cancel — forwarded to the phone over `WCSession`; a row's swipes reach the
-  same actions, leading Start or Pause and trailing Tomorrow. With nothing
-  left, the page says so and counts what got done. ✅
+  Tapping a task's title opens its actions — Complete, Start or Pause,
+  Tomorrow, and Cancel — forwarded to the phone over `WCSession`; a row's
+  swipes reach the same actions, leading Start or Pause and trailing Tomorrow.
+  With nothing left, the page says so and counts what got done. ✅
 - Headless QA: `script/watch_sim_build.sh` builds the watch app for the
   simulator and `script/watch_sim_screenshots.sh <outdir> today habits
   capture actions` launches it with `-lorvexUIPreview`, a DEBUG sample day the
@@ -355,7 +361,9 @@ A productivity app earns its home screen with more than one widget.
   opens with the lead's circle and title over a line naming the widget and
   the task's time ("Today · Until 10:30 AM"), then the tasks after it in
   Today's order, each with its own circle on the ring's axis and its time or
-  estimate at the trailing edge. Large opens with the widget's name and the
+  estimate at the trailing edge, then one of the day's events still ahead, a
+  timed one first; with fewer than two tasks under the lead it lists as many
+  events as fit. Large opens with the widget's name and the
   assistant's briefing in its serif voice, then the lead and the tasks after
   it, then up to three of the day's calendar events still ahead (an all-day
   event first, then by start), each with a bar in its calendar's color where

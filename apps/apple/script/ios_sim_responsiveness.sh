@@ -29,6 +29,9 @@
 #        LORVEX_SIM_UDID    exact device UDID, overriding the name lookup
 #        LORVEX_XCODE_JOBS  xcodebuild -jobs (default: 4)
 set -euo pipefail
+# One heavy command at a time on this Mac (script/heavy.sh).
+[[ -n "${HEAVY_LOCK_HELD:-}" || "${CI:-}" == true ]] ||
+  exec "$(dirname "${BASH_SOURCE[0]}")/heavy.sh" "${BASH_SOURCE[0]}" "$@"
 OPTIMIZED=0
 if [[ "${1:-}" == "--optimized" ]]; then
   OPTIMIZED=1

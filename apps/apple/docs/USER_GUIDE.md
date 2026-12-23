@@ -3202,8 +3202,9 @@ The **Open Lorvex** shortcut can jump directly to Today, Tasks, Lists, Calendar,
 Habits, Reviews, or Memory. On iPhone and iPad, destinations
 that do not have a dedicated tab route into the closest native mobile workspace.
 
-On Apple Watch, the companion app includes a compact **Capture** section for
-adding an inbox task from your wrist. The snapshot-backed watch forwards the new
+On Apple Watch, tap the plus button at the top of Today or of your habits, say
+or type the task, and tap **Done**. The last page has the same field, and keeps
+a title that could not be saved. The snapshot-backed watch forwards the new
 task to the paired iPhone over WatchConnectivity; capture is read-only only when
 no forwarder is wired, as in SwiftUI previews.
 
@@ -4418,7 +4419,8 @@ Mac, Control-click the desktop and choose **Edit Widgets**.
 - **Today** (Small, Medium, Large, and the Lock Screen families) leads with the
   task at the top of Today and its ring, which fills while the task's saved
   time runs. The tasks after it follow in Today's order, each with its circle
-  and its time or estimate. Large opens with the assistant's briefing.
+  and its time or estimate. Large opens with the assistant's briefing. Medium
+  and Large also list events still ahead today, below the tasks.
 - **Habits** (Small, Medium, and Lock Screen circular) shows today's habits as
   a grid of rings in each habit's color, with its symbol inside. A habit
   counted several times a day draws one arc per check-in. With more habits

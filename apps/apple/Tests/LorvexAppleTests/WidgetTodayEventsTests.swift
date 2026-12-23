@@ -236,13 +236,23 @@ struct WidgetTodayEventsTests {
     #expect(Self.model(snapshot, at: "09:05", family: .systemSmall).eventRows.isEmpty)
   }
 
-  @Test("the medium widget picks one timed event and then falls back to an all-day event")
-  func mediumEventRow() {
-    let snapshot = Self.snapshot(events: [
-      Self.event("holiday"),
-      Self.event("standup", start: 540, end: 555),
-      Self.event("review", start: 840, end: 900),
-    ])
+  @Test("the medium widget lists one event beside two tasks, a timed one first")
+  func mediumEventRowBesideTasks() {
+    let tasks = (0..<3).map { index in
+      WidgetSnapshot.TodayTask(
+        id: "task-\(index)", title: "Task", status: "open", dueDate: nil, priority: 2, listID: nil,
+        estimatedMinutes: nil)
+    }
+    let snapshot = Self.snapshot(
+      tasks: tasks,
+      events: [
+        Self.event("holiday"),
+        Self.event("standup", start: 540, end: 555),
+        Self.event("review", start: 840, end: 900),
+      ])
+    func ids(at clock: String) -> [String] {
+      Self.model(snapshot, at: clock, family: .systemMedium).eventRows.map(\.id)
+    }
     let upcoming = Self.model(snapshot, at: "08:30", family: .systemMedium)
     #expect(upcoming.eventRows.map(\.id) == ["standup"])
     #expect(upcoming.eventRows.first?.tone == .plain)
@@ -253,8 +263,24 @@ struct WidgetTodayEventsTests {
     let running = Self.model(snapshot, at: "09:05", family: .systemMedium)
     #expect(running.eventRows.map(\.id) == ["standup"])
     #expect(running.eventRows.first?.tone == .running)
-    #expect(Self.model(snapshot, at: "09:15", family: .systemMedium).eventRows.map(\.id) == ["review"])
-    #expect(Self.model(snapshot, at: "15:00", family: .systemMedium).eventRows.map(\.id) == ["holiday"])
+    #expect(ids(at: "09:15") == ["review"])
+    #expect(ids(at: "15:00") == ["holiday"])
+  }
+
+  @Test("the medium widget lists the day's other events when tasks leave the room")
+  func mediumEventRowsWithoutTasks() {
+    let events = [
+      Self.event("holiday"),
+      Self.event("standup", start: 540, end: 555),
+      Self.event("review", start: 840, end: 900),
+      Self.event("dinner", start: 1140, end: 1260),
+    ]
+    func ids(at clock: String) -> [String] {
+      Self.model(Self.snapshot(events: events), at: clock, family: .systemMedium).eventRows.map(\.id)
+    }
+    #expect(ids(at: "08:30") == ["standup", "review", "dinner"])
+    #expect(ids(at: "09:15") == ["review", "dinner", "holiday"], "the all-day event gives way first")
+    #expect(ids(at: "21:30") == ["holiday"])
   }
 
   @Test("a day with only a remaining event is content until the event ends")

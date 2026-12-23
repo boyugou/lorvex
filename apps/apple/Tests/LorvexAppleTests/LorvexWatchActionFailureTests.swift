@@ -83,8 +83,9 @@ struct LorvexWatchActionFailureTests {
     #expect(store.error != nil)
     #expect(store.actionFailureText == nil)
 
-    store.captureTitle = "Call the bank"
-    await store.captureTask()
+    let saved = await store.addTask(titled: "Call the bank")
+
+    #expect(!saved)
 
     #expect(store.errorIsFromAction)
     #expect(store.actionFailureText == LorvexWatchCalmCopy.openPhoneFirst)

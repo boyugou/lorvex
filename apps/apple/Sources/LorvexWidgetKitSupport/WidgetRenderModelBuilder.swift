@@ -51,7 +51,8 @@ public struct WidgetRenderModelBuilder: Sendable {
       glance.rest.count, snapshot.stats.todayCount - (glance.lead == nil ? 0 : 1))
     let remainingCount = upcomingCount + (glance.lead == nil ? 0 : 1)
     let events = Self.eventRows(
-      snapshot.events, family: family, nowMinutes: nowMinutes, day: logicalDay)
+      snapshot.events, family: family, taskRowCount: rows.count, nowMinutes: nowMinutes,
+      day: logicalDay)
     let state: WidgetRenderState =
       switch freshness {
       case .stale:
@@ -83,15 +84,22 @@ public struct WidgetRenderModelBuilder: Sendable {
     )
   }
 
+  /// The day's events still ahead: the all-day ones first, then by start, as
+  /// the snapshot lists them. On medium the rows are few and the last give way
+  /// first, so the timed ones come first there, and beside two tasks it lists
+  /// one event alone.
   private static func eventRows(
-    _ events: [WidgetSnapshot.TodayEvent], family: WidgetFamilyKind, nowMinutes: Int, day: String?
+    _ events: [WidgetSnapshot.TodayEvent], family: WidgetFamilyKind, taskRowCount: Int,
+    nowMinutes: Int, day: String?
   ) -> [WidgetEventRenderRow] {
     guard family.maxEventRows > 0 else { return [] }
-    let agenda = events.lazy.filter { !$0.hasEnded(at: nowMinutes) }
-    if family == .systemMedium, let timed = agenda.first(where: { !$0.isAllDay }) {
-      return [eventRow(timed, nowMinutes: nowMinutes, day: day)]
+    var agenda = events.filter { !$0.hasEnded(at: nowMinutes) }
+    var limit = family.maxEventRows
+    if family == .systemMedium {
+      agenda = agenda.filter { !$0.isAllDay } + agenda.filter(\.isAllDay)
+      if taskRowCount > 1 { limit = 1 }
     }
-    return agenda.prefix(family.maxEventRows).map { eventRow($0, nowMinutes: nowMinutes, day: day) }
+    return agenda.prefix(limit).map { eventRow($0, nowMinutes: nowMinutes, day: day) }
   }
 
   /// "4 left today".

@@ -1,6 +1,9 @@
 import Foundation
 import LorvexCore
 import SwiftUI
+#if os(watchOS)
+  import WatchKit
+#endif
 
 /// The pages the Digital Crown moves through, in order.
 public enum LorvexWatchPage: String, Hashable, Sendable {
@@ -9,13 +12,16 @@ public enum LorvexWatchPage: String, Hashable, Sendable {
 
 /// The root watch view: vertical pages on the Digital Crown. The first page is
 /// Today's list, headed by the lead task and its ring while its saved time
-/// runs; the next pages hold today's habits, then capture with sync status.
+/// runs; the next pages hold today's habits, then capture with sync status. A
+/// plus button beside the clock adds a task from Today and from the habits.
 public struct LorvexWatchRootView: View {
   @Environment(\.scenePhase) private var scenePhase
   @State var store: LorvexWatchStore
   @State private var page: LorvexWatchPage
   @State private var clockRevision = 0
   @State private var expiredUndoID: String?
+  /// The title just added with the plus button, shown until it has been read.
+  @State private var addedTitle: String?
   private struct DayWake: Equatable {
     let end: Date?
     let clockRevision: Int
@@ -40,7 +46,19 @@ public struct LorvexWatchRootView: View {
     let dayEnd = scenePhase == .active ? store.snapshotDayInterval?.end : nil
     return NavigationStack {
       content
-        .safeAreaInset(edge: .bottom, spacing: 0) { completionUndo }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+          VStack(spacing: LorvexDesign.Spacing.xs) {
+            addedNote
+            completionUndo
+          }
+        }
+        #if os(watchOS)
+          .toolbar {
+            if store.hasLoaded, store.canWrite, page != .capture {
+              ToolbarItem(placement: .topBarLeading) { addButton }
+            }
+          }
+        #endif
         // Revalidate the materialized logical day every time the watch scene
         // becomes active. A long-lived view identity can otherwise retain
         // yesterday's task/habit state in memory even though the reader now
@@ -80,6 +98,68 @@ public struct LorvexWatchRootView: View {
           guard let task = store.lead(at: Date()) else { return }
           configureOpenTaskActivity(activity, taskID: task.id, title: task.title)
         }
+    }
+  }
+
+  #if os(watchOS)
+    /// Opens the system's text input and adds what the person enters there. A
+    /// title that could not be saved waits on the capture page; the button then
+    /// leads to it, so a second title does not take its place.
+    @ViewBuilder
+    private var addButton: some View {
+      let label = Label(
+        String(
+          localized: "watch.capture.placeholder", defaultValue: "New task",
+          table: "Localizable", bundle: WatchL10n.bundle), systemImage: "plus"
+      )
+      .labelStyle(.iconOnly)
+      Group {
+        if store.captureTitle.isEmpty {
+          TextFieldLink {
+            label
+          } onSubmit: { title in
+            Task { await add(title) }
+          }
+        } else {
+          Button {
+            page = .capture
+          } label: {
+            label
+          }
+        }
+      }
+      .accessibilityIdentifier("watch.add")
+    }
+
+    private func add(_ title: String) async {
+      let saved = await store.addTask(titled: title)
+      WKInterfaceDevice.current().play(saved ? .success : .failure)
+      if saved { addedTitle = title }
+    }
+  #endif
+
+  /// What the plus button just added: dictation can mishear, and the new task
+  /// is in the inbox rather than on the page in view.
+  @ViewBuilder
+  private var addedNote: some View {
+    if let addedTitle {
+      Label {
+        Text(userContent: addedTitle).lineLimit(2)
+      } icon: {
+        Image(systemName: "checkmark")
+      }
+      .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
+      .foregroundStyle(.white)
+      .padding(.horizontal, LorvexDesign.Spacing.m)
+      .padding(.vertical, LorvexDesign.Spacing.s)
+      .background(LorvexDesign.Palette.doneFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
+      .transition(.opacity)
+      .accessibilityIdentifier("watch.add.added")
+      .task(id: addedTitle) {
+        AccessibilityNotification.Announcement(addedTitle).post()
+        guard (try? await Task.sleep(for: .seconds(3))) != nil else { return }
+        lorvexAnimated(LorvexDesign.Motion.quick) { self.addedTitle = nil }
+      }
     }
   }
 
@@ -143,6 +223,7 @@ public struct LorvexWatchRootView: View {
           LorvexWatchDeliveryStatusSection(store: store)
           Section { replicaStatus }
         }
+        .navigationTitle(LorvexWatchCalmCopy.captureTitle)
         .tag(LorvexWatchPage.capture)
       }
       #if os(watchOS)

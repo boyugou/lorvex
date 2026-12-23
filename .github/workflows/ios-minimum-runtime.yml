@@ -114,6 +114,11 @@ jobs:
             TodayScheduleButtonTests/testFocusCardSeparatesAppointmentFromStart
           )
           status=0
+          # The sample tasks are dated once, when the store is empty. Start
+          # over so a run that crosses midnight does not read them a day late.
+          bundle=$(/usr/libexec/PlistBuddy -c "Print CFBundleIdentifier" \
+            dist/DerivedData-LorvexMobileApp/Build/Products/Debug-iphonesimulator/LorvexMobileApp.app/Info.plist)
+          xcrun simctl uninstall "$LORVEX_SIM_UDID" "$bundle"
           xcodebuild -version
           xcodebuild -xctestrun "$(ls dist/DerivedData-LorvexMobileApp/Build/Products/*.xctestrun | head -1)" \
             -destination "platform=iOS Simulator,id=$LORVEX_SIM_UDID" \

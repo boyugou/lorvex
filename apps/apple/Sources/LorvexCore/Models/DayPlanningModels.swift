@@ -77,6 +77,12 @@ public struct DayTimesProposal: Equatable, Sendable {
   public var events: [Event]
   /// The tasks that did not fit, in Today's order.
   public var unscheduled: [LorvexTask]
+  /// For a day after today, how many unfinished tasks of earlier days will be
+  /// on that day's list too unless they are finished or moved first, and the
+  /// first of them in Today's order. None of them is placed.
+  public var carriedOverCount = 0
+  public var carriedOver: [LorvexTask] = []
+  static let carriedOverLimit = 10
   public var eventKitCache: EventKitCacheCoverage
 
   public init(

@@ -64,10 +64,13 @@ final class CalendarSearchIndexTests: XCTestCase {
       try await day(once.id, today: "2026-10-30"), try await day(once.id, today: "2026-11-20"),
       try await day(weekly.eventID, today: "2026-11-10"), try await day(weekly.eventID, today: "2026-11-11"),
       try await day(weekly.eventID, today: "2026-12-01"), try await day(trip.id, today: "2026-11-11"),
-      try await day("gone", today: "2026-11-03"),
+      try await day("gone", today: "2026-11-03"), try await day(once.id, today: "2028-11-03"),
     ]
     XCTAssertEqual(
-      results, ["2026-11-03", "2026-11-03", "2026-11-10", "2026-11-17", "2026-11-17", "2026-11-08", nil])
+      results,
+      [
+        "2026-11-03", "2026-11-03", "2026-11-10", "2026-11-17", "2026-11-17", "2026-11-08", nil, "2026-11-03",
+      ])
   }
 
   private func makeEvent(

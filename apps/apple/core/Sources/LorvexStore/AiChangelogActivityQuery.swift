@@ -10,8 +10,6 @@ public struct AiChangelogActivityRow: Sendable, Equatable {
   public struct Item: Sendable, Equatable {
     public let id: String
     public let name: String?
-    /// The day an event starts on, `YYYY-MM-DD`; nil for other items and for one that is gone.
-    public let day: String?
     /// True for a task in the Trash, which every list of tasks leaves out.
     public let isArchived: Bool
     /// True when the item is no longer stored.
@@ -129,19 +127,18 @@ extension AiChangelogQueryRepo {
       guard let kind = EntityKind.parse(row["entity_type"]) else { continue }
       itemIDs[kind, default: []].formUnion(ids(of: row, batches))
     }
-    var names: [EntityKind: [String: (name: String, day: String?, isArchived: Bool)]] = [:]
+    var names: [EntityKind: [String: (name: String, isArchived: Bool)]] = [:]
     for (kind, ids) in itemIDs {
       guard let source = activityNames[kind] else { continue }
-      let day = kind == .calendarEvent ? "start_date" : "NULL"
       let isArchived = kind == .task ? "archived_at IS NOT NULL" : "0"
       let found = try Row.fetchAll(
         db,
         sql: """
-          SELECT id, \(source.column), \(day), \(isArchived) FROM \(source.table)
+          SELECT id, \(source.column), \(isArchived) FROM \(source.table)
           WHERE id IN (SELECT value FROM json_each(?))
           """,
         arguments: [try json(Array(ids))])
-      for item in found { names[kind, default: [:]][item[0]] = (item[1], item[2], item[3]) }
+      for item in found { names[kind, default: [:]][item[0]] = (item[1], item[2]) }
     }
 
     return writes.compactMap { rows in
@@ -155,7 +152,7 @@ extension AiChangelogQueryRepo {
           let current = names[kind]?[id]
           let name = activityKindsNamedByID.contains(kind) ? id : current?.name ?? recorded
           return AiChangelogActivityRow.Item(
-            id: id, name: name, day: current?.day, isArchived: current?.isArchived ?? false,
+            id: id, name: name, isArchived: current?.isArchived ?? false,
             isGone: current == nil && !activityKindsNamedByID.contains(kind),
             changeID: ids.count == 1 && row["can_compare"] ? row["id"] : nil)
         }
@@ -175,9 +172,11 @@ extension AiChangelogQueryRepo {
       }
   }
 
-  /// The items of one row: those listed beside it, or the one it names itself.
+  /// The items of one row: those listed beside it, or the one it names itself. A saved schedule lists
+  /// the tasks it timed, and is about its day.
   private static func ids(of row: Row, _ batches: [String: [String]]) -> [String] {
     let single: String? = row["entity_id"]
+    if row["entity_type"] == EntityName.dailySchedule { return [single].compactMap { $0 } }
     return batches[row["id"]] ?? [single].compactMap { $0 }
   }
 

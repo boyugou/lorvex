@@ -83,7 +83,8 @@ final class AssistantEventEditTests: XCTestCase {
     var entry = try await newest(service)
     XCTAssertEqual(entry.action, .changed)
     XCTAssertFalse(entry.items.first?.changeID != nil)
-    XCTAssertNotNil(entry.route(to: entry.items[0]))
+    XCTAssertEqual(
+      entry.route(to: entry.items[0]), .event(series.id), "it opens on the next occurrence, not on its first day")
 
     let event = try await create(service)
     try await assist { try await Self.update(service, event.id, eventType: "birthday") }

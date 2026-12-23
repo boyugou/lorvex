@@ -3382,7 +3382,8 @@ already includes all your edits, you can review it without choosing.
 To see what an assistant did on your Mac, choose **Workspace → Assistant
 Activity**. The window lists each addition, change, completion and deletion
 by day, newest first, and follows along while an assistant works. The arrow
-at the end of a row shows the item in the main window. A row for several
+at the end of a row shows the item in the main window: a repeating event on
+its next occurrence, and a saved schedule as its day in the calendar. A row for several
 items at once opens to their names. When an assistant changed or moved
 several tasks at once, each name opens to its own edit, and **Undo All** puts
 all of them back. **Settings → Assistant** has the same

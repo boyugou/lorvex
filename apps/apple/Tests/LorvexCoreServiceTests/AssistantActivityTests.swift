@@ -107,6 +107,19 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertEqual(entry.route(to: entry.items[0]), .task(task.id))
   }
 
+  func testTheTimesOfADayOpenThatDay() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let day = try await service.getSessionContext().date
+    let task = try await service.createTask(title: "Write the report", notes: "")
+    _ = try await assist("save_daily_schedule") {
+      try await service.saveDayTimes(date: day, times: [LorvexTaskTime(taskID: task.id, time: 540..<600)])
+    }
+    let entries = try await service.loadAssistantActivity(limit: 5).entries
+    let entry = try XCTUnwrap(entries.first { $0.subject == .schedule })
+    XCTAssertEqual(entry.items, [.init(id: day, name: day)], "the day, not the tasks that got a time")
+    XCTAssertEqual(entry.route(to: entry.items[0]), .calendarDay(day))
+  }
+
   func testAnItemDeletedLaterCannotBeOpened() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let task = try await service.createTask(title: "Old idea", notes: "")

@@ -15,13 +15,17 @@ extension LorvexCalendarServicing {
     return try await loadCalendarSearchIndex(from: from, to: to)
   }
 
-  /// The occurrence a result opens: the first that ends today or later, or else the last one. `nil`
-  /// when the event is gone or has none in the days that are searched.
+  /// The occurrence a result opens: the first that ends today or later, or else the last one. An
+  /// event with none in the days that are searched opens on the day it is stored with. `nil` when it
+  /// is gone.
   public func foundOccurrence(ofEvent id: String, today: String) async throws -> CalendarTimelineEvent? {
     let (from, to) = bounds(around: today)
     let occurrences = try await loadCalendarTimeline(from: from, to: to).events
       .filter { $0.eventID == id }
       .sorted { ($0.startDate, $0.startTime ?? "") < ($1.startDate, $1.startTime ?? "") }
-    return occurrences.first { ($0.endDate ?? $0.startDate) >= today } ?? occurrences.last
+    if let occurrence = occurrences.first(where: { ($0.endDate ?? $0.startDate) >= today }) ?? occurrences.last {
+      return occurrence
+    }
+    return try await getCalendarEvent(id: id)
   }
 }

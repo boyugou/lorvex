@@ -384,7 +384,7 @@ struct MCPOnDiskCoreBridgeTests {
     #expect(searchObject["truncated"]?.boolValue == false)
     #expect(searchObject["total_matching"]?.intValue == searchedEvents.count)
     let searchedEvent = try #require(
-      searchedEvents.first { $0.objectValue?["id"]?.stringValue == eventID }?.objectValue)
+      searchedEvents.first { $0.objectValue?["event_id"]?.stringValue == eventID }?.objectValue)
     let searchedAttendees = try #require(searchedEvent["attendees"]?.arrayValue)
     let fencedAttendeeEmail: String = SecurityFencing.fence("alice@example.com")
     #expect(searchedAttendees.first?.objectValue?["email"]?.stringValue == fencedAttendeeEmail)
@@ -402,7 +402,7 @@ struct MCPOnDiskCoreBridgeTests {
     #expect(timeline.isError != true)
     let timelineEvents = try #require(timeline.structuredContent?.objectValue?["events"]?.arrayValue)
     let timelineEvent = try #require(
-      timelineEvents.first { $0.objectValue?["id"]?.stringValue == eventID }?.objectValue)
+      timelineEvents.first { $0.objectValue?["event_id"]?.stringValue == eventID }?.objectValue)
     let timelineAttendees = try #require(timelineEvent["attendees"]?.arrayValue)
     let fencedTimelineEmail: String = SecurityFencing.fence("alice@example.com")
     #expect(timelineAttendees.first?.objectValue?["email"]?.stringValue == fencedTimelineEmail)

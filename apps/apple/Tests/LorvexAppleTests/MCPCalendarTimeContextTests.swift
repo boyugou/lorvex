@@ -82,7 +82,7 @@ struct MCPCalendarTimeContextTests {
     let result = try await timeline(
       registry, extra: extra.merging(["from": .string(day), "to": .string(day)]) { own, _ in own })
     let row = try #require(result["events"]?.arrayValue?.first?.objectValue)
-    #expect(row["timezone"] == "America/New_York")
+    #expect(row["timezone"] == (extra.isEmpty ? nil : "America/New_York"), "a plain row is in the result's zone")
     #expect((row["time_context"] != nil) == isExplained)
   }
 

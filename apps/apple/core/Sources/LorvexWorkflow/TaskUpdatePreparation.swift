@@ -354,8 +354,7 @@ public enum TaskUpdatePreparation {
     _ count: Int, max: Int, fieldName: String
   ) throws {
     if count > max {
-      throw StoreError.validation(
-        "\(fieldName) supports at most \(max) item(s), got \(count)")
+      throw ValidationError.tooMany(field: fieldName, max: max, actual: count)
     }
   }
 

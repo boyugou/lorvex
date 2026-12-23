@@ -22,10 +22,24 @@ extension MobileStore {
     navigate(to: .list(listID))
   }
 
+  /// Opens what the person chose in the system's search.
+  func continueSearchResultActivity(_ activity: NSUserActivity) {
+    guard let route = LorvexDeepLinkRoute(activity: activity) else { return }
+    navigate(to: route)
+  }
+
+  /// Opens the Tasks home on its search for `words`, which the person typed in the system's search
+  /// before choosing to go on in the app.
+  func openTaskSearch(for words: String) {
+    guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    openNavigationTarget(MobileNavigationTarget(destination: .tasks))
+    pendingTaskSearch = words
+  }
+
   /// Sets the synchronous navigation state for `route` and returns the async
-  /// load the route still needs, or nil. Only a review day needs one: Review is
-  /// selected at once, and switching to the requested day awaits the
-  /// daily-review read. Where each route lands is
+  /// load the route still needs, or nil. Two routes need one: a review day,
+  /// whose switch awaits the daily-review read, and an event, whose day and
+  /// details are read first. Their tab is selected at once. Where each route lands is
   /// `MobileNavigationTarget.init(route:)`, so a URL (`openDeepLink`),
   /// Handoff, and Siri all open the identical entity, not just its workspace.
   /// Mirrors `AppStore.applyRouteNavigation` on macOS.
@@ -33,11 +47,30 @@ extension MobileStore {
   func applyRouteNavigation(_ route: LorvexDeepLinkRoute) -> (() async -> Void)? {
     if case .calendarDay(let day) = route { calendarPendingDayKey = day }
     openNavigationTarget(MobileNavigationTarget(route: route))
-    guard case .review(let date) = route else { return nil }
-    return { [weak self] in
-      guard let self else { return }
-      await self.selectReviewDay(date) { self.reviewLinkPresentationID &+= 1 }
+    switch route {
+    case .review(let date):
+      return { [weak self] in
+        guard let self else { return }
+        await self.selectReviewDay(date) { self.reviewLinkPresentationID &+= 1 }
+      }
+    case .event(let id):
+      return { [weak self] in await self?.openFoundEvent(id) }
+    default:
+      return nil
     }
+  }
+
+  /// Shows an event's day in the calendar with the event open over it.
+  private func openFoundEvent(_ id: String) async {
+    // A link that launches the app arrives before its scene is active, and until then the database
+    // refuses to be read.
+    for _ in 0..<50 where DatabaseSuspension.isSuspended { try? await Task.sleep(for: .milliseconds(100)) }
+    guard let event = try? await core.foundOccurrence(ofEvent: id, today: logicalTodayString),
+      selectedTab == .calendar
+    else { return }
+    calendarPendingDayKey = event.startDate
+    prepareCalendarDraft(for: event)
+    calendarLinkedEvent = event
   }
 
   /// Routes any shared `LorvexDeepLinkRoute` — URL or Handoff/Siri — through

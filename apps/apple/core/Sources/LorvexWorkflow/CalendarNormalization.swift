@@ -191,7 +191,7 @@ public enum CalendarNormalization {
       case let .failure(e) = PayloadByteBudget.validateEscapedBudget(
         normalized, field: field, budget: escapedBudget)
     {
-      throw CalendarEventOpError.validation(e.description)
+      throw CalendarEventOpError.field(e)
     }
     return normalized
   }
@@ -209,7 +209,7 @@ public enum CalendarNormalization {
         case let .failure(e) = PayloadByteBudget.validateEscapedBudget(
           normalized, field: field, budget: escapedBudget)
       {
-        throw CalendarEventOpError.validation(e.description)
+        throw CalendarEventOpError.field(e)
       }
       return .set(normalized)
     }
@@ -441,8 +441,7 @@ public enum CalendarNormalization {
   static func validateLength(_ value: String, field: String, max: Int) throws {
     let actual = value.unicodeScalars.count  // codepoint count
     if actual > max {
-      throw CalendarEventOpError.validation(
-        "\(field) exceeds maximum length of \(max)")
+      throw CalendarEventOpError.field(.tooLong(field: field, max: max, actual: actual))
     }
   }
 
@@ -527,7 +526,7 @@ public enum CalendarNormalization {
     case .success:
       return
     case let .failure(error):
-      throw CalendarEventOpError.validation(error.description)
+      throw CalendarEventOpError.field(error)
     }
   }
 

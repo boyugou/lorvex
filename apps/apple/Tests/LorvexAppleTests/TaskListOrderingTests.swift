@@ -13,7 +13,7 @@ func listScheduleOrdersBothPlatformsBeforePaging() async throws {
   defer { defaults.removePersistentDomain(forName: key) }
   let core = try await makeSeededInMemoryCore()
   let id = try await core.createList(name: "Workshop", description: nil).id
-  let day = Date(timeIntervalSince1970: 1_800_000_000)
+  let day = Date(timeIntervalSince1970: 1_799_971_200)
   let next = day.addingTimeInterval(86_400)
   let drafts: [TaskCreateDraft] = [
     .init(title: "Backlog", listID: id, priority: .p3),

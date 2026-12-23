@@ -15,6 +15,8 @@ import LorvexMobile
         guard !DatabaseSuspension.isSuspended else { return }
         await store.flushAutosaveDraftsBeforeSuspension()
         guard !DatabaseSuspension.isSuspended else { return }
+        // The system's search is only a swipe away now. Its index does not wait for iCloud.
+        async let search: Void = store.updateSystemSearch()
         #if DEBUG && targetEnvironment(simulator)
           if let hint = await store.deliverPreviewSuggestion() {
             // simctl push rejects content-available without a visible
@@ -27,6 +29,7 @@ import LorvexMobile
           }
         #endif
         await store.flushCloudSyncBeforeSuspension()
+        await search
       }
     }
   }

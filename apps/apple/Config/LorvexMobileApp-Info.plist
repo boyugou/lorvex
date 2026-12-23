@@ -47,6 +47,8 @@
 	</array>
 	<key>CFBundleName</key>
 	<string>LorvexMobileApp</string>
+	<key>CoreSpotlightContinuation</key>
+	<true/>
 	<key>CFBundleSpokenName</key>
 	<string>Lore vex</string>
 	<key>INAlternativeAppNames</key>

@@ -112,10 +112,11 @@ func weekDayLabelAddsTheYearOnlyForAnotherYear() throws {
 }
 
 @Test
-func habitCompletionDaysAreMidnightsOfTheDeviceCalendar() throws {
+func habitCompletionDaysAreMidnightsInTheDeviceTimeZone() throws {
   var calendar = Calendar(identifier: .gregorian)
   calendar.timeZone = try #require(TimeZone(identifier: "Asia/Tokyo"))
-  let days = ReadLorvexHabitCompletionsIntent.days(["2026-10-01", "not-a-day", "2026-09-30"], calendar: calendar)
+  let days = ReadLorvexHabitCompletionsIntent.days(
+    ["2026-10-01", "not-a-day", "2026-09-30"], timeZone: calendar.timeZone)
   #expect(days.count == 2)
   #expect(
     days.map { calendar.dateComponents([.year, .month, .day, .hour], from: $0) } == [

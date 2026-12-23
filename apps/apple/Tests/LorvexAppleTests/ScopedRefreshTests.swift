@@ -26,7 +26,8 @@ struct ScopedRefreshTests {
     },
     Write(name: "create a planned task") {
       _ = try await $0.createTask(
-        TaskCreateDraft(title: "Call the caterer", plannedDate: seedInstant(on: today), tags: ["food"]))
+        TaskCreateDraft(
+          title: "Call the caterer", plannedDate: LorvexDateFormatters.utcMidnight(ofDayKey: today), tags: ["food"]))
     },
     Write(name: "move a task") {
       _ = try await $0.moveTask(id: LorvexPreviewSeedID.venueTask, toListID: LorvexPreviewSeedID.appleNativeList)
@@ -162,7 +163,8 @@ struct ScopedRefreshTests {
     #expect(core.loadHabitsCallCount == 2)
     #expect(core.loadTodayCallCount == 1)
     #expect(core.loadListsCallCount == 1)
-    #expect(core.loadCalendarTimelineCallCount == 1)
+    // A first load reads the calendar twice, the check-in not at all.
+    #expect(core.loadCalendarTimelineCallCount == 2)
 
     await store.refreshAfterDatabaseChange(nil)
     #expect(core.loadHabitsCallCount == 3)

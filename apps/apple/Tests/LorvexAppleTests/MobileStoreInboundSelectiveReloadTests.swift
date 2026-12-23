@@ -31,6 +31,10 @@ private func makeSelectiveLiveStore(
     cloudSyncController: sync.controller)
 }
 
+/// A first load reads the calendar with Today, and again once the system
+/// calendar has been asked for changes.
+private let firstLoadCalendarReads = 2
+
 @MainActor
 @Test("an inbound habits-only sync reloads habits but not the calendar/list surfaces")
 func mobileInboundHabitsOnlyReloadsHabitsOnly() async throws {
@@ -43,13 +47,12 @@ func mobileInboundHabitsOnlyReloadsHabitsOnly() async throws {
 
   #expect(result == .newData)
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.habit])
-  // Phase 1 loaded every surface once from the pre-apply state; the selective
+  // Phase 1 loaded the surfaces from the pre-apply state; the selective
   // phase-2 reload re-read ONLY habits.
   #expect(core.loadHabitsCallCount == 2)
-  // The unrelated surfaces stayed at their single phase-1 load — the win. (These
-  // surfaces are each read exactly once per full refresh, so an unchanged count
-  // proves the selective reload skipped them.)
-  #expect(core.loadCalendarTimelineCallCount == 1)
+  // The unrelated surfaces stayed at what phase 1 read, so the selective reload
+  // skipped them.
+  #expect(core.loadCalendarTimelineCallCount == firstLoadCalendarReads)
   #expect(core.loadListsCallCount == 1)
 }
 
@@ -65,7 +68,7 @@ func mobileInboundCalendarOnlyReloadsCalendarOnly() async throws {
 
   #expect(result == .newData)
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.calendarEvent])
-  #expect(core.loadCalendarTimelineCallCount == 2)
+  #expect(core.loadCalendarTimelineCallCount == firstLoadCalendarReads + 1)
   #expect(core.loadHabitsCallCount == 1)
   #expect(core.loadListsCallCount == 1)
 }
@@ -87,7 +90,7 @@ func mobileInboundMultiDomainReloadsAll() async throws {
   #expect(store.lastCloudSyncCycleReport?.inbound.appliedEntityTypes == [.habit, .calendarEvent])
   // Both affected surfaces reload; the list surface (untouched) does not.
   #expect(core.loadHabitsCallCount == 2)
-  #expect(core.loadCalendarTimelineCallCount == 2)
+  #expect(core.loadCalendarTimelineCallCount == firstLoadCalendarReads + 1)
   #expect(core.loadListsCallCount == 1)
 }
 
@@ -106,7 +109,7 @@ func mobileInboundTaskReloadsTaskSurfacesNotHabits() async throws {
   // A task fans out across today + lists + calendar/scheduled, but never habits.
   #expect(core.loadTodayCallCount == 2)
   #expect(core.loadListsCallCount == 2)
-  #expect(core.loadCalendarTimelineCallCount == 2)
+  #expect(core.loadCalendarTimelineCallCount == firstLoadCalendarReads + 1)
   #expect(core.loadHabitsCallCount == 1)
 }
 

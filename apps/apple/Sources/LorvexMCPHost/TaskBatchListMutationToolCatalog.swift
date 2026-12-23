@@ -5,7 +5,7 @@ extension TaskMutationToolCatalog {
     name: "batch_defer_tasks",
     title: "Batch Defer Tasks",
     description:
-      "Move several tasks to the same later day (until_date): each leaves today's list and is back on until_date. Sets planned_date per task, pauses a task that was started, and leaves due_date unchanged, so a task whose deadline has passed still reads as late on the day it moved to. Use during morning planning or weekly review when pushing several tasks to a later date. To merely hide a task until a date without rescheduling, set available_from instead (that does not count as a deferral). Increments defer_count per task. Returns {results, count, skipped, defer_note} — results holds the updated tasks without their empty fields, skipped is [{id, reason}] for ids that could not be deferred.",
+      "Move several tasks to a later day: each leaves today's list and is back on that day. Give task_ids and until_date for one day, or moves for several. Sets planned_date, pauses a started task and adds one to defer_count. due_date stays, so a task past its deadline still reads as late. To hide a task until a date without counting a deferral, set available_from instead. Returns {results, count, skipped: [{id, reason}], moved_to, defer_note}. moved_to has each day's date, weekday and all_day_events when there are any: one can mean a day off.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([
@@ -15,7 +15,21 @@ extension TaskMutationToolCatalog {
         ]),
         "until_date": .object([
           "type": .string("string"),
-          "description": .string("The day to move the tasks to, YYYY-MM-DD. It must be after today."),
+          "description": .string("The day to move task_ids to, YYYY-MM-DD. It must be after today."),
+        ]),
+        "moves": .object([
+          "type": .string("array"),
+          "description": .string("Instead of task_ids and until_date: the tasks for each day."),
+          "items": .object([
+            "type": .string("object"),
+            "properties": .object([
+              "until_date": .object(["type": .string("string")]),
+              "task_ids": .object([
+                "type": .string("array"), "items": .object(["type": .string("string")]),
+              ]),
+            ]),
+            "required": .array([.string("until_date"), .string("task_ids")]),
+          ]),
         ]),
         "reason": .object([
           "type": .string("string"),
@@ -35,7 +49,6 @@ extension TaskMutationToolCatalog {
         ]),
         IdempotencyKeySchema.propertyName: IdempotencyKeySchema.property,
       ]),
-      "required": .array([.string("task_ids"), .string("until_date")]),
     ]),
     annotations: .init(
       readOnlyHint: false,

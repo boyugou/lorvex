@@ -14,7 +14,8 @@ struct MobileDependencyField: View {
   let searchCandidates: (String, Set<LorvexTask.ID>) async -> [LorvexTask]
   let resolveTitles: ([LorvexTask.ID]) async -> [LorvexTask]
 
-  @State private var resolved: [LorvexTask] = []
+  @State private var titles: [LorvexTask.ID: String] = [:]
+  @State private var hasLookedUp = false
   @State private var isPickerPresented = false
   /// The column the row glyphs sit in, grown with the body style they are set
   /// in, so titles and the add label share one leading edge at every text size.
@@ -83,7 +84,10 @@ struct MobileDependencyField: View {
       }
     }
     .task(id: dependencyIDs) {
-      resolved = await resolveTitles(dependencyIDs)
+      let tasks = await resolveTitles(dependencyIDs)
+      guard !Task.isCancelled else { return }
+      titles = Dictionary(tasks.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
+      hasLookedUp = true
     }
     .sheet(isPresented: $isPickerPresented) {
       MobileDependencyPicker(
@@ -96,16 +100,16 @@ struct MobileDependencyField: View {
     }
   }
 
+  /// The task's title. A task the store no longer holds reads "Unavailable";
+  /// before the first lookup answers, the row stays empty.
   private func title(for id: LorvexTask.ID) -> String {
-    resolved.first(where: { $0.id == id })?.title ?? id
+    titles[id] ?? (hasLookedUp ? MobileSuggestionCopy.unavailable : "")
   }
 
   private func add(_ task: LorvexTask) {
     guard !dependencyIDs.contains(task.id) else { return }
     dependencyIDs.append(task.id)
-    if !resolved.contains(where: { $0.id == task.id }) {
-      resolved.append(task)
-    }
+    titles[task.id] = task.title
   }
 
   private func remove(_ id: LorvexTask.ID) {

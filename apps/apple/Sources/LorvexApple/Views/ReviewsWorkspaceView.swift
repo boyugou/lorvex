@@ -89,8 +89,8 @@ struct ReviewsWorkspaceView: View {
     )
     .toolbar {
       // Removing the date controls must not move the field under the pointer.
-      if #available(macOS 26, *), !query.isEmpty {
-        ToolbarSpacer(.flexible)
+      if !query.isEmpty {
+        ToolbarFlexibleSpace()
       }
       if query.isEmpty {
         ReviewsWorkspaceToolbar(

@@ -279,6 +279,40 @@ struct UserFacingErrorTests {
         == UserFacingError.Reason.habitReminderTimeTaken.localizedMessage)
   }
 
+  @Test("a value over a limit, or one that contradicts another, names what to change")
+  func refusedFieldsClassifyToTheirReasons() {
+    let id = "0192f3a1-7c4b-7def-9abc-1234567890ab"
+    let cases: [(any Error, UserFacingError.Reason)] = [
+      (ValidationError.tooMany(field: "tags", max: 30, actual: 31), .tooManyTags),
+      (ValidationError.tooMany(field: "depends_on", max: 50, actual: 51), .tooManyDependencies),
+      (
+        ValidationError.tooMany(field: "task_checklist_items", max: 200, actual: 201), .checklistFull
+      ),
+      (CircularDependencyError(path: [id]), .circularDependency),
+      (CircularDependencyError(path: [id, id], context: "update_task"), .circularDependency),
+      (
+        CalendarEventOpError.field(.tooLong(field: "title", max: 1000, actual: 1001)), .titleTooLong
+      ),
+      (
+        CalendarEventOpError.field(.tooLong(field: "description", max: 50_000, actual: 50_001)),
+        .textTooLong
+      ),
+      (
+        CalendarEventOpError.field(
+          .tooEarly(
+            field: "recurrence.UNTIL", date: "2026-05-01", startField: "start_date",
+            start: "2026-05-02")), .repeatEndsBeforeStart
+      ),
+    ]
+    for (error, reason) in cases {
+      let shown = UserFacingError.classify(error)
+      #expect(shown.reason == reason, "\(error)")
+      #expect(shown.category == .validation)
+      #expect(shown.displayMessage == reason.localizedMessage)
+      #expect(shown.technicalDetail == String(describing: error))
+    }
+  }
+
   @Test("a refused status change shows the app's own sentence for that change")
   func refusedStatusChangesClassifyToTheirReasons() {
     let id = "0192f3a1-7c4b-7def-9abc-1234567890ab"
@@ -429,7 +463,9 @@ struct UserFacingErrorTests {
       "error.reason.pausing_unstarted_task", "error.reason.record_too_long_to_sync",
       "error.reason.reopening_advanced_repeat", "error.reason.completing_advanced_repeat",
       "error.reason.canceling_advanced_repeat", "error.reason.repeat_day_taken",
-      "error.reason.ending_completed_repeat",
+      "error.reason.ending_completed_repeat", "error.reason.circular_dependency",
+      "error.reason.too_many_tags", "error.reason.too_many_dependencies",
+      "error.reason.checklist_full", "error.reason.repeat_ends_before_start",
     ]
     #expect(keys.count == reasons.count, "a reason is missing from this key list")
     let lproj = try #require(CoreL10n.bundle.url(forResource: "zh-Hans", withExtension: "lproj"))

@@ -100,7 +100,8 @@ struct WidgetReminderReplanTests {
     let core = try await makeSeededInMemoryCore(wallClock: clock)
     let repeating = try await core.createTask(
       TaskCreateDraft(
-        title: "Water the plants", dueDate: clock(),
+        title: "Water the plants",
+        dueDate: PlannedDayBridge.storageDate(forLocalInstant: clock(), timeZone: Self.calendar.timeZone),
         recurrence: TaskRecurrenceRule(freq: .daily, interval: 1)))
     let other = try await core.createTask(title: "Call the bank", notes: "")
     let iso = LorvexDateFormatters.iso8601

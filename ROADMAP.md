@@ -776,9 +776,6 @@ noticed.
     change.
   - Calendar reads. A `get_calendar_timeline` row keeps its recurrence
     identifiers under a narrow `fields` list.
-  - Days off. A day off is an all-day calendar event and a line in the
-    routines memory. `get_free_time` and the results of the defer tools list a
-    day's all-day events. `update_task` with a `planned_date` does not.
   - `propose_daily_schedule` puts a task after the ones it waits on. It does not
     know that a task prepares for a meeting, and put one after its meeting. It
     places a task as one block, and a task holds one time, so an assistant that

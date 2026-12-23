@@ -365,11 +365,6 @@ extension StubCoreService {
   func deleteCalendarEvent(id: CalendarTimelineEvent.ID) async throws -> CalendarTimelineEvent? {
     throw unsupportedStubCoreOperation()
   }
-  func searchCalendarEvents(query: String, from: String?, to: String?, limit: Int?, offset: Int)
-    async throws -> [CalendarTimelineEvent]
-  {
-    throw unsupportedStubCoreOperation()
-  }
   func linkTaskToProviderEvent(
     taskID: LorvexTask.ID, providerEventID: String, providerSource: String
   ) async throws -> TaskCalendarEventLink {

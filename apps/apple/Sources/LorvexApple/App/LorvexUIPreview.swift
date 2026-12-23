@@ -128,6 +128,13 @@
           emit("LORVEX_UI_PREVIEW_TOUR_DONE")
           exit(0)
         }
+        if CommandLine.arguments.contains("-uiPreviewPaletteOnly") {
+          await emitCaptureStops(store: store, beside: window)
+          await emitPaletteStops(store: store, beside: window)
+          await emitPaletteSheetStops(store: store, window: window)
+          emit("LORVEX_UI_PREVIEW_TOUR_DONE")
+          exit(0)
+        }
         let assistantOnly = CommandLine.arguments.contains("-uiPreviewAssistantOnly")
         for selection in SidebarSelection.allCases where !assistantOnly && includesWorkspace(selection) {
           if selection == .reviews { store.mainReviewMode = .weekly }
@@ -239,26 +246,7 @@
           await emitStop("list-window")
           listWindow.orderOut(nil)
         }
-        // The command palette on five typed queries: the start of a list's
-        // name, where the jump leads, a word that begins no destination or
-        // list, where capture leads over the matching tasks, a word only the
-        // notes hold, where the task rows quote them, a word that tasks, a
-        // habit, and events share, and a capture line with details, where the
-        // capture row names the task and its details.
-        let jumpQuery =
-          Self.tourList(in: store)
-          .map { String($0.displayName.prefix(4)) } ?? "Hab"
-        for (stop, query) in [
-          ("palette-jump", jumpQuery), ("palette-search", "offsite"), ("palette-notes", "team"),
-          ("palette-habits", "review"), ("palette-capture", Self.tourCaptureLine(in: store)),
-        ] {
-          let palette = makeCommandPaletteWindow(store: store, query: query, beside: window)
-          palette.showForTour()
-          try? await Task.sleep(for: .seconds(2.5))
-          emit("LORVEX_UI_PREVIEW_WINDOW=\(palette.windowNumber)")
-          await emitStop(stop)
-          palette.orderOut(nil)
-        }
+        await emitPaletteStops(store: store, beside: window)
         // The task detail's field editors on the seeded task that waits on
         // another, so the Dependencies editor shows what a blocker's row says
         // under its title. The route loads the task and its draft even when
@@ -439,7 +427,7 @@
     /// the panel's preferred size drive the window recursed through Auto
     /// Layout until the stack overflowed.
     @MainActor
-    private static func makeMenuBarPanelWindow(
+    static func makeMenuBarPanelWindow(
       store: AppStore, typed: String = "", beside main: NSWindow
     ) -> NSWindow {
       let hostingView = NSHostingView(
@@ -473,7 +461,7 @@
     /// content sits on a neutral backdrop. The hosting view gets no sizing
     /// options for the reason the menu bar panel's does not.
     @MainActor
-    private static func makeQuickCaptureWindow(
+    static func makeQuickCaptureWindow(
       model: QuickCaptureModel, store: AppStore, beside main: NSWindow
     ) -> NSWindow {
       let hostingView = NSHostingView(
@@ -553,31 +541,6 @@
       hostingView.sceneBridgingOptions = [.toolbars, .title]
       listWindow.contentView = hostingView
       return listWindow
-    }
-
-    /// The command palette at its fixed size in a borderless window, centered
-    /// on the main window's screen, opened on `query` as if it had been typed.
-    /// The real palette is a sheet over the main window; the window stands in
-    /// for the sheet's frame.
-    @MainActor
-    private static func makeCommandPaletteWindow(
-      store: AppStore, query: String, beside main: NSWindow
-    ) -> NSWindow {
-      let size = NSSize(width: 560, height: 420)
-      let screen = main.screen?.visibleFrame ?? main.frame
-      let origin = NSPoint(x: screen.midX - size.width / 2, y: screen.midY - size.height / 2)
-      let palette = NSWindow(
-        contentRect: NSRect(origin: origin, size: size),
-        styleMask: [.borderless],
-        backing: .buffered,
-        defer: false)
-      palette.isReleasedWhenClosed = false
-      palette.hasShadow = true
-      palette.contentView = NSHostingView(
-        rootView: CommandPaletteView(store: store, initialQuery: query).lorvexClockLocale()
-          .lorvexProductTimeZone(from: store)
-          .defaultAppStorage(previewDefaults))
-      return palette
     }
 
     /// The first-run wizard at its sheet's size, in a borderless window
@@ -735,7 +698,7 @@
     /// time, a length, and the tour list as a `#list`, so every kind of
     /// recognized detail has a word under the field.
     @MainActor
-    private static func tourCaptureLine(in store: AppStore) -> String {
+    static func tourCaptureLine(in store: AppStore) -> String {
       let list = tourList(in: store).map { " #" + $0.name.filter { $0.isLetter || $0.isNumber } } ?? ""
       return "Call the caterer tomorrow 3pm 20 min" + list
     }
@@ -760,7 +723,7 @@
       emit("LORVEX_UI_PREVIEW_STOP_UNACKED=\(name)")
     }
 
-    private static func emit(_ line: String) {
+    static func emit(_ line: String) {
       print(line)
       fflush(stdout)
     }

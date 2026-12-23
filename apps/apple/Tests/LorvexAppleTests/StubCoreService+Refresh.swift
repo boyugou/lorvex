@@ -124,7 +124,8 @@ extension StubCoreService {
   func searchTasks(query: String, status: String, limit: Int, offset: Int) async throws
     -> TaskSearchResult
   {
-    try await preview.searchTasks(query: query, status: status, limit: limit, offset: offset)
+    if let searchTasksGate { try await searchTasksGate(query) }
+    return try await preview.searchTasks(query: query, status: status, limit: limit, offset: offset)
   }
   func listTasks(
     status: String,

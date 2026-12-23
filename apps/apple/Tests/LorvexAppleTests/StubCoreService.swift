@@ -90,6 +90,8 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   /// read, so a test can observe store state while a task-list read (a loaded
   /// Tasks workspace reloading after a mutation) is in flight.
   var listTasksGate: (@Sendable () async -> Void)?
+  /// Called with the words of a task search before it is answered.
+  var searchTasksGate: (@Sendable (String) async throws -> Void)?
   /// Optional async barrier invoked inside `loadWidgetStatsSource` and
   /// `loadWidgetSnapshotSource` before the delegated read, so a test can observe
   /// store state while the fan-out's read of the actionable tasks (it serves the
@@ -150,6 +152,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   var loadCalendarTimelineCallCount = 0
   var loadCalendarSearchIndexCallCount = 0
   var loadCalendarTimelineError: LorvexCoreError?
+  var searchCalendarEventsError: LorvexCoreError?
   var loadCalendarTimelineGate: (@Sendable (String, String) async -> Void)?
   var forwardsCalendarCreates = false
   var forwardsCalendarUpdates = false

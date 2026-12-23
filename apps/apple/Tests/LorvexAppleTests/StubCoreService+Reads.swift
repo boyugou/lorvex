@@ -35,6 +35,12 @@ extension StubCoreService {
     if let loadCalendarTimelineError { throw loadCalendarTimelineError }
     return try await preview.loadCalendarTimeline(from: from, to: to)
   }
+  func searchCalendarEvents(query: String, from: String?, to: String?, limit: Int?, offset: Int)
+    async throws -> [CalendarTimelineEvent]
+  {
+    if let searchCalendarEventsError { throw searchCalendarEventsError }
+    return try await preview.searchCalendarEvents(query: query, from: from, to: to, limit: limit, offset: offset)
+  }
   func loadCalendarSearchIndex(from: String, to: String) async throws -> [CalendarSearchIndexEntry] {
     loadCalendarSearchIndexCallCount += 1
     return try await preview.loadCalendarSearchIndex(from: from, to: to)

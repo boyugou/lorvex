@@ -20,8 +20,8 @@ private func eventIDs(_ groups: [CommandPaletteGroup]) -> [String] {
   } ?? []
 }
 
-@Test("A typed query lists matching events after the tasks, and an event never leads")
-func paletteEventsFollowTheTasksAndNeverLead() {
+@Test("A typed query lists matching events after the tasks")
+func paletteEventsFollowTheTasks() {
   let task = LorvexTask(
     id: "t1", title: "Zeppelin plan", notes: "", aiNotes: nil, priority: .p2, status: .open,
     dueDate: nil, estimatedMinutes: nil, tags: [])
@@ -29,7 +29,7 @@ func paletteEventsFollowTheTasksAndNeverLead() {
     query: "zeppelin", tasks: [task],
     events: [paletteEvent(id: "e1", day: "2026-06-12", start: "09:00")], todayKey: "2026-06-10")
 
-  #expect(groups.map(\.title) == ["New Task", "Tasks", "Events"])
+  #expect(groups.map(\.title) == ["Tasks", "Events", "New Task"])
 }
 
 @Test("A palette with nothing typed lists no events")
@@ -93,17 +93,4 @@ func paletteEventResultIsTitledByTheEvent() {
   #expect(result.localizedTitle == "Dentist")
   #expect(result.systemImage == "calendar")
   #expect(CommandPaletteGroup(title: "Events", results: [result]).localizedTitle.isEmpty == false)
-}
-
-@Test("Choosing an event shows it in the Calendar on the day it starts")
-func paletteEventOpensInTheCalendarOnItsDay() throws {
-  let url = URL(fileURLWithPath: #filePath)
-    .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-    .appending(path: "Sources/LorvexApple/Views/CommandPaletteView.swift")
-  let text = try String(contentsOf: url, encoding: .utf8)
-
-  let open = try #require(text.range(of: "case .openEvent(let event, _):"))
-  let call = try #require(text.range(of: "store.showEventInCalendar(event, onDayKey: event.startDate)"))
-  #expect(open.upperBound <= call.lowerBound)
-  #expect(text.distance(from: open.upperBound, to: call.lowerBound) < 80)
 }

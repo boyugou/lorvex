@@ -447,7 +447,9 @@ func calendarSearchShowsWhichMeetingMatched() async throws {
 @MainActor
 @Test("A failed event lookup must reach the retry state instead of an empty Mac calendar")
 func macCalendarSearchDoesNotHideReadFailure() async throws {
-  let store = AppStore(core: StubCoreService(preview: try await makeSeededInMemoryCore()))
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  core.searchCalendarEventsError = .unsupportedOperation("Injected event search failure.")
+  let store = AppStore(core: core)
   await #expect(throws: LorvexCoreError.self) {
     try await store.searchCalendarDays(matching: "meeting")
   }

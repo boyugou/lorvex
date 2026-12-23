@@ -39,7 +39,10 @@ day, works through Today's list, and drives keyboard-first workflows.
   row and a button to the Login Items pane, and, when a change did not take,
   says so in the footer and shows where the item really is. ✅
 - Full command menus + keyboard shortcuts. ✅
-- Command Palette (⌘K): fuzzy command and navigation palette. ✅
+- Command Palette (⌘K): search and navigation in one field, as tall as its
+  results. Return opens the best match; a line nothing matches, or one that
+  names a day, a time, a list or another detail, becomes a new task, and ⌘Return
+  creates one from any line. ✅
 - Settings: a sidebar of seven panes (General, Permissions, Calendar, Cloud
   Sync, Assistant, Data, Diagnostics), the current one named in the window's
   single toolbar row. Every control, action buttons included,
@@ -438,9 +441,10 @@ A productivity app earns its home screen with more than one widget.
   while the app the user came from stays frontmost behind it and gets the focus
   back when the panel closes. It hangs from the upper fifth of the screen the
   pointer is on. ✅
-- One field on a Liquid Glass card, with the recognized details (day, time,
-  length, list, priority, repeat) under it as the menu bar field shows them. The
-  card grows by the preview line and stays fixed at its top edge. ✅
+- One field on an opaque card, with the recognized details (day, time, length,
+  list, priority, repeat) under it as chips, the same as in the menu bar and the
+  command palette. The card grows by the preview and stays fixed at its top
+  edge. ✅
 - Return writes the task through the shared capture path (an undated inbox task
   unless the line names a day or a list), then the card swaps to a check and the
   list's name for a moment and closes. A failed write keeps the line and says

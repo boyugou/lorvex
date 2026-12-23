@@ -357,6 +357,7 @@ func agendaTaskFactsBreakOnlyBetweenFacts() {
 @Test("A failed event lookup must reach the retry state instead of an empty mobile agenda")
 func mobileCalendarSearchDoesNotHideReadFailure() async throws {
   let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  core.searchCalendarEventsError = .unsupportedOperation("Injected event search failure.")
   let store = MobileStore(core: core, todayString: { "2026-05-25" })
   await #expect(throws: LorvexCoreError.self) {
     try await store.searchCalendarAgenda(matching: "meeting", calendar: .current)

@@ -14,11 +14,18 @@ extension UserFacingError {
   ///   ``ValidationError/empty(_:)`` for `title`) for a task saved without a
   ///   title;
   /// - a ``ValidationError/tooLong(field:max:actual:)`` for a task's title,
-  ///   notes (`body`), a tag, or any other text field;
+  ///   notes (`body`), a tag, or any other text field, and for an event's
+  ///   (``CalendarEventOpError/field(_:)``);
+  /// - a ``ValidationError/tooMany(field:max:actual:)`` for a task's tags, the
+  ///   tasks it waits on, or its checklist;
+  /// - a ``CircularDependencyError`` for a task made to wait on one that already
+  ///   waits on it;
   /// - a ``LorvexCoreError/conflict(message:entity:)`` whose `entity` names the
   ///   tag or memory being renamed onto another one's name;
   /// - a ``CalendarEventOpError/startTimeSkipped(time:date:timezone:)`` for an
   ///   event starting inside a daylight-saving gap;
+  /// - a ``ValidationError/tooEarly(field:date:startField:start:)`` for a
+  ///   repeating event moved past the day its repeat ends;
   /// - a ``TaskLifecycleError`` for a status change the task refuses: starting
   ///   a task whose dependencies are not finished, starting a done, canceled,
   ///   or Someday task, completing a canceled task, canceling a done task,
@@ -44,6 +51,15 @@ extension UserFacingError {
     case tagTooLong
     /// Any other text a person wrote that is longer than its limit.
     case textTooLong
+    /// More tags than a task can carry.
+    case tooManyTags
+    /// More tasks to wait on than a task can carry.
+    case tooManyDependencies
+    /// An item added to a checklist that holds as many as it can.
+    case checklistFull
+    /// A task made to wait on one that already waits on it, directly or
+    /// through other tasks.
+    case circularDependency
     /// A tag renamed onto the name of another tag.
     case tagNameTaken
     /// A memory created or renamed under the name of another memory.
@@ -51,6 +67,8 @@ extension UserFacingError {
     /// A timed event starting at a time the clocks skip when daylight saving
     /// time begins.
     case calendarTimeSkipped
+    /// A repeating event moved to a day after the day its repeat ends.
+    case repeatEndsBeforeStart
     /// Starting a task whose dependencies are not all finished.
     case taskStartBlocked
     /// Starting a task that is already done.
@@ -88,6 +106,10 @@ extension UserFacingError {
     /// The reason `error` carries, or `nil` when it is none of the typed
     /// failures above.
     public init?(_ error: Error) {
+      if case let CalendarEventOpError.field(refusal) = error {
+        self.init(refusal)
+        return
+      }
       if case LorvexCoreError.emptyTitle = error {
         self = .titleRequired
         return
@@ -103,6 +125,23 @@ extension UserFacingError {
         case "tag", "tags": self = .tagTooLong
         default: self = .textTooLong
         }
+        return
+      }
+      if case let ValidationError.tooMany(field, _, _) = error {
+        switch field {
+        case "tags": self = .tooManyTags
+        case "depends_on", "depends_on_add": self = .tooManyDependencies
+        case "task_checklist_items": self = .checklistFull
+        default: return nil
+        }
+        return
+      }
+      if error is CircularDependencyError {
+        self = .circularDependency
+        return
+      }
+      if case ValidationError.tooEarly("recurrence.UNTIL", _, _, _) = error {
+        self = .repeatEndsBeforeStart
         return
       }
       if case let LorvexCoreError.conflict(_, entity?) = error {
@@ -182,6 +221,33 @@ extension UserFacingError {
         String(
           localized: "error.reason.text_too_long",
           defaultValue: "This text is too long. Shorten it and try again.",
+          table: "Localizable", bundle: CoreL10n.bundle)
+      case .tooManyTags:
+        String(
+          localized: "error.reason.too_many_tags",
+          defaultValue: "This task has too many tags. Remove some and try again.",
+          table: "Localizable", bundle: CoreL10n.bundle)
+      case .tooManyDependencies:
+        String(
+          localized: "error.reason.too_many_dependencies",
+          defaultValue: "This task waits on too many tasks. Remove some and try again.",
+          table: "Localizable", bundle: CoreL10n.bundle)
+      case .checklistFull:
+        String(
+          localized: "error.reason.checklist_full",
+          defaultValue: "This checklist is full. Remove an item before adding another.",
+          table: "Localizable", bundle: CoreL10n.bundle)
+      case .circularDependency:
+        String(
+          localized: "error.reason.circular_dependency",
+          defaultValue:
+            "That task is already waiting on this one, so they can’t wait on each other. Choose another task.",
+          table: "Localizable", bundle: CoreL10n.bundle)
+      case .repeatEndsBeforeStart:
+        String(
+          localized: "error.reason.repeat_ends_before_start",
+          defaultValue:
+            "The repeat ends before that day. Choose an earlier day, or change the repeat first.",
           table: "Localizable", bundle: CoreL10n.bundle)
       case .tagNameTaken:
         String(

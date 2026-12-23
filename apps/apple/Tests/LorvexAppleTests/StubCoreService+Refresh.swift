@@ -165,4 +165,7 @@ extension StubCoreService {
   func blockedTaskIDs(among taskIDs: [LorvexTask.ID]) async throws -> Set<LorvexTask.ID> {
     try await preview.blockedTaskIDs(among: taskIDs)
   }
+  func taskIDsWaiting(on taskID: LorvexTask.ID) async throws -> Set<LorvexTask.ID> {
+    try await preview.taskIDsWaiting(on: taskID)
+  }
 }

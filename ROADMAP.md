@@ -865,9 +865,10 @@ Each is traced to the code; none is reproduced on devices.
   day is a UTC midnight (`PlannedDayBridge`), and nothing in the type stops a
   caller from passing a local instant instead; about fifty tests and the
   iPhone edit sheet's default day did so until 2026-11-23, and each was
-  wrong only in some time zones. A day type of its own (year, month, day)
-  would make the mistake a compile error. The change touches every surface's
-  model and draft types, so it is a planned refactor, not a fix.
+  wrong only in some time zones. A debug build refuses such a write
+  (`SwiftLorvexCoreService.dayKey`), so the tests find one. A day type of its
+  own (year, month, day) would make the mistake a compile error. The change
+  touches 377 files, so it is a planned refactor, not a fix.
 - Devices on different system versions can hold different canonical timezone
   lists, so a name one device writes may be refused by an older one. Inbound
   sync keeps the strict rule and does not rewrite a peer's value. A device on

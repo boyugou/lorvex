@@ -25,7 +25,8 @@ struct MobileTodayLoadFailure: View {
         .accessibilityIdentifier("today.loadFailure.retry")
       }
     }
-    .refreshable { await retry() }
+    // The page goes while the retry runs, and with it the task of its own refresh.
+    .refreshable { await Task { await retry() }.value }
     .accessibilityIdentifier("today.loadFailure")
   }
 }

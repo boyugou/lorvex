@@ -4834,7 +4834,8 @@ access to the same database (either local or via CloudKit sync when available).
 On the **Mac**, press ⌘Space and type any part of a task title. On **iPhone** and
 **iPad**, swipe down on the Home Screen and type it there. Lorvex results appear
 under the app's name, and choosing one opens the task in the app. Lists,
-habits, and events work the same way.
+habits, and events work the same way. **Search in App** goes on with the same words
+in the app's Tasks search.
 
 Spotlight results carry `lorvex://task/<escaped-id>` links. If the app is not
 installed or the database is unavailable, the link cannot resolve.

@@ -75,6 +75,18 @@ struct MobileSystemSearchTests {
     #expect(store.routePath == [.task(task.id)])
   }
 
+  @Test("Going on in the app opens the Tasks home on the same words")
+  func searchInApp() async throws {
+    let store = try makeStore()
+    store.tasksRoutePath = [.workspace(.habits)]
+    store.openTaskSearch(for: " ")
+    #expect(store.selectedTab == .today)
+    store.openTaskSearch(for: "ferry")
+    #expect(store.selectedTab == .tasks)
+    #expect(store.tasksRoutePath.isEmpty)
+    #expect(store.pendingTaskSearch == "ferry")
+  }
+
   @Test("A chosen event opens over its day in the calendar")
   func openEvent() async throws {
     let store = try makeStore()

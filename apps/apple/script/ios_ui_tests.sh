@@ -18,6 +18,8 @@
 #        LORVEX_UI_SKIP_BUILD  1 to run what an earlier call built
 #        LORVEX_UI_STALL_SECONDS  how long the run may print nothing before it is
 #                              stopped (default: 480)
+# On a hosted runner a failed test runs once more: one element query there has taken
+# as long as a whole wait. A test that needed the second run is named as a warning.
 # Writes dist/ui-tests/tests.log and dist/ui-tests/tests.xcresult, which holds the
 #        screen recording and the element tree of each failure.
 set -euo pipefail
@@ -70,6 +72,8 @@ else
   for name in "${OTHER_CLASSES[@]}"; do SELECTION+=("-skip-testing:LorvexMobileUITests/$name"); done
 fi
 UDID="$(resolve_ios_sim_udid "$DEVICE")" || { echo "no available simulator named '$DEVICE'" >&2; exit 1; }
+AGAIN=()
+[[ "${CI:-}" != true ]] || AGAIN=(-retry-tests-on-failure -test-iterations 2)
 STALL_SECONDS="${LORVEX_UI_STALL_SECONDS:-480}"
 STALLED=124
 TESTS_PID=""
@@ -84,7 +88,7 @@ run_tests() {
   rm -rf "$OUT/tests.xcresult"
   xcodebuild -xctestrun "$(ls "$DERIVED_DATA"/Build/Products/*.xctestrun | head -1)" \
     -destination "platform=iOS Simulator,id=$UDID" -parallel-testing-enabled NO \
-    -resultBundlePath "$OUT/tests.xcresult" "${SELECTION[@]}" \
+    -resultBundlePath "$OUT/tests.xcresult" "${SELECTION[@]}" ${AGAIN[@]+"${AGAIN[@]}"} \
     test-without-building >"$OUT/tests.log" 2>&1 &
   TESTS_PID=$!
   while kill -0 "$TESTS_PID" 2>/dev/null; do
@@ -115,9 +119,11 @@ if [[ "$STATUS" -eq "$STALLED" ]] && ! grep -q "^Test Case .* started" "$OUT/tes
   STATUS=0
   run_tests || STATUS=$?
 fi
-PASSED="$(grep -cE "^Test Case .* passed \(" "$OUT/tests.log" || true)"
-FAILED="$(grep -cE "^Test Case .* failed \(" "$OUT/tests.log" || true)"
+ended() { sed -nE "s/^Test Case '-\[[^.]*\.(.*)\]' $1 \(.*/\1/p" "$OUT/tests.log" | sort -u; }
+PASSED="$(ended passed | wc -l | tr -d ' ')"
+FAILED="$(comm -13 <(ended passed) <(ended failed) | wc -l | tr -d ' ')"
 grep -E "^Test Case .* failed \(|error:" "$OUT/tests.log" | cut -c1-300 | sort -u || true
+comm -12 <(ended passed) <(ended failed) | sed 's/^/::warning title=Interface test passed on its second run::/'
 echo "interface tests: $PASSED passed, $FAILED failed (log and recording: $OUT)"
 # A run that ends before its tests must not read as a pass.
 if [[ "$STATUS" -eq 0 && "$PASSED" -eq 0 ]]; then

@@ -138,17 +138,14 @@ func previewBatchMoveTasksReturnsMovedTasks() async throws {
 @Test
 func previewBatchDeferTasksUpdatesPlannedDate() async throws {
   let service = try await makeSeededInMemoryCore()
-  let target = Date(timeIntervalSince1970: 1_780_000_000)
+  let target = Date(timeIntervalSince1970: 1_779_926_400)
   let snapshot = try await service.batchDeferTasks(
     ids: [LorvexPreviewSeedID.statusUpdateTask], until: target
   )
   let deferred = snapshot.tasks.first { $0.id == LorvexPreviewSeedID.statusUpdateTask }
-  // Deferral pushes planned_date forward and keeps status open. Planned dates
-  // are day-granular in storage: the target instant's day.
+  // Deferral pushes planned_date forward and keeps status open.
   #expect(deferred?.status == .open)
-  #expect(
-    deferred?.plannedDate.map(LorvexDateFormatters.ymdUTC.string(from:))
-      == LorvexDateFormatters.ymdUTC.string(from: target))
+  #expect(deferred?.plannedDate == target)
 }
 
 @Test

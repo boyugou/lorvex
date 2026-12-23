@@ -68,7 +68,8 @@ func taskWorkspacePriorityScheduledPagesSkipNonmatchesAndResumeAtNextMatch() asy
     let task = try await core.createTask(
       .init(
         title: day == 2 ? "Other" : "Report", listID: day == 4 ? nil : list.id,
-        priority: isMatch || day == 2 || day == 4 ? .p3 : .p1, availableFrom: date))
+        priority: isMatch || day == 2 || day == 4 ? .p3 : .p1,
+        availableFrom: PlannedDayBridge.storageDate(forLocalInstant: date)))
     if isMatch { expected.append(task.id) }
   }
   let store = AppStore(core: core)

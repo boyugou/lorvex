@@ -28,6 +28,14 @@ extension MobileStore {
     navigate(to: route)
   }
 
+  /// Opens the Tasks home on its search for `words`, which the person typed in the system's search
+  /// before choosing to go on in the app.
+  func openTaskSearch(for words: String) {
+    guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    openNavigationTarget(MobileNavigationTarget(destination: .tasks))
+    pendingTaskSearch = words
+  }
+
   /// Sets the synchronous navigation state for `route` and returns the async
   /// load the route still needs, or nil. Two routes need one: a review day,
   /// whose switch awaits the daily-review read, and an event, whose day and

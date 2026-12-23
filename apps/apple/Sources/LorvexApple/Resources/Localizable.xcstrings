@@ -89874,13 +89874,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تأجيل إلى الغد"
+            "value": "نقل إلى الغد"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আগামীকালের জন্য পিছিয়ে দিন"
+            "value": "আগামীকালের জন্য সরান"
           }
         },
         "de": {
@@ -89892,163 +89892,163 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αναβολή για αύριο"
+            "value": "Μετακίνηση για αύριο"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Defer to Tomorrow"
+            "value": "Move to Tomorrow"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplazar a mañana"
+            "value": "Mover a mañana"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "موکول به فردا"
+            "value": "انتقال به فردا"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reporter à demain"
+            "value": "Déplacer à demain"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "דחייה למחר"
+            "value": "העברה למחר"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कल पर टालें"
+            "value": "कल पर ले जाएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tunda ke Besok"
+            "value": "Pindahkan ke Besok"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rimanda a domani"
+            "value": "Sposta a domani"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "明日に延期"
+            "value": "明日に移動"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내일로 미루기"
+            "value": "내일로 이동"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "उद्यासाठी पुढे ढकला"
+            "value": "उद्यासाठी मूव्ह करा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tangguhkan hingga Esok"
+            "value": "Alihkan ke Esok"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stel uit tot morgen"
+            "value": "Verplaats naar morgen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odłóż na jutro"
+            "value": "Przenieś na jutro"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adiar para amanhã"
+            "value": "Mover para amanhã"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amânați pentru mâine"
+            "value": "Mutați pe mâine"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отложить на завтра"
+            "value": "Перенести на завтра"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "நாளைக்குத் தள்ளிவை"
+            "value": "நாளைக்கு நகர்த்து"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "రేపటికి వాయిదా వేయండి"
+            "value": "రేపటికి తరలించండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เลื่อนไปพรุ่งนี้"
+            "value": "ย้ายไปพรุ่งนี้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yarına ertele"
+            "value": "Yarına taşı"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкласти на завтра"
+            "value": "Перенести на завтра"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کل تک ملتوی کریں"
+            "value": "کل پر منتقل کریں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoãn đến ngày mai"
+            "value": "Di chuyển sang ngày mai"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "推迟到明天"
+            "value": "移到明天"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "延後到明天"
+            "value": "移到明天"
           }
         }
       },
@@ -98220,181 +98220,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يومية"
+            "value": "يوم"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "দৈনিক"
+            "value": "দিন"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Täglich"
+            "value": "Tag"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ημερήσια"
+            "value": "Ημέρα"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daily"
+            "value": "Day"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diaria"
+            "value": "Día"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "روزانه"
+            "value": "روز"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Quotidien"
+            "value": "Jour"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "יומית"
+            "value": "יום"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "दैनिक"
+            "value": "दिन"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harian"
+            "value": "Hari"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Giornaliera"
+            "value": "Giorno"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "毎日"
+            "value": "日"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "매일"
+            "value": "일"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "दैनिक"
+            "value": "दिवस"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Harian"
+            "value": "Hari"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dagelijks"
+            "value": "Dag"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dzienne"
+            "value": "Dzień"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diária"
+            "value": "Dia"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zilnic"
+            "value": "Zi"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Дневные"
+            "value": "День"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "தினசரி"
+            "value": "நாள்"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "రోజువారీ"
+            "value": "రోజు"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รายวัน"
+            "value": "วัน"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Günlük"
+            "value": "Gün"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Денні"
+            "value": "День"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "روزانہ"
+            "value": "دن"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hàng ngày"
+            "value": "Ngày"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每日"
+            "value": "日"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每天"
+            "value": "日"
           }
         }
       }
@@ -98590,181 +98590,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "أسبوعية"
+            "value": "أسبوع"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "সাপ্তাহিক"
+            "value": "সপ্তাহ"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wöchentlich"
+            "value": "Woche"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Εβδομαδιαία"
+            "value": "Εβδομάδα"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Weekly"
+            "value": "Week"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Semanal"
+            "value": "Semana"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "هفتگی"
+            "value": "هفته"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hebdomadaire"
+            "value": "Semaine"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "שבועית"
+            "value": "שבוע"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "साप्ताहिक"
+            "value": "सप्ताह"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mingguan"
+            "value": "Minggu"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Settimanale"
+            "value": "Settimana"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "毎週"
+            "value": "週"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "매주"
+            "value": "주"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "साप्ताहिक"
+            "value": "आठवडा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mingguan"
+            "value": "Minggu"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wekelijks"
+            "value": "Week"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tygodniowe"
+            "value": "Tydzień"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Semanal"
+            "value": "Semana"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Săptămânal"
+            "value": "Săptămână"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Недельные"
+            "value": "Неделя"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "வாரந்தோறும்"
+            "value": "வாரம்"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "వారంవారీ"
+            "value": "వారం"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รายสัปดาห์"
+            "value": "สัปดาห์"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Haftalık"
+            "value": "Hafta"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тижневі"
+            "value": "Тиждень"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ہفتہ وار"
+            "value": "ہفتہ"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hàng tuần"
+            "value": "Tuần"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "每周"
+            "value": "周"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "每週"
+            "value": "週"
           }
         }
       }
@@ -134996,181 +134996,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إعادة التعيين…"
+            "value": "مسح…"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "রিসেট করুন…"
+            "value": "মুছে ফেলুন…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zurücksetzen …"
+            "value": "Löschen …"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Επαναφορά…"
+            "value": "Διαγραφή…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset…"
+            "value": "Erase…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restablecer…"
+            "value": "Borrar…"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بازنشانی…"
+            "value": "پاک کردن…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réinitialiser…"
+            "value": "Effacer…"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "איפוס…"
+            "value": "מחיקה…"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "रीसेट करें…"
+            "value": "मिटाएँ…"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atur Ulang…"
+            "value": "Hapus…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reimposta…"
+            "value": "Cancella…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "リセット…"
+            "value": "消去…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "초기화…"
+            "value": "지우기…"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "रीसेट करा…"
+            "value": "इरेझ करा…"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset…"
+            "value": "Padam…"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stel opnieuw in…"
+            "value": "Wis…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zresetuj…"
+            "value": "Usuń…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redefinir…"
+            "value": "Apagar…"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resetați…"
+            "value": "Ștergeți…"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сбросить…"
+            "value": "Стереть…"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "மீட்டமை…"
+            "value": "அழி…"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "రీసెట్…"
+            "value": "ఎరేజ్ చేయండి…"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รีเซ็ต…"
+            "value": "ลบ…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sıfırla…"
+            "value": "Sil…"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скинути…"
+            "value": "Стерти…"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "ری سیٹ کریں…"
+            "value": "مٹائیں…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đặt lại…"
+            "value": "Xóa…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "重置…"
+            "value": "抹掉…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "重設…"
+            "value": "清除…"
           }
         }
       }
@@ -135181,181 +135181,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إعادة تعيين هذا الجهاز"
+            "value": "مسح هذا الجهاز"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ডিভাইস রিসেট করুন"
+            "value": "এই ডিভাইস মুছে ফেলুন"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Gerät zurücksetzen"
+            "value": "Daten dieses Geräts löschen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Επαναφορά αυτής της συσκευής"
+            "value": "Διαγραφή δεδομένων της συσκευής"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset This Device"
+            "value": "Erase This Device"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restablecer este dispositivo"
+            "value": "Borrar este dispositivo"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بازنشانی این دستگاه"
+            "value": "پاک کردن داده‌های این دستگاه"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réinitialiser cet appareil"
+            "value": "Effacer cet appareil"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "איפוס המכשיר הזה"
+            "value": "מחיקת נתוני המכשיר הזה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस को रीसेट करें"
+            "value": "इस डिवाइस को मिटाएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atur Ulang Perangkat Ini"
+            "value": "Hapus Data Perangkat Ini"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reimposta questo dispositivo"
+            "value": "Cancella questo dispositivo"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスをリセット"
+            "value": "このデバイスを消去"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 기기 초기화"
+            "value": "이 기기 지우기"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "हे डिव्हाइस रीसेट करा"
+            "value": "हे डिव्हाइस इरेझ करा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset Peranti Ini"
+            "value": "Padam Data Peranti Ini"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stel dit apparaat opnieuw in"
+            "value": "Wis gegevens van dit apparaat"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zresetuj to urządzenie"
+            "value": "Usuń dane z urządzenia"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redefinir este dispositivo"
+            "value": "Apagar este dispositivo"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resetați acest dispozitiv"
+            "value": "Ștergeți datele de pe acest dispozitiv"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сбросить это устройство"
+            "value": "Стереть данные устройства"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தச் சாதனத்தை மீட்டமை"
+            "value": "இந்தச் சாதனத்தை அழி"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ డివైజ్‌ను రీసెట్ చేయండి"
+            "value": "ఈ డివైజ్‌ను ఎరేజ్ చేయండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รีเซ็ตอุปกรณ์เครื่องนี้"
+            "value": "ลบข้อมูลในอุปกรณ์เครื่องนี้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu aygıtı sıfırla"
+            "value": "Bu aygıttaki verileri sil"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скинути цей пристрій"
+            "value": "Стерти дані пристрою"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس ڈیوائس کو ری سیٹ کریں"
+            "value": "اس ڈیوائس کا ڈیٹا مٹائیں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đặt lại thiết bị này"
+            "value": "Xóa dữ liệu của thiết bị này"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "重置此设备"
+            "value": "抹掉此设备"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "重設此裝置"
+            "value": "清除此裝置"
           }
         }
       }
@@ -135551,181 +135551,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هل تريد إعادة تعيين Lorvex على جهاز Mac هذا؟"
+            "value": "هل تريد مسح بيانات هذا الجهاز؟"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই Mac-এ Lorvex রিসেট করবেন?"
+            "value": "এই ডিভাইসের ডেটা মুছে ফেলবেন?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex auf diesem Mac zurücksetzen?"
+            "value": "Daten dieses Geräts löschen?"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Να γίνει επαναφορά του Lorvex σε αυτό το Mac;"
+            "value": "Να διαγραφούν τα δεδομένα αυτής της συσκευής;"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset Lorvex on this Mac?"
+            "value": "Erase this device’s data?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Restablecer Lorvex en este Mac?"
+            "value": "¿Borrar los datos de este dispositivo?"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بازنشانی Lorvex در این Mac؟"
+            "value": "داده‌های این دستگاه پاک شود؟"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réinitialiser Lorvex sur ce Mac ?"
+            "value": "Effacer les données de cet appareil ?"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לאפס את Lorvex ב-Mac הזה?"
+            "value": "למחוק את נתוני המכשיר הזה?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस Mac पर Lorvex रीसेट करें?"
+            "value": "इस डिवाइस का डेटा मिटाएँ?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atur ulang Lorvex di Mac ini?"
+            "value": "Hapus data perangkat ini?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reimpostare Lorvex su questo Mac?"
+            "value": "Cancellare i dati di questo dispositivo?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このMacのLorvexをリセットしますか？"
+            "value": "このデバイスのデータを消去しますか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 Mac의 Lorvex를 초기화하시겠습니까?"
+            "value": "이 기기의 데이터를 지우시겠습니까?"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "या Mac वर Lorvex रीसेट करायचे का?"
+            "value": "या डिव्हाइसचा डेटा इरेझ करायचा का?"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset Lorvex pada Mac ini?"
+            "value": "Padam data peranti ini?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex op deze Mac opnieuw instellen?"
+            "value": "Gegevens van dit apparaat wissen?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zresetować Lorvex na tym Macu?"
+            "value": "Usunąć dane z tego urządzenia?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redefinir o Lorvex neste Mac?"
+            "value": "Apagar os dados deste dispositivo?"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resetați Lorvex pe acest Mac?"
+            "value": "Ștergeți datele de pe acest dispozitiv?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сбросить Lorvex на этом Mac?"
+            "value": "Стереть данные этого устройства?"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்த Macஇல் Lorvexஐ மீட்டமைக்கவா?"
+            "value": "இந்தச் சாதனத்தின் தரவை அழிக்கவா?"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ Macలో Lorvexను రీసెట్ చేయాలా?"
+            "value": "ఈ డివైజ్‌లోని డేటాను ఎరేజ్ చేయాలా?"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รีเซ็ต Lorvex บน Mac เครื่องนี้หรือไม่"
+            "value": "ลบข้อมูลในอุปกรณ์เครื่องนี้หรือไม่"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu Mac’te Lorvex sıfırlansın mı?"
+            "value": "Bu aygıttaki veriler silinsin mi?"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скинути Lorvex на цьому Mac?"
+            "value": "Стерти дані цього пристрою?"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس Mac پر Lorvex کو ری سیٹ کریں؟"
+            "value": "اس ڈیوائس کا ڈیٹا مٹا دیں؟"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đặt lại Lorvex trên máy Mac này?"
+            "value": "Xóa dữ liệu của thiết bị này?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "要重置这台 Mac 上的 Lorvex 吗？"
+            "value": "要抹掉此设备上的数据吗？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "要重設這部 Mac 上的 Lorvex 嗎？"
+            "value": "要清除此裝置的資料嗎？"
           }
         }
       }
@@ -136291,181 +136291,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "إعادة تعيين هذا الجهاز"
+            "value": "مسح هذا الجهاز"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ডিভাইস রিসেট করুন"
+            "value": "এই ডিভাইস মুছে ফেলুন"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieses Gerät zurücksetzen"
+            "value": "Daten dieses Geräts löschen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Επαναφορά αυτής της συσκευής"
+            "value": "Διαγραφή δεδομένων της συσκευής"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset This Device"
+            "value": "Erase This Device"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Restablecer este dispositivo"
+            "value": "Borrar este dispositivo"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بازنشانی این دستگاه"
+            "value": "پاک کردن داده‌های این دستگاه"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Réinitialiser cet appareil"
+            "value": "Effacer cet appareil"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "איפוס המכשיר הזה"
+            "value": "מחיקת נתוני המכשיר הזה"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस को रीसेट करें"
+            "value": "इस डिवाइस को मिटाएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Atur Ulang Perangkat Ini"
+            "value": "Hapus Data Perangkat Ini"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reimposta questo dispositivo"
+            "value": "Cancella questo dispositivo"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスをリセット"
+            "value": "このデバイスを消去"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 기기 초기화"
+            "value": "이 기기 지우기"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "हे डिव्हाइस रीसेट करा"
+            "value": "हे डिव्हाइस इरेझ करा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reset Peranti Ini"
+            "value": "Padam Data Peranti Ini"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stel dit apparaat opnieuw in"
+            "value": "Wis gegevens van dit apparaat"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zresetuj to urządzenie"
+            "value": "Usuń dane z urządzenia"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Redefinir este dispositivo"
+            "value": "Apagar este dispositivo"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Resetați acest dispozitiv"
+            "value": "Ștergeți datele de pe acest dispozitiv"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сбросить это устройство"
+            "value": "Стереть данные устройства"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தச் சாதனத்தை மீட்டமை"
+            "value": "இந்தச் சாதனத்தை அழி"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ డివైజ్‌ను రీసెట్ చేయండి"
+            "value": "ఈ డివైజ్‌ను ఎరేజ్ చేయండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "รีเซ็ตอุปกรณ์เครื่องนี้"
+            "value": "ลบข้อมูลในอุปกรณ์เครื่องนี้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu aygıtı sıfırla"
+            "value": "Bu aygıttaki verileri sil"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Скинути цей пристрій"
+            "value": "Стерти дані пристрою"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس ڈیوائس کو ری سیٹ کریں"
+            "value": "اس ڈیوائس کا ڈیٹا مٹائیں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đặt lại thiết bị này"
+            "value": "Xóa dữ liệu của thiết bị này"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "重置此设备"
+            "value": "抹掉此设备"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "重設此裝置"
+            "value": "清除此裝置"
           }
         }
       }
@@ -150714,13 +150714,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "غفوة حتى"
+            "value": "إخفاء حتى"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই পর্যন্ত স্নুজ করুন"
+            "value": "এই দিন পর্যন্ত লুকান"
           }
         },
         "de": {
@@ -150732,25 +150732,25 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αναβολή μέχρι"
+            "value": "Απόκρυψη μέχρι"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snooze Until"
+            "value": "Hide Until"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posponer hasta"
+            "value": "Ocultar hasta"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعویق تا"
+            "value": "پنهان تا"
           }
         },
         "fr": {
@@ -150762,19 +150762,19 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "נודניק עד"
+            "value": "הסתרה עד"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस तक स्नूज़ करें"
+            "value": "इस दिन तक छिपाएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tunda Hingga"
+            "value": "Sembunyikan Hingga"
           }
         },
         "it": {
@@ -150786,25 +150786,25 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次の日時までスヌーズ"
+            "value": "表示開始日"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다음 시점까지 다시 알림"
+            "value": "표시 시작일"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "यापर्यंत स्नूझ करा"
+            "value": "या दिवसापर्यंत लपवा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tangguh Sehingga"
+            "value": "Sembunyikan Sehingga"
           }
         },
         "nl": {
@@ -150840,25 +150840,25 @@
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "எதுவரை ஒத்திவைக்க வேண்டும்"
+            "value": "எதுவரை மறைக்க வேண்டும்"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఎప్పటి వరకు స్నూజ్ చేయాలి"
+            "value": "ఎప్పటి వరకు దాచాలి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เลื่อนไปจนถึง"
+            "value": "ซ่อนจนถึง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şu zamana kadar ertele"
+            "value": "Şu tarihe kadar gizle"
           }
         },
         "uk": {
@@ -150870,25 +150870,25 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس وقت تک اسنوز کریں"
+            "value": "تب تک چھپائیں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Báo lại đến"
+            "value": "Ẩn đến"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "推迟至"
+            "value": "隐藏到"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "稍後提醒至"
+            "value": "顯示開始日期"
           }
         }
       }
@@ -150899,13 +150899,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "غفوة حتى"
+            "value": "إخفاء حتى"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই পর্যন্ত স্নুজ করুন"
+            "value": "এই দিন পর্যন্ত লুকান"
           }
         },
         "de": {
@@ -150917,25 +150917,25 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αναβολή μέχρι"
+            "value": "Απόκρυψη μέχρι"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Snooze until"
+            "value": "Hide until"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Posponer hasta"
+            "value": "Ocultar hasta"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "تعویق تا"
+            "value": "پنهان تا"
           }
         },
         "fr": {
@@ -150947,19 +150947,19 @@
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "נודניק עד"
+            "value": "הסתרה עד"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस तक स्नूज़ करें"
+            "value": "इस दिन तक छिपाएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tunda hingga"
+            "value": "Sembunyikan hingga"
           }
         },
         "it": {
@@ -150971,25 +150971,25 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "次の日時までスヌーズ"
+            "value": "表示開始日"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "다음 시점까지 다시 알림"
+            "value": "표시 시작일"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "यापर्यंत स्नूझ करा"
+            "value": "या दिवसापर्यंत लपवा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tangguh sehingga"
+            "value": "Sembunyikan sehingga"
           }
         },
         "nl": {
@@ -151025,25 +151025,25 @@
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "எதுவரை ஒத்திவைக்க வேண்டும்"
+            "value": "எதுவரை மறைக்க வேண்டும்"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఎప్పటి వరకు స్నూజ్ చేయాలి"
+            "value": "ఎప్పటి వరకు దాచాలి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เลื่อนไปจนถึง"
+            "value": "ซ่อนจนถึง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Şu zamana kadar ertele"
+            "value": "Şu tarihe kadar gizle"
           }
         },
         "uk": {
@@ -151055,25 +151055,25 @@
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس وقت تک اسنوز کریں"
+            "value": "تب تک چھپائیں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Báo lại đến"
+            "value": "Ẩn đến"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "推迟至"
+            "value": "隐藏至"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "稍後提醒至"
+            "value": "顯示開始日期"
           }
         }
       }
@@ -151641,13 +151641,13 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تأجيل إلى الغد"
+            "value": "نقل إلى الغد"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "আগামীকালের জন্য পিছিয়ে দিন"
+            "value": "আগামীকালের জন্য সরান"
           }
         },
         "de": {
@@ -151659,163 +151659,163 @@
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αναβολή για αύριο"
+            "value": "Μετακίνηση για αύριο"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Defer to Tomorrow"
+            "value": "Move to Tomorrow"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aplazar a mañana"
+            "value": "Mover a mañana"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "موکول به فردا"
+            "value": "انتقال به فردا"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Reporter à demain"
+            "value": "Déplacer à demain"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "דחייה למחר"
+            "value": "העברה למחר"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कल पर टालें"
+            "value": "कल पर ले जाएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tunda ke Besok"
+            "value": "Pindahkan ke Besok"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rimanda a domani"
+            "value": "Sposta a domani"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "明日に延期"
+            "value": "明日に移動"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "내일로 미루기"
+            "value": "내일로 이동"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "उद्यासाठी पुढे ढकला"
+            "value": "उद्यासाठी मूव्ह करा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tangguhkan hingga Esok"
+            "value": "Alihkan ke Esok"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stel uit tot morgen"
+            "value": "Verplaats naar morgen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Odłóż na jutro"
+            "value": "Przenieś na jutro"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adiar para amanhã"
+            "value": "Mover para amanhã"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Amânați pentru mâine"
+            "value": "Mutați pe mâine"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Отложить на завтра"
+            "value": "Перенести на завтра"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "நாளைக்குத் தள்ளிவை"
+            "value": "நாளைக்கு நகர்த்து"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "రేపటికి వాయిదా వేయండి"
+            "value": "రేపటికి తరలించండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เลื่อนไปพรุ่งนี้"
+            "value": "ย้ายไปพรุ่งนี้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yarına ertele"
+            "value": "Yarına taşı"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відкласти на завтра"
+            "value": "Перенести на завтра"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کل تک ملتوی کریں"
+            "value": "کل پر منتقل کریں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hoãn đến ngày mai"
+            "value": "Di chuyển sang ngày mai"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "推迟到明天"
+            "value": "移到明天"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "延後到明天"
+            "value": "移到明天"
           }
         }
       }

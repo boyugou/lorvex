@@ -6,12 +6,14 @@ public struct LorvexRatingMark: View {
   let kind: LorvexRatingScale.Illustration
   let level: Int
   let selected: Bool
+  let size: CGFloat
   @Environment(\.colorSchemeContrast) private var contrast
 
-  public init(kind: LorvexRatingScale.Illustration, level: Int, selected: Bool) {
+  public init(kind: LorvexRatingScale.Illustration, level: Int, selected: Bool, size: CGFloat = 26) {
     self.kind = kind
     self.level = level
     self.selected = selected
+    self.size = size
   }
 
   public var body: some View {
@@ -66,7 +68,7 @@ public struct LorvexRatingMark: View {
         }
       }
     }
-    .frame(width: 26, height: 26)
+    .frame(width: size, height: size)
     .accessibilityHidden(true)
   }
 }

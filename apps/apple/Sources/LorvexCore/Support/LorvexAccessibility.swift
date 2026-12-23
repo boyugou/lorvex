@@ -8,7 +8,7 @@ import Foundation
 /// task's own fields, the estimate, the due day, whether it repeats, and its
 /// tags.
 ///
-/// Example (English): "Write release notes: High priority, In Progress,
+/// Example (English): "Write release notes: High priority, Started,
 /// 9:45 – 10:30 AM, 30 minutes, due tomorrow, repeats, #writing"
 ///
 /// Normal priority and the open status are what a task is unless it says
@@ -64,7 +64,7 @@ public func taskAccessibilityLabel(
 
 /// What VoiceOver reads after a dependency's title in a task's Waits On
 /// section, in the app's language: its status, then when an unfinished one is
-/// due ("In Progress, due tomorrow"). A dependency row's circle and facts line
+/// due ("Started, due tomorrow"). A dependency row's circle and facts line
 /// are not read aloud, so the status is always named, open included.
 public func taskDependencyAccessibilityValue(_ task: LorvexTask, timeZone: TimeZone) -> String {
   var parts = [task.status.localizedName]

@@ -37,7 +37,7 @@ enum LorvexIntentDestination: String, AppEnum {
       image: .init(systemName: "repeat.circle")),
     .reviews: DisplayRepresentation(
       title: LocalizedStringResource(
-        "system.destination.reviews", defaultValue: "Reviews", table: "Localizable", bundle: SystemL10n.bundle),
+        "system.destination.reviews", defaultValue: "Review", table: "Localizable", bundle: SystemL10n.bundle),
       image: .init(systemName: "chart.bar.doc.horizontal")),
     .memory: DisplayRepresentation(
       title: LocalizedStringResource(

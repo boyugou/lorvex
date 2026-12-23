@@ -381,7 +381,7 @@ final class TaskPlanningTests: XCTestCase {
     }
     XCTAssertTrue(complete.isEnabled && deferButton.isEnabled && move.isEnabled)
     XCTAssertFalse(reopen.isEnabled)
-    XCTAssertEqual(deferButton.label, "Defer to Tomorrow")
+    XCTAssertEqual(deferButton.label, "Move to Tomorrow")
     XCTAssertLessThanOrEqual(complete.frame.maxY, reopen.frame.minY)
     XCTAssertLessThanOrEqual(deferButton.frame.maxY, move.frame.minY)
     XCTAssertLessThanOrEqual(move.frame.maxY - complete.frame.minY, app.frame.height * 0.24)

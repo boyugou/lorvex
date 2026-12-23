@@ -27,7 +27,7 @@ enum LorvexTaskStatusOption: String, AppEnum {
         "system.option.task_status.open", defaultValue: "Open", table: "Localizable", bundle: SystemL10n.bundle)),
     .inProgress: .init(
       title: LocalizedStringResource(
-        "system.option.task_status.in_progress", defaultValue: "In Progress", table: "Localizable",
+        "system.option.task_status.in_progress", defaultValue: "Started", table: "Localizable",
         bundle: SystemL10n.bundle)),
     .someday: .init(
       title: LocalizedStringResource(

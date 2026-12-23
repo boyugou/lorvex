@@ -185,10 +185,10 @@ struct ReviewModePicker: View {
     ) { option in
       switch option {
       case .daily:
-        String(localized: "reviews.mode.daily", defaultValue: "Daily", table: "Localizable", bundle: LorvexL10n.bundle)
+        String(localized: "reviews.mode.daily", defaultValue: "Day", table: "Localizable", bundle: LorvexL10n.bundle)
       case .weekly:
         String(
-          localized: "reviews.mode.weekly", defaultValue: "Weekly", table: "Localizable", bundle: LorvexL10n.bundle)
+          localized: "reviews.mode.weekly", defaultValue: "Week", table: "Localizable", bundle: LorvexL10n.bundle)
       }
     }
     .accessibilityIdentifier("reviews.mode.picker")

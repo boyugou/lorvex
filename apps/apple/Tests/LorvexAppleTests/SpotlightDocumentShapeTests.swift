@@ -1,9 +1,9 @@
 import CoreSpotlight
 import Foundation
-import LorvexCore
 import Testing
 
 @testable import LorvexApple
+@testable import LorvexCore
 
 @Test
 func spotlightListDocumentIndexesNameOnly() {
@@ -17,11 +17,11 @@ func spotlightListDocumentIndexesNameOnly() {
     totalCount: 5,
     updatedAt: "2026-05-24"
   )
-  let doc = SpotlightListDocument(list: list)
+  let doc = SpotlightDocument(list: list)
 
   #expect(doc.identifier == "lorvex-list:list-abc")
   #expect(doc.title == "Work Projects")
-  #expect(doc.deepLink == URL(string: "lorvex://list/list-abc")!)
+  #expect(doc.route.url == URL(string: "lorvex://list/list-abc")!)
 
   // The free-text description must not reach the system index.
   let attributes = doc.searchableItem.attributeSet
@@ -44,11 +44,11 @@ func spotlightHabitDocumentIndexesNameOnly() {
     completionRate30d: 0.9,
     archived: false
   )
-  let doc = SpotlightHabitDocument(habit: habit)
+  let doc = SpotlightDocument(habit: habit)
 
   #expect(doc.identifier == "lorvex-habit:habit-run")
   #expect(doc.title == "Morning Run")
-  #expect(doc.deepLink == URL(string: "lorvex://habit/habit-run")!)
+  #expect(doc.route.url == URL(string: "lorvex://habit/habit-run")!)
 
   // The free-text cue must not reach the system index.
   let attributes = doc.searchableItem.attributeSet
@@ -71,11 +71,11 @@ func spotlightDailyReviewDocumentIndexesDateTitleOnly() {
     linkedTaskIDs: [],
     linkedListIDs: []
   )
-  let doc = SpotlightDailyReviewDocument(review: review)
+  let doc = SpotlightDocument(review: review)
 
   #expect(doc.identifier == "lorvex-review:2026-05-24")
   #expect(doc.title == "Daily Review May 24, 2026")
-  #expect(doc.deepLink == URL(string: "lorvex://review/2026-05-24")!)
+  #expect(doc.route.url == URL(string: "lorvex://review/2026-05-24")!)
 
   // The personal review summary must not reach the system index.
   let attributes = doc.searchableItem.attributeSet
@@ -86,11 +86,11 @@ func spotlightDailyReviewDocumentIndexesDateTitleOnly() {
 @Test
 func spotlightCalendarEventDocumentIndexesTitleOnly() {
   let event = CalendarSearchIndexEntry(eventID: "event-planning", title: "Planning Block")
-  let doc = SpotlightCalendarEventDocument(event: event)
+  let doc = SpotlightDocument(event: event)
 
   #expect(doc.identifier == "lorvex-calendar-event:event-planning")
   #expect(doc.title == "Planning Block")
-  #expect(doc.deepLink == URL(string: "lorvex://open/calendar")!)
+  #expect(doc.route.url == URL(string: "lorvex://open/calendar")!)
 
   // The event time, location, and source must not reach the system index.
   let attributes = doc.searchableItem.attributeSet

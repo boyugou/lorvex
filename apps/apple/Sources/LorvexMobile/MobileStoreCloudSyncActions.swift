@@ -202,8 +202,10 @@ extension MobileStore {
     _ scope: LocalChangeScope? = nil
   ) async -> MobileCloudSyncLifecycleResult {
     let access = DatabaseSuspension.backgroundAccess
+    let inBackground = DatabaseSuspension.isSuspended
     await access?.begin()
     let result = await refreshAfterDatabaseChange(scope)
+    if inBackground { await updateSystemSearch() }
     await access?.end()
     return result
   }

@@ -1,6 +1,10 @@
 import Foundation
 import LorvexDomain
 
+#if canImport(CoreSpotlight)
+  import CoreSpotlight
+#endif
+
 /// Lorvex custom URL scheme routes used for deep linking and notification payloads.
 ///
 /// All cases produce URLs in the `lorvex://` scheme via `LorvexDeepLinkContract`.
@@ -69,7 +73,8 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
   /// Resolves a Handoff / Siri `NSUserActivity` to a route.
   ///
   /// Mirrors the activity types in `LorvexActivityType`: `openTask` → `.task`,
-  /// `openList` → `.list`, `openDestination` → `.destination`. Returns nil for an
+  /// `openList` → `.list`, `openDestination` → `.destination`, and a result opened in the
+  /// system's search. Returns nil for an
   /// unrecognised type or a missing / empty payload.
   public init?(activity: NSUserActivity) {
     switch activity.activityType {
@@ -89,6 +94,15 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
       else { return nil }
       self = .destination(destination)
     default:
+      #if canImport(CoreSpotlight)
+        // A result opened in the system's search.
+        if activity.activityType == CSSearchableItemActionType,
+          let identifier = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String
+        {
+          self.init(spotlightIdentifier: identifier)
+          return
+        }
+      #endif
       return nil
     }
   }
@@ -107,7 +121,7 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
       let value = String(identifier.dropFirst(prefix.count))
       return value.isEmpty ? nil : value
     }
-    if id(after: "lorvex-calendar-event:") != nil {
+    if id(after: Self.spotlightEventPrefix) != nil {
       self = .destination(.calendar)
     } else if let value = id(after: "lorvex-task:"), let validID = Self.validatedID(value) {
       self = .task(validID)
@@ -123,6 +137,9 @@ public enum LorvexDeepLinkRoute: Equatable, Sendable {
       return nil
     }
   }
+
+  /// Starts the identifier of an event in the system's search index. An event has no route of its own.
+  static let spotlightEventPrefix = "lorvex-calendar-event:"
 
   /// The Spotlight `CSSearchableItem.uniqueIdentifier` of the entity this
   /// route opens (`lorvex-task:<id>`, `lorvex-list:<id>`, `lorvex-habit:<id>`,

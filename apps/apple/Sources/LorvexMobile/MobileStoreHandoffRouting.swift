@@ -22,6 +22,12 @@ extension MobileStore {
     navigate(to: .list(listID))
   }
 
+  /// Opens what the person chose in the system's search.
+  func continueSearchResultActivity(_ activity: NSUserActivity) {
+    guard let route = LorvexDeepLinkRoute(activity: activity) else { return }
+    navigate(to: route)
+  }
+
   /// Sets the synchronous navigation state for `route` and returns the async
   /// load the route still needs, or nil. Only a review day needs one: Review is
   /// selected at once, and switching to the requested day awaits the

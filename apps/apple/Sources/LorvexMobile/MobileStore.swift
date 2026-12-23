@@ -295,6 +295,8 @@ public final class MobileStore {
   /// Serializes reminder reads, notification replacement, and delivery receipts.
   @ObservationIgnored let reminderReplanFlight = RefreshSingleFlight<Void>()
 
+  @ObservationIgnored let systemSearchFlight = RefreshSingleFlight<Void>()
+
   /// Coalesces the best-effort surfaces a habit write refreshes once it has
   /// committed: the widget snapshot and the reminder plan. A write that lands
   /// while a pass is in flight arms one trailing pass instead of re-planning
@@ -315,6 +317,8 @@ public final class MobileStore {
   let taskReminderScheduler: any TaskReminderScheduling
   let habitReminderScheduler: any HabitReminderScheduling
   let widgetSnapshotPublisher: any MobileWidgetSnapshotPublishing
+  let taskSearchIndexer: any TaskSearchIndexing
+  let contentSearchIndexer: any ContentSearchIndexing
   let setBadge: @Sendable (Int) async -> Void
   /// Live `UNUserNotificationCenter` authorization read, injected so tests can
   /// script the OS decision deterministically instead of depending on the
@@ -404,6 +408,8 @@ public final class MobileStore {
     habitReminderScheduler: any HabitReminderScheduling = NoopHabitReminderScheduler(),
     widgetSnapshotPublisher: any MobileWidgetSnapshotPublishing =
       NoopMobileWidgetSnapshotPublisher(),
+    taskSearchIndexer: any TaskSearchIndexing = NoopTaskSearchIndexer(),
+    contentSearchIndexer: any ContentSearchIndexing = NoopContentSearchIndexer(),
     setBadge: @escaping @Sendable (Int) async -> Void = { _ in },
     badgeEnabled: Bool = true,
     isSetupCompleted: Bool = true,
@@ -434,6 +440,8 @@ public final class MobileStore {
     self.taskReminderScheduler = taskReminderScheduler
     self.habitReminderScheduler = habitReminderScheduler
     self.widgetSnapshotPublisher = widgetSnapshotPublisher
+    self.taskSearchIndexer = taskSearchIndexer
+    self.contentSearchIndexer = contentSearchIndexer
     self.setBadge = setBadge
     self.badgeEnabled = badgeEnabled
     self.isSetupCompleted = isSetupCompleted

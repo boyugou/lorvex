@@ -169386,181 +169386,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "الاحتفاظ بسجل نشاط الذكاء الاصطناعي"
+            "value": "الاحتفاظ بنشاط المساعد"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI অ্যাক্টিভিটি লগ রাখুন"
+            "value": "অ্যাসিস্ট্যান্টের কার্যকলাপ রাখুন"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "KI-Aktivitätsprotokoll aufbewahren"
+            "value": "Assistentenaktivität aufbewahren"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Διατήρηση ιστορικού αλλαγών AI"
+            "value": "Διατήρηση δραστηριότητας βοηθού"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep AI activity log"
+            "value": "Keep assistant activity"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conservar registro de actividad de IA"
+            "value": "Conservar actividad del asistente"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "نگهداری گزارش فعالیت هوش مصنوعی"
+            "value": "نگهداری فعالیت دستیار"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conserver le journal d’activité de l’IA"
+            "value": "Conserver l’activité de l’assistant"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "שמירת יומן פעילות AI"
+            "value": "שמירת פעילות העוזר"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI गतिविधि लॉग रखें"
+            "value": "असिस्टेंट की गतिविधि रखें"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Simpan log aktivitas AI"
+            "value": "Simpan aktivitas asisten"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conserva il registro attività dell’IA"
+            "value": "Conserva l’attività dell’assistente"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "AIのアクティビティログを保持"
+            "value": "アシスタントのアクティビティを保持"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI 활동 로그 보관"
+            "value": "어시스턴트 활동 보관"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI ॲक्टिव्हिटी लॉग ठेवा"
+            "value": "सहाय्यकाची अॅक्टिव्हिटी ठेवा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Simpan log aktiviti AI"
+            "value": "Simpan aktiviti Pembantu AI"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI-activiteitenlogboek bewaren"
+            "value": "Activiteit van de assistent bewaren"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przechowuj dziennik aktywności AI"
+            "value": "Przechowuj aktywność asystenta"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Manter registro de atividades da IA"
+            "value": "Manter atividade do assistente"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Păstrați jurnalul de activitate AI"
+            "value": "Păstrați activitatea asistentului"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Хранить журнал действий ИИ"
+            "value": "Хранить действия ассистента"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI செயல்பாட்டுப் பதிவை வைத்திரு"
+            "value": "அசிஸ்டென்ட்டின் செயல்பாட்டை வைத்திரு"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI యాక్టివిటి లాగ్‌ను ఉంచండి"
+            "value": "అసిస్టెంట్ కార్యకలాపాన్ని ఉంచండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "เก็บบันทึกการเปลี่ยนแปลงของ AI"
+            "value": "เก็บกิจกรรมของผู้ช่วย"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yapay zekâ değişiklik günlüğünü sakla"
+            "value": "Asistan etkinliğini sakla"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Зберігати журнал дій ШІ"
+            "value": "Зберігати дії асистента"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "AI سرگرمی لاگ رکھیں"
+            "value": "اسسٹنٹ کی سرگرمی رکھیں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lưu nhật ký hoạt động AI"
+            "value": "Lưu hoạt động của trợ lý"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "保留 AI 活动日志"
+            "value": "保留助手活动"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "保留 AI 活動記錄"
+            "value": "保留助理活動"
           }
         }
       }

@@ -3384,7 +3384,7 @@ Activity**. The window lists each addition, change, completion and deletion
 by day, newest first, and follows along while an assistant works. The arrow
 at the end of a row shows the item in the main window. A row for several
 items at once opens to their names. **Settings → Assistant** has the same
-window, and **Keep AI activity log** there controls how long the log is
+window, and **Keep assistant activity** there controls how long the log is
 kept. The log stays on this Mac.
 
 A changed task opens in its row to show the edit. To see only one task’s

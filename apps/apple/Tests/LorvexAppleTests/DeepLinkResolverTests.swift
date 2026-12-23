@@ -1,9 +1,9 @@
 @preconcurrency import CoreSpotlight
 import Foundation
-import LorvexCore
 import Testing
 
 @testable import LorvexApple
+@testable import LorvexCore
 
 // MARK: - LorvexDeepLinkRoute: URL round-trip
 
@@ -16,6 +16,7 @@ func deepLinkRouteURLRoundTripForEveryCase() {
     .review(date: "2026-05-27"),
     .destination(.today),
     .destination(.calendar),
+    .event("event with/slash"),
   ]
   for route in routes {
     let parsed = LorvexDeepLinkRoute(url: route.url)
@@ -134,7 +135,7 @@ func deepLinkRouteFromSpotlightIdentifiers() {
       == .review(date: "2026-05-27"))
   #expect(
     LorvexDeepLinkRoute(spotlightIdentifier: "lorvex-calendar-event:evt-1")
-      == .destination(.calendar))
+      == .event("evt-1"))
 }
 
 @Test
@@ -149,12 +150,10 @@ func spotlightDocumentIdentifierResolvesBackToItsRoute() {
   // The document builder stamps `lorvex-task:<id>`; the resolver must invert it,
   // so a tapped Spotlight result opens the indexed task.
   let task = TaskSearchIndexEntry(id: "round-trip-task", title: "Title", dueDate: nil)
-  let document = SpotlightTaskDocument(task: task)
+  let document = SpotlightDocument(task: task)
   let route = LorvexDeepLinkRoute(spotlightIdentifier: document.identifier)
   #expect(route == .task("round-trip-task"))
 }
-
-// MARK: - SpotlightTaskDocument builder
 
 // MARK: - Spotlight reindex reads real all-tasks data
 
@@ -172,10 +171,10 @@ func spotlightReindexLoadsTasksOutsideToday() async throws {
 @Test
 func spotlightTaskDocumentHasStableIdentifierAndTitle() {
   let task = TaskSearchIndexEntry(id: "task-77", title: "Write the report", dueDate: nil)
-  let document = SpotlightTaskDocument(task: task)
+  let document = SpotlightDocument(task: task)
   #expect(document.identifier == "lorvex-task:task-77")
   #expect(document.title == "Write the report")
-  #expect(document.deepLink == LorvexDeepLinkRoute.task("task-77").url)
+  #expect(document.route.url == LorvexDeepLinkRoute.task("task-77").url)
 
   let attributes = document.searchableItem.attributeSet
   #expect(attributes.title == "Write the report")
@@ -184,8 +183,8 @@ func spotlightTaskDocumentHasStableIdentifierAndTitle() {
 @Test
 func spotlightTaskDocumentSearchableItemCarriesIdentifierAndContentURL() {
   let task = TaskSearchIndexEntry(id: "task-88", title: "Ship it", dueDate: nil)
-  let item = SpotlightTaskDocument(task: task).searchableItem
+  let item = SpotlightDocument(task: task).searchableItem
   #expect(item.uniqueIdentifier == "lorvex-task:task-88")
-  #expect(item.domainIdentifier == SpotlightTaskDocument.domainIdentifier)
+  #expect(item.domainIdentifier == SpotlightDomain.tasks.rawValue)
   #expect(item.attributeSet.contentURL == LorvexDeepLinkRoute.task("task-88").url)
 }

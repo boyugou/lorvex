@@ -66,10 +66,8 @@ func openDestinationActivityUsesCallerTitle() {
 @Test
 func spotlightIdentifiersAgreeWithIndexedItems() {
   let pairs: [(LorvexDeepLinkRoute, String)] = [
-    (.task("t1"), SpotlightTaskDocument.identifierPrefix + "t1"),
-    (.list("l1"), SpotlightListDocument.identifierPrefix + "l1"),
-    (.habit("h1"), SpotlightHabitDocument.identifierPrefix + "h1"),
-    (.review(date: "2026-05-24"), SpotlightDailyReviewDocument.identifierPrefix + "2026-05-24"),
+    (.task("t1"), "lorvex-task:t1"), (.list("l1"), "lorvex-list:l1"), (.habit("h1"), "lorvex-habit:h1"),
+    (.review(date: "2026-05-24"), "lorvex-review:2026-05-24"),
   ]
   for (route, identifier) in pairs {
     #expect(route.spotlightIdentifier == identifier)

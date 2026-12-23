@@ -524,7 +524,9 @@ final class TaskPlanningTests: XCTestCase {
     app.buttons["Capture"].firstMatch.tap()
     let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10))
-    // Typing from the app exercises the sheet’s initial title focus.
+    // Typing from the app exercises the sheet’s initial title focus. A slow
+    // machine drops the first letter until the keyboard is up.
+    _ = app.keyboards.firstMatch.waitForExistence(timeout: 10)
     app.typeText(title)
     XCTAssertEqual(field.value as? String, String(title))
     app.buttons["mobileCapture.confirm"].tap()
@@ -814,6 +816,7 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(field.waitForExistence(timeout: 10))
     let first = "Pack the notebook"
     let second = "Call the library"
+    _ = app.keyboards.firstMatch.waitForExistence(timeout: 10)
     app.typeText(first)
     // A fresh simulator can show the system's slide-to-type introduction
     // over the keyboard while the Return key already exists underneath.

@@ -6,7 +6,7 @@ import SwiftUI
 /// the deadline.
 public struct LorvexTaskFact: Equatable, Sendable {
   public enum Kind: String, Sendable {
-    case started, blocked, handoff, time, planned, hidden, due, list, repeats
+    case started, blocked, handoff, time, planned, hidden, pushed, due, list, repeats
   }
 
   public enum Tone: Sendable { case quiet, accent, dueSoon, overdue }
@@ -34,9 +34,9 @@ public struct LorvexTaskFact: Equatable, Sendable {
     .init(.blocked, symbol: "lock.fill", text: words.blocked)
   }
 
-  public static func handoff(_ marker: LorvexTaskDelegationMarker, _ words: LorvexTaskFactWords) -> Self {
+  public static func handoff(_ marker: LorvexTaskDelegationMarker, label: String) -> Self {
     .init(
-      .handoff, symbol: LorvexTaskDelegationMarker.systemImage, text: words.handoff(marker),
+      .handoff, symbol: LorvexTaskDelegationMarker.systemImage, text: label,
       tone: marker.asksForAttention ? .accent : .quiet)
   }
 
@@ -62,13 +62,29 @@ public struct LorvexTaskFact: Equatable, Sendable {
   public static func due(
     _ dueDate: Date?, isActive: Bool, now: Date = Date(), timeZone: TimeZone
   ) -> Self? {
-    guard let dueDate else { return nil }
-    let today = PlannedDayBridge.storageDate(forLocalInstant: now, timeZone: timeZone)
-    let days = PlannedDayBridge.dayOffset(from: now, toStorageDate: dueDate, timeZone: timeZone)
+    due(
+      dueDate, isActive: isActive, storageToday: PlannedDayBridge.storageDate(forLocalInstant: now, timeZone: timeZone))
+  }
+
+  /// The same deadline on a page that holds the product's logical day,
+  /// `yyyy-MM-dd`.
+  public static func due(_ dueDate: Date?, isActive: Bool, logicalDay: String) -> Self? {
+    LorvexDateFormatters.ymdUTC.date(from: logicalDay).flatMap {
+      due(dueDate, isActive: isActive, storageToday: $0)
+    }
+  }
+
+  private static func due(_ dueDate: Date?, isActive: Bool, storageToday today: Date) -> Self? {
+    guard let dueDate, let days = lorvexDayOffset(fromStorageDay: today, to: dueDate) else { return nil }
     let tone: Tone = !isActive || days > 1 ? .quiet : days < 0 ? .overdue : .dueSoon
     return .init(
       .due, symbol: tone == .overdue ? "flag.fill" : "flag",
       text: LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.deadline(dueDate, storageToday: today)), tone: tone)
+  }
+
+  /// How often a task has been put off ("Pushed 3 times").
+  public static func pushed(_ label: String) -> Self {
+    .init(.pushed, symbol: "arrow.uturn.forward", text: label)
   }
 
   public static func list(_ name: String) -> Self {
@@ -88,7 +104,9 @@ public struct LorvexTaskFact: Equatable, Sendable {
     var facts: [Self] = []
     if task.status == .inProgress { facts.append(.started(words)) }
     if isBlocked { facts.append(.blocked(words)) }
-    if let marker = LorvexTaskDelegationMarker(task: task) { facts.append(.handoff(marker, words)) }
+    if let marker = LorvexTaskDelegationMarker(task: task) {
+      facts.append(.handoff(marker, label: words.handoff(marker)))
+    }
     if let timeLabel { facts.append(.time(timeLabel, isRunning: timeIsRunning)) }
     if let plan { facts.append(.planned(plan)) }
     if let day = task.hiddenUntilShortLabel(now: now, timeZone: timeZone) { facts.append(.hidden(day, words)) }

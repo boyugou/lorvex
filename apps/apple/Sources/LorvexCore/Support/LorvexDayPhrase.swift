@@ -228,7 +228,7 @@ public func lorvexDayOffset(from logicalDay: String, to date: Date) -> Int? {
   return lorvexDayOffset(fromStorageDay: start, to: date)
 }
 
-private func lorvexDayOffset(fromStorageDay start: Date, to date: Date) -> Int? {
+func lorvexDayOffset(fromStorageDay start: Date, to date: Date) -> Int? {
   // The day key starts at UTC midnight. Floor so even one second before
   // midnight counts as the previous day, without a formatter round trip.
   return Int(exactly: (date.timeIntervalSince(start) / 86_400).rounded(.down))

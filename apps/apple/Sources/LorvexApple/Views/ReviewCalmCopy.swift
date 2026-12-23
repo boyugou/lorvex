@@ -132,25 +132,6 @@ enum ReviewCalmCopy {
       localized: "review.calm.move_one", defaultValue: "Move to Tomorrow", table: "Localizable",
       bundle: LorvexL10n.bundle)
   }
-  /// A still-open task's fact once it is planned for `plannedKey`, a day
-  /// after the reviewed one: "Planned for tomorrow", or the day.
-  static func plannedFact(_ plannedKey: String, tomorrowKey: String) -> String {
-    if plannedKey == tomorrowKey {
-      return String(
-        localized: "review.calm.planned_tomorrow", defaultValue: "Planned for tomorrow", table: "Localizable",
-        bundle: LorvexL10n.bundle)
-    }
-    let day = plannedDayLabel(plannedKey)
-    return String(
-      localized: "review.calm.planned_day", defaultValue: "Planned for \(day)", table: "Localizable",
-      bundle: LorvexL10n.bundle)
-  }
-  private static func plannedDayLabel(_ key: String) -> String {
-    guard let date = LorvexDateFormatters.ymdUTC.date(from: key) else { return key }
-    var style = Date.FormatStyle().weekday(.abbreviated).month(.abbreviated).day()
-    style.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
-    return date.formatted(style)
-  }
   static func moreCount(_ count: Int) -> String {
     String(
       localized: "review.more_count", defaultValue: "\(count) more", table: "Localizable", bundle: LorvexL10n.bundle)
@@ -236,11 +217,6 @@ enum ReviewCalmCopy {
   static var overdueLabel: String {
     String(
       localized: "review.week.overdue_label", defaultValue: "Overdue", table: "Localizable", bundle: LorvexL10n.bundle)
-  }
-  /// "Due 3 days ago" from a relative phrase.
-  static func dueAgo(_ phrase: String) -> String {
-    String(
-      localized: "review.week.due_ago", defaultValue: "Due \(phrase)", table: "Localizable", bundle: LorvexL10n.bundle)
   }
   static func pushedCount(_ count: Int) -> String {
     String(

@@ -44,14 +44,7 @@ extension LorvexTask {
   /// SF Symbol for the leading status circle: a filled check when completed, an
   /// × for cancelled, a moon for someday, a hollow circle for anything still
   /// open. Every state is circle-shaped, so a column of mixed states stays even.
-  public var statusCircleGlyph: String {
-    switch status {
-    case .completed: "checkmark.circle.fill"
-    case .cancelled: "xmark.circle"
-    case .someday: "moon.circle"
-    case .open, .inProgress: "circle"
-    }
-  }
+  public var statusCircleGlyph: String { status.circleGlyph(priority: priority, differentiating: false) }
 
   /// The leading status circle's glyph, with an open task's priority marked
   /// inside the ring when `differentiatingPriority` is true (the person has
@@ -60,8 +53,7 @@ extension LorvexTask {
   /// cancelled, or someday task keeps ``statusCircleGlyph`` either way: its
   /// state is already told by its shape, and its priority no longer orders it.
   public func statusCircleGlyph(differentiatingPriority: Bool) -> String {
-    guard status.isActionable else { return statusCircleGlyph }
-    return priority.circleGlyph(differentiating: differentiatingPriority)
+    status.circleGlyph(priority: priority, differentiating: differentiatingPriority)
   }
 
   /// Foreground style for the leading status circle: the done color when
@@ -72,8 +64,21 @@ extension LorvexTask {
   /// hierarchical `.secondary` style: a hierarchical style takes its level from
   /// the tint of the control around the circle, so inside a tappable circle it
   /// would draw accent blue at half strength instead of gray.
-  public var statusCircleStyle: AnyShapeStyle {
-    switch status {
+  public var statusCircleStyle: AnyShapeStyle { status.circleStyle(priority: priority) }
+}
+
+extension LorvexTask.Status {
+  func circleGlyph(priority: LorvexTask.Priority, differentiating: Bool) -> String {
+    switch self {
+    case .completed: "checkmark.circle.fill"
+    case .cancelled: "xmark.circle"
+    case .someday: "moon.circle"
+    case .open, .inProgress: priority.circleGlyph(differentiating: differentiating)
+    }
+  }
+
+  func circleStyle(priority: LorvexTask.Priority) -> AnyShapeStyle {
+    switch self {
     case .completed: AnyShapeStyle(LorvexDesign.Palette.done)
     case .cancelled: AnyShapeStyle(.tertiary)
     case .someday: AnyShapeStyle(LorvexDesign.Palette.someday)

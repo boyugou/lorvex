@@ -89,12 +89,13 @@ enum SwiftLorvexReviewDeserializers {
   static func taskSummary(_ task: DayReview.TaskItem) -> ReviewTaskSummary {
     ReviewTaskSummary(
       id: task.id, title: task.title, status: task.status, deferCount: Int(task.deferCount),
-      dueDate: task.dueDate, plannedDate: task.plannedDate, estimatedMinutes: task.estimatedMinutes)
+      dueDate: task.dueDate, plannedDate: task.plannedDate, estimatedMinutes: task.estimatedMinutes,
+      priority: task.priority.flatMap(LorvexTask.Priority.init(tier:)) ?? .p2)
   }
 
   static func taskSummary(_ item: WeeklyReview.TaskItem) -> ReviewTaskSummary {
     ReviewTaskSummary(
       id: item.id, title: item.title, status: item.status, deferCount: Int(item.deferCount),
-      dueDate: item.dueDate?.asString)
+      dueDate: item.dueDate?.asString, priority: item.priority.flatMap(LorvexTask.Priority.init(tier:)) ?? .p2)
   }
 }

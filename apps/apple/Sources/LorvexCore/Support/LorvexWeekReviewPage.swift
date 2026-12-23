@@ -54,17 +54,6 @@ public enum LorvexWeekReviewSentence {
     return review.frequentlyDeferred.filter { $0.id != decisionID && !overdueIDs.contains($0.id) }
   }
 
-  /// How long ago a due day was, in whole days counted from the day `now`
-  /// falls on in `timeZone` ("yesterday", "3 days ago"). A named day comes
-  /// from Foundation; a count of two or more days comes from LorvexCore's
-  /// catalog, so Chinese writes it "3 天前" with the space every other count in
-  /// the app carries. `nil` for a key that is not a `YYYY-MM-DD` day.
-  public static func dueAgo(dayKey: String, now: Date, timeZone: TimeZone) -> String? {
-    guard let due = LorvexDateFormatters.ymdUTC.date(from: dayKey) else { return nil }
-    let days = PlannedDayBridge.dayOffset(from: now, toStorageDate: due, timeZone: timeZone)
-    if days <= -2 { return LorvexDayPhrase.daysAgo(-days) }
-    return LorvexDateFormatters.relativeDays(days)
-  }
 }
 
 /// The weekly journal, task activity, and upcoming agenda shared by Mac and iPhone.
@@ -77,7 +66,6 @@ public struct LorvexWeekReviewPage: View {
     /// The label over the overdue tasks.
     public var overdueLabel: String
     /// "Due 3 days ago" from a relative phrase such as "3 days ago".
-    public var dueLine: (String) -> String
     /// "Mon, Sep 21" for a digest day key.
     public var dayLabel: (String) -> String
     /// "Pushed 4 times".
@@ -93,7 +81,7 @@ public struct LorvexWeekReviewPage: View {
 
     public init(
       sentence: String, movedLabel: String, daysLabel: String, pushedLabel: String,
-      overdueLabel: String, dueLine: @escaping (String) -> String,
+      overdueLabel: String,
       dayLabel: @escaping (String) -> String, pushedCount: @escaping (Int) -> String,
       moreLine: @escaping (Int) -> String, somedayLine: String?, decision: Decision?,
       feelingWord: ((Int) -> String)? = nil, energyWord: ((Int) -> String)? = nil
@@ -103,7 +91,6 @@ public struct LorvexWeekReviewPage: View {
       self.daysLabel = daysLabel
       self.pushedLabel = pushedLabel
       self.overdueLabel = overdueLabel
-      self.dueLine = dueLine
       self.dayLabel = dayLabel
       self.pushedCount = pushedCount
       self.moreLine = moreLine
@@ -406,7 +393,8 @@ public struct LorvexWeekReviewPage: View {
         label: words.overdueLabel, tasks: pastDue,
         // The snapshot lists the earliest few; the sentence counts them all.
         hiddenCount: max(0, review.overdueOpen - review.overdueTasks.count),
-        moreLine: words.moreLine, identifier: "review.week.overdue", detail: dueDetail,
+        moreLine: words.moreLine, identifier: "review.week.overdue",
+        facts: { [due($0)].compactMap { $0 } },
         completion: completion, openTask: openTask)
     }
     if !otherPushed.isEmpty {
@@ -414,7 +402,7 @@ public struct LorvexWeekReviewPage: View {
         handoffLabel: handoffLabel,
         label: words.pushedLabel, tasks: otherPushed, hiddenCount: 0,
         moreLine: words.moreLine, identifier: "review.week.pushed",
-        detail: { words.pushedCount($0.deferCount) }, completion: completion,
+        facts: { [.pushed(words.pushedCount($0.deferCount)), due($0)].compactMap { $0 } }, completion: completion,
         openTask: openTask)
     }
     if let weekAhead {
@@ -486,14 +474,12 @@ public struct LorvexWeekReviewPage: View {
     LorvexWeekReviewSentence.otherPushed(review, decisionID: words.decision?.taskID)
   }
 
-  /// "Due 3 days ago", counted from today in the product time zone and
-  /// measured from the preview clock when a capture pins it.
-  private func dueDetail(_ task: ReviewTaskSummary) -> String? {
-    guard let dueDate = task.dueDate,
-      let ago = LorvexWeekReviewSentence.dueAgo(
-        dayKey: dueDate, now: LorvexPreviewClock.now(in: .current), timeZone: productTimeZone)
-    else { return nil }
-    return words.dueLine(ago)
+  /// Counted from today in the product time zone and measured from the preview
+  /// clock when a capture pins it.
+  private func due(_ task: ReviewTaskSummary) -> LorvexTaskFact? {
+    LorvexTaskFact.due(
+      task.dueDate.flatMap(LorvexDateFormatters.ymdUTC.date), isActive: true,
+      now: LorvexPreviewClock.now(in: .current), timeZone: productTimeZone)
   }
 
   private func dayRow(_ entry: DailyReviewEntry) -> some View {

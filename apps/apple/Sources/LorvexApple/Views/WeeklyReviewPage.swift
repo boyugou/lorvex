@@ -133,7 +133,6 @@ struct WeeklyReviewPage: View {
       daysLabel: Copy.daysLabel,
       pushedLabel: Copy.pushedLabel,
       overdueLabel: Copy.overdueLabel,
-      dueLine: Copy.dueAgo,
       dayLabel: Copy.dayLabel,
       pushedCount: Copy.pushedCount,
       moreLine: Copy.moreCount,

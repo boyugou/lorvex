@@ -104,27 +104,34 @@ extension TaskToolCatalog {
           ]),
           "completed_from": .object([
             "type": .string("string"),
-            "description": .string("Earliest completed_at timestamp or YYYY-MM-DD, inclusive."),
+            "description": .string(
+              "Earliest completed_at: a day on the user's clock (YYYY-MM-DD), whole and inclusive, or an RFC 3339 time."
+            ),
           ]),
           "completed_to": .object([
             "type": .string("string"),
-            "description": .string("Latest completed_at timestamp or YYYY-MM-DD, inclusive."),
+            "description": .string(
+              "Latest completed_at: a day on the user's clock (YYYY-MM-DD), whole and inclusive, or an RFC 3339 time."),
           ]),
           "created_from": .object([
             "type": .string("string"),
-            "description": .string("Earliest created_at timestamp or YYYY-MM-DD, inclusive."),
+            "description": .string(
+              "Earliest created_at: a day on the user's clock (YYYY-MM-DD), whole and inclusive, or an RFC 3339 time."),
           ]),
           "created_to": .object([
             "type": .string("string"),
-            "description": .string("Latest created_at timestamp or YYYY-MM-DD, inclusive."),
+            "description": .string(
+              "Latest created_at: a day on the user's clock (YYYY-MM-DD), whole and inclusive, or an RFC 3339 time."),
           ]),
           "updated_from": .object([
             "type": .string("string"),
-            "description": .string("Earliest updated_at timestamp or YYYY-MM-DD, inclusive."),
+            "description": .string(
+              "Earliest updated_at: a day on the user's clock (YYYY-MM-DD), whole and inclusive, or an RFC 3339 time."),
           ]),
           "updated_to": .object([
             "type": .string("string"),
-            "description": .string("Latest updated_at timestamp or YYYY-MM-DD, inclusive."),
+            "description": .string(
+              "Latest updated_at: a day on the user's clock (YYYY-MM-DD), whole and inclusive, or an RFC 3339 time."),
           ]),
           "due_presence": .object([
             "type": .string("string"),

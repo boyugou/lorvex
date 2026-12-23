@@ -82,11 +82,46 @@ extension SwiftLorvexCoreService {
     }
   }
 
-  static func range(from: String?, to: String?) -> TaskRepo.TaskDateRange? {
-    let normalizedFrom = from.trimmedNilIfEmpty
-    let normalizedTo = to.trimmedNilIfEmpty
-    guard normalizedFrom != nil || normalizedTo != nil else { return nil }
-    return TaskRepo.TaskDateRange(from: normalizedFrom, to: normalizedTo)
+  /// A range over a stored day. A bound that is not a day is refused: compared as
+  /// text it would match nothing, which reads as there being no such task.
+  static func dayRange(from: String?, to: String?, of column: String) throws -> TaskRepo.TaskDateRange? {
+    func day(_ value: String?, _ bound: String) throws -> String? {
+      guard let value = value.trimmedNilIfEmpty else { return nil }
+      guard case .success(let day) = IsoDate.parseIsoDate(value) else {
+        throw LorvexCoreError.validation(
+          field: "\(column)_\(bound)", message: "'\(value)' is not a day. Write it as YYYY-MM-DD.")
+      }
+      return day.canonicalString
+    }
+    let range = TaskRepo.TaskDateRange(from: try day(from, "from"), to: try day(to, "to"))
+    return range == TaskRepo.TaskDateRange() ? nil : range
+  }
+
+  /// A range over a stored instant. A day is that whole day in the person's time
+  /// zone, so what they finished late in the evening belongs to that day.
+  static func instantRange(
+    _ db: Database, from: String?, to: String?, of column: String
+  ) throws -> TaskRepo.TaskDateRange? {
+    func window(_ value: String) throws -> TrailingDayWindowUtcBounds? {
+      guard case .success(let day) = IsoDate.parseIsoDate(value) else { return nil }
+      return try WorkflowTimezone.dayWindowUtcBoundsForConn(db, endingOn: day.canonicalString, spanDays: 1)
+    }
+    func instant(_ value: String, _ bound: String) throws -> String {
+      guard let instant = SyncTimestamp.parse(anyOffset: value) else {
+        throw LorvexCoreError.validation(
+          field: "\(column)_\(bound)",
+          message: "'\(value)' is neither a day (YYYY-MM-DD) nor an RFC 3339 time with Z or an offset.")
+      }
+      return instant.asString
+    }
+    var range = TaskRepo.TaskDateRange()
+    if let from = from.trimmedNilIfEmpty {
+      range.from = try window(from)?.startUtc ?? instant(from, "from")
+    }
+    if let to = to.trimmedNilIfEmpty {
+      if let day = try window(to) { range.before = day.endUtc } else { range.to = try instant(to, "to") }
+    }
+    return range == TaskRepo.TaskDateRange() ? nil : range
   }
 
   static func dateFilter(_ value: String?) -> TaskRepo.DateFilter {

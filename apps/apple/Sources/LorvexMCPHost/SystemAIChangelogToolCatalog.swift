@@ -31,7 +31,8 @@ extension SystemContextToolCatalog {
         ]),
         "since": .object([
           "type": .string("string"),
-          "description": .string("Optional timestamp/cursor lower bound"),
+          "description": .string(
+            "Earliest entry: an RFC 3339 time, or a day on the user's clock (YYYY-MM-DD) from its start"),
         ]),
       ]),
     ]),

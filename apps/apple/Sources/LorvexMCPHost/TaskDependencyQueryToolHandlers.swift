@@ -35,7 +35,8 @@ extension ToolRegistry {
   }
 
   func dueTaskRemindersResult(arguments: [String: Value]) async throws -> CallTool.Result {
-    let asOf = try StrictScalarArguments.optionalTimestamp(arguments["as_of"], field: "as_of")
+    let asOf = try await StrictScalarArguments.optionalTimestamp(
+      arguments["as_of"], field: "as_of", zone: personTimeZone)
     let limit = try PagingArguments.limit(arguments, default: 50, maximum: 500)
     let offset = try PagingArguments.offset(arguments)
 

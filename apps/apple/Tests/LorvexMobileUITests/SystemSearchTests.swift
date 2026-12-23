@@ -27,11 +27,12 @@ final class SystemSearchTests: XCTestCase {
       NSPredicate(
         format: "label CONTAINS %@ AND NOT (elementType == %d)", title, XCUIElement.ElementType.textField.rawValue)
     ).firstMatch
-    // The search answers from what the system has taken in when the words are typed, which on a
-    // busy machine lags behind the app.
-    for _ in 0..<4 where !result.exists {
+    // The search keeps the words and the results of the last time, and answers from what the
+    // system has taken in when words are typed, which on a busy machine lags behind the app.
+    for attempt in 0..<4 where attempt == 0 || !result.exists {
       let clear = field.buttons["Clear text"]
       if clear.exists { clear.tap() }
+      XCTAssertTrue(result.waitForNonExistence(timeout: 5), search.debugDescription)
       field.typeText("weekly timesheet")
       _ = result.waitForExistence(timeout: 12)
     }

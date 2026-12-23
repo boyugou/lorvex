@@ -333,6 +333,52 @@ extension InspectorProperties where MenuItems == EmptyView {
   }
 }
 
+/// The columns every property row shares: the icon, the field's name, and its
+/// value, on one first baseline.
+private struct InspectorPropertyColumns<Value: View>: View {
+  let systemImage: String
+  let label: String
+  let labelWidth: CGFloat
+  var tint: Color? = nil
+  @ViewBuilder let value: () -> Value
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+      Image(systemName: systemImage)
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
+        .frame(width: 18)
+        .accessibilityHidden(true)
+      Text(label)
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+        .lineLimit(2)
+        .frame(width: labelWidth, alignment: .leading)
+        .fixedSize(horizontal: false, vertical: true)
+      value()
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+  }
+}
+
+/// A property that states a fact and opens no editor, such as an event's time:
+/// it has an editable row's columns and spacing, with nothing that answers the
+/// pointer. `content` holds the value's lines, one under another.
+struct InspectorFactRow<Content: View>: View {
+  let systemImage: String
+  let label: String
+  let labelWidth: CGFloat
+  @ViewBuilder let content: () -> Content
+
+  var body: some View {
+    InspectorPropertyColumns(systemImage: systemImage, label: label, labelWidth: labelWidth) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) { content() }
+    }
+    .padding(.horizontal, LorvexDesign.Spacing.xs)
+    .padding(.vertical, LorvexDesign.Spacing.sm)
+  }
+}
+
 /// A property row's face: the icon, the field name, and the value, on a
 /// surface that fills faintly under the pointer and while its editor is open.
 private struct InspectorPropertyRowLabel: View {
@@ -345,27 +391,19 @@ private struct InspectorPropertyRowLabel: View {
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-      Image(systemName: row.systemImage)
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(row.tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
-        .frame(width: 18)
-        .accessibilityHidden(true)
-      Text(row.label)
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
-        .lineLimit(2)
-        .frame(width: labelWidth, alignment: .leading)
-        .fixedSize(horizontal: false, vertical: true)
-      (row.isUserContent ? Text(userContent: row.value) : Text(row.value))
-        .font(LorvexDesign.Typography.primaryText)
-        .foregroundStyle(
-          row.isPlaceholder
-            ? AnyShapeStyle(LorvexDesign.Palette.accent)
-            : row.tint.map { AnyShapeStyle(LorvexDesign.Palette.textTint($0)) } ?? AnyShapeStyle(.primary)
-        )
-        .lineLimit(row.isUserContent ? 2 : nil)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .fixedSize(horizontal: false, vertical: true)
+      InspectorPropertyColumns(
+        systemImage: row.systemImage, label: row.label, labelWidth: labelWidth, tint: row.tint
+      ) {
+        (row.isUserContent ? Text(userContent: row.value) : Text(row.value))
+          .font(LorvexDesign.Typography.primaryText)
+          .foregroundStyle(
+            row.isPlaceholder
+              ? AnyShapeStyle(LorvexDesign.Palette.accent)
+              : row.tint.map { AnyShapeStyle(LorvexDesign.Palette.textTint($0)) } ?? AnyShapeStyle(.primary)
+          )
+          .lineLimit(row.isUserContent ? 2 : nil)
+          .fixedSize(horizontal: false, vertical: true)
+      }
       Image(systemName: isMenu ? "chevron.down" : "pencil")
         .font(LorvexDesign.Typography.secondaryText)
         .foregroundStyle(LorvexDesign.Palette.taskMetadata)

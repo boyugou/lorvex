@@ -1,14 +1,21 @@
 import LorvexCore
 import SwiftUI
 
-/// An event's detail panel: the Calendar workspace's trailing pane, which opens
-/// when an event is clicked, the main window's inspector for an event opened
-/// from Today's schedule, and the popover an event row opens in Review.
-/// Imported (non-`editable`) events render read-only with a "managed by
-/// source" note. Resolving the event by id (via the caller) keeps it live
-/// across timeline refreshes.
+/// An event's detail panel: the main window's inspector, the trailing pane of
+/// a Calendar window of its own, and the popover an event row opens in Review.
+///
+/// It is built like the task and habit inspectors from the shared inspector
+/// kit: the title block led by the event's color, the row of actions, one card
+/// of property rows, and the notes in a card of their own. The rows state
+/// facts and never edit in place, since an event is edited in its sheet, where
+/// a repeating one asks which occurrences a change is for. An event a system
+/// calendar owns offers Open in Calendar where a Lorvex event offers Edit, has
+/// no Delete, and marks its Calendar row with a lock.
+///
+/// Resolving the event by id (via the caller) keeps it live across timeline
+/// refreshes.
 struct CalendarEventInspector: View {
-  /// What the panel offers below the event's facts.
+  /// What the panel offers beside the event's facts.
   enum Actions {
     /// Edit and Delete for a Lorvex-owned event, and the link to Apple
     /// Calendar for an imported one. The panel fills the height it is given.
@@ -35,46 +42,36 @@ struct CalendarEventInspector: View {
     copies.first { $0.id == selectedCopyID } ?? event.displayCopies[0]
   }
 
-  @State private var previewFactsHeight: CGFloat = 340
+  @State private var previewFactsHeight = Self.previewFactsHeightLimit
   @State private var resolvedSource: EventKitEventSource?
+  @ScaledMetric(relativeTo: .callout) private var labelScale: CGFloat = 1
 
-  private var tint: Color { LorvexDesign.Palette.eventTint(displayedEvent.color) }
+  private static let previewFactsHeightLimit: CGFloat = 340
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      header
-      Divider()
+    Group {
       switch actions {
-      case .manage(let edit, let requestDelete):
-        LorvexScrollView { facts }
-        if displayedEvent.editable {
-          Divider()
-          actionBar(edit: edit, requestDelete: requestDelete)
-        }
-      case .preview(let openCalendar):
-        LorvexScrollView {
-          facts.onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
-            previewFactsHeight = height
+      case .manage:
+        InspectorScrollView {
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+            header
+            actionRow
+            facts
           }
         }
-        .frame(height: min(340, previewFactsHeight))
-        .scrollBounceBehavior(.basedOnSize)
-        Divider()
-        Button {
-          openCalendar(displayedEvent)
-        } label: {
-          Label(
-            String(
-              localized: "review.event.show_in_calendar", defaultValue: "Show in Lorvex Calendar",
-              table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "calendar")
-        }
-        .accessibilityIdentifier("reviews.daily.event.openCalendar")
-        .padding(LorvexDesign.Spacing.m)
+        // Another event starts at its title. The copies of one event share an
+        // identity, whichever of them is shown.
+        .id(copies.map(\.id).min())
+        .background(.quaternary.opacity(0.035))
+      case .preview:
+        preview
       }
     }
     .frame(width: fixedWidth)
     .frame(maxWidth: fixedWidth == nil ? .infinity : nil)
-    .background(.background)
+    // An identifier on a container replaces its children's, so each container
+    // here is an element of its own.
+    .accessibilityElement(children: .contain)
     .accessibilityIdentifier("calendar.event.inspector")
     .onChange(of: event.id) { _, id in selectedCopyID = id }
     .task(id: displayedEvent.id) {
@@ -86,121 +83,266 @@ struct CalendarEventInspector: View {
     }
   }
 
-  private var facts: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
-      if copies.count > 1 {
-        CalendarEventCopyPicker(
-          copies: copies,
-          selectedID: Binding(
-            get: { displayedEvent.id },
-            set: { id in
-              selectedCopyID = id
-              if let copy = copies.first(where: { $0.id == id }) { selectCopy(copy) }
-            }))
+  /// The popover's form: the title and the action stay put above the facts,
+  /// which scroll once they outgrow the cap.
+  private var preview: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+        header
+        actionRow
       }
-      scheduleRow
-      if let conferenceURL = displayedEvent.conferenceURL {
-        LorvexConferenceLink(conferenceURL)
-      }
-      if let location = displayedEvent.location, !location.isEmpty {
-        detailRow(icon: "mappin.and.ellipse", title: locationTitle) { plainText(location) }
-      }
-      if displayedEvent.hasRecurrenceRow {
-        detailRow(icon: "repeat", title: recurrenceTitle) {
-          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-            plainText(Self.recurrenceLabel(for: displayedEvent))
-            if let zoneNote = displayedEvent.recurrenceTimeZoneNote {
-              Text(zoneNote)
-                .font(LorvexDesign.Typography.secondaryText)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
+      .padding(LorvexDesign.Spacing.m)
+      Divider()
+      LorvexScrollView {
+        facts
+          .padding(LorvexDesign.Spacing.m)
+          .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { height in
+            previewFactsHeight = height
           }
-        }
       }
-      if let notes = displayedEvent.notes, !notes.isEmpty {
-        detailRow(icon: "note.text", title: notesTitle) { plainText(notes, linked: true) }
-      }
-      if let attendees = displayedEvent.attendees, !attendees.isEmpty {
-        detailRow(icon: "person.2", title: attendeesTitle) {
-          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-            ForEach(attendees, id: \.email) { attendee in
-              plainText(attendee.name ?? attendee.email)
-            }
-          }
-        }
-      }
-      if let url = displayedEvent.openableURL, let urlString = displayedEvent.url {
-        detailRow(icon: "link", title: urlTitle) {
-          Link(urlString, destination: url).font(LorvexDesign.Typography.primaryText)
-        }
-      }
-      sourceRow
-      if case .manage = actions, !displayedEvent.editable, let calendarURL = displayedEvent.appleCalendarURL {
-        Link(destination: calendarURL) {
-          Label(openInCalendarTitle, systemImage: "arrow.up.forward.app")
-        }
-        .font(LorvexDesign.Typography.secondaryText)
-        .accessibilityIdentifier("calendar.event.inspector.openInCalendar")
-      }
+      .frame(height: min(Self.previewFactsHeightLimit, previewFactsHeight))
+      .scrollBounceBehavior(.basedOnSize)
     }
-    .padding(LorvexDesign.Spacing.l)
+    .background(.windowBackground)
+    .environment(\.inspectorPanelInPopover, true)
   }
+
+  // MARK: - Title and actions
 
   private var header: some View {
-    HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
-      RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
-        .fill(tint)
-        .frame(width: 4, height: 28)
-      Text(userContent: displayedEvent.title)
-        .font(LorvexDesign.Typography.sectionHeader)
-        .foregroundStyle(.primary)
-        .lineLimit(3)
+    InspectorPanel(accessibilityIdentifier: "calendar.event.inspector.header.panel", chrome: .header) {
+      HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
+        HStack(spacing: LorvexDesign.Spacing.s) {
+          Capsule()
+            .fill(LorvexDesign.Palette.eventTint(displayedEvent.color))
+            .frame(width: 4)
+            .accessibilityHidden(true)
+          Text(userContent: displayedEvent.title)
+            .font(LorvexDesign.Typography.detailTitle)
+            .lineLimit(titleLineLimit)
+            .textSelection(.enabled)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityIdentifier("calendar.event.inspector.title")
+        }
         .fixedSize(horizontal: false, vertical: true)
-      Spacer(minLength: LorvexDesign.Spacing.s)
-      LorvexIconMenu(
-        systemImage: "ellipsis",
-        label: String(
-          localized: "common.more", defaultValue: "More", table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        accessibilityIdentifier: "calendar.event.inspector.more"
-      ) {
-        CalendarEventShareMenuItems(event: displayedEvent)
+        InspectorCloseButton(accessibilityIdentifier: "calendar.event.inspector.close", action: close)
       }
-      InspectorCloseButton(accessibilityIdentifier: "calendar.event.inspector.close", action: close)
+      .accessibilityElement(children: .contain)
     }
-    .padding(LorvexDesign.Spacing.m)
   }
 
-  private var scheduleRow: some View {
-    let when = displayedEvent.whenLines(
-      allDay: String(
-        localized: "calendar.event.all_day", defaultValue: "All day", table: "Localizable",
-        bundle: LorvexL10n.bundle))
-    return detailRow(icon: "calendar", title: whenTitle) {
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        plainText(when.first)
-        if let second = when.second {
-          Text(verbatim: second)
-            .font(LorvexDesign.Typography.secondaryText)
-            .foregroundStyle(.secondary)
-        }
+  /// The preview's title stays put above the scrolling facts, so a very long
+  /// one is cut short to keep the popover's height. The inspector scrolls.
+  private var titleLineLimit: Int? {
+    if case .preview = actions { 3 } else { nil }
+  }
+
+  /// Join Meeting, what can be done with the event, and the overflow menu, as
+  /// the task inspector lays out its verbs. Join Meeting takes a line of its
+  /// own where the three do not fit side by side.
+  private var actionRow: some View {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        joinChip
+        remainingActions
       }
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        joinChip
+        HStack(spacing: LorvexDesign.Spacing.s) { remainingActions }
+      }
+    }
+    // Each chip fills the row's height, which is the tallest chip's.
+    .fixedSize(horizontal: false, vertical: true)
+    .accessibilityElement(children: .contain)
+    .accessibilityIdentifier("calendar.event.inspector.actions")
+  }
+
+  @ViewBuilder
+  private var joinChip: some View {
+    if let url = displayedEvent.conferenceURL {
+      Link(destination: url) {
+        InspectorActionChip(systemImage: "video", title: CalendarConferenceCopy.join, isPrimary: true)
+      }
+      .buttonStyle(.plain)
+      .accessibilityIdentifier("calendar.event.joinMeeting")
     }
   }
 
   @ViewBuilder
-  private var sourceRow: some View {
-    if let display = displaySource {
-      detailRow(icon: displayedEvent.editable ? "calendar.badge.checkmark" : "lock", title: calendarTitle) {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-          plainText(display.title)
-          if let account = display.account, !account.isEmpty, account != display.title {
-            Text(account)
-              .font(LorvexDesign.Typography.secondaryText)
-              .foregroundStyle(.secondary)
+  private var remainingActions: some View {
+    switch actions {
+    case .manage(let edit, _):
+      if displayedEvent.editable {
+        Button(action: edit) {
+          InspectorActionChip(
+            systemImage: "pencil",
+            title: String(
+              localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("calendar.event.inspector.edit")
+      } else if let calendarURL = displayedEvent.appleCalendarURL {
+        Link(destination: calendarURL) {
+          InspectorActionChip(systemImage: "arrow.up.forward.app", title: openInCalendarTitle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("calendar.event.inspector.openInCalendar")
+      }
+    case .preview(let openCalendar):
+      Button {
+        openCalendar(displayedEvent)
+      } label: {
+        InspectorActionChip(
+          systemImage: "calendar",
+          title: String(
+            localized: "review.event.show_in_calendar", defaultValue: "Show in Lorvex Calendar",
+            table: "Localizable", bundle: LorvexL10n.bundle))
+      }
+      .buttonStyle(.plain)
+      .accessibilityIdentifier("reviews.daily.event.openCalendar")
+    }
+    Spacer(minLength: 0)
+    moreMenu
+  }
+
+  private var moreMenu: some View {
+    let more = String(
+      localized: "common.more", defaultValue: "More", table: "Localizable", bundle: LorvexL10n.bundle)
+    return Menu {
+      CalendarEventShareMenuItems(event: displayedEvent)
+      if case .manage(_, let requestDelete) = actions, displayedEvent.editable {
+        Divider()
+        Button(role: .destructive, action: requestDelete) {
+          Label(
+            String(
+              localized: "common.delete", defaultValue: "Delete", table: "Localizable",
+              bundle: LorvexL10n.bundle), systemImage: "trash")
+        }
+        .accessibilityIdentifier("calendar.event.inspector.delete")
+      }
+    } label: {
+      InspectorActionChip(systemImage: "ellipsis", title: nil)
+    }
+    .menuStyle(.button)
+    .buttonStyle(.plain)
+    .menuIndicator(.hidden)
+    .fixedSize(horizontal: true, vertical: false)
+    .help(more)
+    .accessibilityLabel(more)
+    .accessibilityIdentifier("calendar.event.inspector.more")
+  }
+
+  // MARK: - Facts
+
+  private var facts: some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+      if copies.count > 1 {
+        InspectorPanel(accessibilityIdentifier: "calendar.event.inspector.copies.panel") {
+          CalendarEventCopyPicker(
+            copies: copies,
+            selectedID: Binding(
+              get: { displayedEvent.id },
+              set: { id in
+                selectedCopyID = id
+                if let copy = copies.first(where: { $0.id == id }) { selectCopy(copy) }
+              })
+          )
+          .accessibilityElement(children: .contain)
+        }
+      }
+      properties
+      if let notes = displayedEvent.notes, !notes.isEmpty {
+        notesPanel(notes)
+      }
+    }
+  }
+
+  private var properties: some View {
+    let event = displayedEvent
+    let location = event.location.flatMap { $0.isEmpty ? nil : $0 }
+    let attendees = event.attendees ?? []
+    let link = event.openableURL.flatMap { url in event.url.map { (url: url, text: $0) } }
+    let source = displaySource
+    let labels = [
+      whenTitle, location.map { _ in locationTitle }, event.hasRecurrenceRow ? recurrenceTitle : nil,
+      attendees.isEmpty ? nil : attendeesTitle, link.map { _ in urlTitle }, source.map { _ in calendarTitle },
+    ].compactMap { $0 }
+    let labelWidth = InspectorPropertyMetrics.labelWidth(fitting: labels) * labelScale
+    return InspectorPanel(
+      accessibilityIdentifier: "calendar.event.inspector.properties", padding: LorvexDesign.Spacing.s
+    ) {
+      VStack(alignment: .leading, spacing: 0) {
+        whenRow(labelWidth: labelWidth)
+        if let location {
+          InspectorFactRow(systemImage: "mappin.and.ellipse", label: locationTitle, labelWidth: labelWidth) {
+            value(location)
           }
         }
+        if event.hasRecurrenceRow {
+          InspectorFactRow(systemImage: "repeat", label: recurrenceTitle, labelWidth: labelWidth) {
+            value(Self.recurrenceLabel(for: event))
+            if let zoneNote = event.recurrenceTimeZoneNote { note(zoneNote) }
+          }
+        }
+        if !attendees.isEmpty {
+          InspectorFactRow(systemImage: "person.2", label: attendeesTitle, labelWidth: labelWidth) {
+            ForEach(attendees, id: \.email) { attendee in
+              value(attendee.name ?? attendee.email)
+            }
+          }
+        }
+        if let link {
+          InspectorFactRow(systemImage: "link", label: urlTitle, labelWidth: labelWidth) {
+            // A meeting link runs to several lines of parameters; its ends say
+            // where it leads, and the tooltip holds the rest.
+            Link(destination: link.url) {
+              Text(userContent: link.text)
+                .font(LorvexDesign.Typography.primaryText)
+                .foregroundStyle(.link)
+                .lineLimit(2)
+                .truncationMode(.middle)
+                .multilineTextAlignment(.leading)
+            }
+            .buttonStyle(.plain)
+            .help(link.text)
+          }
+        }
+        if let source {
+          InspectorFactRow(
+            systemImage: event.editable ? "calendar.badge.checkmark" : "lock", label: calendarTitle,
+            labelWidth: labelWidth
+          ) {
+            value(source.title)
+            if let account = source.account, !account.isEmpty, account != source.title { note(account) }
+          }
+        }
+      }
+    }
+  }
+
+  /// The day and the clock times on a line each, in one style: a person opens
+  /// an event for either.
+  private func whenRow(labelWidth: CGFloat) -> some View {
+    let when = displayedEvent.whenLines(
+      allDay: String(
+        localized: "calendar.event.all_day", defaultValue: "All day", table: "Localizable",
+        bundle: LorvexL10n.bundle))
+    return InspectorFactRow(systemImage: "calendar", label: whenTitle, labelWidth: labelWidth) {
+      value(when.first)
+      if let second = when.second { value(second) }
+    }
+  }
+
+  private func notesPanel(_ notes: String) -> some View {
+    InspectorPanel(accessibilityIdentifier: "calendar.event.inspector.notes.panel") {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+        Label(notesTitle, systemImage: "note.text")
+          .labelStyle(.inspectorPanelTitle)
+          .font(LorvexDesign.Typography.primaryEmphasis)
+          .accessibilityAddTraits(.isHeader)
+        value(notes, linked: true)
       }
     }
   }
@@ -233,57 +375,22 @@ struct CalendarEventInspector: View {
     )
   }
 
-  private func actionBar(edit: @escaping () -> Void, requestDelete: @escaping () -> Void) -> some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      Button(action: edit) {
-        Label(
-          String(
-            localized: "common.edit", defaultValue: "Edit", table: "Localizable",
-            bundle: LorvexL10n.bundle), systemImage: "pencil")
-      }
-      .buttonStyle(.borderedProminent)
-      .accessibilityIdentifier("calendar.event.inspector.edit")
-
-      Button(role: .destructive, action: requestDelete) {
-        Label(
-          String(
-            localized: "common.delete", defaultValue: "Delete", table: "Localizable",
-            bundle: LorvexL10n.bundle), systemImage: "trash")
-      }
-      .buttonStyle(.bordered)
-      .accessibilityIdentifier("calendar.event.inspector.delete")
-
-      Spacer(minLength: 0)
-    }
-    .controlSize(.small)
-    .padding(LorvexDesign.Spacing.m)
-  }
-
-  private func detailRow<Content: View>(
-    icon: String, title: String, @ViewBuilder content: () -> Content
-  ) -> some View {
-    HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
-      Image(systemName: icon)
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
-        .frame(width: 18)
-        .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        Text(title)
-          .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-          .foregroundStyle(.secondary)
-        content()
-      }
-      Spacer(minLength: 0)
-    }
-  }
-
-  /// `value` as written. With `linked`, the web, mail, and phone links in it are
+  /// `text` as written. With `linked`, the web, mail, and phone links in it are
   /// links.
-  private func plainText(_ value: String, linked: Bool = false) -> some View {
-    (linked ? Text(userContent: LorvexLinkedText.attributed(value)) : Text(userContent: value))
+  private func value(_ text: String, linked: Bool = false) -> some View {
+    (linked ? Text(userContent: LorvexLinkedText.attributed(text)) : Text(userContent: text))
       .font(LorvexDesign.Typography.primaryText)
       .foregroundStyle(.primary)
+      .textSelection(.enabled)
+      .fixedSize(horizontal: false, vertical: true)
+  }
+
+  /// A quieter line under a row's value: the account of a calendar, the time
+  /// zone a repeat runs in.
+  private func note(_ text: String) -> some View {
+    Text(userContent: text)
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
       .textSelection(.enabled)
       .fixedSize(horizontal: false, vertical: true)
   }

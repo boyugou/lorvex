@@ -55,45 +55,31 @@ struct DraftSheetField<Content: View>: View {
   }
 }
 
-struct DraftSheetControlRow<Content: View>: View {
-  let title: String
-  let systemImage: String
-  @ViewBuilder let content: () -> Content
-
-  var body: some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      Label(title, systemImage: systemImage)
-        .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
-        .foregroundStyle(.secondary)
-      Spacer(minLength: LorvexDesign.Spacing.s)
-      content()
-    }
-    .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
-  }
-}
-
-/// The whole row opens the menu, including the field name and the space
-/// between it and the current value. The menu owns keyboard navigation.
+/// A form row that opens a menu: the field's name leading, its value and the
+/// menu indicator trailing. The whole row opens the menu, including the name
+/// and the space between it and the value. The menu owns keyboard navigation.
 struct DraftSheetMenuRow<Items: View>: View {
   let title: String
-  let systemImage: String
   let value: String
   var dot: Color?
   @ViewBuilder let items: () -> Items
 
   var body: some View {
     Menu(content: items) {
-      DraftSheetControlRow(title: title, systemImage: systemImage) {
-        if let dot {
-          Image(systemName: "circle.fill")
+      LabeledContent(title) {
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {
+          if let dot {
+            Image(systemName: "circle.fill")
+              .font(LorvexDesign.Typography.tertiaryText)
+              .foregroundStyle(dot)
+          }
+          Text(verbatim: value)
+            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+            .multilineTextAlignment(.trailing)
+          Image(systemName: "chevron.up.chevron.down")
             .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(dot)
+            .foregroundStyle(.secondary)
         }
-        Text(verbatim: value)
-          .multilineTextAlignment(.trailing)
-        Image(systemName: "chevron.up.chevron.down")
-          .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(.secondary)
       }
       .contentShape(Rectangle())
     }
@@ -109,18 +95,28 @@ struct DraftSheetMenuRow<Items: View>: View {
 /// the Escape (`.cancelAction`) and Return (`.defaultAction`) shortcuts and the
 /// `<idPrefix>.cancel` / `<idPrefix>.confirm` accessibility identifiers, so each
 /// sheet supplies only its confirm title, accessibility label, action, and the
-/// confirm-disabled predicate.
-struct DraftSheetFooter: View {
+/// confirm-disabled predicate. A sheet that can also delete what it edits puts
+/// that button in `leading`, across the row from the two answers, and one whose
+/// save can take seconds shows a spinner beside them while `isSubmitting`.
+struct DraftSheetFooter<Leading: View>: View {
   let idPrefix: String
   let confirmTitle: String
   let confirmAccessibilityLabel: String
+  /// The confirm button's tooltip, such as why it is unavailable.
+  var confirmHelp = ""
   let isConfirmDisabled: Bool
+  var isSubmitting = false
   let cancel: () -> Void
   let confirm: () -> Void
+  @ViewBuilder let leading: () -> Leading
 
   var body: some View {
     HStack {
+      leading()
       Spacer()
+      if isSubmitting {
+        ProgressView().controlSize(.small)
+      }
       Button(
         String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
         action: cancel
@@ -135,13 +131,25 @@ struct DraftSheetFooter: View {
         .accessibilityIdentifier("\(idPrefix).confirm")
         .keyboardShortcut(.defaultAction)
         .disabled(isConfirmDisabled)
+        .help(confirmHelp)
     }
   }
 }
 
+extension DraftSheetFooter where Leading == EmptyView {
+  init(
+    idPrefix: String, confirmTitle: String, confirmAccessibilityLabel: String, isConfirmDisabled: Bool,
+    cancel: @escaping () -> Void, confirm: @escaping () -> Void
+  ) {
+    self.init(
+      idPrefix: idPrefix, confirmTitle: confirmTitle, confirmAccessibilityLabel: confirmAccessibilityLabel,
+      isConfirmDisabled: isConfirmDisabled, cancel: cancel, confirm: confirm, leading: { EmptyView() })
+  }
+}
+
 /// The layout a create or edit sheet shares: a small centered `title` naming
-/// the action ("New List", "Edit Habit"), the thing being made below it
-/// (``CreationSheetHeader``), its remaining fields as grouped form sections
+/// the action ("New List", "Edit Event"), the thing being made below it
+/// (``CreationSheetHeader``, ``CalendarEventSheetHeader``), its remaining fields as grouped form sections
 /// (labels leading, controls trailing, explanations in section footers), and
 /// the Cancel / confirm row. The form scrolls inside the sheet when its
 /// sections outgrow the sheet's height. A sheet whose header holds every
@@ -173,6 +181,7 @@ struct CreationSheetLayout<Header: View, Sections: View, Footer: View>: View {
       }
       footer()
         .padding(.horizontal, LorvexDesign.Spacing.l)
+        .padding(.top, Sections.self == EmptyView.self ? 0 : LorvexDesign.Spacing.s)
         .padding(.bottom, LorvexDesign.Spacing.l)
     }
     .frame(width: 460, height: height)

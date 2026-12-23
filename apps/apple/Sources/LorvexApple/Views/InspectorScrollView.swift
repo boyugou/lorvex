@@ -2,7 +2,7 @@ import AppKit
 import LorvexCore
 import SwiftUI
 
-/// The scrolling column of the task and habit inspectors: an
+/// The scrolling column of the task, habit, and event inspectors: an
 /// ``InspectorColumn`` in a vertical scroll view that carries the window's
 /// toolbar inset inside its content.
 ///

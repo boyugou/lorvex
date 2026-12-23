@@ -119,7 +119,7 @@ struct MacAccessibilityStructureTests {
       Self.follows(".accessibilityHidden(true)", "Image(systemName: addition.systemImage)", in: properties, within: 120)
     )
     #expect(
-      Self.follows(".accessibilityHidden(true)", "Image(systemName: row.systemImage)", in: properties, within: 300))
+      Self.follows(".accessibilityHidden(true)", "Image(systemName: systemImage)", in: properties, within: 300))
   }
 
   @Test("inspector and detail section titles are headings")
@@ -176,7 +176,6 @@ struct MacAccessibilityStructureTests {
     let pins = [
       ("Views/MenuBarStatusView.swift", "Image(systemName: \"plus.circle.fill\")"),
       ("Views/LorvexDateChip.swift", "Image(systemName: includesTime ? \"bell\" : \"calendar\")"),
-      ("Views/CalendarEventInspector.swift", "Image(systemName: icon)"),
     ]
     for (path, image) in pins {
       let source = try Self.source(path)

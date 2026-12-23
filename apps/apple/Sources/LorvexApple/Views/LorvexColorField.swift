@@ -1,11 +1,9 @@
 import LorvexCore
 import SwiftUI
 
-/// Shared color-only picker for draft sheets whose entity has a color but no
-/// icon (calendar events). `color` is a `#RRGGBB` hex string; nil means "use
-/// the default" (the app accent), exposed as a leading "Default" swatch so the
-/// user can clear a choice. Lists and habits, which also carry an icon, choose
-/// both in ``LorvexAppearancePicker`` instead.
+/// The color row of a sheet's form whose entity has a color but no icon
+/// (calendar events). Lists and habits, which also carry an icon, choose both
+/// in ``LorvexAppearancePicker``, which offers the same swatches.
 struct LorvexColorField: View {
   @Binding var color: String?
   let idPrefix: String
@@ -46,6 +44,26 @@ struct LorvexColorField: View {
     }
   }
 
+  var body: some View {
+    LabeledContent(
+      String(
+        localized: "appearance.field.color", defaultValue: "Color", table: "Localizable", bundle: LorvexL10n.bundle)
+    ) {
+      LorvexColorSwatchRow(color: $color, idPrefix: idPrefix)
+        .fixedSize()
+    }
+  }
+}
+
+/// A leading Default swatch, the preset swatches, and the system color well for
+/// any other color, spread with equal gaps across the width the row is given.
+/// `color` is a `#RRGGBB` hex string; nil means "use the default", which the
+/// Default swatch chooses again. The well is the bare control at its own size;
+/// its name is its help tag and VoiceOver label.
+struct LorvexColorSwatchRow: View {
+  @Binding var color: String?
+  let idPrefix: String
+
   /// Two-way bridge between the stored `#RRGGBB` string and a `ColorPicker`, so a
   /// custom color outside the eight presets can be chosen (and round-trips back
   /// to a hex string the core persists).
@@ -57,35 +75,29 @@ struct LorvexColorField: View {
   }
 
   var body: some View {
-    DraftSheetField(
-      title: String(
-        localized: "appearance.field.color", defaultValue: "Color", table: "Localizable", bundle: LorvexL10n.bundle),
-      systemImage: "paintpalette"
-    ) {
-      HStack(spacing: 8) {
-        swatch(hex: nil)
-        ForEach(Self.colorChoices, id: \.self) { hex in
-          swatch(hex: hex)
-        }
-        ColorPicker(
-          selection: customColorBinding, supportsOpacity: false
-        ) {
-          EmptyView()
-        }
-        .labelsHidden()
-        .help(
-          String(
-            localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable",
-            bundle: LorvexL10n.bundle)
-        )
-        .accessibilityLabel(
-          String(
-            localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable",
-            bundle: LorvexL10n.bundle)
-        )
-        .accessibilityIdentifier("\(idPrefix).color.custom")
-        Spacer(minLength: 0)
+    HStack(spacing: 0) {
+      swatch(hex: nil)
+      ForEach(LorvexColorField.colorChoices, id: \.self) { hex in
+        Spacer(minLength: LorvexDesign.Spacing.xs)
+        swatch(hex: hex)
       }
+      Spacer(minLength: LorvexDesign.Spacing.xs)
+      ColorPicker(
+        String(
+          localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable",
+          bundle: LorvexL10n.bundle),
+        selection: customColorBinding,
+        supportsOpacity: false
+      )
+      .labelsHidden()
+      .controlSize(.small)
+      .fixedSize()
+      .help(
+        String(
+          localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      )
+      .accessibilityIdentifier("\(idPrefix).color.custom")
     }
   }
 
@@ -99,17 +111,17 @@ struct LorvexColorField: View {
       ZStack {
         Circle()
           .fill(hex == nil ? AnyShapeStyle(.quaternary) : AnyShapeStyle(fill))
-          .frame(width: 22, height: 22)
+          .frame(width: 20, height: 20)
         if hex == nil {
           Image(systemName: "slash.circle")
-            .font(.system(size: 12, weight: .semibold))
+            .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
             .foregroundStyle(.secondary)
         }
         Circle()
           .strokeBorder(isSelected ? Color.primary.opacity(0.7) : .clear, lineWidth: 2)
-          .frame(width: 26, height: 26)
+          .frame(width: 24, height: 24)
       }
-      .frame(width: 26, height: 26)
+      .frame(width: 24, height: 24)
       .contentShape(Circle())
     }
     .buttonStyle(.plain)

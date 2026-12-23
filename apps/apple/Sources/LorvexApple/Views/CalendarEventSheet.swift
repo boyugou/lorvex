@@ -23,26 +23,37 @@ struct CalendarEventSheet: View {
   @State private var isShowingDeleteConfirmation = false
   @State private var isShowingDeleteScopeDialog = false
   @State private var isShowingSaveScopeDialog = false
+  @State private var writableCalendars: [EventKitCalendarDescriptor] = []
+
+  /// Holds a timed, one-off event's fields without scrolling, with the
+  /// calendar picker showing.
+  static let height: CGFloat = 600
 
   private var editingEvent: CalendarTimelineEvent? { draft.editedEvent }
 
   private var idPrefix: String { editingEvent == nil ? "createCalendarEvent" : "editCalendarEvent" }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      header
-        .padding(LorvexDesign.Spacing.l)
-      Divider()
-      LorvexScrollView {
-        CalendarEventFormFields(store: store, draft: draft, idPrefix: idPrefix)
-          .padding(LorvexDesign.Spacing.l)
+    CreationSheetLayout(title: sheetTitle, height: Self.height) {
+      CalendarEventSheetHeader(draft: draft, idPrefix: idPrefix)
+    } sections: {
+      CalendarEventFormSections(draft: draft, writableCalendars: writableCalendars, idPrefix: idPrefix)
+    } footer: {
+      DraftSheetFooter(
+        idPrefix: idPrefix, confirmTitle: confirmTitle, confirmAccessibilityLabel: confirmAccessibilityLabel,
+        confirmHelp: confirmHelp, isConfirmDisabled: isConfirmDisabled, isSubmitting: isSubmitting,
+        cancel: dismiss, confirm: submit
+      ) {
+        deleteButton
       }
-      Divider()
-      actionBar
-        .padding(LorvexDesign.Spacing.l)
     }
-    .frame(minWidth: 500, idealWidth: 540, minHeight: 440, idealHeight: 580, maxHeight: 760)
+    .environment(\.timeZone, draft.timing.calendar.timeZone)
+    // An identifier on a container replaces its children's.
+    .accessibilityElement(children: .contain)
     .accessibilityIdentifier("calendar.event.sheet")
+    .task {
+      writableCalendars = (try? await store.loadWritableEventKitCalendars()) ?? []
+    }
     .confirmationDialog(
       String(
         localized: "calendar.edit_event.scope.title",
@@ -126,72 +137,42 @@ struct CalendarEventSheet: View {
     }
   }
 
-  private var header: some View {
-    DraftSheetHeader(
-      title: editingEvent == nil
-        ? String(
-          localized: "calendar.create_event.title", defaultValue: "New Event", table: "Localizable",
-          bundle: LorvexL10n.bundle)
-        : String(
-          localized: "calendar.edit_event.title", defaultValue: "Edit Event", table: "Localizable",
-          bundle: LorvexL10n.bundle),
-      subtitle: editingEvent?.title
-        ?? String(
-          localized: "calendar.create_event.description",
-          defaultValue: "Place a real appointment on the calendar timeline.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle),
-      systemImage: editingEvent == nil ? "calendar.badge.plus" : "calendar.badge.clock")
+  private var sheetTitle: String {
+    editingEvent == nil
+      ? String(
+        localized: "calendar.create_event.title", defaultValue: "New Event", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+      : String(
+        localized: "calendar.edit_event.title", defaultValue: "Edit Event", table: "Localizable",
+        bundle: LorvexL10n.bundle)
   }
 
-  private var actionBar: some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      Button(cancelLabel) { dismiss() }
-        .keyboardShortcut(.cancelAction)
-        .accessibilityLabel(cancelLabel)
-        .accessibilityIdentifier("\(idPrefix).cancel")
-
-      if let event = editingEvent, event.editable {
-        // The sheet is the event's management surface, so deletion lives here;
-        // recurring events choose an occurrence scope first.
-        Button(role: .destructive) {
-          if event.supportsScopedMutation {
-            isShowingDeleteScopeDialog = true
-          } else {
-            isShowingDeleteConfirmation = true
-          }
-        } label: {
-          Text(
-            LocalizedStringResource(
-              "common.delete", defaultValue: "Delete", table: "Localizable",
-              bundle: LorvexL10n.bundle))
+  /// The sheet is the event's management surface, so deletion lives here too;
+  /// recurring events choose an occurrence scope first.
+  @ViewBuilder
+  private var deleteButton: some View {
+    if let event = editingEvent, event.editable {
+      Button(role: .destructive) {
+        if event.supportsScopedMutation {
+          isShowingDeleteScopeDialog = true
+        } else {
+          isShowingDeleteConfirmation = true
         }
-        .buttonStyle(.bordered)
-        .disabled(isSubmitting)
-        .accessibilityLabel(
-          String(
-            localized: "calendar.delete_event.a11y", defaultValue: "Delete event",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle)
-        )
-        .accessibilityIdentifier("editCalendarEvent.delete")
+      } label: {
+        Text(
+          LocalizedStringResource(
+            "common.delete", defaultValue: "Delete", table: "Localizable",
+            bundle: LorvexL10n.bundle))
       }
-
-      Spacer(minLength: LorvexDesign.Spacing.s)
-
-      if isSubmitting {
-        ProgressView().controlSize(.small)
-      }
-
-      Button(confirmTitle) { submit() }
-        .buttonStyle(.borderedProminent)
-        .keyboardShortcut(.defaultAction)
-        .disabled(isConfirmDisabled)
-        .help(confirmHelp)
-        .accessibilityLabel(confirmAccessibilityLabel)
-        .accessibilityIdentifier("\(idPrefix).confirm")
+      .disabled(isSubmitting)
+      .accessibilityLabel(
+        String(
+          localized: "calendar.delete_event.a11y", defaultValue: "Delete event",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle)
+      )
+      .accessibilityIdentifier("editCalendarEvent.delete")
     }
-    .controlSize(.small)
   }
 
   // MARK: Actions

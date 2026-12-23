@@ -229,7 +229,13 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   column's ideal width does nothing while the table sits at its minimums.
 - `.contentMargins` reaches a `List` but never a `ScrollView`.
 - `NSHostingController.sizingOptions = [.preferredContentSize]` can recurse
-  into a stack overflow; size a panel from `NSHostingView.fittingSize`.
+  into a stack overflow; size a panel from `NSHostingView.fittingSize`. Read
+  that size before setting `sizingOptions = []`: afterwards macOS 15 answers
+  zero by zero and the window never appears.
+- **A Mac toolbar action needs `ToolbarFlexibleSpace` before it to reach the
+  trailing edge.** The workspaces show no window title, so an action otherwise
+  starts beside the sidebar button. `ToolbarSpacer` alone covers macOS 26 and
+  later only.
 - `.offset` moves drawing but not menu, popover, or dialog anchors. Place an
   anchored view with `.alignmentGuide(.leading)` and `.alignmentGuide(.top)` in
   a top-leading `ZStack`.

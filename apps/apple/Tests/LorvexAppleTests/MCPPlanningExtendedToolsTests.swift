@@ -281,6 +281,57 @@ struct MCPDependencyUpcomingExtendedToolsTests {
     #expect(row["defer_count"]?.intValue == 0)
   }
 
+  @Test("batch_defer_tasks spreads tasks over days and names what fills a whole day")
+  func deferToSeveralDays() async throws {
+    let registry = try mcpInMemoryRegistry()
+    var ids: [String] = []
+    for title in ["Reply to legal", "Book the venue", "Draft the budget"] {
+      let created = try await mcpRegistryCall(registry, tool: "create_task", arguments: ["title": .string(title)])
+      ids.append(try #require(created.structuredContent?.objectValue?["id"]?.stringValue))
+    }
+    _ = try await mcpRegistryCall(
+      registry, tool: "create_calendar_event",
+      arguments: ["title": .string("Day off"), "start_date": .string("2030-05-24"), "all_day": .bool(true)])
+    func move(_ day: String, _ ids: [String]) -> Value {
+      .object(["until_date": .string(day), "task_ids": .array(ids.map(Value.string))])
+    }
+
+    let result = try await mcpRegistryCall(
+      registry, tool: "batch_defer_tasks",
+      arguments: [
+        "moves": .array([move("2030-05-24", [ids[0]]), move("2030-05-27", [ids[1], ids[2]])]),
+        "task_ids": .null, "until_date": .null,
+      ])
+    try #require(result.isError != true, "\(mcpTextContent(result))")
+    let fields = try #require(result.structuredContent?.objectValue)
+    let moved = (fields["results"]?.arrayValue ?? []).compactMap { $0.objectValue?["planned_date"]?.stringValue }
+    #expect(moved == ["2030-05-24", "2030-05-27", "2030-05-27"])
+    let dayOff = Value.object([
+      "date": .string("2030-05-24"), "weekday": .string("Friday"),
+      "all_day_events": .array([.object(["title": .string(SecurityFencing.fence("Day off"))])]),
+    ])
+    #expect(
+      fields["moved_to"]
+        == .array([dayOff, .object(["date": .string("2030-05-27"), "weekday": .string("Monday")])]))
+
+    let single = try await mcpRegistryCall(
+      registry, tool: "defer_task",
+      arguments: ["id": .string(ids[1]), "until_date": .string("2030-05-24")])
+    #expect(single.structuredContent?.objectValue?["moved_to"] == dayOff)
+
+    for refused: [String: Value] in [
+      ["moves": .array([move("2030-05-24", [ids[0]]), move("2030-05-27", [ids[0]])])],
+      ["moves": .array([move("2030-05-24", [ids[0]]), move("2001-01-01", [ids[1]])])],
+      ["moves": .array([.object(["task_ids": .array([.string(ids[0])])])])],
+      ["moves": .array([])],
+      ["moves": .array([move("2030-05-24", [ids[0]])]), "until_date": .string("2030-05-24")],
+      ["task_ids": .array([.string(ids[0])])],
+    ] {
+      let result = try await mcpRegistryCall(registry, tool: "batch_defer_tasks", arguments: refused)
+      expectMCPStructuredError(result, code: "validation", tool: "batch_defer_tasks")
+    }
+  }
+
   @Test("the full overview's other tasks are chosen after the day's rows are left out")
   func fullOverviewOtherTasksAreNotCrowdedOutByToday() async throws {
     let registry = try mcpInMemoryRegistry()

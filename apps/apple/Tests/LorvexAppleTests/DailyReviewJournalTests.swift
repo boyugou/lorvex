@@ -47,6 +47,11 @@ struct DailyReviewJournalTests {
     await store.flushDailyReviewDraftIfNeeded()
     checkPosition()
     store.dailyReviewBlockersDraft = "Waiting for a sketch."
+    // macOS 15 hands a change to the views in the next turn of the run loop.
+    for _ in 0..<100 where note(in: host, prompt: ReviewCalmCopy.blockersPrompt) == nil {
+      try await Task.sleep(for: .milliseconds(20))
+      host.layoutSubtreeIfNeeded()
+    }
     checkPosition()
     #expect(note(in: host, prompt: ReviewCalmCopy.blockersPrompt) != nil)
     #expect(note(in: host, prompt: ReviewCalmCopy.winsPrompt) == nil)

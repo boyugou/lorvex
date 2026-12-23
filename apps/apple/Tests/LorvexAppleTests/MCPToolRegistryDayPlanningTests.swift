@@ -77,6 +77,31 @@ struct DayPlanningToolTests {
     #expect(mcpTextContent(refused).contains("keep_free[0].end_time"))
   }
 
+  @Test("a suggestion for a later day names the unfinished work that will still be on its list")
+  func laterDayNamesWorkCarriedOver() async throws {
+    let registry = try mcpInMemoryRegistry()
+    let date = seedToday(addingDays: 7)
+    let later = try await createPlannedTaskID(registry, title: "Slides", date: date)
+    for number in 1...11 {
+      _ = try await createPlannedTaskID(registry, title: "Left over \(number)", date: seedToday(addingDays: 0))
+    }
+    let result = try await mcpRegistryCall(
+      registry, tool: "propose_daily_schedule", arguments: ["date": .string(date)])
+    let proposed = try #require(result.structuredContent?.objectValue)
+    let placed = (proposed["placements"]?.arrayValue ?? []).compactMap {
+      $0.objectValue?["task"]?.objectValue?["id"]?.stringValue
+    }
+    #expect(placed == [later])
+    let carried = try #require(proposed["carried_over"]?.objectValue)
+    let count = try #require(carried["count"]?.intValue)
+    #expect(count >= 11)
+    #expect(carried["tasks"]?.arrayValue?.count == 10)
+    #expect(mcpTextContent(result).contains("\(count) unfinished task(s) from earlier days"))
+
+    let today = try await mcpRegistryCall(registry, tool: "propose_daily_schedule", arguments: [:])
+    #expect(today.structuredContent?.objectValue?["carried_over"] == nil)
+  }
+
   @Test("an empty times array clears the day's times and keeps the tasks on the day")
   func emptySaveClearsTimes() async throws {
     let registry = try mcpInMemoryRegistry()

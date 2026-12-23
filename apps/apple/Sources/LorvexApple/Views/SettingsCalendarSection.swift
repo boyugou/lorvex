@@ -52,13 +52,15 @@ private struct SettingsCalendarSyncSection: View {
         }
       }
     } footer: {
-      Text(
-        LocalizedStringResource(
-          "settings.calendar.two_way_detail",
-          defaultValue:
-            "Read your calendar events into Lorvex and write the events you add in Lorvex into a dedicated “Lorvex” calendar by default. When you add an event, you can choose another calendar you can write to.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle))
+      FormFooter {
+        Text(
+          LocalizedStringResource(
+            "settings.calendar.two_way_detail",
+            defaultValue:
+              "Read your calendar events into Lorvex and write the events you add in Lorvex into a dedicated “Lorvex” calendar by default. When you add an event, you can choose another calendar you can write to.",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle))
+      }
     }
     .task { needsAccessRecovery = EventKitAuthorizationHelper().needsSettingsRecovery }
     .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in

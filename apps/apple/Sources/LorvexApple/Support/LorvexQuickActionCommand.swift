@@ -28,7 +28,7 @@ extension LorvexQuickAction {
 private extension LorvexWindowID {
   var sidebarSelectionFallback: SidebarSelection {
     switch self {
-    case .main, .today:
+    case .main, .today, .assistantActivity:
       .today
     case .tasks, .taskDetail:
       .tasks

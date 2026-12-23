@@ -48,7 +48,8 @@ extension AiChangelogQueryRepo {
   ///
   /// Leaves out the bookkeeping beside them: the state of this device, where a suggestion waits
   /// for its answer, the boundary records an edited event series needs, and the single days of a
-  /// series that go when the whole series is changed or deleted.
+  /// series that go when the whole series is changed or deleted. A restored data file is the work of
+  /// the person who restored it.
   public static func listActivity(_ db: Database, limit: Int) throws -> [AiChangelogActivityRow] {
     precondition(limit > 0, "the activity limit must be > 0")
     let kinds = Set(activityNames.keys).union(activityKindsNamedByID).map(\.rawValue).sorted()
@@ -57,11 +58,12 @@ extension AiChangelogQueryRepo {
       sql: """
         SELECT ac.id, ac.timestamp, ac.operation, ac.entity_type, ac.entity_id, ac.mcp_tool, ac.summary,
                ac.before_json IS NOT NULL AND ac.after_json IS NOT NULL AS has_both,
-               COALESCE(json_extract(ac.before_json, '$.title'), json_extract(ac.before_json, '$.name'),
-                        json_extract(ac.after_json, '$.title'), json_extract(ac.after_json, '$.name'))
+               COALESCE(json_extract(ac.after_json, '$.title'), json_extract(ac.after_json, '$.name'),
+                        json_extract(ac.before_json, '$.title'), json_extract(ac.before_json, '$.name'))
                  AS recorded_name
         FROM ai_changelog ac
         WHERE \(AiChangelogActorFilter.assistantActorFilterSql(forAlias: "ac"))
+          AND ac.initiated_by IS NOT 'import'
           AND ac.entity_type IN (SELECT value FROM json_each(?))
           AND NOT (ac.operation = 'delete'
             AND json_extract(ac.before_json, '$.recurrence_instance_date') IS NOT NULL)

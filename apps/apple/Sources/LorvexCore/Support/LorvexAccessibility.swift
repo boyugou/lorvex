@@ -33,13 +33,20 @@ public func taskAccessibilityLabel(
   if task.status != .open {
     facts.append(task.status.localizedName)
   }
+  // A completed task says when that was in place of its plan and deadline.
+  let finished = task.completionDay(timeZone: timeZone).map {
+    LorvexDayPhrase.phrase(
+      for: $0, storageToday: PlannedDayBridge.storageDate(forLocalInstant: Date(), timeZone: timeZone),
+      position: .inline)
+  }
+  if let finished { facts.append(finished) }
   if let timeLabel {
     facts.append(timeLabel)
   }
   // Reuse the same row's plan. When a heading supplied the day in
   // place of a visible plan, speech still names it on the task itself.
   let plan = visiblePlan ?? LorvexTaskRowPlan(task, timeZone: timeZone, timeAlreadyShown: timeLabel != nil)
-  if let plan {
+  if finished == nil, let plan {
     // Pause between a saved day and its time instead of reading a middle dot.
     facts.append(task.plannedTime == nil ? plan.work : plan.work.replacingOccurrences(of: " · ", with: ", "))
   }
@@ -47,7 +54,7 @@ public func taskAccessibilityLabel(
   if let minutes = task.estimatedMinutes {
     facts.append(LorvexDurationFormat.minutes(minutes, style: .spoken))
   }
-  if plan?.sharesDeadline != true || plan?.overdue == true,
+  if finished == nil, plan?.sharesDeadline != true || plan?.overdue == true,
     let due = taskDueAccessibilityPhrase(task, timeZone: timeZone)
   {
     facts.append(due)

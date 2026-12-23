@@ -190,6 +190,19 @@ final class UndoAICalendarEventChangeTests: XCTestCase {
     XCTAssertEqual(restored.endTime, "10:00")
   }
 
+  func testAnEarlierStartGoesBackWithoutMovingTheEnd() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let event = try await create(service, startTime: "09:00", endTime: "10:00")
+    try await assistantEdit(service, event.id, startTime: "08:00", endTime: "10:00")
+    let id = try latestUpdateID(service, event: event.id)
+
+    let result = try await service.undoAIChange(changelogID: id)
+
+    let restored = try XCTUnwrap(result.event)
+    XCTAssertEqual(restored.startTime, "09:00")
+    XCTAssertEqual(restored.endTime, "10:00")
+  }
+
   func testAnAllDayEventMadeTimedGoesBackToAllDay() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let event = try await create(service, startTime: nil, endTime: nil, timezone: nil)

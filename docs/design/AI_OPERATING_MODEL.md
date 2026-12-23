@@ -195,6 +195,8 @@ Writes:
 - Mid-day additions just set the task's `planned_date` to today (`update_task`
   or `batch_update_tasks`); Today already lists every task that qualifies, so
   there is no separate list to append to or replace.
+  A `planned_date` after today comes back as `planned_for` with its weekday and
+  its all-day events.
 - Work that no longer fits moves with `defer_task` or `batch_defer_tasks`,
   with a `structured_reason` (`not_today`, `low_energy`, `blocked`,
   `needs_info`, `needs_breakdown`) when one applies. Both take a day after
@@ -203,6 +205,9 @@ Writes:
   Today until the day it moved to: a passed `due_date` does not hold it there
   (the date is unchanged, so the task still reads as late on its new day), and
   a started task is paused. Deferrals are counted and feed the weekly review.
+  The result names each day the tasks moved to with its weekday and its all-day
+  events, one of which can mean a day off. `batch_defer_tasks` takes several
+  days in one call (`moves`).
   Setting `available_from` only hides a task until a date; it is not a
   deferral.
 - `start_task` marks a task in progress when the user begins it, and

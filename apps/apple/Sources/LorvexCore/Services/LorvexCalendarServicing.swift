@@ -57,8 +57,8 @@ public struct CalendarEventCreateDraft: Equatable, Sendable {
 public protocol LorvexCalendarServicing: Sendable {
   func loadCalendarTimeline(from: String, to: String) async throws -> CalendarTimelineSnapshot
 
-  /// One title per visible source event or series segment in the inclusive
-  /// date window, honoring the same provider access as the timeline.
+  /// One title per event or series segment of Lorvex's own in the inclusive
+  /// date window.
   func loadCalendarSearchIndex(from: String, to: String) async throws -> [CalendarSearchIndexEntry]
 
   /// The single canonical Lorvex event with `id`, or nil when none exists.
@@ -106,10 +106,13 @@ public protocol LorvexCalendarServicing: Sendable {
   func batchCreateCalendarEvents(_ drafts: [CalendarEventCreateDraft]) async throws
     -> [CalendarTimelineEvent]
 
-  /// Patches an existing calendar event. Each nil field is left untouched. A
-  /// non-nil `endDate` (YYYY-MM-DD) sets the multi-day span; nil leaves the
-  /// existing end date unchanged. Empty `endDate`/`endTime` strings explicitly
-  /// clear those endpoints; removing a multi-day end also clears its end date.
+  /// Patches an existing calendar event. Each nil field is left untouched, but
+  /// the end follows the start: a new start with no end keeps the event's
+  /// length, and a new end time with no end date ends an event shorter than a
+  /// day on the day it starts when that time comes after the start. A non-nil
+  /// `endDate` (YYYY-MM-DD) sets the multi-day span. Empty `endDate`/`endTime`
+  /// strings explicitly clear those endpoints; removing a multi-day end also
+  /// clears its end date.
   func updateCalendarEvent(
     id: CalendarTimelineEvent.ID,
     title: String?,

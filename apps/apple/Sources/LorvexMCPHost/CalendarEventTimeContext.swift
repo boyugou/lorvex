@@ -9,7 +9,7 @@ enum CalendarEventTimeContext {
     " Clock fields use the row's timezone. A compact row carries time_context only where its times need explaining. time_context says whether a time is zoned, floating, all_day, date_only or unresolved, the clock_basis it is shown in, a series' source_timezone, and start_at/end_at in UTC when known. Its leaves_time_free marks an event that takes no time from the day (marked free, canceled or declined). include=[time] adds the source_timing an edit needs."
 
   static let writeDescription =
-    " Timing patches use source civil coordinates. Use time_context.source_timing from full/time-detail reads to preserve an occurrence's frame. Whole-series edits use the stored master from search_calendar_events; a later occurrence's date is not the series anchor. For content-only edits, omit timing fields."
+    " Timing patches use source civil coordinates. Use time_context.source_timing from full/time-detail reads to preserve an occurrence's frame. Whole-series edits use the stored master from search_calendar_events; a later occurrence's date is not the series anchor. A new start without an end keeps the event's length. For content-only edits, omit timing fields."
 
   static func timezone(for event: CalendarTimelineEvent) -> String? {
     guard !event.allDay, event.startTime != nil else { return nil }

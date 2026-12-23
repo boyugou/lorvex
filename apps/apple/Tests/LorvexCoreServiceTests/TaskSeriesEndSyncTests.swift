@@ -117,7 +117,7 @@ final class TaskSeriesEndSyncTests: XCTestCase {
   ) async throws -> (first: String, second: String) {
     let first = try await author.createTask(
       .init(
-        title: "Water the plants", priority: .p3, dueDate: Date(),
+        title: "Water the plants", priority: .p3, dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date()),
         recurrence: TaskRecurrenceRule(freq: .daily)))
     _ = try await author.completeTask(id: first.id)
     let second = try XCTUnwrap(
@@ -390,7 +390,7 @@ final class TaskSeriesEndSyncTests: XCTestCase {
       let starter = try makeService()
       let first = try await completer.createTask(
         .init(
-          title: "Water the plants", priority: .p3, dueDate: Date(),
+          title: "Water the plants", priority: .p3, dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date()),
           recurrence: TaskRecurrenceRule(freq: .daily)))
       XCTAssertEqual(try deliver(from: completer, to: starter), [])
 
@@ -460,7 +460,9 @@ final class TaskSeriesEndSyncTests: XCTestCase {
   func testBackupExportsHistoricalCancelledChildAfterItsParentStoppedRepeating() async throws {
     let service = try makeService()
     let first = try await service.createTask(
-      .init(title: "Water the plants", priority: .p3, dueDate: Date(), recurrence: .init(freq: .daily)))
+      .init(
+        title: "Water the plants", priority: .p3, dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date()),
+        recurrence: .init(freq: .daily)))
     _ = try await service.completeTask(id: first.id)
     let secondID = try XCTUnwrap(lineage(service, first.id)?.successor)
     _ = try await service.reopenTask(id: first.id)
@@ -494,7 +496,9 @@ final class TaskSeriesEndSyncTests: XCTestCase {
       let author = try makeService()
       let stopper = try makeService()
       let task = try await author.createTask(
-        .init(title: "Water the plants", priority: .p3, dueDate: Date(), recurrence: .init(freq: .daily)))
+        .init(
+          title: "Water the plants", priority: .p3, dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date()),
+          recurrence: .init(freq: .daily)))
       _ = try await author.completeTask(id: task.id)
       let secondID = try XCTUnwrap(lineage(author, task.id)?.successor)
       let generated = try XCTUnwrap(
@@ -584,7 +588,7 @@ final class TaskSeriesEndSyncTests: XCTestCase {
     let other = try makeService()
     let first = try await generator.createTask(
       .init(
-        title: "Water the plants", priority: .p3, dueDate: Date(),
+        title: "Water the plants", priority: .p3, dueDate: PlannedDayBridge.storageDate(forLocalInstant: Date()),
         recurrence: TaskRecurrenceRule(freq: .daily)))
     XCTAssertEqual(try deliver(from: generator, to: other), [])
 
@@ -634,7 +638,9 @@ final class TaskSeriesEndSyncTests: XCTestCase {
       _ = try await author.removeTaskRecurrence(taskID: second)
       try await Task.sleep(for: .milliseconds(5))
       _ = try await receiver.updateTask(
-        TaskUpdateDraft(id: second, dueDate: .set(Date().addingTimeInterval(5 * 86_400))))
+        TaskUpdateDraft(
+          id: second,
+          dueDate: .set(PlannedDayBridge.storageDate(forLocalInstant: Date().addingTimeInterval(5 * 86_400)))))
 
       let context = "reversed delivery: \(reversed)"
       XCTAssertEqual(try deliver(from: author, to: receiver, reversed: reversed), [], context)
@@ -668,7 +674,9 @@ final class TaskSeriesEndSyncTests: XCTestCase {
       _ = try await completing.completeTask(id: first)
       try await Task.sleep(for: .milliseconds(5))
       _ = try await detaching.updateTask(
-        TaskUpdateDraft(id: second, dueDate: .set(Date().addingTimeInterval(5 * 86_400))))
+        TaskUpdateDraft(
+          id: second,
+          dueDate: .set(PlannedDayBridge.storageDate(forLocalInstant: Date().addingTimeInterval(5 * 86_400)))))
       let independent = try XCTUnwrap(try lineage(detaching, second))
       let expectedDueDate = try await detaching.loadTask(id: second).dueDate
       let expectedCompletion = try await completing.loadTask(id: first).completedAt

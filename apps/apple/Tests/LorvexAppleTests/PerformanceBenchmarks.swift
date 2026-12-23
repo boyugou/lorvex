@@ -1,10 +1,10 @@
 import Foundation
-import LorvexCore
 import LorvexWidgetKitSupport
 import MCP
 import Testing
 
 @testable import LorvexApple
+@testable import LorvexCore
 @testable import LorvexMCPHost
 
 // MARK: - Helpers
@@ -257,9 +257,9 @@ func benchmarkSpotlightDocumentCreation() async throws {
     )
   }
   let elapsed = await nonThrowingMedianMs {
-    _ = tasks.map(SpotlightTaskDocument.init(task:))
-    _ = lists.map(SpotlightListDocument.init(list:))
-    _ = habits.map(SpotlightHabitDocument.init(habit:))
+    _ = tasks.map(SpotlightDocument.init(task:))
+    _ = lists.map(SpotlightDocument.init(list:))
+    _ = habits.map(SpotlightDocument.init(habit:))
   }
   #expect(
     elapsed < 50, "Spotlight document creation median \(String(format: "%.1f", elapsed))ms exceeded 50ms threshold")

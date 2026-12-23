@@ -128,6 +128,7 @@ extension SwiftLorvexCoreService {
     case "updated_at": return .updatedAt
     case "created_at": return .createdAt
     case "title": return .title
+    case TaskListQueryRequest.finishedOrder: return .finishedAt
     default: return .priorityDue
     }
   }

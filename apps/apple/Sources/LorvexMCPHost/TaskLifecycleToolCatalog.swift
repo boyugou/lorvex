@@ -135,7 +135,8 @@ extension TaskMutationToolCatalog {
       + "one to defer_count. due_date stays, so a task past its deadline still reads as late. To hide a task "
       + "until a date without counting a deferral, set available_from instead. structured_reason is kept in "
       + "last_defer_reason. A free-text reason is kept in this defer's history (get_task's defer_history), "
-      + "not in ai_notes. Returns the updated task with a defer_note echoing that reason.",
+      + "not in ai_notes. Returns the updated task with a defer_note echoing that reason and moved_to: the "
+      + "day's date, weekday and all_day_events when there are any. One can mean a day off.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

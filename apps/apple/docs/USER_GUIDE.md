@@ -3487,7 +3487,8 @@ suggestion to move extra work to tomorrow. After **Assistant replied** or
 Tasks are placed in Today's order, each at the
 earliest free time long enough for it, so a short task can fill the gap before
 a meeting that a longer one did not fit, and a ten-minute break follows each
-task when there is room. On iPhone, tap **Schedule** on Today, then **Suggest Times** to
+task when there is room. A task that waits on another one of the day comes
+after it. On iPhone, tap **Schedule** on Today, then **Suggest Times** to
 open the full preview. On iPad and Mac, look for **Suggested Times** in
 Today's schedule.
 
@@ -3836,6 +3837,10 @@ Below the lists, tasks are grouped by status, including Someday, Completed
 and Cancelled. The folder beside a task names its list. Tags start with
 **#**. **Load More** fetches the next page. Archived items stay out of these
 results.
+
+Completed and Cancelled list what you finished last first, so a task you
+checked off by mistake is at the top. A completed task says the day it was
+completed, and its page the time too.
 
 Searching inside a list or collection checks only that view. For example,
 **All** shows open tasks. If nothing matches, tap **Search All Lists and
@@ -4667,15 +4672,17 @@ ZIP files. Copies already saved to Files stay at the location you chose.
 
 ### Spotlight Indexing
 
-The Lorvex Mac app indexes tasks in macOS CoreSpotlight automatically. Search
-for any task title in macOS Spotlight, and tapping a result opens the task
-detail view via a `lorvex://task/<id>` deep link. Lists, habits, calendar
-events, and daily reviews are indexed by name (or date) the same way. Only
-titles and names are indexed — never notes, checklist text, or other private
-free text.
+Lorvex adds your tasks, lists, habits, and events to the system's search:
+Spotlight on the Mac, and Search on iPhone and iPad. Search for a title, and the
+result opens it in Lorvex. An event opens on its next day, or on its last one
+when it is over. Events of the system's calendars are left to the Calendar app,
+which adds them itself. On the Mac, the day's review can be found too. Only titles, names, dates, and a task's due day are added — never notes,
+checklist text, or other private free text. The index stays on the device.
 
-Spotlight re-indexes whenever the app refreshes its snapshot. To force a
-re-index, use **Task → Refresh (⌘R)** on macOS.
+The Mac app updates the index after every change. The iPhone and iPad app does
+so when you leave it, and after a sync in the background. To leave Lorvex out of
+the search, turn it off in the system's settings for Siri and search. Erasing
+this device's data in Lorvex empties the index too.
 
 ---
 
@@ -4832,10 +4839,11 @@ access to the same database (either local or via CloudKit sync when available).
 
 ### Finding Tasks via Spotlight
 
-On **macOS**, press ⌘Space and type any part of a task title. Lorvex results
-appear under the Lorvex category. Pressing Return or clicking the result opens
-task detail inside the app. Spotlight indexing is a macOS feature; the iPhone
-and iPad apps do not index into iOS Search.
+On the **Mac**, press ⌘Space and type any part of a task title. On **iPhone** and
+**iPad**, swipe down on the Home Screen and type it there. Lorvex results appear
+under the app's name, and choosing one opens the task in the app. Lists,
+habits, and events work the same way. **Search in App** goes on with the same words
+in the app's Tasks search.
 
 Spotlight results carry `lorvex://task/<escaped-id>` links. If the app is not
 installed or the database is unavailable, the link cannot resolve.

@@ -57,6 +57,17 @@ passed on 2026-12-22.
 The workflows leave signing and publication to the release scripts. The
 Sequoia check downloads the public DMG and retains diagnostic logs for seven days.
 
+The same workflow compares how fast published builds start, each on a new store,
+when `compare` names their tags:
+
+```bash
+gh workflow run mac-release-runtime.yml -f tag=v1.0.8+254 -f compare="v1.0.7+252 v1.0.8+254"
+```
+
+It prints the time from the start to the first window. Two runners start every build
+in two passes. The same build differs by about 0.2 s between runs, so only a larger
+difference says something.
+
 The check of the oldest systems (`.github/workflows/ios-minimum-runtime.yml`)
 covers iOS 18, which a Mac with Xcode 27 has no runtime for by default, and
 macOS 15, which Xcode 27 does not run on. The Mac app also runs on macOS 26.
@@ -66,9 +77,21 @@ it keeps for seven days:
 ```bash
 gh workflow run ios-minimum-runtime.yml --ref <branch>            # both apps
 gh workflow run ios-minimum-runtime.yml --ref <branch> -f app=mac # or iphone
+gh workflow run ios-minimum-runtime.yml --ref <branch> -f app=mac-tests
 gh run download <run id> --name ios-18-iphone-screens --dir <folder> # or -iphone-se-, -ipad-
 gh run download <run id> --name macos-15-screens --dir <folder>   # or macos-26-screens
 ```
+
+`mac-tests` builds the Mac app's tests with Xcode 27 and runs them on macOS 15
+and 26. Its first run, on 2026-12-23, found a clock label and a Telugu date that
+were wrong only there. A test that draws a view must give macOS 15 a turn of the
+run loop after a change: `layoutSubtreeIfNeeded()` alone does not bring the change
+to the views there.
+
+`-f locales='["de_DE","ar_EG"]'` runs them in those languages and regions instead of
+in English. Such a run fails, since many tests compare English text; read it for a
+failure with another cause, such as a wrong day or a number in other digits. The
+German and Arabic runs of 2026-12-23 held none.
 
 The file keeps the name it had when it tried the iPhone app alone: a manual run
 needs a workflow of that name on `main`.

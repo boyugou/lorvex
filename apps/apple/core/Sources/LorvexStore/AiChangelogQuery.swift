@@ -55,13 +55,12 @@ public struct AiChangelogEntry: Sendable, Equatable {
 /// Shared SQL fragments for AI changelog actor filtering.
 ///
 /// `ai_changelog` is the assistant activity surface. Human/user/system/manual
-/// rows can exist from diagnostics, a restored data file writes `import` rows
-/// on behalf of the person who restored it, and the sync layer writes its own
+/// rows can exist from imports or diagnostics, and the sync layer writes its own
 /// device-local audit rows (`sync`, e.g. an outbox delete a later upsert replaced);
 /// none of those is something an assistant did, so assistant-facing reads leave
 /// them out. The rows stay in the table for forensics.
 public enum AiChangelogActorFilter {
-  static let nonAssistantActorsSql = "'human', 'system', 'user', 'manual', 'import', 'sync'"
+  static let nonAssistantActorsSql = "'human', 'system', 'user', 'manual', 'sync'"
 
   /// Predicate for bare-table queries.
   public static func assistantActorFilterSql() -> String {

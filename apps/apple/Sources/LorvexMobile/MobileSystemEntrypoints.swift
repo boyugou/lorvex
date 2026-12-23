@@ -1,5 +1,9 @@
 import SwiftUI
 
+#if canImport(CoreSpotlight)
+  import CoreSpotlight
+#endif
+
 public struct MobileSystemEntrypointsModifier: ViewModifier {
   let store: MobileStore
 
@@ -20,6 +24,14 @@ public struct MobileSystemEntrypointsModifier: ViewModifier {
       .onContinueUserActivity(MobileActivityType.openList) { activity in
         store.continueOpenListActivity(activity)
       }
+      #if canImport(CoreSpotlight)
+        .onContinueUserActivity(CSSearchableItemActionType) { activity in
+          store.continueSearchResultActivity(activity)
+        }
+        .onContinueUserActivity(CSQueryContinuationActionType) { activity in
+          if let words = activity.userInfo?[CSSearchQueryString] as? String { store.openTaskSearch(for: words) }
+        }
+      #endif
   }
 }
 

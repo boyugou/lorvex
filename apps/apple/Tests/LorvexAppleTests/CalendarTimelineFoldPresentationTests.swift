@@ -40,8 +40,7 @@ struct CalendarTimelineFoldPresentationTests {
     #expect(event.listTimeLabel(on: shownDay, range: { _, _ in "unqualified clock" }) == text)
     let export = try #require(
       CalendarEventExport(
-        event: event, notes: nil,
-        calendar: LorvexDateFormatters.gregorianCalendar(timeZone: .gmt)))
+        event: event, notes: nil, deviceTimeZone: .gmt))
     #expect(export.startDate == event.projection?.start)
     #expect(export.endDate == event.projection?.end)
     #expect(Int(export.endDate.timeIntervalSince(export.startDate) / 60) == duration)

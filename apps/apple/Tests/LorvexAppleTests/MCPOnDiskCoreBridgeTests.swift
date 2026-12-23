@@ -177,7 +177,7 @@ struct MCPOnDiskCoreBridgeTests {
     let core = SwiftLorvexCoreService(databasePath: fixture.dbPath)
     let task = try await core.createTask(title: "Defer me", notes: "")
     _ = try await core.deferTask(
-      id: task.id, until: Date(timeIntervalSince1970: 1_800_000_000), reason: nil)
+      id: task.id, until: Date(timeIntervalSince1970: 1_799_971_200), reason: nil)
 
     let fetched = try await mcpRegistryCall(
       fixture.registry, tool: "get_task", arguments: ["id": .string(task.id)])

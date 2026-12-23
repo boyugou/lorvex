@@ -57,6 +57,19 @@ KEYBOARD = [
     ("absent", ("file", f"{APP}/App/LorvexAppCommands.swift"), "CommandGroup(replacing: .appSettings)"),
 ]
 
+# Stored days are Gregorian. A date made from their numbers in the device's
+# calendar lands in 1483 where that calendar is Buddhist and in 2648 where it is
+# Persian, which no test sees on a device that shows Gregorian dates. A file that
+# makes a date from a year therefore names the Gregorian calendar.
+# HabitWeekdayRhythm takes that calendar from its caller, and the capture parser
+# from its vocabulary.
+DAYS = [
+    ("needs", ("dir", "Sources", True), r"DateComponents\(\s*year:|omponents\.year = ", "gregorian", [
+        f"{CORE}/Models/HabitWeekdayRhythm.swift",
+        f"{CORE}/Support/LorvexCaptureParser.swift",
+    ]),
+]
+
 COMPONENTS = [
     # Its always-shown scroll bar draws no opaque track over the page.
     *[
@@ -133,6 +146,7 @@ RULES = [
     *MOTION,
     *CRASHES,
     *KEYBOARD,
+    *DAYS,
     *COMPONENTS,
     *TYPE_AND_COLOR,
     *WIDGETS,

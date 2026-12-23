@@ -42,6 +42,7 @@ extension CoreBridgeClient {
       id: id, until: date, reason: structured, note: reason)
     var object = Self.writtenTaskValue(task).objectValue ?? [:]
     object["defer_note"] = Self.deferDetailNote(reason: reason).map(Value.string) ?? .null
+    object["moved_to"] = await deferralDays([date]).first
     return .object(object)
   }
 

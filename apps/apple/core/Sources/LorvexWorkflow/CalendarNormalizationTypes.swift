@@ -38,6 +38,11 @@ public enum CalendarEventOpError: Error, Equatable, CustomStringConvertible, Loc
   case validation(String)
   case store(StoreError)
 
+  /// A field's own rule refused its value: text over its limit, or a repeat
+  /// that ends before the event starts. Typed so the app can say so in the
+  /// interface language.
+  case field(ValidationError)
+
   /// A timed event's start (`time` on `date`, both as written) does not exist
   /// in `timezone`: a daylight-saving spring-forward transition skips over it.
   /// Typed so the app can say so in the interface language; its description
@@ -48,6 +53,7 @@ public enum CalendarEventOpError: Error, Equatable, CustomStringConvertible, Loc
     switch self {
     case .validation(let m): return m
     case .store(let e): return String(describing: e)
+    case .field(let e): return e.description
     case let .startTimeSkipped(time, date, timezone):
       return "The selected time \(time) on \(date) does not exist in "
         + "\(timezone) - a daylight-saving spring-forward transition skipped "
@@ -67,7 +73,7 @@ public enum CalendarEventOpError: Error, Equatable, CustomStringConvertible, Loc
     switch self {
     case .validation(let m): return .validation(m)
     case .store(let s): return s
-    case .startTimeSkipped: return .validation(description)
+    case .field, .startTimeSkipped: return .validation(description)
     }
   }
 }

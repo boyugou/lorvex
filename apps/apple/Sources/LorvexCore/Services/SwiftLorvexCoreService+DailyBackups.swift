@@ -32,6 +32,11 @@ public protocol LorvexDailyBackupServicing: Sendable {
   /// every backup already kept.
   func setDailyBackupsEnabled(_ enabled: Bool) async throws
 
+  /// The newest backup taken before the database `notice` tells of was set
+  /// aside, or nil when this device kept none. A later one holds only what was
+  /// added to the fresh database since.
+  func backup(before notice: DatabaseRecoveryNotice) async throws -> LorvexDailyBackup?
+
   /// The data the backup taken on `day` holds.
   func dailyBackupPayload(day: String) throws -> LorvexDataExportPayload
 }
@@ -110,6 +115,15 @@ extension SwiftLorvexCoreService: LorvexDailyBackupServicing {
     guard let databasePath = try onDiskDatabasePath() else { return [] }
     return LorvexDailyBackups.list(
       in: LorvexDailyBackups.directory(forDatabasePath: databasePath))
+  }
+
+  public func backup(before notice: DatabaseRecoveryNotice) async throws -> LorvexDailyBackup? {
+    let setAsideID = URL(fileURLWithPath: notice.backupPath).lastPathComponent
+    guard let setAside = try await databaseRecoveryArchives().first(where: { $0.id == setAsideID })
+    else { return nil }
+    return try dailyBackups().first { backup in
+      backup.takenAt.map { $0 <= setAside.date } ?? false
+    }
   }
 
   public func dailyBackupsEnabled() async throws -> Bool {

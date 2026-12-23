@@ -962,7 +962,8 @@ Each is traced to the code; none is reproduced on devices.
 - A set-aside database is not salvaged. When the open path quarantines a
   corrupt file (`LorvexStore.open`, `recoverManagedByQuarantine`), nothing
   readable is copied into the new database and the unsent outbox rows stay
-  in the set-aside file. A local marker lets the next open finish an interrupted
+  in the set-aside file. The notice offers the last daily backup from before
+  (`DatabaseRecoveryOffer`), so what is lost without sync is the time since it. A local marker lets the next open finish an interrupted
   quarantine and record the notice in the fresh database until the user sees
   it. On iPhone and iPad, Settings › Database Recovery can save an archive
   and the matching WAL/SHM files still present on the device. An automatic

@@ -1,6 +1,378 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "database.recovery.restore": {
+      "extractionState": "manual",
+      "comment": "Button that restores the daily backup named above it.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "استعادة النسخة الاحتياطية"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ব্যাকআপ ফিরিয়ে আনুন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Backup wiederherstellen"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Επαναφορά αντιγράφου"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore Backup"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar copia"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بازیابی نسخهٔ پشتیبان"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurer la sauvegarde"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "שחזור הגיבוי"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बैकअप बहाल करें"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulihkan Cadangan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ripristina backup"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "バックアップを復元"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "백업 복원"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "बॅकअप पुनर्संचयित करा"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pulihkan Sandaran"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zet reservekopie terug"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Przywróć kopię"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar backup"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurează copia"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Восстановить копию"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "காப்புப்பிரதியை மீட்டெடு"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "బ్యాకప్‌ను పునరుద్ధరించు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "กู้คืนข้อมูลสำรอง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yedeği Geri Yükle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Відновити копію"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بیک اپ بحال کریں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khôi phục bản sao lưu"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复备份"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "還原備份"
+          }
+        }
+      }
+    },
+    "database.recovery.restore_offer": {
+      "extractionState": "manual",
+      "comment": "After the notice that an unreadable database was set aside. The argument is a date.",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يمكن لـ Lorvex استعادة نسخته الاحتياطية من %@. التغييرات التي أجريت بعد ذلك ليست فيها."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex %@-এর ব্যাকআপ ফিরিয়ে আনতে পারে। এর পরে করা পরিবর্তনগুলো এতে নেই।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex kann das Backup vom %@ wiederherstellen. Spätere Änderungen sind darin nicht enthalten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Lorvex μπορεί να επαναφέρει το αντίγραφο ασφαλείας του από %@. Οι μεταγενέστερες αλλαγές δεν περιλαμβάνονται."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex can restore its backup from %@. Changes made after that are not in it."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex puede restaurar su copia de seguridad del %@. Los cambios posteriores no están en ella."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex می‌تواند نسخهٔ پشتیبان %@ را بازیابی کند. تغییرات پس از آن در این نسخه نیست."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex peut restaurer sa sauvegarde du %@. Les modifications ultérieures n’y figurent pas."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex יכול לשחזר את הגיבוי מתאריך %@. שינויים שנעשו לאחר מכן אינם כלולים בו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex %@ का अपना बैकअप बहाल कर सकता है। उसके बाद किए गए बदलाव इसमें नहीं हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex dapat memulihkan cadangannya dari %@. Perubahan setelah itu tidak termasuk di dalamnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex può ripristinare il backup del %@. Le modifiche successive non sono incluse."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@のバックアップを復元できます。それ以降の変更は含まれていません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@에 저장한 백업을 복원할 수 있습니다. 그 이후의 변경 사항은 포함되어 있지 않습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex %@ चा बॅकअप पुनर्संचयित करू शकते. त्यानंतर केलेले बदल त्यात नाहीत."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex boleh memulihkan sandarannya dari %@. Perubahan selepas itu tiada di dalamnya."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex kan de reservekopie van %@ terugzetten. Latere wijzigingen staan er niet in."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex może przywrócić kopię zapasową z %@. Nie ma w niej późniejszych zmian."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Lorvex pode restaurar o backup de %@. As alterações feitas depois disso não estão nele."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex poate restaura copia de rezervă din %@. Modificările făcute ulterior nu sunt incluse."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex может восстановить резервную копию от %@. Более поздних изменений в ней нет."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex %@ தேதியிட்ட காப்புப்பிரதியை மீட்டெடுக்க முடியும். அதன் பிறகு செய்த மாற்றங்கள் அதில் இல்லை."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex %@ నాటి బ్యాకప్‌ను పునరుద్ధరించగలదు. ఆ తర్వాత చేసిన మార్పులు అందులో లేవు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex กู้คืนข้อมูลสำรองจาก %@ ได้ การเปลี่ยนแปลงหลังจากนั้นไม่อยู่ในข้อมูลสำรองนี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex, %@ tarihli yedeğini geri yükleyebilir. Sonrasında yapılan değişiklikler bu yedekte yok."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex може відновити резервну копію від %@. Пізніших змін у ній немає."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex %@ کا اپنا بیک اپ بحال کر سکتا ہے۔ اس کے بعد کی گئی تبدیلیاں اس میں نہیں ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex có thể khôi phục bản sao lưu ngày %@. Những thay đổi sau đó không có trong bản này."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex 可以恢复%@的备份。备份之后的改动不在其中。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex 可以還原%@的備份。備份之後的變更不在其中。"
+          }
+        }
+      }
+    },
     "memory.review.changed": {
       "comment": "Introduce the other saved text while retaining a personal draft.",
       "extractionState": "manual",

@@ -143,6 +143,8 @@ struct LorvexAppCommands: Commands {
       ForEach(LorvexWindowID.workspaceWindows, id: \.self) { windowID in
         workspaceWindowButton(windowID)
       }
+      Divider()
+      Button(LorvexWindowID.assistantActivity.title) { openWindow(.assistantActivity) }
     }
 
     // The numbered sidebar destinations in sidebar order, then the Lists

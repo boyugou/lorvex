@@ -686,7 +686,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertGreaterThanOrEqual(summary.frame.height, 44)
     XCTAssertTrue(summary.label.contains("No Estimate"))
     let events = app.staticTexts["today.headline.events"]
-    XCTAssertTrue(events.exists)
+    XCTAssertTrue(events.waitForExistence(timeout: 10))
     XCTAssertTrue(events.label.contains("timed events left"))
     if app.frame.width >= 400 {
       XCTAssertGreaterThan(events.frame.minX, summary.frame.maxX)

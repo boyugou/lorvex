@@ -146,7 +146,7 @@ enum MobileTodayCalmCopy {
   }
 
   /// The chip on a task pushed off at least three times ("Pushed 4 times").
-  static func pushedChip(_ count: Int) -> String {
+  static func pushedLabel(_ count: Int) -> String {
     String(
       localized: "today.list.pushed", defaultValue: "Pushed \(count) times", table: "Localizable",
       bundle: MobileL10n.bundle)

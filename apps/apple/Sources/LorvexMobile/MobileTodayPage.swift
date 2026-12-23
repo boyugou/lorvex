@@ -338,18 +338,8 @@ struct MobileTodayPage: View {
           : MobileTodayCalmCopy.timeRange(start: $0.lowerBound, end: $0.upperBound)
       },
       timeIsRunning: item.isRunning && item.time != nil,
-      chips: chips(for: item))
-  }
-
-  private func chips(for item: LorvexCalmToday.Item) -> [LorvexTaskRowChip] {
-    var chips: [LorvexTaskRowChip] = []
-    if item.task.deferCount >= LorvexCalmToday.deferredOftenThreshold {
-      chips.append(
-        LorvexTaskRowChip(
-          id: "pushed", title: MobileTodayCalmCopy.pushedChip(item.task.deferCount),
-          systemImage: "arrow.uturn.forward", tint: LorvexDesign.Palette.neutral))
-    }
-    return chips
+      pushedLabel: item.task.deferCount >= LorvexCalmToday.deferredOftenThreshold
+        ? MobileTodayCalmCopy.pushedLabel(item.task.deferCount) : nil)
   }
 
   /// A new workspace gets inline entry. On a free day offer a task

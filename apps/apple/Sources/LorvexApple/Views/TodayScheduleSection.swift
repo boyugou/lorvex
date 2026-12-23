@@ -70,7 +70,7 @@ struct TodayScheduleSection: View {
         task: task, store: store, isBlocked: task.status.isActive && store.isBlocked(task),
         timeLabel: timeLabel(row, isRunning: isRunning),
         timeIsRunning: isRunning,
-        chips: items[task.id].map(TodayColumn.chips(for:)) ?? [],
+        pushedLabel: items[task.id].flatMap(TodayColumn.pushedLabel(for:)),
         workCue: workCue?.taskID == task.id ? workCue : nil
       )
       .id(task.id)

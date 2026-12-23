@@ -98,7 +98,7 @@ public struct LorvexTaskFact: Equatable, Sendable {
   /// day leaves it out.
   public static func row(
     _ task: LorvexTask, plan: LorvexTaskRowPlan?, words: LorvexTaskFactWords, isBlocked: Bool = false,
-    timeLabel: String? = nil, timeIsRunning: Bool = false, list: String? = nil,
+    timeLabel: String? = nil, timeIsRunning: Bool = false, pushedLabel: String? = nil, list: String? = nil,
     now: Date = Date(), timeZone: TimeZone
   ) -> [Self] {
     var facts: [Self] = []
@@ -110,6 +110,7 @@ public struct LorvexTaskFact: Equatable, Sendable {
     if let timeLabel { facts.append(.time(timeLabel, isRunning: timeIsRunning)) }
     if let plan { facts.append(.planned(plan)) }
     if let day = task.hiddenUntilShortLabel(now: now, timeZone: timeZone) { facts.append(.hidden(day, words)) }
+    if let pushedLabel { facts.append(.pushed(pushedLabel)) }
     if let due = due(task.dueDate, isActive: task.status.isActive, now: now, timeZone: timeZone) {
       facts.append(due)
     }

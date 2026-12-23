@@ -8,7 +8,6 @@ import SwiftUI
 ///   its glyph carrying status (open / done / cancelled / someday);
 /// - the title at body size, struck through and dimmed once resolved, on up
 ///   to three lines at larger sizes and unlimited at accessibility sizes;
-/// - whatever chips the host adds ("Until 3:00 PM", "Pushed 4 times");
 /// - the facts line every surface shares (``LorvexTaskFactsLine``), only when
 ///   there is something to say.
 ///
@@ -27,8 +26,8 @@ struct MobileTaskRow: View, Equatable {
   var timeLabel: String? = nil
   /// See ``MobileTaskRowContent/timeIsRunning``.
   var timeIsRunning: Bool = false
-  /// See ``MobileTaskRowContent/chips``.
-  var chips: [LorvexTaskRowChip] = []
+  /// See ``MobileTaskRowContent/pushedLabel``.
+  var pushedLabel: String? = nil
   /// See ``MobileTaskRowContent/searchMatch``.
   var searchMatch: LorvexTaskSearchMatch? = nil
   var searchQuery = ""
@@ -42,7 +41,7 @@ struct MobileTaskRow: View, Equatable {
     MobileRowLink(value: .task(task.id)) {
       MobileTaskRowContent(
         task: task, isBlocked: isBlocked, showsLeadingCircle: showsLeadingCircle,
-        timeLabel: timeLabel, timeIsRunning: timeIsRunning, chips: chips,
+        timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
         searchMatch: searchMatch, searchQuery: searchQuery, searchList: searchList,
         timeZone: timeZone, rowDay: rowDay, isFeatured: isFeatured
       )
@@ -54,7 +53,7 @@ struct MobileTaskRow: View, Equatable {
     .accessibilityLabel(
       taskAccessibilityLabel(
         task, timeLabel: timeLabel,
-        details: [searchList, searchMatch?.additionalTaskDetail].compactMap { $0 } + chips.map(\.title)
+        details: [searchList, searchMatch?.additionalTaskDetail].compactMap { $0 } + (pushedLabel.map { [$0] } ?? [])
           + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
           + MobileTaskRowContent.delegationDetails(for: task)
           + [task.hiddenUntilShortLabel(timeZone: timeZone).map(MobileTaskDisplayText.hiddenUntil)].compactMap { $0 },
@@ -88,9 +87,8 @@ struct MobileTaskRowContent: View, Equatable {
   /// The time is running now, so `timeLabel` reads "Until 12:30 PM" and is
   /// drawn in the accent color.
   var timeIsRunning: Bool = false
-  /// Status chips the host supplies ("Until 3:00 PM", "Pushed 4 times").
-  /// Display only.
-  var chips: [LorvexTaskRowChip] = []
+  /// "Pushed 3 times", for a task Today says has been put off often.
+  var pushedLabel: String? = nil
   /// Why the task is in a search result when its title does not show the match
   /// (``LorvexTask/rowSearchMatch(for:tagLimit:)``), quoted under the
   /// title. `nil` outside a search and for a task whose title explains it.
@@ -131,35 +129,11 @@ struct MobileTaskRowContent: View, Equatable {
           .strikethrough(isInactive, color: .secondary)
           .modifier(MobileTaskTitleLimit())
         if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
-        if !chips.isEmpty {
-          LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs) {
-            ForEach(chips) { chip in
-              chipBadge(chip)
-            }
-          }
-        }
         LorvexTaskFactsLine(facts, labels: labels)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, LorvexDesign.Spacing.xs)
-  }
-
-  /// A host's status chip, in the same capsule as the status badges.
-  private func chipBadge(_ chip: LorvexTaskRowChip) -> some View {
-    HStack(spacing: LorvexDesign.Spacing.xxs) {
-      if let systemImage = chip.systemImage {
-        Image(systemName: systemImage).imageScale(.small).accessibilityHidden(true)
-      }
-      Text(chip.title)
-    }
-    .font(.caption2.weight(.medium))
-    .foregroundStyle(chip.tint)
-    .padding(.horizontal, LorvexDesign.Spacing.sm)
-    .padding(.vertical, LorvexDesign.Spacing.xxs)
-    .background(chip.tint.opacity(0.14), in: Capsule())
-    .accessibilityElement(children: .combine)
-    .accessibilityIdentifier("mobile.task.row.chip.\(chip.id)")
   }
 
   /// Drop a redundant estimate when a saved range already gives its
@@ -181,7 +155,8 @@ struct MobileTaskRowContent: View, Equatable {
       task, timeZone: timeZone, dayInHeading: rowDay, timeAlreadyShown: timeLabel != nil)
     return LorvexTaskFact.row(
       task, plan: plan, words: MobileTaskDisplayText.facts, isBlocked: isBlocked,
-      timeLabel: timeLabel, timeIsRunning: timeIsRunning, list: searchList, timeZone: timeZone)
+      timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, list: searchList,
+      timeZone: timeZone)
   }
 
   /// The hand-off marker's words for VoiceOver, when the row shows one.
@@ -211,8 +186,8 @@ struct MobileActionTaskRow: View {
   var timeLabel: String? = nil
   /// See ``MobileTaskRowContent/timeIsRunning``.
   var timeIsRunning: Bool = false
-  /// See ``MobileTaskRowContent/chips``.
-  var chips: [LorvexTaskRowChip] = []
+  /// See ``MobileTaskRowContent/pushedLabel``.
+  var pushedLabel: String? = nil
   /// The search the list is filtered by; empty outside a search. See
   /// ``LorvexTask/mobileSearchMatch(for:)``.
   var searchQuery = ""
@@ -233,7 +208,7 @@ struct MobileActionTaskRow: View {
       // `List(selection:)` row instead.
       MobileTaskRow(
         task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
-        timeIsRunning: timeIsRunning, chips: chips,
+        timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
         searchMatch: task.mobileSearchMatch(for: searchQuery), searchQuery: searchQuery, searchList: searchList,
         timeZone: productTimeZone, rowDay: rowDay, isFeatured: isFeatured
       )

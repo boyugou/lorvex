@@ -63,8 +63,8 @@ struct LorvexTaskFactsTests {
     let plan = LorvexTaskRowPlan(row, now: today, timeZone: zone, dayInHeading: "2026-12-22")
     let facts = LorvexTaskFact.row(
       row, plan: plan, words: words, isBlocked: true, timeLabel: "Until 12:30 PM", timeIsRunning: true,
-      list: "Travel", now: today, timeZone: zone)
-    #expect(facts.map(\.kind) == [.started, .blocked, .time, .planned, .due, .list])
+      pushedLabel: "Pushed 3 times", list: "Travel", now: today, timeZone: zone)
+    #expect(facts.map(\.kind) == [.started, .blocked, .time, .planned, .pushed, .due, .list])
     #expect(Set(facts.map(\.symbol)).count == facts.count, "every fact has a symbol of its own")
     #expect(facts[2].tone == .accent)
     #expect(facts[3].text?.hasPrefix("Yesterday · ") == true)

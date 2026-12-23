@@ -7,15 +7,8 @@ import SwiftUI
 /// - a leading completion circle, tinted by priority, that you tap to check the
 ///   task off **without** opening its detail inspector;
 /// - the title, struck through and dimmed once the task is done or cancelled;
-/// - time, plan and deadline together under the title, wrapping as units;
-/// - list identity on a separate axis, away from the work and its urgency.
-/// - a Started marker on a task the user has begun, and a blocked marker when
-///   the host says the task's dependencies are still open.
-/// - on Today, the task's time leading the metadata line, and status chips the
-///   host supplies ("Until 3:00 PM", "Pushed 4 times").
-/// - ahead of everything on the metadata line, the hand-off marker while the
-///   assistant holds the task ("With assistant") or has handed it back
-///   ("Assistant replied", in the accent) (``LorvexTaskDelegationMarker``).
+/// - the facts line every surface shares (``LorvexTaskFactsLine``);
+/// - the list on a separate axis, away from the work and its urgency.
 ///
 /// Priority is carried by the circle's tint (and, with Differentiate Without
 /// Color on, by a mark inside the ring) and status by its glyph, so the row
@@ -42,9 +35,8 @@ struct LorvexTaskRow: View {
   /// The time is running now, so `timeLabel` reads "Until 12:30 PM" and is
   /// drawn in the accent color.
   var timeIsRunning: Bool = false
-  /// Host-supplied status chips shown under the title beside the in-progress
-  /// and blocked badges.
-  var chips: [LorvexTaskRowChip] = []
+  /// "Pushed 3 times", for a task a page wants to say has been put off often.
+  var pushedLabel: String? = nil
   var searchQuery = ""
   /// Why the task is in a search result when its title does not show the match
   /// (``LorvexTask/rowSearchMatch(for:tagLimit:)``), quoted under the
@@ -102,18 +94,10 @@ struct LorvexTaskRow: View {
 
         if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
 
-        if !chips.isEmpty {
-          LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xxs) {
-            ForEach(chips) { chip in
-              chipView(chip)
-            }
-          }
-        }
-
         LorvexTaskFactsLine(
           LorvexTaskFact.row(
             task, plan: plan, words: TaskDisplayText.facts, isBlocked: isBlocked,
-            timeLabel: timeLabel, timeIsRunning: timeIsRunning, timeZone: productTimeZone),
+            timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, timeZone: productTimeZone),
           labels: labels)
       }
       if let owningList {
@@ -194,17 +178,12 @@ struct LorvexTaskRow: View {
     .accessibilityHidden(true)
   }
 
-  private func chipView(_ chip: LorvexTaskRowChip) -> some View {
-    LorvexChip(chip.title, systemImage: chip.systemImage, tint: chip.tint)
-      .accessibilityIdentifier("task.row.chip.\(chip.id)")
-  }
-
   /// What the row shows beyond the task's own fields, for VoiceOver, in the
-  /// row's order: the search excerpt, host chips, the blocked badge, the
+  /// row's order: the search excerpt, how often it was pushed, blocked, the
   /// hand-off marker, the owning list, and the day a hidden task comes back.
   private var accessibilityDetails: [String] {
     var details = [searchMatch?.additionalTaskDetail].compactMap { $0 }
-    details.append(contentsOf: chips.map(\.title))
+    if let pushedLabel { details.append(pushedLabel) }
     if isBlocked { details.append(TaskDisplayText.blocked) }
     if let delegation = LorvexTaskDelegationMarker(task: task) {
       details.append(TaskDisplayText.delegation(delegation))
@@ -256,8 +235,8 @@ struct TaskRowItem: View {
   var timeLabel: String? = nil
   /// See ``LorvexTaskRow/timeIsRunning``.
   var timeIsRunning: Bool = false
-  /// See ``LorvexTaskRow/chips``.
-  var chips: [LorvexTaskRowChip] = []
+  /// See ``LorvexTaskRow/pushedLabel``.
+  var pushedLabel: String? = nil
   /// The search the list is filtered by. The row quotes the part of the task
   /// the title does not show when it holds a term of this query; empty outside a
   /// search.
@@ -289,7 +268,7 @@ struct TaskRowItem: View {
       task: task, isSelected: isSelected, showsSelectionBackground: showsSelectionBackground,
       isBlocked: isBlocked,
       owningList: owningListLabel, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
-      chips: chips,
+      pushedLabel: pushedLabel,
       searchQuery: searchQuery,
       searchMatch: task.rowSearchMatch(for: searchQuery, tagLimit: LorvexTaskRow.tagLimit),
       dragPayload: dragPayload, dragCount: dragCount,

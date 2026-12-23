@@ -407,8 +407,8 @@ struct TodayTaskRow: View {
   var timeLabel: String? = nil
   /// See ``LorvexTaskRow/timeIsRunning``.
   var timeIsRunning = false
-  /// See ``LorvexTaskRow/chips``.
-  var chips: [LorvexTaskRowChip] = []
+  /// See ``LorvexTaskRow/pushedLabel``.
+  var pushedLabel: String? = nil
 
   var workCue: TodayWorkCue? = nil
   var isFeatured = false
@@ -434,7 +434,7 @@ struct TodayTaskRow: View {
       showsRowStart: workCue == nil || task.status == .inProgress,
       timeLabel: timeLabel,
       timeIsRunning: timeIsRunning,
-      chips: chips, style: isFeatured ? .featured : .row
+      pushedLabel: pushedLabel, style: isFeatured ? .featured : .row
     ) {
       if let workCue {
         TodayWorkActionLine(store: store, task: task, cue: workCue)

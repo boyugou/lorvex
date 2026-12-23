@@ -49,8 +49,8 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
   var timeLabel: String? = nil
   /// See ``LorvexTaskRow/timeIsRunning``.
   var timeIsRunning = false
-  /// See ``LorvexTaskRow/chips``.
-  var chips: [LorvexTaskRowChip] = []
+  /// See ``LorvexTaskRow/pushedLabel``.
+  var pushedLabel: String? = nil
   /// See ``TaskRowItem/searchQuery``.
   var searchQuery = ""
 
@@ -63,7 +63,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     toggleBatchSelection: @escaping () -> Void, openTask: @escaping () -> Void,
     isBlocked: Bool = false, showsOwningList: Bool = false, showsTodayActions: Bool = false,
     showsRowStart: Bool = true, timeLabel: String? = nil, timeIsRunning: Bool = false,
-    chips: [LorvexTaskRowChip] = [], searchQuery: String = "",
+    pushedLabel: String? = nil, searchQuery: String = "",
     style: WorkspaceTaskRowStyle = .row,
     @ViewBuilder supplement: () -> Supplement = { EmptyView() }
   ) {
@@ -80,7 +80,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     self.showsRowStart = showsRowStart
     self.timeLabel = timeLabel
     self.timeIsRunning = timeIsRunning
-    self.chips = chips
+    self.pushedLabel = pushedLabel
     self.searchQuery = searchQuery
     self.style = style
     self.supplement = supplement()
@@ -135,7 +135,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
       TaskRowItem(
         store: store, task: task, isBlocked: isBlocked,
         showsOwningList: showsOwningList, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
-        chips: chips, searchQuery: searchQuery,
+        pushedLabel: pushedLabel, searchQuery: searchQuery,
         dragPayload: { store.taskDragPayload(for: task, on: selectionSurface) },
         dragCount: isBatchSelected && batchIsActive
           ? store.taskSelectionCount(on: selectionSurface) : 1,

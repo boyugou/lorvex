@@ -48,7 +48,7 @@ struct LorvexTaskShareTextTests {
         for: task, listName: "Work", logicalDay: "2026-09-28", labels: Self.labels,
         includingAssistantContext: true) == """
           Ship the release
-          In Progress
+          Started
 
           Coordinate with QA.
 

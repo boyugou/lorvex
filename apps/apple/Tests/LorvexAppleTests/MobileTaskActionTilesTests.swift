@@ -37,7 +37,7 @@ struct MobileTaskActionTilesTests {
 
   @Test("Parked and closed work has no Start or Pause shortcut")
   func inactiveTasks() {
-    #expect(MobileTaskActionSection.choices(for: .someday, handoff: nil) == [.complete, .deferTask])
+    #expect(MobileTaskActionSection.choices(for: .someday, handoff: nil) == [.moveToOpen, .deferTask])
     #expect(MobileTaskActionSection.choices(for: .completed, handoff: nil).isEmpty)
     #expect(MobileTaskActionSection.choices(for: .cancelled, handoff: nil).isEmpty)
     for status: LorvexTask.Status in [.someday, .completed, .cancelled] {

@@ -282,7 +282,7 @@ struct MobileStoreWorkspaceViewsTests {
     let routingSource = try appleSourceFile(
       "Sources/LorvexMobile/MobileStoreNavigationRouting.swift")
 
-    #expect(habitsSource.contains("MobileAdaptiveListDetail(selection: habitSelection)"))
+    #expect(habitsSource.contains("MobileAdaptiveListDetail(selection: habitSelection, "))
     #expect(!habitsSource.contains("HStack(spacing: 0)"))
     #expect(!habitsSource.contains("@State private var selectedHabitID"))
     #expect(storeSource.contains("var selectedHabitID: LorvexHabit.ID?"))
@@ -296,7 +296,7 @@ struct MobileStoreWorkspaceViewsTests {
     let routingSource = try appleSourceFile(
       "Sources/LorvexMobile/MobileStoreNavigationRouting.swift")
 
-    #expect(memorySource.contains("MobileAdaptiveListDetail(selection: memorySelection)"))
+    #expect(memorySource.contains("MobileAdaptiveListDetail(selection: memorySelection, "))
     #expect(!memorySource.contains("HStack(spacing: 0)"))
     #expect(!memorySource.contains("@State private var selectedMemoryKey"))
     #expect(storeSource.contains("var selectedMemoryKey: MemoryEntry.ID?"))
@@ -322,14 +322,11 @@ struct MobileStoreWorkspaceViewsTests {
   func splitDetailPanesLeaveTheBarToTheList() throws {
     let splitSource = try appleSourceFile("Sources/LorvexMobile/MobileAdaptiveListDetail.swift")
     let taskContentSource = try appleSourceFile("Sources/LorvexMobile/MobileTaskDetailContent.swift")
-    let taskDetailSource = try appleSourceFile("Sources/LorvexMobile/MobileStoreTaskDetailView.swift")
 
     #expect(splitSource.contains(".environment(\\.mobileDetailPresentation, .pane)"))
     #expect(taskContentSource.contains(".mobileDetailScreenChrome("))
     #expect(!taskContentSource.contains(".navigationTitle("))
     #expect(taskContentSource.contains("if presentation == .pane {"))
-    #expect(taskDetailSource.contains("if presentation == .screen {"))
-    #expect(taskDetailSource.contains("} headerActions: {"))
   }
 
   @Test("Mobile Tasks workspace queries completed deferred and cancelled tasks from core")

@@ -109,14 +109,12 @@ struct MobileTodayAgendaLink: View {
           ?? timingLabel)
   }
 
-  private var destination: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      timing
-        .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
-      Text(verbatim: title)
-        .font(LorvexDesign.Typography.primaryEmphasis)
-    }
+  @ViewBuilder private var destination: some View {
+    timing
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+    Text(verbatim: title)
+      .font(LorvexDesign.Typography.primaryEmphasis)
   }
 
   private func clock(_ time: String) -> some View {
@@ -140,8 +138,13 @@ struct MobileTodayAgendaLink: View {
             .accessibilityHidden(true)
         }
         ViewThatFits(in: .horizontal) {
-          HStack(spacing: LorvexDesign.Spacing.m) {
+          HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
             destination.fixedSize()
+            Spacer(minLength: 0)
+            if let time { clock(time).fixedSize() }
+          }
+          HStack(spacing: LorvexDesign.Spacing.m) {
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) { destination }.fixedSize()
             Spacer(minLength: 0)
             if let time { clock(time).fixedSize() }
           }

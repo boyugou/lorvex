@@ -141,6 +141,11 @@ struct MobileTodayPage: View {
     .sensoryFeedback(.success, trigger: store.doneTodayCount)
     .toolbar {
       if portion != .tasks, store.isSetupCompleted, !page.items.isEmpty || !store.doneTodayTasks.isEmpty {
+        // Settings is no part of planning the day, so it keeps a capsule of
+        // its own.
+        if #available(iOS 26, macOS 26, *) {
+          ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
         ToolbarItem(placement: .primaryAction) {
           MobileTodayPlanMenu(store: store, openPicker: chooseTask)
         }
@@ -600,21 +605,7 @@ struct MobileTodayDoneRow: View {
 
   var body: some View {
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
-      Button {
-        Task { await reopen() }
-      } label: {
-        Image(systemName: "checkmark.circle.fill")
-          .font(.title3)
-          .foregroundStyle(LorvexDesign.Palette.done)
-          .mobileTaskCircleFrame()
-          .padding(MobileTaskCircleFrame.tapOutset)
-          .contentShape(Rectangle())
-          .padding(.top, LorvexDesign.Spacing.xs)
-      }
-      .buttonStyle(.borderless)
-      .padding(-MobileTaskCircleFrame.tapOutset)
-      .disabled(isMutating)
-      .accessibilityLabel(Self.reopenLabel(for: task))
+      MobileTaskCompletionCircle(task: task, isMutating: isMutating, complete: {}, reopen: reopen)
       MobileTaskRow(task: task, showsLeadingCircle: false, timeZone: productTimeZone)
         .equatable()
     }

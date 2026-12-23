@@ -90,7 +90,7 @@ jobs:
           status=0
           ./script/ios_sim_screenshots.sh "$RUNNER_TEMP/screens" light \
             setup-welcome today tasks calendar calendar-week calendar-month habits review \
-            review-week task-detail tasks+task-detail task-edit habit-detail habit-editor \
+            review-week task-detail tasks+task-detail task-writing habit-detail habit-editor \
             capture-filled sheet-newlist event-detail settings memory widgets || status=$?
           ./script/ios_sim_screenshots.sh "$RUNNER_TEMP/screens" dark \
             today calendar task-detail settings || status=$?

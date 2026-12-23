@@ -64,7 +64,7 @@ public struct ScheduleHandoff: Sendable {
   }
 
   @MainActor public var symbol: some View {
-    Image(systemName: marker.asksForAttention ? "text.bubble" : LorvexTaskDelegationMarker.systemImage)
+    Image(systemName: LorvexTaskDelegationMarker.systemImage)
       .foregroundStyle(marker.tint)
       .accessibilityHidden(true)
   }

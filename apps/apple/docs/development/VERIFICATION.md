@@ -422,7 +422,7 @@ off, clears the app's App Group data after install, captures each route, and
 shuts down. Read the script for the route list (`today`, `tasks`,
 `calendar-day`, `calendar-week`, `calendar-month`, `habits`, `review`,
 `settings`, `widgets…`, or raw `lorvex://` URLs such as
-`lorvex://findtask/<url-encoded title>/edit` and
+`lorvex://findtask/<url-encoded title>/compose/notes` and
 `lorvex://sheet/capture/<text>`).
 
 `event-detail-zone` and `event-edit-zone` show a visual-only recurring event:

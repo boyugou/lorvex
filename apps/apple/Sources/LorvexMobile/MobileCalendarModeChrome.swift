@@ -1,39 +1,48 @@
 import LorvexCore
 import SwiftUI
 
-/// The calendar's navigation-bar items, the same in every mode: the Day /
-/// Week / Month picker in the bar's center, standing in for the inline title
-/// the tab bar already gives, and New Event. In a compact width (a phone)
-/// New Event stands at the bar's leading edge, which leaves the center room
-/// for three segments in every language; in a regular width it stands with
-/// the bar's trailing items.
-struct MobileCalendarToolbar: ToolbarContent {
+/// The Day / Week / Month switch.
+struct MobileCalendarModePicker: View {
   let mode: MobileCalendarPresentationMode
   /// The days Day mode shows at the current width, which name its segment
   /// ("Day", "3 Days").
   let gridDayCount: Int
-  let isCompactWidth: Bool
   let switchMode: (MobileCalendarPresentationMode) -> Void
+
+  var body: some View {
+    Picker(
+      String(
+        localized: "calendar.view_picker", defaultValue: "View", table: "Localizable",
+        bundle: MobileL10n.bundle),
+      selection: Binding(get: { mode }, set: { switchMode($0) })
+    ) {
+      ForEach(MobileCalendarPresentationMode.allCases) { mode in
+        Text(mode.title(gridDayCount: gridDayCount)).tag(mode)
+      }
+    }
+    .pickerStyle(.segmented)
+    // A segmented control in the toolbar keeps the titles it was created
+    // with, so it is rebuilt whenever the grid's day count renames a segment.
+    .id(gridDayCount)
+    .mobilePeriodWidth(MobileCalendarPresentationMode.allCases.count, maximum: 300)
+    .accessibilityIdentifier("mobileCalendar.presentationToggle")
+  }
+}
+
+/// The calendar's navigation-bar items, the same in every mode. On a phone the
+/// mode picker takes the bar's center, standing in for the inline title the tab
+/// bar already gives, and New Event the leading edge, which leaves the center
+/// room for three segments in every language. An iPad's bar holds the tabs in
+/// its center and would drop the picker to a row of its own, so there it stands
+/// in the grid's header row instead.
+struct MobileCalendarToolbar: ToolbarContent {
+  let modePicker: MobileCalendarModePicker
+  let isCompactWidth: Bool
   let createEvent: () -> Void
 
   var body: some ToolbarContent {
-    ToolbarItem(placement: .principal) {
-      Picker(
-        String(
-          localized: "calendar.view_picker", defaultValue: "View", table: "Localizable",
-          bundle: MobileL10n.bundle),
-        selection: Binding(get: { mode }, set: { switchMode($0) })
-      ) {
-        ForEach(MobileCalendarPresentationMode.allCases) { mode in
-          Text(mode.title(gridDayCount: gridDayCount)).tag(mode)
-        }
-      }
-      .pickerStyle(.segmented)
-      // A segmented control in the toolbar keeps the titles it was created
-      // with, so it is rebuilt whenever the grid's day count renames a segment.
-      .id(gridDayCount)
-      .mobilePeriodWidth(MobileCalendarPresentationMode.allCases.count, maximum: 300)
-      .accessibilityIdentifier("mobileCalendar.presentationToggle")
+    if isCompactWidth {
+      ToolbarItem(placement: .principal) { modePicker }
     }
     #if os(iOS)
       if isCompactWidth {
@@ -71,6 +80,8 @@ struct MobileCalendarHeaderRow: View {
   let isOnToday: Bool
   let goToToday: () -> Void
   var showsFullMonth: Binding<Bool>? = nil
+  /// The mode picker, where the bar has no room for it.
+  var modePicker: MobileCalendarModePicker? = nil
   @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
@@ -109,6 +120,7 @@ struct MobileCalendarHeaderRow: View {
       .accessibilityAddTraits(.isHeader)
       .accessibilityIdentifier("mobileCalendar.header")
       Spacer(minLength: 0)
+      modePicker?.fixedSize()
       Group {
         if typeSize.isAccessibilitySize {
           Button(action: goToToday) {

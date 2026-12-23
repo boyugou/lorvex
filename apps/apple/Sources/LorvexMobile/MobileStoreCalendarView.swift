@@ -42,9 +42,8 @@ public struct MobileStoreCalendarView: View {
         MobileCalendarSearchResults(store: store, query: searchQuery, calendar: .current)
       }
     }
-    // An iPad keeps the mode picker in the bar beside the open search field;
-    // choosing a mode leaves the search for that mode instead of changing a grid
-    // the results cover.
+    // Another mode, chosen from a link while results cover the grid, leaves the
+    // search for that mode.
     .onChange(of: store.calendarPresentationMode) { searchQuery = "" }
     .onChange(of: store.calendarPendingDayKey) { _, day in
       if day != nil { searchQuery = "" }

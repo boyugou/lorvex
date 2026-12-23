@@ -159,7 +159,7 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
   private func timeText(_ label: String) -> some View {
     Text(label)
       .font(LorvexDesign.Typography.tertiaryText)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
       .monospacedDigit()
       .lineLimit(1)
       .fixedSize()

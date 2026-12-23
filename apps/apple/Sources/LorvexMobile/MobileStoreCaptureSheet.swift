@@ -59,7 +59,7 @@ struct MobileStoreCaptureSheet: View {
     } label: {
       MobileCaptureOption(
         title: current?.displayName ?? inbox,
-        icon: current?.icon, fallback: "tray.fill",
+        icon: current?.icon, fallback: MobileIconTile.fallbackSymbol(for: current),
         tint: current.flatMap { Color(lorvexHex: $0.color) } ?? LorvexDesign.Palette.accent)
     }
     .buttonStyle(.plain)

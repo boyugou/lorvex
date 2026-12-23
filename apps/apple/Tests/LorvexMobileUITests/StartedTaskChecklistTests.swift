@@ -36,7 +36,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     XCTAssertTrue(step.label.contains("Confirm session topics"))
     XCTAssertEqual(step.value as? String, "0/2")
     resume.tap()
-    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 8))
     let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm session topics'")).firstMatch
     XCTAssertTrue(first.waitForExistence(timeout: 8))
     XCTAssertEqual(first.value as? String, "Not Completed")
@@ -146,7 +146,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     continueAfterFailure = false
     let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")
     // The first cold launch seeds the entire workspace before navigating.
-    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 35), app.debugDescription)
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 35), app.debugDescription)
     let context = app.staticTexts["Assistant Context"].firstMatch
     XCTAssertTrue(context.waitForExistence(timeout: 8), app.debugDescription)
     let markRead = app.buttons["task.detail.markRead"]
@@ -174,7 +174,7 @@ final class StartedTaskChecklistTests: XCTestCase {
       textSize: "UICTContentSizeCategoryAccessibilityL")
     let delegate = app.buttons["task.detail.handToAssistant"]
     let markRead = app.buttons["task.detail.markRead"]
-    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 35), app.debugDescription)
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 35), app.debugDescription)
     let bar = app.tabBars.firstMatch
     // On an SE the reply fills the viewport. Scroll the list before
     // querying its next cell, which is created only as it approaches.
@@ -201,7 +201,7 @@ final class StartedTaskChecklistTests: XCTestCase {
   func testActionsAndReminderChoicesAreReachableWithoutSearchingBelowTheTabBar() {
     continueAfterFailure = false
     let app = openSample("lorvex://firsttask")
-    XCTAssertTrue(app.navigationBars["Task"].waitForExistence(timeout: 35), app.debugDescription)
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 35), app.debugDescription)
     let firstProperty = app.buttons["task.detail.row.doOn"]
     XCTAssertTrue(firstProperty.waitForExistence(timeout: 10))
     for id in ["start", "defer", "moveToSomeday"] {

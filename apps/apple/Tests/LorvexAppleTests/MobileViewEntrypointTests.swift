@@ -65,7 +65,7 @@ func mobileEditorSheetsTitleThemselvesInlineAndDenseFormsOpenFullHeight() throws
     "MobileStoreCreateHabitSheet", "MobileStoreEditHabitSheet",
     "MobileStoreCreateListSheet", "MobileStoreEditListSheet",
     "MobileStoreCreateCalendarEventSheet", "MobileStoreEditCalendarEventSheet",
-    "MobileStoreMemoryEditorSheet", "MobileTaskEditSheet",
+    "MobileStoreMemoryEditorSheet",
   ]
   for name in sheets {
     let source = try mobileSourceFile("Sources/LorvexMobile/\(name).swift")
@@ -74,12 +74,11 @@ func mobileEditorSheetsTitleThemselvesInlineAndDenseFormsOpenFullHeight() throws
   let sheetTitle = try mobileSourceFile("Sources/LorvexMobile/MobileSheetTitle.swift")
   #expect(sheetTitle.contains(".navigationBarTitleDisplayMode(.inline)"))
 
-  // The forms with many fields (a habit, an event, a task) open at full height
+  // The forms with many fields (a habit, an event) open at full height
   // instead of a half-height detent that hides most of them.
   let dense = [
     "MobileStoreCreateHabitSheet", "MobileStoreEditHabitSheet",
     "MobileStoreCreateCalendarEventSheet", "MobileStoreEditCalendarEventSheet",
-    "MobileTaskEditSheet",
   ]
   for name in dense {
     let source = try mobileSourceFile("Sources/LorvexMobile/\(name).swift")
@@ -186,18 +185,6 @@ func handDrawnNotesPlaceholdersFollowThePlatformPlaceholderColor() throws {
 
 @MainActor
 @Test
-func mobileTaskEditSheetChoosesTheEstimateInsteadOfTypingIt() throws {
-  // The estimate is a row that opens the How Long editor's ring and chips,
-  // because a bare numeric field names no unit and its keyboard Done would
-  // save the whole task.
-  let source = try mobileSourceFile("Sources/LorvexMobile/MobileTaskEditSheet.swift")
-  #expect(source.contains("MobileTaskLengthEditor("))
-  #expect(!source.contains(".numberPad"))
-  #expect(!source.contains("mobileKeyboardDoneToolbar"))
-}
-
-@MainActor
-@Test
 func mobileHabitSheetsSetTheDailyGoalWithAStepper() throws {
   // The per-day goal is a stepper row that reads as a sentence ("3 times a
   // day"), never a bare number field.
@@ -266,13 +253,12 @@ func theBatchActionBarDimsADisabledActionOnlyOnce() throws {
 @MainActor
 @Test
 func mobileNameAndTitleFieldsWrapInsteadOfTruncating() throws {
-  // A long list, habit, task, or event name stays fully visible while it is edited:
+  // A long list, habit, or event name stays fully visible while it is edited:
   // the field has a vertical axis, so it wraps, and Return still moves on as
   // the Next key. The list and habit headers also wrap their second line.
   let expectedAxes = [
     ("MobileListSheetHeader", 2),
     ("MobileHabitSheetHeader", 2),
-    ("MobileTaskEditSheet", 1),
     ("MobileCalendarEventFields", 2),
   ]
   for sheet in ["MobileStoreCreateCalendarEventSheet", "MobileStoreEditCalendarEventSheet"] {
@@ -322,7 +308,7 @@ func mobileTodayUsesPullToRefreshAndLeavesCaptureToTheTabBar() throws {
   #expect(!source.contains(#""today.toolbar.capture""#))
   #expect(!source.contains(#""today.refresh""#))
   let root = try mobileSourceFile("Sources/LorvexMobile/LorvexMobileStoreRootView.swift")
-  #expect(root.contains("Tab(value: MobileTabBarItem.capture, role: .search)"))
+  #expect(root.contains("Tab(value: MobileTabBarItem.capture, role: Self.captureRole)"))
   #expect(root.contains("case .capture: store.openCaptureFromCurrentScope()"))
   #expect(root.contains(#""today.capture""#))
 }

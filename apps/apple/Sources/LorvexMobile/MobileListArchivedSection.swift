@@ -49,7 +49,8 @@ struct MobileListArchivedSection: View {
   private func row(_ list: LorvexList) -> some View {
     HStack(spacing: LorvexDesign.Spacing.m) {
       MobileIconTile(
-        icon: list.icon, fallback: "tray.fill", tint: LorvexDesign.Palette.neutral, size: 30)
+        icon: list.icon, fallback: MobileIconTile.fallbackSymbol(for: list), tint: LorvexDesign.Palette.neutral,
+        size: 30)
       Text(userContent: list.displayName)
         .foregroundStyle(.secondary)
         .lineLimit(2)

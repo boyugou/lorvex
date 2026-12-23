@@ -60,7 +60,7 @@
         } label: {
           Text(
             String(
-              localized: "memory.review.load", defaultValue: "Use saved text",
+              localized: "memory.review.load", defaultValue: "Use Saved Text",
               table: "Localizable", bundle: CoreL10n.bundle)
           )
           .fixedSize(horizontal: false, vertical: true)

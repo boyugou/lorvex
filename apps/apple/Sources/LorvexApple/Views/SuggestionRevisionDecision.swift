@@ -41,7 +41,7 @@ struct SuggestionRevisionDecision: View {
   @ViewBuilder private var actions: some View {
     Button(
       String(
-        localized: "suggestion.revision.latest", defaultValue: "Use update only",
+        localized: "suggestion.revision.latest", defaultValue: "Use Update Only",
         table: "Localizable", bundle: LorvexL10n.bundle)
     ) { choose(changes.original) }
     .buttonStyle(WorkspaceToolbarButtonStyle())
@@ -52,7 +52,7 @@ struct SuggestionRevisionDecision: View {
       InspectorActionChip(
         systemImage: "pencil",
         title: String(
-          localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+          localized: "suggestion.revision.carry", defaultValue: "Keep My Edits",
           table: "Localizable", bundle: LorvexL10n.bundle)
       ).fixedSize()
     }

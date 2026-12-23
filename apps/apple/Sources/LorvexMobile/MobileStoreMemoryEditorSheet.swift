@@ -40,7 +40,7 @@ struct MobileStoreMemoryEditorSheet: View {
             MemoryEditComparison(
               conflict,
               keep: String(
-                localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+                localized: "suggestion.revision.carry", defaultValue: "Keep My Edits",
                 table: "Localizable", bundle: MobileL10n.bundle)
             ) { load in
               if load, let entry = conflict.current { content = entry.content }

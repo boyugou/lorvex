@@ -4,13 +4,13 @@ import SwiftUI
 enum SuggestionMatchCopy {
   static var keep: String {
     String(
-      localized: "suggestion.match.keep", defaultValue: "Keep existing",
+      localized: "suggestion.match.keep", defaultValue: "Keep Existing",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   static var separate: String {
     String(
-      localized: "suggestion.match.separate", defaultValue: "Add separately",
+      localized: "suggestion.match.separate", defaultValue: "Add Separately",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
 }

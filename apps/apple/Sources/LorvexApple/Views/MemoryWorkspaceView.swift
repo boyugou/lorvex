@@ -29,7 +29,7 @@ struct MemoryWorkspaceView: View {
             MemoryEditComparison(
               conflict,
               keep: String(
-                localized: "suggestion.revision.carry", defaultValue: "Keep my edits",
+                localized: "suggestion.revision.carry", defaultValue: "Keep My Edits",
                 table: "Localizable", bundle: LorvexL10n.bundle)
             ) { load in
               store.resolveMemoryConflict(conflict, loadSavedText: load)

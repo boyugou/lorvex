@@ -158,8 +158,8 @@ renewed on a decision.
 A task the person has already captured can cover a suggestion. If a
 same-title task might be different, the Mac shows the existing list and
 timing alongside the proposal. A one-off task on Wednesday, for example,
-does not cover a new weekly series. **Keep existing** dismisses the
-proposal. **Add separately** saves a new task and leaves the existing one
+does not cover a new weekly series. **Keep Existing** dismisses the
+proposal. **Add Separately** saves a new task and leaves the existing one
 untouched. A new match during editing or sync can prompt another comparison.
 These choices are local to the person reviewing the draft.
 Treat `offered: false` as final. The helper exposes no acceptance tool.

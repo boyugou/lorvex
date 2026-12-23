@@ -60,11 +60,11 @@
     }
     static var setUp: String {
       String(
-        localized: "today.routine.setUp", defaultValue: "Set up routines", bundle: CoreL10n.bundle)
+        localized: "today.routine.setUp", defaultValue: "Set Up Routines", bundle: CoreL10n.bundle)
     }
     static var choose: String {
       String(
-        localized: "today.routine.choose", defaultValue: "Choose habits", bundle: CoreL10n.bundle)
+        localized: "today.routine.choose", defaultValue: "Choose Habits", bundle: CoreL10n.bundle)
     }
     static var nothingDue: String {
       String(

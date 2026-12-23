@@ -214,7 +214,7 @@ struct HabitMomentumCard: View {
     ) {
       Button(
         String(
-          localized: "habits.row.reset_today", defaultValue: "Reset today", table: "Localizable",
+          localized: "habits.row.reset_today", defaultValue: "Reset Today", table: "Localizable",
           bundle: LorvexL10n.bundle), role: .destructive, action: reset)
       Button(
         String(localized: "common.keep", defaultValue: "Keep", table: "Localizable", bundle: LorvexL10n.bundle),

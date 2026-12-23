@@ -3317,7 +3317,7 @@ returns the task to its previous plan. Tap **Cancel** to leave the day free.
 On Mac the quick-add field stays at the bottom as you scroll. On iPhone and iPad the day's
 unassigned habits appear as rings. A task's hide-until date controls when it appears.
 
-To check off a morning or evening routine, open **Today → Set up routines**.
+To check off a morning or evening routine, open **Today → Set Up Routines**.
 Choose the routine, set its start time, and add habits in the order you do
 them. Use the arrows to reorder the steps. During the first two hours after
 the start, Today opens the steps that are due. Tap the routine heading to
@@ -3343,7 +3343,7 @@ unwanted date. **Add** saves your changes. If you close with unsaved
 edits, Lorvex asks before discarding them.
 
 On Mac, **Dismiss** crosses out a suggestion. If a similar task exists,
-**Keep existing** does the same. Choose **Undo** beside a title to bring
+**Keep Existing** does the same. Choose **Undo** beside a title to bring
 it back. **Cancel** at the top or Esc clears all the marks. Tasks you
 already added stay saved. To remove the marked suggestions, choose
 **Dismiss** with the count at the top. If the assistant replaces a
@@ -3355,7 +3355,7 @@ you decide. Only tasks you add can sync with iCloud.
 For an existing task, the assistant can suggest a new due date. The
 comparison shows the current and proposed deadlines and any work block
 you already planned. Check the warning if the new deadline would arrive
-before you plan to start. **Update due date** changes the deadline only.
+before you plan to start. **Update Due Date** changes the deadline only.
 The scheduled block, reminders, notes and checklist stay in place.
 **Dismiss** leaves the task as it was. Only active tasks outside a
 repeating series can receive these changes.
@@ -3369,8 +3369,8 @@ select and copy your title and notes in the sheet before closing.
 Lorvex never adds an expired draft.
 
 If the assistant updates a suggestion while you edit it, **Your edits**
-shows what you can keep. **Keep my edits** applies your changes to the
-new version. **Use update only** opens the new version on its own.
+shows what you can keep. **Keep My Edits** applies your changes to the
+new version. **Use Update Only** opens the new version on its own.
 Review the result and choose **Add** to create the task. If the update
 already includes all your edits, you can review it without choosing.
 
@@ -4234,11 +4234,11 @@ change the note and keep a newly saved energy rating.
 
 ### Turn a blocker into a task
 
-In Daily Review, finish writing and choose **Plan a next step** under
+In Daily Review, finish writing and choose **Plan a Next Step** under
 **Blockers**. If several lines need action, choose one. Give the task a
 title and check the planned date. Daily Review starts with tomorrow, even
 when you’re reading an older entry. You can change the date before you
-choose **Add a task**.
+choose **Add a Task**.
 
 The task goes into your default list. Its notes include the review date
 and only the line you chose. Open it from the day or week, or find it on
@@ -4310,8 +4310,8 @@ prefer for meetings. The title identifies the note. Changing it renames the
 same entry. With iCloud sync enabled, entries sync across your devices.
 
 If a change arrives while you edit, Lorvex shows the saved text alongside
-your draft. **Use saved text** replaces the text in the editor and keeps any
-title you typed. **Keep my edits** lets you continue with your own words.
+your draft. **Use Saved Text** replaces the text in the editor and keeps any
+title you typed. **Keep My Edits** lets you continue with your own words.
 You can copy parts from the saved version before choosing. Neither choice
 writes anything until you save. If the original was deleted or renamed, you
 can create a new entry from your draft.

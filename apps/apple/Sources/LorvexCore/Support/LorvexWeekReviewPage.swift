@@ -341,7 +341,7 @@ public struct LorvexWeekReviewPage: View {
       } label: {
         Label(
           String(
-            localized: "review.week.open_today", defaultValue: "Open today’s journal",
+            localized: "review.week.open_today", defaultValue: "Open Today’s Journal",
             bundle: CoreL10n.bundle), systemImage: "square.and.pencil"
         )
         #if os(iOS)

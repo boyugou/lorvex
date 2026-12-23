@@ -130,7 +130,7 @@ struct JournalTaskRetry: View {
       } label: {
         Label(
           String(
-            localized: "review.week.reload_tasks", defaultValue: "Reload linked tasks",
+            localized: "review.week.reload_tasks", defaultValue: "Reload Linked Tasks",
             bundle: CoreL10n.bundle), systemImage: "arrow.clockwise")
       }
       .accessibilityIdentifier("review.followup.retry")

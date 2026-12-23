@@ -13,7 +13,7 @@ enum AssistantEditCopy {
   }
   static var keep: String {
     String(
-      localized: "assistant.task_edits.keep", defaultValue: "Keep current",
+      localized: "assistant.task_edits.keep", defaultValue: "Keep Current",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
   static var empty: String {

@@ -22,12 +22,6 @@ struct LorvexAppearancePicker: View {
   @State private var iconQuery = ""
 
   private var selectedTint: Color { Color(lorvexHex: color) ?? .accentColor }
-  private var customColorBinding: Binding<Color> {
-    Binding(
-      get: { Color(lorvexHex: color) ?? .accentColor },
-      set: { color = $0.lorvexHexString }
-    )
-  }
 
   /// The shared icon set (``LorvexIconCatalog``) filtered by the search field.
   private var filteredIcons: [String] { LorvexIconCatalog.choices(matching: iconQuery) }
@@ -58,7 +52,7 @@ struct LorvexAppearancePicker: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      colorRow
+      LorvexColorSwatchRow(color: $color, idPrefix: idPrefix)
 
       HStack(spacing: LorvexDesign.Spacing.xs) {
         Image(systemName: "magnifyingglass")
@@ -93,69 +87,6 @@ struct LorvexAppearancePicker: View {
       }
       .frame(height: 216)
     }
-  }
-
-  /// The Default swatch, the preset swatches, and the color well, spread
-  /// across the popover's width with equal gaps, so the row spans the same
-  /// edges as the search field and the icon grid under it. The well is the
-  /// bare control at its own size; its name is its help tag and VoiceOver
-  /// label.
-  private var colorRow: some View {
-    HStack(spacing: 0) {
-      colorSwatch(hex: nil)
-      ForEach(LorvexColorField.colorChoices, id: \.self) { hex in
-        Spacer(minLength: LorvexDesign.Spacing.xs)
-        colorSwatch(hex: hex)
-      }
-      Spacer(minLength: LorvexDesign.Spacing.xs)
-      ColorPicker(
-        String(
-          localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        selection: customColorBinding,
-        supportsOpacity: false
-      )
-      .labelsHidden()
-      .controlSize(.small)
-      .fixedSize()
-      .help(
-        String(
-          localized: "appearance.color.custom", defaultValue: "Custom color", table: "Localizable",
-          bundle: LorvexL10n.bundle)
-      )
-      .accessibilityIdentifier("\(idPrefix).color.custom")
-    }
-  }
-
-  private func colorSwatch(hex: String?) -> some View {
-    let isSelected = color?.uppercased() == hex
-    let fill = Color(lorvexHex: hex) ?? .secondary
-    let label = LorvexColorField.swatchName(hex)
-    return Button {
-      color = hex
-    } label: {
-      ZStack {
-        Circle()
-          .fill(hex == nil ? AnyShapeStyle(.quaternary) : AnyShapeStyle(fill))
-          .frame(width: 20, height: 20)
-        if hex == nil {
-          Image(systemName: "slash.circle")
-            .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-            .foregroundStyle(.secondary)
-        }
-        Circle()
-          .strokeBorder(isSelected ? Color.primary.opacity(0.7) : .clear, lineWidth: 2)
-          .frame(width: 24, height: 24)
-      }
-      .frame(width: 24, height: 24)
-      .contentShape(Circle())
-    }
-    .buttonStyle(.plain)
-    .help(label)
-    .accessibilityLabel(label)
-    .accessibilityValue(hex ?? "")
-    .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
-    .accessibilityIdentifier("\(idPrefix).color.\(hex ?? "default")")
   }
 
   private func iconButton(name: String?) -> some View {

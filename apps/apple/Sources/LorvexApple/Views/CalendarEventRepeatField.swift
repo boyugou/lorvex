@@ -1,7 +1,7 @@
 import LorvexCore
 import SwiftUI
 
-/// The "Repeat" control for the calendar create/edit form. Edits a
+/// The Repeat rows of the calendar create/edit form. Edits a
 /// ``TaskRecurrenceRule`` binding through the common cases — None / Daily /
 /// Weekly / Monthly / Yearly, an interval, a weekday set for weekly, and a
 /// day-of-month for monthly — the same vocabulary the task recurrence editor and
@@ -20,7 +20,6 @@ struct CalendarEventRepeatField: View {
   let isOpaque: Bool
   /// The draft start in the event's storage zone, where its repeat rule runs.
   let referenceTiming: CalendarEventTiming
-  let displayTimeZone: TimeZone
   /// Accessibility-id namespace, matching the form's other fields
   /// (`createCalendarEvent` / `editCalendarEvent`).
   let idPrefix: String
@@ -30,51 +29,21 @@ struct CalendarEventRepeatField: View {
   private var isCustom: Bool { isOpaque || recurrence.map(Self.hasCustomPattern) == true }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      DraftSheetMenuRow(
-        title: String(
-          localized: "calendar.field.repeat", defaultValue: "Repeat", table: "Localizable", bundle: LorvexL10n.bundle),
-        systemImage: "repeat", value: choice.wrappedValue.localizedLabel
-      ) {
-        Picker(selection: choice) {
-          ForEach(RepeatChoice.allCases.filter { $0 != .custom || isCustom }, id: \.self) { option in
-            Text(option.localizedLabel).tag(option)
-          }
-        } label: {
-          EmptyView()
+    DraftSheetMenuRow(
+      title: String(
+        localized: "calendar.field.repeat", defaultValue: "Repeat", table: "Localizable", bundle: LorvexL10n.bundle),
+      value: choice.wrappedValue.localizedLabel
+    ) {
+      Picker(selection: choice) {
+        ForEach(RepeatChoice.allCases.filter { $0 != .custom || isCustom }, id: \.self) { option in
+          Text(option.localizedLabel).tag(option)
         }
-        .pickerStyle(.inline)
+      } label: {
+        EmptyView()
       }
-      .accessibilityIdentifier("\(idPrefix).repeat")
-
-      if let rule = recurrence {
-        detail(for: rule)
-          .transition(.opacity.combined(with: .move(edge: .top)))
-      }
-
-      if isCustom {
-        Text(
-          String(
-            localized: "calendar.repeat.custom.help",
-            defaultValue: "Choose another repeat option to replace this pattern.",
-            table: "Localizable", bundle: LorvexL10n.bundle)
-        )
-        .font(LorvexDesign.Typography.tertiaryText)
-        .foregroundStyle(.secondary)
-        .fixedSize(horizontal: false, vertical: true)
-      }
-
-      if (recurrence != nil || isOpaque),
-        let zoneNote = referenceTiming.recurrenceTimeZoneNote(comparedTo: displayTimeZone)
-      {
-        Label(zoneNote, systemImage: "globe")
-          .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-          .accessibilityIdentifier("\(idPrefix).repeat.timeZone")
-      }
+      .pickerStyle(.inline)
     }
-    .reduceMotionAnimation(LorvexDesign.Motion.quick, value: recurrence)
+    .accessibilityIdentifier("\(idPrefix).repeat")
     .onChange(of: referenceTiming.startDate) { _, _ in
       guard var rule = recurrence, !Self.hasCustomPattern(rule) else { return }
       switch automaticallyDerivedAxis {
@@ -88,16 +57,19 @@ struct CalendarEventRepeatField: View {
         break
       }
     }
+
+    if let rule = recurrence {
+      detail(for: rule)
+    }
   }
 
   @ViewBuilder
   private func detail(for rule: TaskRecurrenceRule) -> some View {
     let intervalText = rule.freq.localizedEveryInterval(interval.wrappedValue)
     Stepper(value: interval, in: 1...TaskRecurrenceEditorDraft.maximumInterval) {
-      Label(intervalText, systemImage: "repeat")
+      Text(intervalText)
         .monospacedDigit()
     }
-    .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
     .accessibilityLabel(
       String(
         localized: "calendar.repeat.every", defaultValue: "Every", table: "Localizable", bundle: LorvexL10n.bundle)
@@ -112,14 +84,14 @@ struct CalendarEventRepeatField: View {
       HabitWeekdayPicker(
         selection: weekdays, idPrefix: "\(idPrefix).repeat", allowsEmpty: true)
     } else if !Self.hasCustomPattern(rule), rule.freq == .monthly {
-      let dayText = String(
-        localized: "habits.sheet.cadence.month_day_label", defaultValue: "On day \(dayOfMonth.wrappedValue)",
-        table: "Localizable", bundle: LorvexL10n.bundle)
       Stepper(value: dayOfMonth, in: 1...31) {
-        Label(dayText, systemImage: "calendar")
-          .monospacedDigit()
+        Text(
+          String(
+            localized: "habits.sheet.cadence.month_day_label", defaultValue: "On day \(dayOfMonth.wrappedValue)",
+            table: "Localizable", bundle: LorvexL10n.bundle)
+        )
+        .monospacedDigit()
       }
-      .lorvexInsetPanel(padding: LorvexDesign.Spacing.s)
       .accessibilityLabel(
         String(
           localized: "calendar.repeat.on_day", defaultValue: "On day", table: "Localizable", bundle: LorvexL10n.bundle)
@@ -127,15 +99,6 @@ struct CalendarEventRepeatField: View {
       .accessibilityValue(dayOfMonth.wrappedValue.formatted())
       .accessibilityIdentifier("\(idPrefix).repeat.dayOfMonth")
     }
-
-    Text(
-      rule.localizedDisplaySummary(
-        anchorDay: LorvexDateFormatters.ymdUTC.date(from: referenceTiming.startDate))
-    )
-    .font(LorvexDesign.Typography.tertiaryText)
-    .foregroundStyle(.secondary)
-    .fixedSize(horizontal: false, vertical: true)
-    .accessibilityIdentifier("\(idPrefix).repeat.summary")
   }
 
   // MARK: Bindings that project onto the single typed rule
@@ -145,24 +108,28 @@ struct CalendarEventRepeatField: View {
       get: { isCustom ? .custom : RepeatChoice(frequency: recurrence?.freq) },
       set: { option in
         guard option != .custom else { return }
-        guard let freq = option.frequency else {
-          automaticallyDerivedAxis = nil
-          recurrence = nil
-          return
-        }
-        let replacesCustomPattern = recurrence.map(Self.hasCustomPattern) == true
-        let changedPattern = recurrence?.freq != freq || replacesCustomPattern
-        recurrence = Self.ruleFor(
-          frequency: freq, from: recurrence, referenceTiming: referenceTiming,
-          replacingCustomPattern: replacesCustomPattern)
-        if changedPattern {
-          switch freq {
-          case .weekly: automaticallyDerivedAxis = .weekly
-          case .monthly: automaticallyDerivedAxis = .monthly
-          case .daily, .yearly: automaticallyDerivedAxis = nil
-          }
-        }
+        lorvexAnimated(LorvexDesign.Motion.quick) { choose(option) }
       })
+  }
+
+  private func choose(_ option: RepeatChoice) {
+    guard let freq = option.frequency else {
+      automaticallyDerivedAxis = nil
+      recurrence = nil
+      return
+    }
+    let replacesCustomPattern = recurrence.map(Self.hasCustomPattern) == true
+    let changedPattern = recurrence?.freq != freq || replacesCustomPattern
+    recurrence = Self.ruleFor(
+      frequency: freq, from: recurrence, referenceTiming: referenceTiming,
+      replacingCustomPattern: replacesCustomPattern)
+    if changedPattern {
+      switch freq {
+      case .weekly: automaticallyDerivedAxis = .weekly
+      case .monthly: automaticallyDerivedAxis = .monthly
+      case .daily, .yearly: automaticallyDerivedAxis = nil
+      }
+    }
   }
 
   private var interval: Binding<Int> {
@@ -270,6 +237,47 @@ struct CalendarEventRepeatField: View {
 private enum AutomaticallyDerivedAxis {
   case weekly
   case monthly
+}
+
+/// The footnote under the Repeat rows: the rule in one sentence, what choosing
+/// another option does to a custom pattern, and the zone the rule runs in when
+/// it is not the form's.
+struct CalendarEventRepeatNotes: View {
+  let recurrence: TaskRecurrenceRule?
+  let isOpaque: Bool
+  /// The draft start in the event's storage zone, where its repeat rule runs.
+  let referenceTiming: CalendarEventTiming
+  let displayTimeZone: TimeZone
+  let idPrefix: String
+
+  private var isCustom: Bool {
+    isOpaque || recurrence.map(CalendarEventRepeatField.hasCustomPattern) == true
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      if let recurrence {
+        Text(
+          recurrence.localizedDisplaySummary(
+            anchorDay: LorvexDateFormatters.ymdUTC.date(from: referenceTiming.startDate))
+        )
+        .accessibilityIdentifier("\(idPrefix).repeat.summary")
+      }
+      if isCustom {
+        Text(
+          String(
+            localized: "calendar.repeat.custom.help",
+            defaultValue: "Choose another repeat option to replace this pattern.",
+            table: "Localizable", bundle: LorvexL10n.bundle))
+      }
+      if let zoneNote = referenceTiming.recurrenceTimeZoneNote(comparedTo: displayTimeZone) {
+        Label(zoneNote, systemImage: "globe")
+          .accessibilityIdentifier("\(idPrefix).repeat.timeZone")
+      }
+    }
+    .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+    .fixedSize(horizontal: false, vertical: true)
+  }
 }
 
 /// The Repeat menu's options: a "None" sentinel plus one per supported

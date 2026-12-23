@@ -70,7 +70,6 @@ ALLOWED = {
     "Sources/LorvexCore/Support/Color+LorvexHex.swift",
     # The user-facing color picker names the system hues it offers.
     "Sources/LorvexMobile/MobileIconColorPicker.swift",
-    "Sources/LorvexApple/Views/LorvexColorField.swift",
     # DEBUG-only design renderers and seeds; not shipped UI.
     "Sources/LorvexApple/App/LorvexAppleSnapshotDump.swift",
     "Sources/LorvexApple/App/LorvexMilestoneSnapshotDump.swift",

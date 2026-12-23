@@ -200,6 +200,11 @@ struct MobileTaskPropertiesSection: View {
     .accessibilityAddTraits(.isButton)
   }
 
+  /// A menu takes touches on its label alone, not on the whole row. The label
+  /// reaches this far past its words, to the row's edges, and gives the space
+  /// back to the row's layout.
+  private static let addOutset = EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20)
+
   private var addMenu: some View {
     Menu {
       ForEach(properties.additions) { field in
@@ -227,8 +232,12 @@ struct MobileTaskPropertiesSection: View {
           .fixedSize(horizontal: false, vertical: true)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
+      .padding(Self.addOutset)
+      .frame(minHeight: 44)
       .contentShape(Rectangle())
     }
+    .padding(.vertical, -Self.addOutset.top)
+    .padding(.horizontal, -Self.addOutset.leading)
     .accessibilityIdentifier("task.detail.add")
   }
 

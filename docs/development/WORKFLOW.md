@@ -52,7 +52,8 @@ From `apps/apple`:
 
 - **Heavy work goes through one queue.** `script/heavy.sh <command>` runs one heavy command
   at a time on this Mac, whichever checkout or project starts it, with a low priority. A
-  command that has to wait says for what. The scripts that build, test or package start
+  command that has to wait says for what, and says when it starts. Until it ends, leave
+  the files of its checkout alone. The scripts that build, test or package start
   themselves this way, so call them directly; put `script/heavy.sh` before a bare
   `swift build`, `swift test` or `xcodebuild`.
 - **Ask the compiler before you ask for a build.** `script/typecheck.py` checks the changed

@@ -182,6 +182,10 @@ public enum LorvexDesign {
     #else
       public static let reviewDay: CGFloat = 104
     #endif
+
+    /// The widest Today and Review grow on iPad, so moving between them keeps
+    /// one column and a line stays easy to read.
+    public static let page: CGFloat = 680
   }
 
   /// Layout metrics for the calendar timeline grid, kept in the design system so

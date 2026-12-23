@@ -19,6 +19,8 @@ public struct MobileSetupWizard: View {
   }
 
   @State private var step: Step
+  /// The height of the welcome page's content, which its card fits.
+  @State private var welcomeHeight: CGFloat = 380
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.dismiss) private var dismiss
   /// The width of a feature row's symbol column, grown with the text so a
@@ -73,7 +75,11 @@ public struct MobileSetupWizard: View {
     }
     .presentationSizing(SetupPresentationSize(largeText: dynamicTypeSize.isAccessibilitySize))
     .mobileSystemContentMargins()
-    .presentationDetents(step == .welcome && !dynamicTypeSize.isAccessibilitySize ? [.medium, .large] : [.large])
+    .presentationDetents(
+      step == .welcome && !dynamicTypeSize.isAccessibilitySize ? [.height(welcomeHeight), .large] : [.large]
+    )
+    // The system's glass lets Today's rows show through behind the field.
+    .presentationBackground(.thickMaterial)
   }
 
   private var welcome: some View {
@@ -91,7 +97,13 @@ public struct MobileSetupWizard: View {
       .frame(maxWidth: 440)
       .padding(LorvexDesign.Spacing.xl)
       .frame(maxWidth: .infinity)
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.height
+      } action: {
+        welcomeHeight = $0
+      }
     }
+    .scrollBounceBehavior(.basedOnSize)
   }
 
   /// The content scrolls, so large text never pushes a row off the screen, and

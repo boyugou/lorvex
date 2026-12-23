@@ -78,7 +78,7 @@ struct MobileStoreTodayView: View {
         layout == .briefBesideTasks ? .tasks : .whole,
         openSchedule: layout == .single ? { isShowingSchedule = true } : nil
       )
-      .mobileReadableWidth(680)
+      .mobileReadableWidth(LorvexDesign.TextColumn.page)
 
       if layout == .scheduleBesideTasks {
         Divider().ignoresSafeArea()

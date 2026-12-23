@@ -438,6 +438,7 @@ so the text keeps its contrast over any window.
 | `Spacing.hairline` | 1 — optical alignment, dense calendar edges and tightly grouped marks |
 | `Spacing.xxs / xs / sm / s / m / l / xl` | 2 / 4 / 6 / 8 / 14 / 22 / 32 |
 | `Spacing.cardPadding` | 16 |
+| `TextColumn.page` | 680 — the widest Today and Review grow on iPad; lists and forms stop at 760 (`mobileReadableWidth`) |
 | `TextColumn.clockTime` | 60 on macOS, 72 on iOS and iPadOS — a column holding the widest clock time in `secondaryText`; views scale it with the text |
 
 Use spacing tokens for stack gaps and padding, including the alternatives in adaptive
@@ -2865,3 +2866,30 @@ typed, and the panel was a fixed 560 × 420 however little it held.
 
 Capture with `-uiPreviewPaletteOnly`, also with `-lorvexSeedStressData`. Check
 CommandPaletteIntentTests, CommandPaletteModelTests and CaptureChipTests.
+
+### 2026-12-22 · Habit, memory, capture and agenda pages on iPhone and iPad
+
+- Three detail pages kept their actions in three places: the task page in the
+  bar, the habit page in its header, and a memory in two colored buttons under
+  its text. A screen now has Edit and More in the bar and names itself there
+  once its headline has scrolled away (`mobileDetailScreenChrome`). A pane
+  shares the bar with its list, so the same two controls end its header.
+- Capture said what it had read three times: two chips, a bold sentence with
+  gray words, and a switch. Every detail is now a chip after the list and the
+  day, with no chevron where only the sentence changes it. The title to be saved
+  is the switch's second line.
+- The agenda under the month grid, and the week's task and overlap lists, had
+  a wording and a weight of their own. They use the task row of every other
+  list, and an event has the bar in its calendar's color that Today and Review
+  give it.
+- The first-run card was as tall as half the screen, clear enough to read
+  Today's rows through, and empty below its last line on iPad. It fits its
+  content on a material.
+- On iPad, Today and Review grow to one width (`TextColumn.page`), the week's
+  chart is as wide as the cards under it, and Tasks no longer has a large title
+  at the window's edge beside a centered column.
+- A menu in a list row takes touches on its label only. Give a one-line label
+  the row's height and take it back outside the menu, as Add Detail does.
+
+Check TaskPlanningTests, HabitDayTests, WeekOverlapTests, CalendarWeekTests and
+FirstRunTests.

@@ -246,7 +246,7 @@ public struct LorvexWeekReviewPage: View {
     #if os(macOS)
       .frame(width: availableWidth > 0 ? page.width : nil, alignment: .leading)
     #else
-      .frame(maxWidth: sideBySide ? 1080 : 640, alignment: .leading)
+      .frame(maxWidth: sideBySide ? 1080 : LorvexDesign.TextColumn.page, alignment: .leading)
     #endif
     .onChange(of: review.windowTitle) { scope = .all }
     #if os(iOS) || os(macOS)

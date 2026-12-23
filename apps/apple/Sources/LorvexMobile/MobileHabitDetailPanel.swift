@@ -2,8 +2,9 @@ import LorvexCore
 import SwiftUI
 
 /// Lead with the habit and a correction for one named day. The summary
-/// below always describes progress through today. Keep configuration and
-/// destructive actions away from the everyday check-in controls.
+/// below always describes progress through today. Edit and the rarer actions
+/// stay away from the everyday check-in controls: in the navigation bar of a
+/// screen, or at the end of a pane's header.
 struct MobileHabitDetailPanel: View {
   let habit: LorvexHabit
   let detail: MobileStore.HabitDetail?
@@ -25,6 +26,7 @@ struct MobileHabitDetailPanel: View {
   @State private var selection: String?
   @State private var fitsDayRow = false
   @Environment(\.dynamicTypeSize) private var typeSize
+  @Environment(\.mobileDetailPresentation) private var presentation
 
   private var usesDateMenu: Bool { typeSize.isAccessibilitySize || !fitsDayRow }
 
@@ -62,6 +64,12 @@ struct MobileHabitDetailPanel: View {
     .mobileReadableScrollMargins()
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .background(LorvexDesign.Palette.groupedBackground)
+    .mobileDetailScreenChrome(title: habit.name) {
+      ToolbarItemGroup(placement: .primaryAction) {
+        editAction
+        moreActions
+      }
+    }
     .onChange(of: habit.id) {
       selection = nil
       isConfirmingDelete = false
@@ -104,14 +112,14 @@ struct MobileHabitDetailPanel: View {
           tile
           identity.fixedSize()
           Spacer(minLength: 0)
-          management
+          if presentation == .pane { paneActions }
         }
       }
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
         HStack {
           tile
           Spacer()
-          management
+          if presentation == .pane { paneActions }
         }
         identity
       }
@@ -356,22 +364,19 @@ struct MobileHabitDetailPanel: View {
     }
   }
 
-  private var management: some View {
-    HStack(spacing: typeSize.isAccessibilitySize ? LorvexDesign.Spacing.m : LorvexDesign.Spacing.xs) {
+  private var paneActions: some View {
+    MobileDetailPaneActions {
       editAction
       moreActions
     }
-    .disabled(isMutating)
   }
 
   private var editAction: some View {
-    Button(action: editHabit) {
-      Text(String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle))
-        .font(LorvexDesign.Typography.primaryText)
-        .frame(minWidth: 44, minHeight: 44)
-        .contentShape(Rectangle())
-    }
-    .buttonStyle(.borderless)
+    Button(
+      String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle),
+      action: editHabit
+    )
+    .disabled(isMutating)
     .accessibilityIdentifier("mobileHabits.detail.edit")
   }
 
@@ -396,13 +401,10 @@ struct MobileHabitDetailPanel: View {
     } label: {
       Label(
         String(localized: "common.more", defaultValue: "More", table: "Localizable", bundle: MobileL10n.bundle),
-        systemImage: "ellipsis.circle"
+        systemImage: "ellipsis"
       )
-      .labelStyle(.iconOnly)
-      .frame(minWidth: 44, minHeight: 44)
-      .contentShape(Rectangle())
     }
-    .buttonStyle(.borderless)
+    .disabled(isMutating)
     .accessibilityIdentifier("mobileHabits.detail.more")
     .mobileDeleteConfirmation(
       isPresented: $isConfirmingDelete,

@@ -64,7 +64,10 @@ public struct MobileStoreTasksHomeView: View {
     #if os(iOS)
       // A large title can linger at the leading screen edge behind the
       // search toolbar, or reserve a blank line after returning from a list.
-      .navigationBarTitleDisplayMode(hasQuery ? .inline : .automatic)
+      .navigationBarTitleDisplayMode(hasQuery || horizontalSizeClass == .regular ? .inline : .automatic)
+      // At regular width the tab bar names the page, and a large title would
+      // sit at the window's edge beside the centered column.
+      .toolbar(removing: horizontalSizeClass == .regular ? .title : nil)
     #endif
     .mobileTaskSearch(text: $searchQuery, presentHomeSearch: $presentingSearch)
     .onAppear {

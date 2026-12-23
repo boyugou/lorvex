@@ -78,6 +78,7 @@ struct MobileStoreCaptureSheet: View {
     let today = store.logicalTodayString
     let resolved = line.map { draft.wrappedValue.resolved($0, logicalDay: today) }
     let showDay = line?.recurrence == nil
+    let preview = resolved.map { LorvexCapturePreview(parse: $0, logicalDay: today) } ?? .empty
     let day = Binding<Date?>(
       get: {
         guard let resolved else { return draft.wrappedValue.defaultPlannedDate }
@@ -91,10 +92,9 @@ struct MobileStoreCaptureSheet: View {
         MobileCaptureSections(
           draft: draft,
           isCapturing: store.isCapturing,
-          preview: resolved.map { LorvexCapturePreview(parse: $0, logicalDay: today) } ?? .empty,
+          preview: preview,
           lines: lines,
           previewLine: { store.batchPreview($0, draft: draft.wrappedValue) },
-          showsDayPicker: showDay,
           destinations: {
             LorvexFlowLayout(
               spacing: LorvexDesign.Spacing.s,
@@ -105,6 +105,10 @@ struct MobileStoreCaptureSheet: View {
                 MobileCaptureDayButton(
                   selection: day, logicalDay: today,
                   hasTime: line?.startMinutes != nil, replacesDay: line?.plannedDayOffset != nil)
+              }
+              // The list and the day have a chip of their own.
+              ForEach(preview.words.filter { $0.id != "list" && !(showDay && $0.id == "when") }) { word in
+                MobileCaptureOption(word)
               }
             }
           }

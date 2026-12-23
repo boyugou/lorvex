@@ -65,7 +65,7 @@ struct QuickAddEditableLine: View {
       editingDay.toggle()
     } label: {
       CaptureChip(
-        title, symbol: CaptureChip.symbol(for: "when"),
+        title, symbol: "calendar",
         tint: reading.day == nil ? LorvexDesign.Palette.neutral : LorvexDesign.Palette.accent, opensEditor: true)
     }
     .buttonStyle(.plain)

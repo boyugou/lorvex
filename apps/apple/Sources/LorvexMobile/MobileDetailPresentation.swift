@@ -21,34 +21,53 @@ extension EnvironmentValues {
 
 extension View {
   /// The navigation title and toolbar items a detail view contributes when it
-  /// is a screen of its own. In a split's detail pane they are left off, so the
-  /// bar keeps the list's title and toolbar, and the pane shows its actions in
-  /// its content instead.
+  /// is a screen of its own. The page opens with its own headline, so the bar
+  /// names it only once that has scrolled away. In a split's detail pane they
+  /// are left off, so the bar keeps the list's title and toolbar, and the pane
+  /// shows its actions in its content instead.
   func mobileDetailScreenChrome<Items: ToolbarContent>(
-    title: String,
-    titleDisplayMode: ToolbarTitleDisplayMode = .automatic,
-    @ToolbarContentBuilder toolbar: () -> Items
+    title: String, @ToolbarContentBuilder toolbar: () -> Items
   ) -> some View {
-    modifier(
-      MobileDetailScreenChrome(title: title, titleDisplayMode: titleDisplayMode, items: toolbar()))
+    modifier(MobileDetailScreenChrome(title: title, items: toolbar()))
   }
 }
 
 private struct MobileDetailScreenChrome<Items: ToolbarContent>: ViewModifier {
   let title: String
-  let titleDisplayMode: ToolbarTitleDisplayMode
   let items: Items
+  @State private var isPastHeadline = false
   @Environment(\.mobileDetailPresentation) private var presentation
+  @ScaledMetric(relativeTo: .title2) private var headlineHeight: CGFloat = 44
 
   func body(content: Content) -> some View {
     switch presentation {
     case .screen:
+      let headlineHeight = headlineHeight
       content
+        .onScrollGeometryChange(for: Bool.self) { page in
+          page.contentOffset.y + page.contentInsets.top > headlineHeight
+        } action: { _, isPast in
+          isPastHeadline = isPast
+        }
         .navigationTitle(title)
-        .toolbarTitleDisplayMode(titleDisplayMode)
+        .toolbarTitleDisplayMode(.inline)
         .toolbar { items }
+        .toolbar(removing: isPastHeadline ? nil : .title)
     case .pane:
       content
     }
+  }
+}
+
+/// A detail view's actions at the end of its header, where it is a pane and
+/// has no navigation bar of its own.
+struct MobileDetailPaneActions<Actions: View>: View {
+  @ViewBuilder let actions: () -> Actions
+
+  var body: some View {
+    HStack(spacing: LorvexDesign.Spacing.s, content: actions)
+      .labelStyle(.iconOnly)
+      .buttonStyle(.bordered)
+      .buttonBorderShape(.capsule)
   }
 }

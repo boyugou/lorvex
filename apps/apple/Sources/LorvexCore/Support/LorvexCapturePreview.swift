@@ -34,6 +34,22 @@ public struct LorvexCapturePreview: Equatable, Sendable {
       case .plain: LorvexDesign.Palette.neutral
       }
     }
+
+    /// The symbol the detail has in the task's own fields: the calendar for the
+    /// planned day and the flag for the deadline, as in a task row. A tag's
+    /// label brings its own mark.
+    public var systemImage: String? {
+      switch id {
+      case "when": "calendar"
+      case "time": "clock"
+      case "length": "hourglass"
+      case "repeats": "repeat"
+      case "due": "flag"
+      case "list": "folder"
+      case "priority": "exclamationmark.circle"
+      default: nil
+      }
+    }
   }
 
   public let title: String

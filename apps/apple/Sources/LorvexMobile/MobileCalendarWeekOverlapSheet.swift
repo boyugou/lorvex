@@ -34,8 +34,7 @@ struct MobileCalendarWeekOverlapSheet: View {
               eventRow(block)
             case .task(let block):
               MobileCalendarWeekTaskRow(
-                store: store, task: block.task, dayKey: group.dayKey,
-                time: lorvexClockRangeLabel(startMinutes: block.startMin, endMinutes: block.endMin)
+                store: store, task: block.task, dayKey: group.dayKey
               ) { select(.task($0)) }
             }
           }
@@ -72,26 +71,7 @@ struct MobileCalendarWeekOverlapSheet: View {
     Button {
       select(.event(block.event))
     } label: {
-      HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
-        Image(systemName: "calendar")
-          .font(.title3)
-          .foregroundStyle(LorvexDesign.Palette.eventTint(block.event.color).mix(with: .primary, by: 0.35))
-          .frame(width: 44, height: 44)
-          .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-          Text(userContent: block.event.title)
-            .font(LorvexDesign.Typography.primaryEmphasis)
-            .fixedSize(horizontal: false, vertical: true)
-          if let time = block.rangeLabel ?? block.timeLabel {
-            Text(time)
-              .font(LorvexDesign.Typography.secondaryText)
-              .foregroundStyle(.secondary)
-          }
-        }
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-      }
-      .contentShape(Rectangle())
+      MobileCalendarAgendaRow(event: block.event, dayKey: group.dayKey)
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("mobileCalendar.conflicts.event.\(block.id)")

@@ -302,39 +302,6 @@ func agendaOrdersTimedAfterUntimedThenByStartTimeAndTitle() {
   #expect(ordered.map(\.id) == ["allday", "eight", "nine2", "nine"])
 }
 
-/// A task under an agenda day states its time that day, else its estimate,
-/// then "Due" on its due date, and breaks only after a span's dash or a dot.
-@Test
-func agendaTaskFactsBreakOnlyBetweenFacts() {
-  let day = "2026-09-30"
-  let midnight = LorvexDateFormatters.ymdUTC.date(from: day)!
-  func task(time: Range<Int>? = nil, estimate: Int? = nil, due: Date? = nil) -> LorvexTask {
-    LorvexTask(
-      id: "t", title: "Task", notes: "", priority: .p2, status: .open, dueDate: due,
-      plannedDate: time == nil ? nil : midnight, plannedTime: time, estimatedMinutes: estimate,
-      tags: [])
-  }
-  func facts(_ task: LorvexTask, on key: String = day) -> String? {
-    MobileCalendarAgendaTaskRow.subtitle(for: task, dayKey: key)
-  }
-  let span = lorvexUnbreakable(lorvexClockRangeLabel(startMinutes: 585, endMinutes: 630))
-  let estimate = lorvexUnbreakable(LorvexDurationFormat.minutes(45))
-
-  #expect(facts(task(time: 585..<630, estimate: 45, due: midnight)) == "\(span)\u{00A0}· Due")
-  #expect(facts(task(estimate: 45)) == estimate)
-  #expect(facts(task(due: midnight)) == "Due")
-  #expect(facts(task()) == nil)
-  // A time or a due date on another day says nothing about this one.
-  #expect(facts(task(time: 585..<630, estimate: 45), on: "2026-10-01") == estimate)
-  #expect(facts(task(due: midnight.addingTimeInterval(86_400))) == nil)
-  // A blocked task says so last.
-  let blocked = MobileTaskDisplayText.blocked
-  #expect(
-    MobileCalendarAgendaTaskRow.subtitle(for: task(due: midnight), dayKey: day, isBlocked: true)
-      == "Due\u{00A0}· \(blocked)")
-  #expect(MobileCalendarAgendaTaskRow.subtitle(for: task(), dayKey: day, isBlocked: true) == blocked)
-}
-
 @MainActor
 @Test func pastCalendarSearchFindsActualEarlierOccurrences() async throws {
   let core = try await makeSeededInMemoryCore()

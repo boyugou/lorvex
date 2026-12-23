@@ -66,21 +66,18 @@ extension MobileStore {
   }
 }
 
-/// Keep the sentence editable in one place. Show its interpretation at a
-/// glance, with the saved title above its details. For a paste, don't
-/// parse the whole clipboard every time the insertion point moves.
+/// The switch that keeps the sentence as the title, with the title the task
+/// gets otherwise under it; the details are chips above. A paste of several
+/// lines lists its tasks, folded, so moving the insertion point doesn't parse
+/// the whole clipboard each time.
 struct MobileCaptureSummary: View {
   let lines: [String]
   let preview: LorvexCapturePreview
-  let showsDayPicker: Bool
   let previewLine: (String) -> LorvexCapturePreview
   @Binding var keepsOriginalTitle: Bool
   @State private var expanded = false
 
   private var isBatch: Bool { lines.count > 1 }
-  private var details: [LorvexCapturePreview.Word] {
-    preview.words.filter { $0.id != "list" && (!showsDayPicker || $0.id != "when") }
-  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -104,23 +101,21 @@ struct MobileCaptureSummary: View {
         }
         .tint(.primary)
         .accessibilityIdentifier("mobileCapture.preview")
-      } else if !keepsOriginalTitle {
-        Text(preview.addsLine)
-          .font(.subheadline.weight(.semibold))
-          .fixedSize(horizontal: false, vertical: true)
-        if !details.isEmpty {
-          MobileCaptureFacts(words: details)
-            .padding(.top, LorvexDesign.Spacing.xs)
-        }
       }
       Toggle(isOn: $keepsOriginalTitle) {
-        Text(LorvexCaptureTitleToggle.title)
-          .font(.subheadline)
-          .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+          Text(LorvexCaptureTitleToggle.title)
+            .font(.subheadline)
+          if !isBatch, !keepsOriginalTitle {
+            Text(preview.addsLine)
+              .font(.footnote)
+              .foregroundStyle(Color.primary.opacity(0.68))
+          }
+        }
+        .fixedSize(horizontal: false, vertical: true)
       }
       .toggleStyle(.switch)
       .frame(minHeight: 44)
-      .padding(.top, LorvexDesign.Spacing.xs)
       .accessibilityIdentifier("capture.keepOriginalTitle")
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -155,7 +150,7 @@ private struct MobileCaptureFacts: View {
     LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.s, fillsWidth: true) {
       ForEach(words) { word in
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
-          if let symbol = symbol(for: word.id) {
+          if let symbol = word.systemImage {
             Image(systemName: symbol)
               .font(.footnote)
               .foregroundStyle(word.role == .plan ? Color.accentColor : .secondary)
@@ -169,19 +164,6 @@ private struct MobileCaptureFacts: View {
     }
     .padding(.vertical, LorvexDesign.Spacing.xs)
     .foregroundStyle(Color.primary.opacity(0.76))
-  }
-
-  private func symbol(for key: String) -> String? {
-    switch key {
-    case "when": "calendar"
-    case "time": "clock"
-    case "length": "timer"
-    case "repeats": "repeat"
-    case "due": "flag"
-    case "list": "list.bullet"
-    case "priority": "exclamationmark.circle"
-    default: nil
-    }
   }
 }
 

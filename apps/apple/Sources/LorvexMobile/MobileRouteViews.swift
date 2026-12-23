@@ -151,6 +151,7 @@ struct MobileStoreRouteView: View {
                 table: "Localizable", bundle: MobileL10n.bundle)
             )
             .detailPlaceholder()
+            .navigationTitle(Self.habitTitle)
           } else {
             // The list hasn't loaded yet, or a reload is confirming the target:
             // show a skeleton rather than a false "Habit Not Found". A peer/MCP
@@ -158,6 +159,7 @@ struct MobileStoreRouteView: View {
             List {
               MobileDetailSkeleton()
             }
+            .navigationTitle(Self.habitTitle)
           }
         }
         // Re-key on the observed presence of this habit, not just its id: if the
@@ -167,13 +169,6 @@ struct MobileStoreRouteView: View {
         .task(id: "\(id)|\(store.habits?.habits.contains(where: { $0.id == id }) == true)") {
           await loadRouteHabit(id)
         }
-        .navigationTitle(
-          String(
-            localized: "detail.habit", defaultValue: "Habit", table: "Localizable",
-            bundle: MobileL10n.bundle)
-        )
-        // The habit's own name is the headline of the content; the generic
-        // navigation title stays small so it does not compete with it.
         .toolbarTitleDisplayMode(.inline)
       case .workspace(let destination):
         MobileDestinationView(destination: destination, store: store)
@@ -222,6 +217,11 @@ struct MobileStoreRouteView: View {
     } else {
       failedRouteTaskIDs.insert(id)
     }
+  }
+
+  /// The bar's title until the habit is there to give its name.
+  private static var habitTitle: String {
+    String(localized: "detail.habit", defaultValue: "Habit", table: "Localizable", bundle: MobileL10n.bundle)
   }
 
   private func loadRouteHabit(_ id: LorvexHabit.ID) async {

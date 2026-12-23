@@ -148,6 +148,7 @@ extension CoreBridgeClient {
     outputOptions: CalendarEventValueOptions = .full
   ) async throws -> Value {
     let events = try await service.getLinkedEventsForTask(taskID: taskID)
+    if events.isEmpty { _ = try await service.loadTask(id: taskID) }
     return .object([
       "task_id": .string(taskID),
       "count": .int(events.count),

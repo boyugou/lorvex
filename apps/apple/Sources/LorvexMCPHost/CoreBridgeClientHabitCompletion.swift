@@ -80,6 +80,8 @@ extension CoreBridgeClient {
       to: (to?.isEmpty ?? true) ? nil : to,
       limit: limit + 1
     )
+    // Nothing done and no such habit read the same; the stats refuse the second.
+    if snapshot.completions.isEmpty { _ = try await service.getHabitStats(id: id) }
     return Self.habitCompletionsValue(from: snapshot, limit: limit)
   }
 

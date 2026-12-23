@@ -21,6 +21,7 @@ func appStoreLoadsPreviewToday() async throws {
   )
 
   await store.refresh()
+  await store.systemSearchUpdate?.value
 
   #expect(!store.today.tasks.isEmpty)
   #expect(store.weeklyReview != nil)
@@ -142,10 +143,7 @@ func appStorePlansScheduledTaskOnAnotherDay() async throws {
   await store.planTasks(ids: [task.id], on: tomorrow, time: .dayOnly)
 
   #expect(store.errorMessage == nil)
-  let formatter = DateFormatter()
-  formatter.dateFormat = "yyyy-MM-dd"
-  formatter.timeZone = TimeZone.current
-  let tomorrowYmd = formatter.string(from: tomorrow)
+  let tomorrowYmd = LorvexDateFormatters.ymdUTC.string(from: PlannedDayBridge.storageDate(forLocalInstant: tomorrow))
   let onTomorrow = try await core.getScheduledTasks(from: tomorrowYmd, to: tomorrowYmd, limit: 50)
   #expect(onTomorrow.contains { $0.id == task.id })
 }

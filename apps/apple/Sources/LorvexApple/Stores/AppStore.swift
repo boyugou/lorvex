@@ -239,6 +239,9 @@ final class AppStore {
   /// flight arms one trailing pass instead of running a second reminder re-plan
   /// against the same notification center.
   @ObservationIgnored let taskCreateFanOutFlight = RefreshSingleFlight<Void>()
+  /// The write to the system's search that runs, and what the next one has to write.
+  @ObservationIgnored var systemSearchUpdate: Task<Void, Never>?
+  @ObservationIgnored var staleSearchParts: Set<SearchedPart> = []
 
   /// Coalescing single-flight for the full `refresh()` fan-out. A trigger
   /// arriving while a refresh is in flight — a database-change signal,

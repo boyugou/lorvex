@@ -287,13 +287,13 @@ extension AppStore {
   /// The fan-out a durable task create owes the rest of the system: the
   /// Spotlight index, reminders, the badge, the widget snapshot, and one sync
   /// cycle. Awaiting it means the local surfaces reflect the caller's write;
-  /// the sync cycle it starts runs on without being awaited
+  /// the index write and the sync cycle it starts run on without being awaited
   /// (``republishSurfacesAfterLocalMutation()``). A create that lands while a
   /// pass is in flight coalesces into one trailing pass rather than running a
   /// second reminder re-plan against the same notification center.
   func publishAfterTaskCreate() async {
     await taskCreateFanOutFlight.run {
-      await reindexTasksForSpotlight()
+      updateSystemSearch([.tasks])
       await republishSurfacesAfterLocalMutation()
     }
   }

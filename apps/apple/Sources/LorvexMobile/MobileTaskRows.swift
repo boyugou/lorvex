@@ -145,7 +145,7 @@ struct MobileTaskRowContent: View, Equatable {
     return LorvexTaskFact.row(
       task, plan: plan, words: MobileTaskDisplayText.facts, isBlocked: isBlocked,
       timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, list: searchList,
-      timeZone: timeZone)
+      dayInHeading: rowDay, timeZone: timeZone)
   }
 
   /// The row as VoiceOver reads it, with the priority and a passed deadline

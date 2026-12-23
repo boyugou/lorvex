@@ -1,6 +1,6 @@
 ---
 name: plan-day
-description: Plan the user's day in Lorvex. Use when the user asks what to work on today, to plan the day or the rest of it, or to fit their tasks around today's meetings.
+description: Plan the user's day in Lorvex. Use when the user asks what to work on today, to plan the day or the rest of it, to plan tomorrow, or to fit their tasks around the day's meetings.
 argument-hint: "[anything to account for, e.g. 'I leave at 4pm']"
 ---
 
@@ -15,6 +15,15 @@ Today in Lorvex is one list: every unfinished task whose day is today or
 earlier, and every started task. A task's day is its `planned_date` when it has
 one, else its `due_date`. Planning the day means deciding what belongs on that
 list.
+
+To plan tomorrow or a later day, follow the same steps with these differences:
+
+- Its tasks so far are in `get_upcoming_tasks`. Pass the date to
+  `get_calendar_timeline`, `get_daily_schedule` and `propose_daily_schedule`.
+- `carried_over` in the suggestion is unfinished work of the days before. It
+  will be on that day's list too, so count its estimates in the load and ask
+  what should move further.
+- Give `set_daily_briefing` the date, so today's briefing stays as it is.
 
 Extra context from the user, if any: $ARGUMENTS
 

@@ -4,11 +4,12 @@ import MCP
 
 extension ToolRegistry {
   func calendarTimelineResult(arguments: [String: Value]) async throws -> CallTool.Result {
-    guard let from = arguments["from"]?.stringValue, !from.isEmpty else {
+    let days = try StrictScalarArguments.dayRange(arguments)
+    guard let from = days.from else {
       return Self.errorResult(
         code: "validation", message: "A from date is required.", toolName: "get_calendar_timeline")
     }
-    guard let to = arguments["to"]?.stringValue, !to.isEmpty else {
+    guard let to = days.to else {
       return Self.errorResult(code: "validation", message: "A to date is required.", toolName: "get_calendar_timeline")
     }
     let outputOptions = try CalendarEventValueOptions.from(

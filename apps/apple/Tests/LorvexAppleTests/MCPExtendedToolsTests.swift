@@ -86,7 +86,7 @@ struct CalendarLinksExtendedTests {
       .compactMap(\.objectValue)
       .filter { $0["event_id"]?.stringValue == stableEventID }
     #expect(occurrences.count == 2)
-    #expect(occurrences.allSatisfy { $0["id"]?.stringValue != stableEventID })
+    #expect(occurrences.compactMap { $0["occurrence_date"]?.stringValue } == ["2026-06-01", "2026-06-08"])
 
     let updated = try await xcall(
       registry, tool: "update_calendar_event",
@@ -173,7 +173,7 @@ struct CalendarLinksExtendedTests {
       arguments: ["from": .string("2026-06-01"), "to": .string("2026-06-10")]
     )
     let events = timeline.structuredContent?.objectValue?["events"]?.arrayValue ?? []
-    #expect(!events.contains { $0.objectValue?["id"]?.stringValue == eventID })
+    #expect(!events.contains { $0.objectValue?["event_id"]?.stringValue == eventID })
   }
 
   @Test("search_calendar_events returns matching events for existing title fragment")
@@ -217,7 +217,7 @@ struct CalendarLinksExtendedTests {
       arguments: ["query": .string(title), "limit": .int(1)])
     let compactEvent = compact.structuredContent?.objectValue?["events"]?.arrayValue?.first?
       .objectValue
-    #expect(compactEvent?["id"] != nil)
+    #expect(compactEvent?["event_id"] != nil)
     #expect(compactEvent?["title"] != nil)
     #expect(compactEvent?["notes"] == nil)
     #expect(compactEvent?["attendees"] == nil)
@@ -317,7 +317,7 @@ struct CalendarLinksExtendedTests {
     )
     #expect(timeline.isError != true)
     let events = timeline.structuredContent?.objectValue?["events"]?.arrayValue ?? []
-    #expect(events.contains { $0.objectValue?["id"]?.stringValue == eventID })
+    #expect(events.contains { $0.objectValue?["event_id"]?.stringValue == eventID })
 
     let deleted = try await xcall(
       registry,

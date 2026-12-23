@@ -95,6 +95,16 @@ public struct TaskListQueryRequest: Equatable, Sendable {
     request.addingToToday = true
     return request
   }
+
+  /// The statuses of finished work, which the app lists by
+  /// ``finishedOrder``, the latest first.
+  public static let finishedStatuses: Set<String> = [
+    LorvexTask.Status.completed.rawValue, LorvexTask.Status.cancelled.rawValue,
+  ]
+  /// The `sortBy` of the time a task was completed, or last changed when it was
+  /// cancelled.
+  public static let finishedOrder = "finished_at"
+
   public var requiresScheduledDate: Bool
   public var scheduledFrom: String?
   public var scheduledTo: String?

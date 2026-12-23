@@ -8,19 +8,17 @@ public enum DependencyValidation {
   /// Check whether adding the proposed `dependsOn` edges for `taskId` would
   /// create a cycle in the dependency graph. Semantics: `dependsOn = [B]`
   /// means edge `taskId → B`. Returns normally on no cycle; throws
-  /// ``StoreError/validation(_:)`` with a fixed message on cycle.
+  /// ``CircularDependencyError`` on a cycle.
   public static func validateNoDependencyCycle(
     _ db: Database, taskId: TaskId, newDependsOn: [String]
   ) throws {
     for depId in newDependsOn {
       if depId == taskId.asString {
-        throw StoreError.validation(
-          "Circular dependency detected: task cannot depend on itself (\(taskId))")
+        throw CircularDependencyError(path: [taskId.asString])
       }
       let depIdTyped = TaskId(trusted: depId)
       if let cyclePath = try findCyclePath(db, targetId: taskId, startId: depIdTyped) {
-        throw StoreError.validation(
-          "Circular dependency detected: " + cyclePath.joined(separator: " -> "))
+        throw CircularDependencyError(path: cyclePath)
       }
     }
   }

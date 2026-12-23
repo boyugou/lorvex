@@ -254,9 +254,9 @@ struct MobileStoreWorkspaceViewsTests {
     // No second list route: every entry point pushes `.tasksScope(.list(id))`.
     #expect(!navigationSource.contains("case list("))
     #expect(tasksSource.contains("MobileListScopeChrome("))
-    #expect(tasksSource.contains("listID: scope.listID, isBatchSelecting: isBatchSelecting"))
+    #expect(tasksSource.contains("store: store, scope: scope, isBatchSelecting: isBatchSelecting"))
     #expect(chromeSource.contains("store.listOrdering[list.id]"))
-    #expect(chromeSource.contains(".navigationSubtitle(list?.description ?? \"\")"))
+    #expect(chromeSource.contains(".navigationSubtitle((isHistory ? list?.displayName : list?.description) ?? \"\")"))
     // The core never deletes the Inbox, so its menu has no Delete List.
     #expect(chromeSource.contains("if !list.isInbox {"))
   }
@@ -420,7 +420,7 @@ struct MobileStoreWorkspaceViewsTests {
       let task = try await core.createTask(title: "Deferred paged mobile task \(index)", notes: "")
       _ = try await core.deferTask(
         id: task.id,
-        until: Date(timeIntervalSince1970: 1_779_494_400 + TimeInterval(index))
+        until: Date(timeIntervalSince1970: 1_779_494_400 + TimeInterval(index) * 86_400)
       )
       ids.append(task.id)
     }

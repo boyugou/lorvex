@@ -65,6 +65,11 @@ screen and animate the native indicator. The first-load skeleton is shaped like
 the surface it stands in for, so the layout does not jump when real content
 arrives.
 
+A Today that has not been read makes no statement about the day: "Nothing
+planned" would be false on a day with work in it. A first load reads what the
+page draws around its tasks together with them, and one that fails shows the
+reason and Try Again.
+
 ### A batch action is offered only when it can run
 
 The batch bars on Tasks, Habits, and Memory disable their Delete while nothing

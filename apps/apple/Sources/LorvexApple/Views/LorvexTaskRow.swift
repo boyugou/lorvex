@@ -97,7 +97,8 @@ struct LorvexTaskRow: View {
         LorvexTaskFactsLine(
           LorvexTaskFact.row(
             task, plan: plan, words: TaskDisplayText.facts, isBlocked: isBlocked,
-            timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, timeZone: productTimeZone),
+            timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, dayInHeading: rowDay,
+            timeZone: productTimeZone),
           labels: labels)
       }
       if let owningList {

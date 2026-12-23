@@ -9,6 +9,7 @@ extension CoreBridgeClient {
     let policies: [HabitReminderPolicy]
     if let habitID, !habitID.isEmpty {
       policies = try await service.getHabitReminderPolicies(id: habitID)
+      if policies.isEmpty { _ = try await service.getHabitStats(id: habitID) }
     } else {
       policies = try await service.getAllHabitReminderPolicies()
     }

@@ -569,7 +569,10 @@ struct MobileTaskDetailContent<Actions: View>: View {
     case .inProgress:
       return (LorvexTask.Status.inProgress.localizedName, "play.fill", Color.accentColor)
     case .completed:
-      return (LorvexTask.Status.completed.localizedName, "checkmark.circle.fill", LorvexDesign.Palette.done)
+      return (
+        task.completionLabel(timeZone: timeZone) ?? LorvexTask.Status.completed.localizedName,
+        "checkmark.circle.fill", LorvexDesign.Palette.done
+      )
     case .cancelled:
       return (LorvexTask.Status.cancelled.localizedName, "xmark.circle.fill", Color.secondary)
     case .someday:

@@ -4,9 +4,9 @@ extension LorvexSystemIntentRunner {
   /// Patch a calendar event: each nil argument leaves its field alone.
   ///
   /// A new start time with no all-day choice makes the event timed, so a time
-  /// given to an all-day event is kept rather than ignored. The end date
-  /// follows the patch as ``patchedEndDate(of:startDate:startTime:endTime:allDay:)``
-  /// describes, so a night event and a moved multi-day event keep their shape.
+  /// given to an all-day event is kept rather than ignored. A new start keeps
+  /// the event's length. An end time before the start time is on the following
+  /// day, since the action has no field for the end day.
   public static func updateCalendarEvent(
     id: CalendarTimelineEvent.ID,
     title: String?,
@@ -23,11 +23,12 @@ extension LorvexSystemIntentRunner {
     let start = startTime.trimmedNilIfEmpty
     let end = endTime.trimmedNilIfEmpty
     var endDate: String?
-    if day != nil || (start != nil && end != nil),
-      let event = try await core.getCalendarEvent(id: eventID)
+    if allDay != true, let endMinutes = lorvexMinutesSinceMidnight(end),
+      let event = try await core.getCalendarEvent(id: eventID),
+      let startMinutes = lorvexMinutesSinceMidnight(start ?? event.startTime), endMinutes < startMinutes,
+      CalendarEventTiming.daySpan(startDate: event.startDate, endDate: event.endDate) == 0
     {
-      endDate = patchedEndDate(
-        of: event, startDate: day, startTime: start, endTime: end, allDay: allDay)
+      endDate = LorvexDateFormatters.ymdUTCAddingDays(day ?? event.startDate, days: 1)
     }
     return try await core.updateCalendarEvent(
       id: eventID,
@@ -40,37 +41,6 @@ extension LorvexSystemIntentRunner {
       location: location.trimmedNilIfEmpty,
       notes: notes.trimmedNilIfEmpty
     )
-  }
-
-  /// The end date an update of `event` writes, or nil to keep the stored one.
-  ///
-  /// Naming both times runs a timed event from its start to the next time the
-  /// end time comes round: the same day, or the following day when the end
-  /// time is earlier than the start time. Otherwise, moving the start date
-  /// carries a multi-day event's length in days along, as the app's event
-  /// editors do.
-  static func patchedEndDate(
-    of event: CalendarTimelineEvent,
-    startDate: String?,
-    startTime: String?,
-    endTime: String?,
-    allDay: Bool?
-  ) -> String? {
-    let day = startDate ?? event.startDate
-    if allDay != true, let startMinutes = lorvexMinutesSinceMidnight(startTime),
-      let endMinutes = lorvexMinutesSinceMidnight(endTime)
-    {
-      if endMinutes < startMinutes {
-        return LorvexDateFormatters.ymdUTCAddingDays(day, days: 1)
-      }
-      return event.endDate == nil ? nil : day
-    }
-    guard startDate != nil, let storedEnd = event.endDate,
-      let storedStart = LorvexDateFormatters.ymdUTC.date(from: event.startDate),
-      let storedEndDay = LorvexDateFormatters.ymdUTC.date(from: storedEnd)
-    else { return nil }
-    let lengthInDays = Int((storedEndDay.timeIntervalSince(storedStart) / 86_400).rounded())
-    return LorvexDateFormatters.ymdUTCAddingDays(day, days: lengthInDays)
   }
 
   public static func deleteCalendarEvent(

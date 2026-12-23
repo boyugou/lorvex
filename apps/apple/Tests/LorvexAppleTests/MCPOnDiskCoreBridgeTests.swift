@@ -177,7 +177,7 @@ struct MCPOnDiskCoreBridgeTests {
     let core = SwiftLorvexCoreService(databasePath: fixture.dbPath)
     let task = try await core.createTask(title: "Defer me", notes: "")
     _ = try await core.deferTask(
-      id: task.id, until: Date(timeIntervalSince1970: 1_800_000_000), reason: nil)
+      id: task.id, until: Date(timeIntervalSince1970: 1_799_971_200), reason: nil)
 
     let fetched = try await mcpRegistryCall(
       fixture.registry, tool: "get_task", arguments: ["id": .string(task.id)])
@@ -384,7 +384,7 @@ struct MCPOnDiskCoreBridgeTests {
     #expect(searchObject["truncated"]?.boolValue == false)
     #expect(searchObject["total_matching"]?.intValue == searchedEvents.count)
     let searchedEvent = try #require(
-      searchedEvents.first { $0.objectValue?["id"]?.stringValue == eventID }?.objectValue)
+      searchedEvents.first { $0.objectValue?["event_id"]?.stringValue == eventID }?.objectValue)
     let searchedAttendees = try #require(searchedEvent["attendees"]?.arrayValue)
     let fencedAttendeeEmail: String = SecurityFencing.fence("alice@example.com")
     #expect(searchedAttendees.first?.objectValue?["email"]?.stringValue == fencedAttendeeEmail)
@@ -402,7 +402,7 @@ struct MCPOnDiskCoreBridgeTests {
     #expect(timeline.isError != true)
     let timelineEvents = try #require(timeline.structuredContent?.objectValue?["events"]?.arrayValue)
     let timelineEvent = try #require(
-      timelineEvents.first { $0.objectValue?["id"]?.stringValue == eventID }?.objectValue)
+      timelineEvents.first { $0.objectValue?["event_id"]?.stringValue == eventID }?.objectValue)
     let timelineAttendees = try #require(timelineEvent["attendees"]?.arrayValue)
     let fencedTimelineEmail: String = SecurityFencing.fence("alice@example.com")
     #expect(timelineAttendees.first?.objectValue?["email"]?.stringValue == fencedTimelineEmail)

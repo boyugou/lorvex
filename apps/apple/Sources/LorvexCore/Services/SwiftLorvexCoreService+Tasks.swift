@@ -55,9 +55,7 @@ extension SwiftLorvexCoreService {
       listId: draft.listID.map { .set($0) } ?? .unset,
       priority: .set(
         UInt8(draft.priority.tier)),
-      dueDate: draft.dueDate.map {
-        .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-      } ?? .unset,
+      dueDate: try draft.dueDate.map { .set(try Self.dayKey($0)) } ?? .unset,
       estimatedMinutes: draft.estimatedMinutes.map { .set(UInt32(clamping: max(0, $0))) }
         ?? .unset,
       tags: draft.tags,
@@ -66,14 +64,10 @@ extension SwiftLorvexCoreService {
       dependsOn: draft.dependsOn,
       reminders: reminders,
       recurrenceJson: try Self.recurrencePatch(draft.recurrence),
-      plannedDate: draft.plannedDate.map {
-        .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-      } ?? .unset,
+      plannedDate: try draft.plannedDate.map { .set(try Self.dayKey($0)) } ?? .unset,
       plannedStartTime: plannedTime.start,
       plannedEndTime: plannedTime.end,
-      availableFrom: draft.availableFrom.map {
-        .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-      } ?? .unset)
+      availableFrom: try draft.availableFrom.map { .set(try Self.dayKey($0)) } ?? .unset)
   }
 
   // MARK: - Update
@@ -143,17 +137,11 @@ extension SwiftLorvexCoreService {
         listId: .unset,
         tagsSet: tags,
         priority: .set(UInt8(priority.tier)),
-        dueDate: dueDate.map {
-          .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-        } ?? .clear,
+        dueDate: try dueDate.map { .set(try Self.dayKey($0)) } ?? .clear,
         estimatedMinutes: estimatedMinutes.map { .set(UInt32(clamping: max(0, $0))) } ?? .clear,
         dependsOn: dependsOn,
-        plannedDate: plannedDate.map {
-          .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-        } ?? .clear,
-        availableFrom: availableFrom.map {
-          .set(SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: $0))
-        } ?? .clear)
+        plannedDate: try plannedDate.map { .set(try Self.dayKey($0)) } ?? .clear,
+        availableFrom: try availableFrom.map { .set(try Self.dayKey($0)) } ?? .clear)
       return try self.performTaskUpdate(db, hlc: hlc, deviceId: deviceId, input: input)
     }
   }
@@ -179,13 +167,13 @@ extension SwiftLorvexCoreService {
         priority: draft.clearsPriority
           ? .clear
           : draft.priority.map { .set(UInt8($0.tier)) } ?? .unset,
-        dueDate: Self.formatTaskDatePatch(draft.dueDate),
+        dueDate: try Self.formatTaskDatePatch(draft.dueDate),
         estimatedMinutes: Self.estimatedMinutesPatch(draft.estimatedMinutes),
         dependsOn: draft.dependsOn,
-        plannedDate: Self.formatTaskDatePatch(draft.plannedDate),
+        plannedDate: try Self.formatTaskDatePatch(draft.plannedDate),
         plannedStartTime: plannedTime.start,
         plannedEndTime: plannedTime.end,
-        availableFrom: Self.formatTaskDatePatch(draft.availableFrom))
+        availableFrom: try Self.formatTaskDatePatch(draft.availableFrom))
       return try self.performTaskUpdate(db, hlc: hlc, deviceId: deviceId, input: input)
     }
   }

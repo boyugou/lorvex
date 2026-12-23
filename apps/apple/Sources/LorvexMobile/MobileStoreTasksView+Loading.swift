@@ -18,6 +18,7 @@ extension MobileStoreTasksView {
     let key = loadKey
     let loaded = await store.readTaskWorkspacePage(
       scope: scope, query: query, covering: results.reloadedCount(for: key))
+    let history = await listHistory()
     // `.task(id: loadKey)` cancels this load when the status filter or query
     // changes; a superseded load must not overwrite the newer page.
     guard !Task.isCancelled, scenePhase == .active, !DatabaseSuspension.isSuspended else {
@@ -34,6 +35,7 @@ extension MobileStoreTasksView {
       return
     }
     if key == loadKey {
+      if let history { self.history = history }
       // Animate a completed row leaving, but never animate skeletons over results.
       if page.tasks.isEmpty {
         results.replace(with: loaded, for: key)
@@ -52,6 +54,11 @@ extension MobileStoreTasksView {
     }
   }
 
+  private func listHistory() async -> [MobileTaskWorkspaceStatus: Int]? {
+    guard case .list(let listID) = scope, query.isEmpty else { return nil }
+    return await store.listHistoryCounts(listID)
+  }
+
   /// Both layouts only ever *drop* a stale selection (its task left the page);
   /// neither auto-picks one. Regular width waits for the placeholder→detail tap;
   /// narrow width uses tap-to-push, where a `List` selection would only paint a
@@ -59,7 +66,7 @@ extension MobileStoreTasksView {
   /// drives it (touch push, or keyboard nav, which lazily starts from the first).
   private func reconcileSelectionAfterLoad() {
     if horizontalSizeClass == .regular {
-      if let current = store.selectedTaskID,
+      if let current = regularSelection.wrappedValue,
         !page.tasks.contains(where: { $0.id == current })
       {
         store.selectTask(nil)
@@ -197,7 +204,7 @@ extension MobileStoreTasksView {
     switch scope {
     case .scheduled: return task.plannedDate != nil || task.dueDate != nil
     case .priority: return task.priority == .p1
-    case .list(let id): return task.listID == id
+    case .list(let id), .listHistory(let id, _): return task.listID == id
     default: return true
     }
   }

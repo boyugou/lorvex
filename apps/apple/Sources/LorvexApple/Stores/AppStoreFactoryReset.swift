@@ -70,14 +70,16 @@ extension AppStore {
       )
       return
     }
-    // No pre-reset refresh may remain in flight while its detached Spotlight,
-    // notification, badge, or widget work is about to be cleared. New ordinary
+    // No pre-reset refresh, and no write to the system's search it left behind, may
+    // remain in flight while its Spotlight, notification, badge, or widget work is
+    // about to be cleared. New ordinary
     // refresh triggers observe `isLocalFactoryResetRunning` and no-op until the
     // replacement core is installed; this await drains a leader that entered
     // before the flag was raised.
     if isRefreshing {
       await refreshAndWaitForLatest()
     }
+    await systemSearchUpdate?.value
     // Delete before mutating settings: a failed erase must abort with the
     // storage selection untouched, never leave settings reset but the data
     // intact. The managed path is independent of the storage preference, so

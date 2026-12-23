@@ -36,10 +36,7 @@ struct LorvexListEntityQuery: EntityQuery, EntityStringQuery {
     let query = string.trimmingCharacters(in: .whitespacesAndNewlines)
     let entities = try await allListEntities(core: core)
     guard !query.isEmpty else { return entities }
-    return entities.filter { entity in
-      entity.name.containsSearchTerm(query)
-        || entity.id.localizedStandardContains(query)
-    }
+    return entities.filter { $0.name.containsSearchTerm(query) }
   }
 
   private static func allListEntities(core: any LorvexCoreServicing) async throws

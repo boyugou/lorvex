@@ -5,19 +5,16 @@ import MCP
 
 extension CoreBridgeClient {
   func batchDeferTasks(
-    taskIDs: [String],
-    untilDate: String,
+    _ moves: [TaskDeferralMove],
     reason: String?,
     structuredReason: String?
   ) async throws -> Value {
-    let date = try Self.requirePlannedDate(untilDate)
     let structured = try Self.normalizedDeferReason(structuredReason)
     // The structured category goes to each task's `last_defer_reason` column; the
     // free-text `reason` is persisted (as `note`) onto the shared batch changelog
     // row, where each task's `get_task` `defer_history` surfaces it — matching the
     // single `defer_task`.
-    let result = try await service.batchDeferTasks(
-      ids: taskIDs, until: date, reason: structured, note: reason)
+    let result = try await service.batchDeferTasks(moves, reason: structured, note: reason)
     let note = Self.deferDetailNote(reason: reason)
     // `changedTasks` is enriched inside the defer transaction, so a concurrent
     // delete cannot drop a deferred task from `results`.
@@ -26,8 +23,35 @@ extension CoreBridgeClient {
       "count": .int(result.changedTasks.count),
       "skipped": Self.skippedObjects(
         result.skipped, reason: "not found or already completed/cancelled"),
+      "moved_to": .array(await deferralDays(result.changedTasks.compactMap(\.plannedDate))),
       "defer_note": note.map(Value.string) ?? .null,
     ])
+  }
+
+  /// What a caller should know about the days it moved tasks to: the weekday, which shows a date
+  /// that was counted wrong, and the events that last the whole day, one of which can mean a day off.
+  func deferralDays(_ dates: [Date]) async -> [Value] {
+    var days: [Value] = []
+    for day in Set(dates.map(Self.plannedDateFormatter.string(from:))).sorted() {
+      var fields: [String: Value] = [
+        "date": .string(day), "weekday": Self.weekday(of: day).map(Value.string) ?? .null,
+      ]
+      // The tasks have moved by now. A calendar that cannot be read must not make that look failed.
+      let report = try? await service.loadFreeTime(
+        from: day, through: day, minimumMinutes: 1, workingHoursStart: nil, workingHoursEnd: nil)
+      if let titles = report?.days.first?.allDayEvents, !titles.isEmpty {
+        fields["all_day_events"] = .array(titles.map { .object(["title": .string($0)]) })
+      }
+      days.append(.object(fields))
+    }
+    return days
+  }
+
+  /// ``deferralDays(_:)`` of the days after today among those a create or an update planned tasks for.
+  /// Today needs no weekday, and an import can restore plans of years ago.
+  func laterPlannedDays(_ dates: [Date]) async -> [Value] {
+    guard !dates.isEmpty, let today = try? await service.getSessionContext().date else { return [] }
+    return await deferralDays(dates.filter { Self.plannedDateFormatter.string(from: $0) > today })
   }
 
   func moveTaskToList(id: String, listID: String) async throws -> Value {
@@ -50,6 +74,7 @@ extension CoreBridgeClient {
     var skipped: [Value] = []
     var specs: [TaskRecordCreateSpec] = []
     var adviceRows: [Value] = []
+    var plannedDays: [Date] = []
     created.reserveCapacity(taskInputs.count)
     specs.reserveCapacity(taskInputs.count)
     for (index, input) in taskInputs.enumerated() {
@@ -79,6 +104,7 @@ extension CoreBridgeClient {
       switch outcome {
       case .created(let task, let similar, let advice):
         created.append(Self.createdTaskValue(task, similar: similar))
+        if let day = task.plannedDate { plannedDays.append(day) }
         if includeAdvice {
           adviceRows.append(
             .object([
@@ -95,12 +121,15 @@ extension CoreBridgeClient {
     // Partial-success shape shared with the sibling batch tools: `results` holds
     // the new task objects, `count` their number, and `skipped` the per-item
     // failures as `[{id, reason}]`.
-    return .object([
+    var fields: [String: Value] = [
       "results": .array(created),
       "count": .int(created.count),
       "skipped": .array(skipped),
       "advice": adviceValue,
-    ])
+    ]
+    let later = await laterPlannedDays(plannedDays)
+    if !later.isEmpty { fields["planned_for"] = .array(later) }
+    return .object(fields)
   }
 
   /// One `{id, reason}` entry for a batch create tool's `skipped` array. `id` is
@@ -170,11 +199,15 @@ extension CoreBridgeClient {
     // Partial-success shape shared with the sibling batch tools: `results` holds
     // the patched task objects, `count` their number, `skipped` the entries that
     // were not applied, each with its reason.
-    return .object([
+    var fields: [String: Value] = [
       "results": Self.writtenTaskValues(updated),
       "count": .int(updated.count),
       "skipped": .array(skipped),
-    ])
+    ]
+    let plannedDays = drafts.compactMap { if case .set(let day) = $0.plannedDate { day } else { nil } }
+    let later = await laterPlannedDays(plannedDays)
+    if !later.isEmpty { fields["planned_for"] = .array(later) }
+    return .object(fields)
   }
 
   /// Decode an MCP `priority` argument (1, 2, or 3) into a `Priority`.
@@ -241,7 +274,7 @@ extension CoreBridgeClient {
         actual: describePatchValue(value))
     }
     // An empty string clears; a non-empty string must parse (throws otherwise).
-    if let date = try resolveOptionalPlannedDate(raw) {
+    if let date = try resolveOptionalDate(raw, field: key) {
       return .set(date)
     }
     return .clear
@@ -310,15 +343,15 @@ extension CoreBridgeClient {
   ) throws -> Range<Int> {
     guard case .success(let start) = TimeOfDay.parse(rawStart) else {
       throw ValidationError.invalidFormat(
-        field: startField, expected: "an HH:MM time (24-hour)", actual: "\"\(rawStart)\"")
+        field: startField, expected: "an HH:MM time (24-hour)", actual: rawStart)
     }
     guard case .success(let endMinutes) = TimeOfDay.parseRangeEndMinutes(rawEnd) else {
       throw ValidationError.invalidFormat(
-        field: endField, expected: "an HH:MM time (24-hour) or 24:00", actual: "\"\(rawEnd)\"")
+        field: endField, expected: "an HH:MM time (24-hour) or 24:00", actual: rawEnd)
     }
     guard start.minutesOfDay < endMinutes else {
       throw ValidationError.invalidFormat(
-        field: endField, expected: "a time after \(startField)", actual: "\"\(rawEnd)\"")
+        field: endField, expected: "a time after \(startField)", actual: rawEnd)
     }
     return start.minutesOfDay..<endMinutes
   }

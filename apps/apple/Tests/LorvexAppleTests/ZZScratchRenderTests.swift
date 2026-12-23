@@ -262,7 +262,7 @@
       }
       let before = try rows()
       let form = Form {
-        SettingsChangelogSection(store: store)
+        SettingsAssistantActivitySection(store: store)
       }
       .formStyle(.grouped)
       .frame(width: 640, height: 300)

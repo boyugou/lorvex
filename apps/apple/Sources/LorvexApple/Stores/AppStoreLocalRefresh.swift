@@ -53,7 +53,7 @@ extension AppStore {
       await performLocalRefresh()
     case .changes(let scope):
       await performSelectiveInboundReload(scope.domains)
-      if scope.changesSearchedContent { await reindexContentForSpotlight() }
+      if scope.changesSearchedContent { updateSystemSearch([.content]) }
     }
   }
 

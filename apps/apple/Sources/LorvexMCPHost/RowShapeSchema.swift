@@ -10,7 +10,7 @@ enum RowShapeSchema {
   static let event = properties(
     fields: CalendarEventValueOptions.fieldNames, include: CalendarEventValueOptions.includeValues,
     fieldsNote:
-      "Return only these fields, id and event_id. A recurring canonical row adds its recurrence address, and a clock its timezone."
+      "Return only these fields and event_id. An occurrence of a recurring canonical event adds occurrence_date, and a clock its timezone."
   )
 
   private static func properties(
@@ -43,7 +43,7 @@ enum RowShapeSchema {
 /// Sentences every tool that returns event rows shares.
 enum CalendarEventRowCopy {
   static let identity =
-    " id identifies the row; event_id is its source's stable address. Pass a canonical one to the event tools, or a provider one as provider_event_id with provider_source to the provider-link tools."
+    " event_id is the event's stable address. Pass a canonical one to the event tools, with an occurrence's occurrence_date to the scoped ones, or a provider one as provider_event_id with provider_source to the provider-link tools. A compact row leaves out these usual values: source canonical, editable true, event_type event, all_day false, is_recurring false, and the timezone of the result."
 
   static let cache =
     " eventkit_cache says which days of the Apple calendars this device has read; treat the others as unknown. With status unavailable, reason says why: not_shared (the user turned off sharing them), not_connected (Lorvex has no access to them here) or read_failed."

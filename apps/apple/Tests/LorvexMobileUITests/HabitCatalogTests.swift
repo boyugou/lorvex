@@ -11,7 +11,8 @@ final class HabitCatalogTests: XCTestCase {
     ]
     app.launch()
     let header = app.descendants(matching: .any).matching(identifier: "mobileHabits.progress").firstMatch
-    XCTAssertTrue(header.waitForExistence(timeout: 15))
+    // The first cold launch seeds the entire workspace before navigating.
+    XCTAssertTrue(header.waitForExistence(timeout: 35))
     XCTAssertTrue(header.label.contains("2/4"), header.label)
     let ring = app.buttons["Complete Meditate"]
     XCTAssertTrue(ring.waitForExistence(timeout: 5))

@@ -18,9 +18,6 @@ final class TodayScheduleButtonTests: XCTestCase {
   }
 
   @MainActor func testTodayOpensPendingSuggestions() throws {
-    try XCTSkipUnless(
-      ProcessInfo.processInfo.environment["LORVEX_SUGGESTION_FIXTURE"] == "1",
-      "Requires the dedicated suggestions fixture")
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = [
@@ -174,10 +171,10 @@ final class TodayScheduleButtonTests: XCTestCase {
       add(shot)
     }
     capture("Keep times")
-    keep.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    keep.flip()
     XCTAssertTrue(moved.waitForExistence(timeout: 4), planning.label)
     capture("Replan")
-    keep.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    keep.flip()
     XCTAssertTrue(moved.waitForNonExistence(timeout: 4))
     XCTAssertTrue(planning.label.contains("9:45"), planning.label)
     XCTAssertTrue(app.buttons["today.suggestion.use"].isHittable)
@@ -194,7 +191,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     app.launch()
     let keep = app.switches["today.suggestion.keepTimes"].firstMatch
     XCTAssertTrue(keep.waitForExistence(timeout: 15))
-    keep.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+    keep.flip()
     let moved = app.descendants(matching: .any).matching(identifier: "today.suggestion.task")
       .matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Review the Q3", "Suggested Times"))
       .firstMatch

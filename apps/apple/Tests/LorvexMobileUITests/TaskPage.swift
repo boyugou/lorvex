@@ -14,3 +14,18 @@ extension XCUIApplication {
       == .completed
   }
 }
+
+extension XCUIElement {
+  /// Turns a labeled switch over by its own control: the row's middle is the
+  /// label. A loaded machine can drop a tap, so the value says whether it took.
+  func flip(file: StaticString = #filePath, line: UInt = #line) {
+    let before = value as? String
+    let control = switches.firstMatch
+    for _ in 0..<3 where value as? String == before {
+      (control.exists ? control : self).tap()
+      let turned = NSPredicate { _, _ in self.value as? String != before }
+      _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: turned, object: nil)], timeout: 3)
+    }
+    XCTAssertNotEqual(value as? String, before, file: file, line: line)
+  }
+}

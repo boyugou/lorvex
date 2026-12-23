@@ -57,6 +57,10 @@ struct MobileTaskDetailContent<Actions: View>: View {
   @State private var isComposingReminder = false
   @State private var isWritingNotes = false
   @FocusState private var writing: MobileTaskWriting?
+  /// Whether the title or the notes hold the keyboard. `body` follows `writing`
+  /// for it: on iOS 26 a focus that only the scroll reader's closure reads
+  /// changes without redrawing anything, and More stayed in Done's place.
+  @State private var isWriting = false
   @State private var isConfirmingDelete = false
   @State private var isChoosingCancelScope = false
   /// The tasks this task waits on, as the Waits On section last resolved them.
@@ -135,6 +139,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
           if open { reveal(.reminder, in: scroll) }
         }
     }
+    .onChange(of: writing) { _, field in isWriting = field != nil }
     // Start is visible even when the dependency rows are far below the fold.
     // Read from the detail itself, and discard late results after a change.
     .task(id: dependencyKey) {
@@ -290,7 +295,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
 
   /// More, or Done while the title or the notes hold the keyboard.
   @ViewBuilder private var barAction: some View {
-    if writing != nil {
+    if isWriting {
       Button(MobileTaskFieldCopy.done) { writing = nil }
         .mobileProminentToolbarButtonStyle()
         .accessibilityIdentifier("task.detail.writing.done")

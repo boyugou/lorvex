@@ -118,12 +118,7 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
-  // Consumes the only seeded reply. Run on a disposable simulator so
-  // reminder and handoff tests can continue to open an unread reply.
   func testReturnedTaskMarksReadWithoutCompletingIt() throws {
-    try XCTSkipUnless(
-      ProcessInfo.processInfo.environment["LORVEX_READ_REPLY_FIXTURE"] == "1",
-      "Requires a fresh reply fixture")
     continueAfterFailure = false
     let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")
     let markRead = app.buttons["task.detail.markRead"]
@@ -147,8 +142,9 @@ final class StartedTaskChecklistTests: XCTestCase {
     let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")
     // The first cold launch seeds the entire workspace before navigating.
     XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 35), app.debugDescription)
-    let context = app.staticTexts["Assistant Context"].firstMatch
+    let context = app.staticTexts["task.detail.delegation"].firstMatch
     XCTAssertTrue(context.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertEqual(context.label, "Assistant replied")
     let markRead = app.buttons["task.detail.markRead"]
     let delegate = app.buttons["task.detail.handToAssistant"]
     XCTAssertTrue(markRead.isHittable)

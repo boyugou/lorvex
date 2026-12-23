@@ -840,7 +840,8 @@ noticed.
   the same. Later builds record the number of launches and the bounds of the
   slowest bucket beside it: read those when a slow launch shows again.
 - Hosted CI. `Apple CI` runs on every push to `next` and `main` and answers in
-  about 45 minutes ([its jobs and their times](apps/apple/docs/execution/CI_RELEASE_TRIGGER_POLICY.md)).
+  about 45 minutes, and with the iPhone interface tests in about 90
+  ([its jobs and their times](apps/apple/docs/execution/CI_RELEASE_TRIGGER_POLICY.md)).
   The longest is `Gate (tests)`: 21 of its 29 minutes are the build from a clean
   checkout on three cores. SwiftPM decides by file times what to rebuild and a
   checkout renews them all, so restoring its build folder from a cache saves

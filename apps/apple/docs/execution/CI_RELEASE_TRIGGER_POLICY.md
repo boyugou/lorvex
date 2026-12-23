@@ -38,15 +38,17 @@ cores):
 | `Gate (package)` | `script/verify_all.sh package`: the Mac app staged and its bundle audited, without signing | 13 min |
 | `iOS Release link` | `script/verify_mobile_release_link.sh` | 25 min |
 | `iPhone app and its tests` | The simulator build that the next job installs | 9 min |
-| `iPhone interface tests` | `script/ios_ui_tests.sh --part`, a third of the tests on each of three `macos-26` runners, since the Xcode 27 runner has no simulator | Not measured since they were split: one runner did not finish them in 75 min |
+| `iPhone interface tests` | `script/ios_ui_tests.sh --part`, a third of the tests on each of three `macos-26` runners, since the Xcode 27 runner has no simulator | 20 to 42 min a share |
 
 GitHub starts two or three `xcode-27` jobs at a time and the others wait, so
 every result but that of the interface tests arrived within 43 minutes of the
-run's start. One after another, as the gate
+run's start. Those tests wait for the simulator build and then for a runner:
+their last share ended 86 minutes after the start. One after another, as the gate
 ran before, the parts took 80 minutes on 2026-11-23.
 
-The hosted run checks what a developer's Mac cannot: a clean checkout, and a
-machine whose clock is UTC. The first passing run needed about fifty tests
+The hosted run checks what a developer's Mac cannot: a clean checkout, a
+machine whose clock is UTC, and the interface on iOS 26, where a page can behave
+differently from the same page on iOS 27. The first passing run needed about fifty tests
 fixed that had passed only in the developer's own time zone. Between 00:00 and
 08:00 UTC the runner's calendar day is one ahead of the day in
 America/Los_Angeles, the time zone many fixtures set; a run in those hours

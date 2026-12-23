@@ -2425,8 +2425,8 @@ its assistant notes intact. The handoff and its request end together.
 Bind each action to the task and handoff the person saw. A stale menu must
 not clear a newer request or reply. Test this after importing a competing
 change, and check the reply controls together at large text sizes.
-Run StartedTaskChecklistTests/testReturnedTaskMarksReadWithoutCompletingIt
-on a fresh simulator with TEST_RUNNER_LORVEX_READ_REPLY_FIXTURE=1.
+StartedTaskChecklistTests/testReturnedTaskMarksReadWithoutCompletingIt
+checks that marking a reply as read leaves the task open.
 See Apple's [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
 and [Context menus](https://developer.apple.com/design/human-interface-guidelines/context-menus)
 guidance, checked December 16, 2026.

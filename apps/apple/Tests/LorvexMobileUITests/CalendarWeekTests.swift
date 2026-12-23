@@ -352,7 +352,10 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertTrue(first.waitForExistence(timeout: 8))
     let original = first.frame
     header.tap()
-    XCTAssertLessThan(first.frame.minY, original.minY - 100)
+    // The tap can return while the month is still folding.
+    let folds = NSPredicate { _, _ in first.frame.minY < original.minY - 100 }
+    XCTAssertEqual(
+      XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: folds, object: nil)], timeout: 6), .completed)
     let last = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Design review")).firstMatch
     XCTAssertTrue(last.isHittable)
     XCTAssertLessThan(last.frame.maxY, app.tabBars.firstMatch.frame.minY)
@@ -418,7 +421,10 @@ final class CalendarWeekTests: XCTestCase {
     let today = dates.matching(NSPredicate(format: "label BEGINSWITH %@", "Today")).firstMatch
     XCTAssertTrue(today.isSelected)
     let key = today.identifier
-    let other = try XCTUnwrap(dates.allElementsBoundByIndex.first { $0.isHittable && !$0.isSelected })
+    // Asking whether one of those can be tapped fails the test, so its frame is read first.
+    let screen = app.frame
+    let other = try XCTUnwrap(
+      dates.allElementsBoundByIndex.first { screen.contains($0.frame) && $0.isHittable && !$0.isSelected })
     other.tap()
     XCTAssertFalse(today.isSelected)
     app.buttons[key].tap()

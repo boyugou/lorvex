@@ -32,6 +32,19 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   as `swiftpm-testing-helper ... unexpected signal code 5` while other tests
   look green. The same applies to `Equatable` on a main-actor View: write
   `nonisolated static func ==`.
+- **Keep alignment questions away from a multi-line text view on iOS 18.** While
+  something animates, SwiftUI lays out on a thread of its own
+  (`com.apple.SwiftUI.AsyncRenderer`). A stack then asks its children for their
+  text baselines, and an iOS 18 text view answers by resizing its text container
+  and back, which marks it for a layout that the same thread runs. UIKit throws,
+  and the app is gone. A `ZStack` of a `TextEditor` and its placeholder did this
+  at the first typed character, on hosted iOS 18.5 simulators in nine of ten
+  runs; iOS 26.5 is not affected. Put the text view into
+  `MobileTextViewShield`, a `Layout` that answers for it. Turning animations off
+  on the text view, or wrapping an own `UITextView`, does not help. The report
+  shows `_UITextLayoutCanvasView layoutSubviews` under
+  `CA::Transaction::flush_as_runloop_observer`; the question itself is only seen
+  by recording who calls `setNeedsLayout` on that view.
 - **Observe notifications with async sequences.**
   `.onReceive(NotificationCenter.publisher(...))` can crash when the
   notification is posted off the main thread. Use

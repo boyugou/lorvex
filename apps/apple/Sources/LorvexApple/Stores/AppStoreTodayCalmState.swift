@@ -59,7 +59,7 @@ extension AppStore {
   /// it was completed, unfinished and in its place, as Today's column shows
   /// it while the hold lasts (``TodayCompletionHold``).
   func calmToday(
-    nowMinutes: Int?, events: [CalendarTimelineEvent]? = nil, now: Date = Date(),
+    nowMinutes: Int?, events: [CalendarTimelineEvent]? = nil, now: Date? = nil,
     hold: TodayCompletionHold = TodayCompletionHold()
   ) -> LorvexCalmToday {
     let held = hold.ids
@@ -70,7 +70,7 @@ extension AppStore {
       doneToday: doneTodayCount - doneHeld,
       nowMinutes: nowMinutes,
       logicalDay: logicalTodayDateString,
-      workingHours: workdayWindow, now: now)
+      workingHours: workdayWindow, now: now ?? todayInstant())
   }
 
   /// Refresh the done-today tasks and count from the canonical completed-today

@@ -95,7 +95,7 @@ extension SwiftLorvexCoreService {
         db,
         ChangelogEntry(
           operation: SyncNaming.opDelete, entityType: EntityName.habitReminderPolicy,
-          entityId: policyID,
+          entityId: before.habitID,
           summary: "Deleted habit reminder policy for '\(before.habitName)'"),
         deviceId: deviceId)
       return before

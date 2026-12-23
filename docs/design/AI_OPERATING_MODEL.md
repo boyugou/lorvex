@@ -195,6 +195,8 @@ Writes:
 - Mid-day additions just set the task's `planned_date` to today (`update_task`
   or `batch_update_tasks`); Today already lists every task that qualifies, so
   there is no separate list to append to or replace.
+  A `planned_date` after today comes back as `planned_for` with its weekday and
+  its all-day events.
 - Work that no longer fits moves with `defer_task` or `batch_defer_tasks`,
   with a `structured_reason` (`not_today`, `low_energy`, `blocked`,
   `needs_info`, `needs_breakdown`) when one applies. Both take a day after

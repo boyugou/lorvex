@@ -7,7 +7,8 @@ extension CoreBridgeClient {
   func createTask(arguments: [String: Value], title: String) async throws -> Value {
     let spec = try taskRecordSpec(arguments: arguments, title: title, reference: title)
     let created = try await mcpMutations.createTaskRecordForMcp(spec)
-    return Self.createdTaskValue(created.task, similar: created.similar)
+    return await namingLaterDay(
+      spec.plannedDate, in: Self.createdTaskValue(created.task, similar: created.similar))
   }
 
   /// Parse one `create_task`-shaped argument object, a call's own or a row of
@@ -227,6 +228,14 @@ extension CoreBridgeClient {
       dependsOn: dependsOn,
       rawInput: try Self.stringPatch(from: arguments, key: "raw_input"))
     let task = try await service.updateTask(draft)
-    return Self.writtenTaskValue(task)
+    guard case .set(let day) = draft.plannedDate else { return Self.writtenTaskValue(task) }
+    return await namingLaterDay(day, in: Self.writtenTaskValue(task))
+  }
+
+  /// The task with `planned_for`, when `day` is after today (``laterPlannedDays(_:)``).
+  private func namingLaterDay(_ day: Date?, in task: Value) async -> Value {
+    guard let day, var fields = task.objectValue else { return task }
+    fields["planned_for"] = await laterPlannedDays([day]).first
+    return .object(fields)
   }
 }

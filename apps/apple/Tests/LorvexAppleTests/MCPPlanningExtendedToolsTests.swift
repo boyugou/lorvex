@@ -329,6 +329,41 @@ struct MCPDependencyUpcomingExtendedToolsTests {
     }
   }
 
+  @Test("planning a task for a later day names the weekday and an all-day event")
+  func planningALaterDayNamesIt() async throws {
+    let registry = try mcpInMemoryRegistry()
+    let today = try await day(0, in: registry)
+    _ = try await mcpRegistryCall(
+      registry, tool: "create_calendar_event",
+      arguments: ["title": .string("Day off"), "start_date": .string("2030-05-24"), "all_day": .bool(true)])
+    func plannedFor(_ tool: String, _ arguments: [String: Value]) async throws -> (Value?, [String: Value]) {
+      let result = try await mcpRegistryCall(registry, tool: tool, arguments: arguments)
+      try #require(result.isError != true, "\(mcpTextContent(result))")
+      let fields = try #require(result.structuredContent?.objectValue)
+      return (fields["planned_for"], fields)
+    }
+    func plan(_ day: String) -> [String: Value] { ["title": .string("Plan \(day)"), "planned_date": .string(day)] }
+    let friday = Value.object([
+      "date": .string("2030-05-24"), "weekday": .string("Friday"),
+      "all_day_events": .array([.object(["title": .string(SecurityFencing.fence("Day off"))])]),
+    ])
+    let monday = Value.object(["date": .string("2030-05-27"), "weekday": .string("Monday")])
+
+    let (created, task) = try await plannedFor("create_task", plan("2030-05-24"))
+    #expect(created == friday)
+    let id = try #require(task["id"])
+    #expect(try await plannedFor("update_task", ["id": id, "planned_date": .string("2030-05-27")]).0 == monday)
+    #expect(try await plannedFor("update_task", ["id": id, "priority": .int(1)]).0 == nil)
+    #expect(try await plannedFor("update_task", ["id": id, "planned_date": .string(today)]).0 == nil)
+    #expect(try await plannedFor("create_task", plan("2001-05-24")).0 == nil)
+
+    let rows = ["2030-05-27", today, "2030-05-24", "2030-05-27"].map { Value.object(plan($0)) }
+    let (all, _) = try await plannedFor("batch_create_tasks", ["tasks": .array(rows)])
+    #expect(all == .array([friday, monday]))
+    let update = Value.object(["id": id, "planned_date": .string("2030-05-24")])
+    #expect(try await plannedFor("batch_update_tasks", ["updates": .array([update])]).0 == .array([friday]))
+  }
+
   @Test("the full overview's other tasks are chosen after the day's rows are left out")
   func fullOverviewOtherTasksAreNotCrowdedOutByToday() async throws {
     let registry = try mcpInMemoryRegistry()

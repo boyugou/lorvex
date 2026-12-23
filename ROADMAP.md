@@ -784,8 +784,6 @@ noticed.
     it put the preparation for a meeting after the meeting. It places a task as
     one block, and a task holds one time, so an assistant that splits a long
     task cannot save both parts.
-  - A suggestion for a later day leaves out overdue work that will still be on
-    Today that morning, unless it is planned for the day first.
   - `batch_defer_tasks` takes one day for all its tasks, so three days are three
     calls.
   - Server-written text inside the user-data markers: error messages and

@@ -78,6 +78,10 @@ public enum DayScheduleProposal {
     public var events: [Event]
     /// The tasks that did not fit, in the day's order.
     public var unscheduled: [Task]
+    /// For a day after today, the unfinished tasks of the days before it, in
+    /// the order Today will show them. Each is on that day's list too unless it
+    /// is finished or moved first, and none of them is placed here.
+    public var carriedOver: [Task] = []
     /// Optional native preview using the very same tasks, clock and events.
     public var keepingTimes: Layout? = nil
   }
@@ -128,7 +132,8 @@ public enum DayScheduleProposal {
   /// returns it, which carries unfinished work from earlier days. For any other
   /// day they are the open tasks planned for or (with no planned date) due on
   /// that day (``TaskRepo/Read/getTasksOnDay(_:day:)``), so a suggestion for a
-  /// later day is not filled with today's work. `today` is the product's
+  /// later day is not filled with today's work. What that day's Today list
+  /// would hold besides them comes back as ``Proposal/carriedOver``. `today` is the product's
   /// current day as `YYYY-MM-DD`, read in `anchorTimezone` from the clock the
   /// caller takes `notBefore` from. Today's list comes started tasks first,
   /// then canonical order. In that order, each task takes
@@ -191,6 +196,11 @@ public enum DayScheduleProposal {
       day == today
       ? try TaskRepo.Read.getTodayPoolTasks(db, today: day)
       : try TaskRepo.Read.getTasksOnDay(db, day: day)
+    var carriedOver: [TaskRow] = []
+    if day != today {
+      let planned = Set(rows.map(\.core.id))
+      carriedOver = try TaskRepo.Read.getTodayPoolTasks(db, today: day).filter { !planned.contains($0.core.id) }
+    }
     // Only plan work the person holds. Keep an assistant's explicit time
     // in the result, even outside working hours, since saving the full day
     // replaces its times. Never import an earlier day's reservation.
@@ -279,6 +289,7 @@ public enum DayScheduleProposal {
       totalMinutesAvailable: endMinutes - windowStart - occupiedMinutes,
       longestFreeMinutes: free.longestStretch,
       slots: flexible.slots, events: events, unscheduled: flexible.unscheduled,
+      carriedOver: carriedOver.map(Task.init(row:)).filter { handoffs[$0.id]?.state != .assistant },
       keepingTimes: keepingTimes)
   }
 

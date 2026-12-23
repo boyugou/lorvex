@@ -109,7 +109,9 @@ struct HabitFormSections: View {
         .accessibilityIdentifier("\(idPrefix).milestoneTarget")
       }
     } footer: {
-      Text(milestoneGoalHint)
+      FormFooter {
+        Text(milestoneGoalHint)
+      }
     }
   }
 

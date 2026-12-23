@@ -157,10 +157,16 @@ jobs:
           retention-days: 2
           compression-level: 0
 
+  # The newest system is what the release machine and the captures run on, so
+  # the one between it and the oldest is tried here too.
   run-mac:
-    name: Mac app on macOS 15
+    name: Mac app on macOS ${{ matrix.system }}
     needs: build-mac
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [15, 26]
+    runs-on: macos-${{ matrix.system }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -192,7 +198,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: macos-15-screens
+          name: macos-${{ matrix.system }}-screens
           path: ${{ runner.temp }}/screens/
           if-no-files-found: ignore
           retention-days: 7

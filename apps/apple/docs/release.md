@@ -591,5 +591,5 @@ Check these at the start of a maintenance session. Dates are absolute.
 - On the commit a release is cut from, run
   `gh workflow run ios-minimum-runtime.yml --ref <branch>` and look at the
   screenshots it keeps. It opens the iPhone app's main screens on iOS 18 and
-  the Mac app's on macOS 15, the oldest systems they support
+  the Mac app's on macOS 15, the oldest systems they support, and on macOS 26
   (`docs/execution/CI_RELEASE_TRIGGER_POLICY.md`).

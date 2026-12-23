@@ -11,7 +11,7 @@ corresponding workflow file lands in `.github/workflows`.
 |---|---|---|---|
 | `Apple CI` | Push to `next` or `main`, a pull request from a fork, `workflow_dispatch` | Both packages' tests, Apple static verifiers, schema/migration integrity, MCP stdio smoke, the packaged Mac app, the iOS Release link, the iPhone interface tests | No |
 | `Mac release on Sequoia` | `workflow_dispatch` with a published release tag | Verify its DMG checksum, signature, notarization, cold launch and widget registration on macOS 15 | Runtime evidence logs |
-| `Apps on iOS 18 and macOS 15` | `workflow_dispatch` only (manual), with a choice of app | Build both apps with Xcode 27 and run them on a macOS 15 runner: the iPhone app's main screens and a dozen interface tests on the oldest iOS 18 runtime there, and every workspace, sheet and window of the Mac app over sample data. Fails if an app exits or a test fails | Screenshots |
+| `Apps on iOS 18 and macOS 15` | `workflow_dispatch` only (manual), with a choice of app | Build both apps with Xcode 27 and run them on hosted runners: on macOS 15 the iPhone app's main screens and a dozen interface tests on the oldest iOS 18 runtime there, and on macOS 15 and 26 every workspace, sheet and window of the Mac app over sample data. Fails if an app exits or a test fails | Screenshots |
 
 `Apple CI` (`.github/workflows/apple-ci.yml`) is the whole gate. It verifies and
 never releases. It runs by itself on each push to `next` and `main` and on a
@@ -59,15 +59,15 @@ Sequoia check downloads the public DMG and retains diagnostic logs for seven day
 
 The check of the oldest systems (`.github/workflows/ios-minimum-runtime.yml`)
 covers iOS 18, which a Mac with Xcode 27 has no runtime for by default, and
-macOS 15, which Xcode 27 does not run on. It catches a launch or a screen that
-crashes there. A layout fault does not fail the run, so look at the screenshots
+macOS 15, which Xcode 27 does not run on. The Mac app also runs on macOS 26.
+It catches a launch or a screen that crashes there. A layout fault does not fail the run, so look at the screenshots
 it keeps for seven days:
 
 ```bash
 gh workflow run ios-minimum-runtime.yml --ref <branch>            # both apps
 gh workflow run ios-minimum-runtime.yml --ref <branch> -f app=mac # or iphone
 gh run download <run id> --name ios-18-screens --dir <folder>
-gh run download <run id> --name macos-15-screens --dir <folder>
+gh run download <run id> --name macos-15-screens --dir <folder>   # or macos-26-screens
 ```
 
 The file keeps the name it had when it tried the iPhone app alone: a manual run

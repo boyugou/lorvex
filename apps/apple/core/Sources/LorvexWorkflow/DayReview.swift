@@ -28,6 +28,8 @@ public enum DayReview {
     public let plannedDate: String?
     public let dueDate: String?
     public let estimatedMinutes: Int?
+    /// The priority tier 1 to 3, or `nil` for a task without one.
+    public let priority: Int?
   }
 
   public struct DaySummary: Sendable, Equatable {
@@ -57,7 +59,7 @@ public enum DayReview {
            AND completed_at < ?2
     """
   static let completedItemsSQL = """
-    SELECT id, title, status, defer_count, planned_date, due_date, estimated_minutes
+    SELECT id, title, status, defer_count, planned_date, due_date, estimated_minutes, priority
          FROM tasks
          WHERE status = 'completed'
            AND tasks.archived_at IS NULL
@@ -73,7 +75,7 @@ public enum DayReview {
            AND created_at < ?2
     """
   static let unfinishedItemsSQL = """
-    SELECT id, title, status, defer_count, planned_date, due_date, estimated_minutes
+    SELECT id, title, status, defer_count, planned_date, due_date, estimated_minutes, priority
       FROM tasks
       WHERE status IN (\(StatusName.actionableStatusSqlList)) AND archived_at IS NULL
         AND (planned_date = :day OR due_date = :day
@@ -136,7 +138,7 @@ public enum DayReview {
   private static func item(_ row: Row) -> TaskItem {
     TaskItem(
       id: row[0], title: row[1], status: row[2], deferCount: row[3],
-      plannedDate: row[4], dueDate: row[5], estimatedMinutes: row[6])
+      plannedDate: row[4], dueDate: row[5], estimatedMinutes: row[6], priority: row[7])
   }
 
   /// The finished rows behind the day summary's disclosure, in preview order.

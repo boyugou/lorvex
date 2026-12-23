@@ -45,7 +45,7 @@ struct TodayColumn: View {
         TodayTaskRow(
           task: item.task, store: store, isBlocked: item.task.status.isActive && store.isBlocked(item.task),
           timeLabel: item.time.map { TodayCalmCopy.timeRange(start: $0.lowerBound, end: $0.upperBound) },
-          timeIsRunning: item.isRunning, chips: Self.chips(for: item), workCue: content.workCue,
+          timeIsRunning: item.isRunning, pushedLabel: Self.pushedLabel(for: item), workCue: content.workCue,
           isFeatured: true
         )
         .padding(.top, LorvexDesign.Spacing.m)
@@ -216,7 +216,7 @@ struct TodayColumn: View {
               : TodayCalmCopy.timeRange(start: time.lowerBound, end: time.upperBound)
           },
           timeIsRunning: item.isRunning,
-          chips: Self.chips(for: item)
+          pushedLabel: Self.pushedLabel(for: item)
         )
         .id(item.id)
       }
@@ -224,17 +224,10 @@ struct TodayColumn: View {
     .accessibilityIdentifier("today.list")
   }
 
-  /// The chips a Today row carries: "Pushed N times" once a task has been
-  /// deferred often.
-  static func chips(for item: LorvexCalmToday.Item) -> [LorvexTaskRowChip] {
-    var chips: [LorvexTaskRowChip] = []
-    if item.task.deferCount >= LorvexCalmToday.deferredOftenThreshold {
-      chips.append(
-        LorvexTaskRowChip(
-          id: "pushed", title: TodayCalmCopy.pushedChip(item.task.deferCount),
-          systemImage: "arrow.uturn.forward", tint: LorvexDesign.Palette.neutral))
-    }
-    return chips
+  /// "Pushed 3 times" once a task has been deferred often.
+  static func pushedLabel(for item: LorvexCalmToday.Item) -> String? {
+    item.task.deferCount >= LorvexCalmToday.deferredOftenThreshold
+      ? TodayCalmCopy.pushedLabel(item.task.deferCount) : nil
   }
 
   // MARK: Overbooked

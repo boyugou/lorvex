@@ -26,17 +26,10 @@ public enum LorvexDurationFormat {
     }
   }
 
-  /// `minutes` in minutes alone ("90 min"), the way task estimates read: an
-  /// estimate's size compares best in one unit.
-  public static func minutes(
-    _ minutes: Int, style: Style = .compact, locale: Locale = LorvexClockFormat.displayLocale
-  ) -> String {
-    format(minutes, units: [.minutes], style: style, locale: locale)
-  }
-
   /// `minutes` in hours and minutes, leaving out a zero part: "45 min", "2
-  /// hr", "2 hr 30 min". For planned time, a day's load, and intervals.
-  public static func hoursAndMinutes(
+  /// hr", "1 hr 30 min". Every length reads this way, so an estimate, a block
+  /// on the calendar and a day's total compare at a glance.
+  public static func minutes(
     _ minutes: Int, style: Style = .compact, locale: Locale = LorvexClockFormat.displayLocale
   ) -> String {
     format(minutes, units: [.hours, .minutes], style: style, locale: locale)

@@ -62,7 +62,7 @@ struct MobileTodayAppointment: Equatable {
     minutesAway: Int, style: LorvexDurationFormat.Style = .compact,
     locale: Locale = LorvexClockFormat.displayLocale
   ) -> String {
-    let duration = LorvexDurationFormat.hoursAndMinutes(minutesAway, style: style, locale: locale)
+    let duration = LorvexDurationFormat.minutes(minutesAway, style: style, locale: locale)
     return String(
       localized: "today.appointment.in_duration", defaultValue: "In \(duration)",
       table: "Localizable", bundle: MobileL10n.bundle)

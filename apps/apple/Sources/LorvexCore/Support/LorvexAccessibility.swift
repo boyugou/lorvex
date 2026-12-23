@@ -74,20 +74,24 @@ public func taskDependencyAccessibilityValue(_ task: LorvexTask, timeZone: TimeZ
   return parts.joined(separator: ", ")
 }
 
-/// The due day as VoiceOver reads it ("due tomorrow", "overdue 2 days ago"),
+/// The due day as VoiceOver reads it ("due tomorrow", "overdue 9 days ago"),
 /// counted from today in `timeZone`; `nil` for a task without a due day. The
-/// distance is worded in full, where a row's chip abbreviates it ("2d ago").
-/// A surface that draws the due day as a separate cell, such as the Mac Tasks
-/// table's Due column, labels that cell with this phrase so an overdue day is
-/// named, not only tinted.
+/// words are the row's, except that a passed deadline always says how long ago
+/// it was, since a listener does not see the flag's color beside a date.
 public func taskDueAccessibilityPhrase(_ task: LorvexTask, timeZone: TimeZone) -> String? {
-  guard let day = task.cachedDueRelativeLabel(timeZone: timeZone, unitsStyle: .full) else { return nil }
-  return task.isOverdue(timeZone: timeZone)
-    ? String(
+  guard let due = task.dueDate else { return nil }
+  let now = Date()
+  if task.isOverdue(now: now, timeZone: timeZone) {
+    let day = LorvexDateFormatters.relativeDays(
+      PlannedDayBridge.dayOffset(from: now, toStorageDate: due, timeZone: timeZone))
+    return String(
       localized: "a11y.task.overdue_format", defaultValue: "overdue \(day)", table: "Localizable",
       bundle: CoreL10n.bundle)
-    : String(
-      localized: "a11y.task.due_format", defaultValue: "due \(day)", table: "Localizable", bundle: CoreL10n.bundle)
+  }
+  let day = LorvexDayPhrase.deadline(
+    due, storageToday: PlannedDayBridge.storageDate(forLocalInstant: now, timeZone: timeZone))
+  return String(
+    localized: "a11y.task.due_format", defaultValue: "due \(day)", table: "Localizable", bundle: CoreL10n.bundle)
 }
 
 // MARK: - Memory entry accessibility helpers

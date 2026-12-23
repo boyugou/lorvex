@@ -53,9 +53,10 @@ struct MobileDependencyPicker: View {
               VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
                 Text(userContent: task.title)
                   .font(LorvexDesign.Typography.primaryText)
-                if let facts = MobileDependencyFacts(task: task, timeZone: productTimeZone) {
-                  facts
-                }
+                LorvexTaskFactsLine(
+                  LorvexTaskFact.dependency(task, words: MobileTaskDisplayText.facts, timeZone: productTimeZone)
+                )
+                .accessibilityHidden(true)
               }
             }
             // A List tints a button's whole label, and a hierarchical style

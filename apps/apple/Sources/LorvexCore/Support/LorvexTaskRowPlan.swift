@@ -1,12 +1,16 @@
 import Foundation
 import SwiftUI
 
-/// The planned work day and the independent deadline as they appear together
-/// in a task row. Only an explicit work date creates this line.
+/// A task's planned work day and its independent deadline, as a row and its
+/// spoken label name them. Only an explicit work date creates one.
 public struct LorvexTaskRowPlan: Equatable, Sendable {
-  /// Full phrase for speech, even when the row can use a shorter label.
+  /// Full phrase for speech ("Planned for tomorrow").
   public let work: String
+  /// The day as a label beside the calendar symbol ("Tomorrow · 9:00 AM").
   public let rowWork: String
+  /// False when the page's heading already names the day, which leaves
+  /// `rowWork` the time alone.
+  public let namesDay: Bool
   public let deadline: String?
   public let sharesDeadline: Bool
   public let overdue: Bool
@@ -39,18 +43,12 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
     } else {
       work = workOnly
       deadline = task.dueDate.map {
-        Self.dueLabel(LorvexDayPhrase.phrase(for: $0, storageToday: today, position: .inline))
+        Self.dueLabel(LorvexDayPhrase.deadline($0, storageToday: today))
       }
     }
-    // A time range already identifies a work appointment. Keep the date
-    // attached to it, before the independent deadline. A shared deadline
-    // still needs the explicit "planned and due" wording.
-    if let clock, !sharesDeadline {
-      let name = LorvexDayPhrase.phrase(for: planned, storageToday: today, position: .leading)
-      rowWork = name + " · " + clock
-    } else {
-      rowWork = work
-    }
+    namesDay = key != dayInHeading
+    let name = LorvexDayPhrase.phrase(for: planned, storageToday: today, position: .leading)
+    rowWork = [namesDay ? name : nil, clock].compactMap { $0 }.joined(separator: " · ")
     overdue = task.isOverdue(now: now, timeZone: timeZone)
     dueSoon = task.isDueSoon(now: now, timeZone: timeZone)
   }
@@ -67,40 +65,4 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
 extension EnvironmentValues {
   /// The work day named by the page heading, such as Today.
   @Entry public var lorvexTaskRowDay: String? = nil
-}
-
-public struct LorvexTaskRowPlanLine: View {
-  let plan: LorvexTaskRowPlan
-
-  public init(_ plan: LorvexTaskRowPlan) { self.plan = plan }
-
-  public var body: some View {
-    LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xxs) {
-      labels
-    }
-    #if os(macOS)
-      .font(LorvexDesign.Typography.secondaryText)
-    #else
-      .font(.footnote)
-    #endif
-    .accessibilityElement(children: .combine)
-  }
-
-  /// A row with its own wrapping layout can place the two facts directly
-  /// alongside the other labels, without measuring a nested flow.
-  @ViewBuilder public var labels: some View {
-    Text(plan.rowWork)
-      .foregroundStyle(plan.sharesDeadline ? deadlineStyle : AnyShapeStyle(LorvexDesign.Palette.taskMetadata))
-      .fixedSize(horizontal: false, vertical: true)
-    if let deadline = plan.deadline {
-      Text(deadline).foregroundStyle(deadlineStyle).fixedSize(horizontal: false, vertical: true)
-    }
-  }
-
-  private var deadlineStyle: AnyShapeStyle {
-    if plan.overdue { return AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue)) }
-    return plan.dueSoon
-      ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon))
-      : AnyShapeStyle(LorvexDesign.Palette.taskMetadata)
-  }
 }

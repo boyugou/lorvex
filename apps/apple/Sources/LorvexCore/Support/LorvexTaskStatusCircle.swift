@@ -13,21 +13,24 @@ import SwiftUI
 /// tappable frame around it. With `isCompleting` it shows the filled check in
 /// the done color that a completion lands on, before the task has resolved.
 public struct LorvexTaskStatusCircle: View {
-  public var task: LorvexTask
-  public var isCompleting: Bool
+  private let status: LorvexTask.Status
+  private let priority: LorvexTask.Priority
+  private let isCompleting: Bool
   @LorvexDifferentiateWithoutColor private var differentiateWithoutColor
 
   public init(task: LorvexTask, isCompleting: Bool = false) {
-    self.task = task
+    self.init(status: task.status, priority: task.priority, isCompleting: isCompleting)
+  }
+
+  public init(status: LorvexTask.Status, priority: LorvexTask.Priority, isCompleting: Bool = false) {
+    self.status = status
+    self.priority = priority
     self.isCompleting = isCompleting
   }
 
   public var body: some View {
-    Image(
-      systemName: isCompleting
-        ? "checkmark.circle.fill"
-        : task.statusCircleGlyph(differentiatingPriority: differentiateWithoutColor)
-    )
-    .foregroundStyle(isCompleting ? AnyShapeStyle(LorvexDesign.Palette.done) : task.statusCircleStyle)
+    let shown = isCompleting ? .completed : status
+    Image(systemName: shown.circleGlyph(priority: priority, differentiating: differentiateWithoutColor))
+      .foregroundStyle(shown.circleStyle(priority: priority))
   }
 }

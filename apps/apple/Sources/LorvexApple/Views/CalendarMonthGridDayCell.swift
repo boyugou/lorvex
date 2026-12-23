@@ -187,7 +187,7 @@ struct CalendarMonthGridDayCell: View {
   /// rail, so time set aside for the user's own work never reads like a
   /// meeting. A finished task is struck through and faded. `time` follows the
   /// title where the width allows. `isOverdue` ends the chip with the overdue
-  /// clock, as the week's all-day strip does for a task past its due day; a
+  /// flag, as the week's all-day strip does for a task past its due day; a
   /// timed task's chip, like its week block, leaves it off.
   private func taskChip(title: String, time: String?, isDone: Bool, isOverdue: Bool) -> some View {
     HStack(spacing: LorvexDesign.Spacing.xxs) {
@@ -197,7 +197,7 @@ struct CalendarMonthGridDayCell: View {
         .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
         .frame(maxWidth: .infinity, alignment: .leading)
       if isOverdue {
-        Image(systemName: "clock.badge.exclamationmark")
+        Image(systemName: "flag.fill")
           .font(LorvexDesign.Typography.tertiaryText)
           .foregroundStyle(LorvexDesign.Palette.overdue)
           .accessibilityLabel(

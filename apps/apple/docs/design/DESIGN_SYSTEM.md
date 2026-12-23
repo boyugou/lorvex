@@ -185,7 +185,7 @@ Rules that follow from the table:
   secondary text beside the tinted icon, so the only colored words on a row
   are the ones that state a date's condition, and the hand-off marker of a
   task the assistant handed back.
-- A task handed to the assistant leads its metadata line with the sparkles
+- A task handed to the assistant says so on its facts line with the sparkles
   glyph and a marker (`LorvexTaskDelegationMarker`): "With assistant" in the
   secondary style while the assistant holds it, since nothing waits on the
   person, and "Assistant replied" in the accent once it handed the task back,
@@ -582,7 +582,8 @@ them and in the platform module otherwise.
 | `WorkspaceTaskSectionHeader` (macOS) | section leader with a neutral tint by default |
 | `WorkspaceHeaderIdentity` + `WorkspaceHeaderGlyph` (macOS) | a workspace's large title and its caption, led by a glyph centered over the rows' completion circles, in a column wider than any workspace symbol (`WorkspaceHeaderTitleMetrics.glyphColumnWidth`; a list's own wider icon widens it), so every workspace's title starts on the text column of `WorkspaceTaskColumns` |
 | `WorkspaceTaskColumns` (macOS) | the edges every page shares, from the pane's leading edge: 22 to a row's fill, a field or a card; 30 to 54 for the mark (completion circle, glyph, disclosure); 68 for text (`textLeading`). Lanes start at the leading edge and are never centered, so nothing moves when the window grows or an inspector opens. `ReviewPageLayout.leading` and `TodayPageMetrics.columnLeadingInset` repeat them, and `WorkspaceHeaderGlyphTests` compares the drawn edges |
-| `LorvexTaskRow` (macOS) / `MobileTaskRow` (mobile) | the single task row: completion circle, title, metadata line, status chips |
+| `LorvexTaskRow` (macOS) / `MobileTaskRow` (mobile) | the single task row: completion circle, title, the facts line, and on the Mac the list's name at the end |
+| `LorvexTaskFactsLine` + `LorvexTaskFact` | what a row says about a task under its title, the same on Mac and iPhone: Started, Blocked, the hand-off, a time today (clock), the planned day (calendar), Hidden until (eye), Pushed, the deadline (flag, filled once it has passed), the list on a search result, repeat, then the length and tags. Facts wrap whole and are never cut; the length and tags drop from the end. Only the hand-off's reply, a running time and Started take the accent, and only an approaching or passed deadline its own tint |
 | `.lorvexCalendarTaskSurface(...)` | the one shape a task wears on a calendar — a timed block, an all-day pill, a month chip — on every platform: a faint accent wash inside a hollow dashed outline, where an event wears its calendar's solid fill and leading rail; running or selected firms the outline, done fades it. Blocks and pills also lead with the task's completion circle |
 | `LorvexIconButton` (macOS) | the one icon-only button: a semibold secondary glyph in a 28 pt circular hit area that fills faintly on hover, with its label as tooltip and VoiceOver name; inspector pin and close (`InspectorCloseButton`), pager arrows, and remove buttons in editors |
 | `LorvexIconMenu` (macOS) | the icon-only menu: `LorvexIconButton`'s glyph, 28 pt hit area, and hover, opening a menu through the plain button style with no indicator; the calendar event inspector's More menu (Copy as Text, Share) |
@@ -1673,7 +1674,7 @@ iPhone, and iPad share them with their own copy tables.
 | Part | What it is | Component |
 |---|---|---|
 | Ground | the page background itself; the header, briefing, and wells sit directly on it | — |
-| Task list | every task the day holds, in one list with no section headers; a timed task's time leads its metadata line, after the hand-off marker of a task handed to the assistant, status chips ("Until 3:00 PM", "Started", "Pushed 3 times") sit under its title, and the current task leads with a heavier title | `LorvexTaskRow` (macOS), `MobileActionTaskRow` (iOS), `LorvexTaskRowChip` |
+| Task list | every task the day holds, in one list with no section headers; its facts line starts with Started, Blocked or the hand-off marker and goes on with a timed task's time, how often it was pushed and its deadline, and the current task leads with a heavier title | `LorvexTaskRow` (macOS), `MobileActionTaskRow` (iOS), `LorvexTaskRowChip` |
 | Labels | a row's estimate and tags on one line; the last ones drop whole when the line runs out of room, never cut to "w…" | `LorvexWholeLabelsLine` |
 | Ring | a task's circle grown into a timer; it fills as a running time passes, and is also the Done control (the menu bar panel, the task detail) | `LorvexTaskRing` |
 | Well | one question for the user with one verb: today is overbooked ("Move to Tomorrow"), or suggested times wait ("Use These Times"); the button moves under the words where they would not fit beside it | `LorvexDecisionWell` |
@@ -2678,3 +2679,28 @@ guidance, consulted December 20, 2026.
   first text on each page. Open the inspector in All Tasks: only the
   trailing edge should move. Hover a row, then select two, and confirm the
   actions stay beside the list's name.
+
+### 2026-12-22 · The same facts about a task on every screen
+
+- One deadline read "in 3d" with a calendar on All Tasks, "Due Thursday"
+  with no mark once the task had a planned day, "3d ago" with a clock in the
+  table and "Due 3 days ago" in Review. The planned day used the calendar
+  too. `LorvexTaskFactsLine` is now the one line under a title on Mac and
+  iPhone: the calendar is the day it is planned for, the flag its deadline.
+- The planned day is a label ("Tomorrow · 9:00 AM"), not a sentence
+  ("Planned for tomorrow"), and a shared day shows both facts, so the flag
+  is always where a deadline is. A deadline counts back for a week ("Due 3
+  days ago") and is a weekday or a date otherwise.
+- Started, Blocked and Pushed were filled capsules on a line of their own,
+  the heaviest thing on the row after the title. They are facts now, so a
+  row is never more than a title and that line.
+- Review's rows drew a gray circle for every task, put the date at the far
+  end of the title and ended with a chevron on iPhone. They have the priority
+  circle and the facts line under the title, like every other row, and an
+  overdue deadline is red there too.
+- Every length reads in hours and minutes. A 90-minute estimate no longer
+  reads "90 min" beside a total of "2 hr 30 min".
+- To check: put a task with a planned day, a deadline and an estimate beside
+  itself in Today, All Tasks, its list, the table, a search and the iPhone;
+  the words and marks should be identical. Repeat in German and at the
+  largest text size.

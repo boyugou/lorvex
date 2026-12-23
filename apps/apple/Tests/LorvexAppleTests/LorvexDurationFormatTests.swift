@@ -13,28 +13,18 @@ struct LorvexDurationFormatTests {
   private let chinese = Locale(identifier: "zh-Hans_CN")
   private let russian = Locale(identifier: "ru_RU")
 
-  @Test("Estimates read in minutes alone")
-  func minutesAlone() {
-    #expect(LorvexDurationFormat.minutes(45, locale: english) == "45 min")
-    #expect(LorvexDurationFormat.minutes(90, locale: english) == "90 min")
-    #expect(LorvexDurationFormat.minutes(90, locale: chinese) == "90分钟")
-    #expect(LorvexDurationFormat.minutes(1, style: .spoken, locale: english) == "1 minute")
-    #expect(LorvexDurationFormat.minutes(30, style: .spoken, locale: english) == "30 minutes")
-    #expect(LorvexDurationFormat.minutes(30, style: .spoken, locale: spanish) == "30 minutos")
-    #expect(LorvexDurationFormat.minutes(5, style: .spoken, locale: russian) == "5 минут")
-    #expect(LorvexDurationFormat.minutes(-5, locale: english) == "0 min")
-  }
-
   @Test("Lengths read in hours and minutes, leaving out a zero part")
   func hoursAndMinutes() {
-    #expect(LorvexDurationFormat.hoursAndMinutes(45, locale: english) == "45 min")
-    #expect(LorvexDurationFormat.hoursAndMinutes(120, locale: english) == "2 hr")
-    #expect(LorvexDurationFormat.hoursAndMinutes(150, locale: english) == "2 hr 30 min")
-    #expect(LorvexDurationFormat.hoursAndMinutes(150, locale: spanish) == "2 h 30 min")
-    #expect(LorvexDurationFormat.hoursAndMinutes(150, locale: chinese) == "2小时30分钟")
-    #expect(
-      LorvexDurationFormat.hoursAndMinutes(90, style: .spoken, locale: english)
-        == "1 hour, 30 minutes")
+    #expect(LorvexDurationFormat.minutes(-5, locale: english) == "0 min")
+    #expect(LorvexDurationFormat.minutes(45, locale: english) == "45 min")
+    #expect(LorvexDurationFormat.minutes(90, locale: chinese) == "1小时30分钟")
+    #expect(LorvexDurationFormat.minutes(120, locale: english) == "2 hr")
+    #expect(LorvexDurationFormat.minutes(150, locale: english) == "2 hr 30 min")
+    #expect(LorvexDurationFormat.minutes(150, locale: spanish) == "2 h 30 min")
+    #expect(LorvexDurationFormat.minutes(1, style: .spoken, locale: english) == "1 minute")
+    #expect(LorvexDurationFormat.minutes(30, style: .spoken, locale: spanish) == "30 minutos")
+    #expect(LorvexDurationFormat.minutes(5, style: .spoken, locale: russian) == "5 минут")
+    #expect(LorvexDurationFormat.minutes(90, style: .spoken, locale: english) == "1 hour, 30 minutes")
   }
 
   @Test("Rough totals read in hours with one decimal for a part hour")

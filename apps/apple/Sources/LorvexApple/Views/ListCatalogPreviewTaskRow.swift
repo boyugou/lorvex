@@ -25,16 +25,7 @@ struct ListCatalogPreviewTaskRow: View {
             .font(LorvexDesign.Typography.secondaryText)
             .foregroundStyle(.primary)
             .lineLimit(1)
-          if let plan = LorvexTaskRowPlan(task, timeZone: productTimeZone) {
-            LorvexTaskRowPlanLine(plan)
-          } else if let due = dueLabel {
-            // A task with a deadline and no work day: the deadline takes the
-            // plan line's place, so every date on the card reads in one column.
-            Text(LorvexTaskRowPlan.dueLabel(due.text))
-              .font(LorvexDesign.Typography.secondaryText)
-              .foregroundStyle(due.tint)
-              .lineLimit(1)
-          }
+          LorvexTaskFactsLine(facts)
         }
         Spacer(minLength: 0)
       }
@@ -54,19 +45,13 @@ struct ListCatalogPreviewTaskRow: View {
     .accessibilityIdentifier("list.preview.\(task.id)")
   }
 
-  /// "tomorrow", "3d ago": the due day relative to today in the product time
-  /// zone, measured from the preview clock when a capture pins it, red once
-  /// overdue and orange when due today or tomorrow.
-  private var dueLabel: (text: String, tint: AnyShapeStyle)? {
+  /// The work day and the deadline, measured from the preview clock when a
+  /// capture pins it.
+  private var facts: [LorvexTaskFact] {
     let now = LorvexPreviewClock.now(in: .current)
-    let zone = productTimeZone
-    guard let text = task.cachedDueRelativeLabel(now: now, timeZone: zone) else { return nil }
-    if task.isOverdue(now: now, timeZone: zone) {
-      return (text, AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue)))
-    }
-    if task.isDueSoon(now: now, timeZone: zone) {
-      return (text, AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.dueSoon)))
-    }
-    return (text, AnyShapeStyle(.secondary))
+    return [
+      LorvexTaskRowPlan(task, now: now, timeZone: productTimeZone).map(LorvexTaskFact.planned),
+      .due(task.dueDate, isActive: task.status.isActive, now: now, timeZone: productTimeZone),
+    ].compactMap { $0 }
   }
 }

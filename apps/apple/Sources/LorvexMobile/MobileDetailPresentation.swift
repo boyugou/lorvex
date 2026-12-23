@@ -1,3 +1,4 @@
+import LorvexCore
 import SwiftUI
 
 /// How a detail view is presented: as a screen of its own on the navigation

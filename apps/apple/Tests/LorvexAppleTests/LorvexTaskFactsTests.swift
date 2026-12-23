@@ -124,7 +124,7 @@ struct LorvexTaskFactsTests {
     row.completedAt = "2026-12-03T09:00:00.000Z"
     #expect(facts() == ["Dec 3"])
     #expect(row.completionLabel(timeZone: zone)?.hasPrefix("Completed · Dec 3, 2026") == true)
-    #expect(taskAccessibilityLabel(row, timeZone: zone).hasPrefix("Book the venue: P1, Completed, Dec 3"))
+    #expect(taskAccessibilityLabel(row, timeZone: zone).hasPrefix("Book the venue: High priority, Completed, Dec 3"))
 
     row.completedAt = nil
     #expect(facts() == ["Dec 20", "Due Thursday"])

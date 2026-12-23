@@ -6,6 +6,7 @@ import Testing
 /// Stands in for the system's index: what it holds, and what was asked of it.
 private actor FakeSystemIndex {
   var titles: [String: String] = [:]
+  var domains: [String: SpotlightDomain] = [:]
   var summaries: [SpotlightDomain: String] = [:]
   private(set) var added: [[String]] = []
   private(set) var deleted: [[String]] = []
@@ -16,7 +17,10 @@ private actor FakeSystemIndex {
 
   func add(_ documents: [SpotlightDocument]) {
     added.append(documents.map(\.identifier))
-    for document in documents { titles[document.identifier] = document.title }
+    for document in documents {
+      titles[document.identifier] = document.title
+      domains[document.identifier] = document.domain
+    }
   }
 
   func delete(_ identifiers: [String]) throws {
@@ -27,7 +31,7 @@ private actor FakeSystemIndex {
 
   func delete(_ domain: SpotlightDomain) {
     deletedDomains.append(domain)
-    titles = [:]
+    titles = titles.filter { domains[$0.key] != domain }
   }
 
   func save(_ summary: String, for domain: SpotlightDomain) { summaries[domain] = summary }
@@ -52,12 +56,9 @@ private actor FakeSystemIndex {
 @Suite("The app's part of the system's search index")
 struct SpotlightSearchIndexersTests {
   private let system = FakeSystemIndex()
-  private let suite = "SpotlightSearchIndexersTests.\(UUID().uuidString)"
 
-  /// An indexer as a new run of the app makes one: it knows only what the last run kept.
-  private func newRun() throws -> SpotlightIndexer {
-    SpotlightIndexer(backend: system.backend, defaults: try #require(UserDefaults(suiteName: suite)))
-  }
+  /// An indexer as a new run of the app makes one: it knows only what the index says.
+  private func newRun() -> SpotlightIndexer { SpotlightIndexer(backend: system.backend) }
 
   private func task(_ id: String, _ title: String, due: String? = nil) -> SpotlightDocument {
     SpotlightDocument(
@@ -65,12 +66,9 @@ struct SpotlightSearchIndexersTests {
         id: id, title: title, dueDate: due.flatMap { LorvexDateFormatters.utcMidnight(ofDayKey: $0) }))
   }
 
-  private func forget() { UserDefaults.standard.removePersistentDomain(forName: suite) }
-
-  @Test("An empty domain is deleted by name, once")
+  @Test("An empty domain is cleared once")
   func emptyDomain() async throws {
-    defer { forget() }
-    let indexer = try newRun()
+    let indexer = newRun()
     try await indexer.replace(.tasks, with: [])
     try await indexer.replace(.tasks, with: [])
     #expect(await system.deletedDomains == [.tasks])
@@ -80,8 +78,7 @@ struct SpotlightSearchIndexersTests {
 
   @Test("Only what changed since the last replace is written")
   func onlyChanges() async throws {
-    defer { forget() }
-    let indexer = try newRun()
+    let indexer = newRun()
     try await indexer.replace(.tasks, with: [task("a", "One"), task("b", "Two")])
     try await indexer.replace(.tasks, with: [task("b", "Two"), task("a", "One")])
     try await indexer.replace(.tasks, with: [task("a", "One"), task("b", "Two, edited"), task("c", "Three")])
@@ -95,7 +92,6 @@ struct SpotlightSearchIndexersTests {
 
   @Test("A new run of the app writes nothing when nothing changed")
   func newRunWritesNothing() async throws {
-    defer { forget() }
     let tasks = [task("a", "One"), task("b", "Two", due: "2026-12-24")]
     try await newRun().replace(.tasks, with: tasks)
     try await newRun().replace(.tasks, with: tasks.reversed())
@@ -104,15 +100,42 @@ struct SpotlightSearchIndexersTests {
 
   @Test("A new run deletes what went away while the app was closed")
   func newRunDeletes() async throws {
-    defer { forget() }
     try await newRun().replace(.tasks, with: [task("a", "One"), task("b", "Two")])
     try await newRun().replace(.tasks, with: [task("a", "One")])
     #expect(await system.titles == ["lorvex-task:a": "One"])
   }
 
+  /// The simulator kept the items of an app that was deleted and installed again, with a store of its
+  /// own. Nothing on the device knew their identifiers.
+  @Test("A new run clears items that nothing remembers")
+  func forgottenItems() async throws {
+    let home = LorvexList(
+      id: "home", name: "Home", color: nil, icon: nil, description: nil, openCount: 0, totalCount: 0, updatedAt: "")
+    try await newRun().replace(.lists, with: [SpotlightDocument(list: home)])
+    try await newRun().replace(.tasks, with: [task("a", "One"), task("b", "Two")])
+    try await newRun().replace(.tasks, with: [task("c", "Three")])
+    #expect(await system.titles == ["lorvex-list:home": "Home", "lorvex-task:c": "Three"])
+  }
+
+  @Test("A write that broke off is not taken for a whole one")
+  func brokenOff() async throws {
+    let before = [task("a", "One"), task("b", "Two")]
+    let indexer = newRun()
+    try await indexer.replace(.tasks, with: before)
+    await system.refuseDeletes(true)
+    await #expect(throws: FakeSystemIndex.Refused.self) {
+      try await indexer.replace(.tasks, with: [task("a", "One, edited")])
+    }
+    await system.refuseDeletes(false)
+    // The person took the edit back, in the same run or in the next.
+    for run in [indexer, newRun()] {
+      try await run.replace(.tasks, with: before)
+      #expect(await system.titles == ["lorvex-task:a": "One", "lorvex-task:b": "Two"])
+    }
+  }
+
   @Test("An index the system lost is written again")
   func lostIndex() async throws {
-    defer { forget() }
     let tasks = [task("a", "One")]
     try await newRun().replace(.tasks, with: tasks)
     await system.lose()
@@ -122,8 +145,7 @@ struct SpotlightSearchIndexersTests {
 
   @Test("A replace that failed halfway is finished by the next one")
   func failedReplace() async throws {
-    defer { forget() }
-    let indexer = try newRun()
+    let indexer = newRun()
     try await indexer.replace(.tasks, with: [task("a", "One"), task("b", "Two")])
     await system.refuseDeletes(true)
     await #expect(throws: FakeSystemIndex.Refused.self) {
@@ -136,8 +158,7 @@ struct SpotlightSearchIndexersTests {
 
   @Test("Two replaces at once leave what the later one asked for")
   func overlapping() async throws {
-    defer { forget() }
-    let indexer = try newRun()
+    let indexer = newRun()
     let first = [task("a", "One"), task("b", "Two")]
     let second = [task("a", "One, edited")]
     let earlier = Task { try await indexer.replace(.tasks, with: first) }

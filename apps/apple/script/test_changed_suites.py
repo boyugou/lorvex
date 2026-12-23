@@ -4,7 +4,7 @@ from __future__ import annotations
 import re
 import unittest
 
-from changed_suites import files_to_test, names_in, pattern, tests_in
+from changed_suites import declared_in, files_to_check, files_to_test, names_in, pattern, tests_in
 
 ROW = "public struct TaskRow: View {\n  private enum Kind { case plain }\n  func spokenFacts() -> String { \"\" }\n}\n"
 ROW_DIFF = "@@ -3 +3 @@ public struct TaskRow: View {\n-  func spokenFacts() -> Text {\n+  func spokenFacts() -> String {\n"
@@ -47,6 +47,30 @@ class ChangedSuitesTests(unittest.TestCase):
         edited = "Tests/App/OtherTests.swift"
 
         self.assertEqual(pattern({edited: (TESTS[edited], "")}, TESTS), r"\.(OtherTests)\b")
+
+    def test_the_compiler_is_asked_about_changed_declarations_only(self) -> None:
+        source = "struct Row {\n  let title: String\n  func facts() -> Int {\n    let count = 1\n    return count\n  }\n}\n"
+
+        self.assertEqual(declared_in(source, "@@ -4 +4 @@\n-    let count = 0\n+    let count = 1\n"), set())
+        self.assertEqual(
+            declared_in(source, "@@ -3 +3 @@\n-  func facts() -> String {\n+  func facts() -> Int {\n"), {("facts", "Row")})
+        self.assertEqual(declared_in(source, "@@ -1,0 +2 @@\n+  let title: String\n"), {("Row", "")})
+        self.assertEqual(declared_in(source, "@@ -1,0 +2 @@\n+  private static let limit = 3\n"), set())
+
+    def test_a_new_requirement_asks_about_those_who_adopt_the_protocol(self) -> None:
+        source = "protocol Store {\n  func load() async\n}\n"
+        diff = "@@ -1,0 +2 @@ protocol Store {\n+  func load() async\n"
+        tests = {"Tests/App/Stub.swift": "struct Stub: Store {}\n", "Tests/App/Other.swift": "func load() {}\n"}
+
+        self.assertEqual(files_to_check({"Sources/App/Store.swift": (source, diff)}, tests), ["Tests/App/Stub.swift"])
+
+    def test_a_name_that_many_tests_have_needs_its_type(self) -> None:
+        source = "struct Row {\n}\n"
+        diff = "@@ -2 +1,0 @@ struct Row {\n-  static let items = 3\n"
+        tests = {f"Tests/App/{number}.swift": "let items = 1\n" for number in range(3)}
+        tests["Tests/App/Row.swift"] = "Row.items\n"
+
+        self.assertEqual(files_to_check({"Sources/App/Row.swift": (source, diff)}, tests), ["Tests/App/Row.swift"])
 
     def test_no_change_selects_nothing(self) -> None:
         self.assertEqual(pattern({}, TESTS), "")

@@ -18,9 +18,18 @@ public struct TodayFirstRead: Sendable {
   public let to: String
   public let timeline: CalendarTimelineSnapshot?
   public let scheduledTasks: [LorvexTask]?
-  public let habits: HabitCatalogSnapshot?
-  public let lists: ListCatalogSnapshot?
+  public private(set) var habits: HabitCatalogSnapshot?
+  public private(set) var lists: ListCatalogSnapshot?
   public let doneToday: [LorvexTask]?
+
+  /// This read without the parts the store shows from an earlier load, so the load that follows
+  /// brings them up to date.
+  public func leavingOut(habits: Bool, lists: Bool) -> TodayFirstRead {
+    var read = self
+    if habits { read.habits = nil }
+    if lists { read.lists = nil }
+    return read
+  }
 }
 
 extension LorvexCoreServicing {

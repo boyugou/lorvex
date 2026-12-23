@@ -561,6 +561,7 @@ extension AppStore {
   /// appear. Whatever another read brought meanwhile is newer and stays.
   private func firstRead(on day: String?) async -> TodayFirstRead? {
     guard let day else { return nil }
+    let (hadHabits, hadLists) = (habits != nil, lists != nil)
     let read = await core.loadTodayFirstRead(day: day)
     await loadWorkdayWindow()
     if habits == nil { habits = read.habits }
@@ -576,7 +577,7 @@ extension AppStore {
       calendarTimeline = timeline
       calendarScheduledTasks = tasks
     }
-    return read
+    return read.leavingOut(habits: hadHabits, lists: hadLists)
   }
 
 }

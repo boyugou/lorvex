@@ -20,17 +20,16 @@ func spotlightTaskDocumentIndexesTitleAndDueDateOnly() async throws {
   #expect(entry.dueDate == dueDate)
   #expect(document.identifier == "lorvex-task:\(task.id)")
   #expect(document.title == "Index native Lorvex tasks")
-  // The stored due day is 2026-05-23; Spotlight reads the attribute in the
-  // device's time zone, where it must still be that day.
-  #expect(document.dueDate.map { LorvexDateFormatters.ymd.string(from: $0) } == "2026-05-23")
+  // The stored due day is 2026-05-23, whatever the device's time zone.
+  #expect(document.due == "Due May 23, 2026")
   #expect(document.route.url == LorvexDeepLinkRoute.task(task.id).url)
 
-  // Only the title and structured due date are indexed; notes, ai_notes,
+  // Only the title and the due day are indexed; notes, ai_notes,
   // checklist text, and tags never reach the system index.
   let attributes = document.searchableItem.attributeSet
   #expect(attributes.title == "Index native Lorvex tasks")
-  #expect(attributes.dueDate == document.dueDate)
-  #expect(attributes.contentDescription == nil)
+  #expect(attributes.dueDate == nil)
+  #expect(attributes.contentDescription == document.due)
   #expect(attributes.keywords == nil)
 }
 

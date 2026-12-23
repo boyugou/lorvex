@@ -20,6 +20,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 TYPE = re.compile(
     r"^(\s*)(?:\w+(?:\(\w+\))?\s+)*(struct|class|enum|actor|protocol|extension)\s+([A-Z]\w+)", re.MULTILINE)
+HUNK = re.compile(r"^@@ -\S+ \+(\d+)(,0)?\S* @@.*$", re.MULTILINE)
+DECLARATION = re.compile(
+    r"^([+-])(\s*)(?:@\w+(?:\([^)]*\))?\s+)*((?:\w+(?:\(\w+\))?\s+)*?)"
+    r"(func|let|var|case|struct|class|enum|actor|protocol|typealias|associatedtype|init)\b\s*(\w*)(.*)$", re.MULTILINE)
 CHANGED_FUNCTION = re.compile(r"^[+-].*?\bfunc\s+(\w+)|^@@.*?\bfunc\s+(\w+)", re.MULTILINE)
 SUITE = re.compile(r"^(?:@\w+(?:\([^)\n]*\))?\s+)*(?:\w+\s+)*(?:struct|class|enum|actor)\s+(\w+)", re.MULTILINE)
 LOOSE_TEST = re.compile(r"^(?:@\w+(?:\([^)\n]*\))?\s+)*func\s+(\w+)", re.MULTILINE)
@@ -44,6 +48,61 @@ def names_in(source: str, diff: str, stem: str) -> set[str]:
     callable_lines = "\n".join(line for line in diff.split("\n") if "private func" not in line)
     functions = {first or second for first, second in CHANGED_FUNCTION.findall(callable_lines)}
     return types | {stem} | {name for name in functions - COMMON_FUNCTIONS if len(name) > 5}
+
+
+def declared_in(source: str, diff: str) -> set[tuple[str, str]]:
+    """What the changed lines of one source file can stop a test from compiling with, as a name and
+    the type it belongs to (empty for a type or a loose function).
+
+    That is a declaration that is no longer there as it was, and a type that has to be made or
+    adopted differently: with another stored property, initializer, case or requirement. Something
+    new beside them breaks nothing, and neither does what is private or local.
+    """
+    lines = source.split("\n")
+    names: set[tuple[str, str]] = set()
+    starts = list(HUNK.finditer(diff))
+    for hunk, following in zip(starts, [*starts[1:], None]):
+        # Where lines were only taken away, the number is that of the line above.
+        before = lines[:max(int(hunk.group(1)) - (0 if hunk.group(2) else 1), 0)]
+        for sign, indent, modifiers, kind, name, rest in DECLARATION.findall(
+            diff[hunk.end():following.start() if following else len(diff)]
+        ):
+            around = next(
+                (line for line in reversed(before)
+                 if line.rstrip().endswith("{") and len(line) - len(line.lstrip()) < len(indent)), "")
+            owner = TYPE.match(around)
+            if "private" in modifiers.split() or (indent and not owner):
+                continue
+            owner_kind, owner_name = (owner.group(2), owner.group(3)) if owner else ("", "")
+            if sign == "-" and name:
+                names.add((name, owner_name))
+            is_stored = kind in ("let", "var") and "static" not in modifiers.split() and not rest.rstrip().endswith("{")
+            if owner and (kind in ("init", "case") or is_stored or owner_kind == "protocol"):
+                names.add((owner_name, ""))
+        # A changed line inside a function can be one of its parameters.
+        if (function := re.search(r"\bfunc\s+(\w+)", hunk.group())) and "private func" not in hunk.group():
+            names.add((function.group(1), ""))
+    return names
+
+
+def files_to_check(changed: dict[str, tuple[str, str]], tests: dict[str, str]) -> list[str]:
+    """The tests that may no longer compile. They are far fewer than those whose result can differ:
+    another body behind the same declaration changes nothing for the compiler.
+
+    A name that many tests have (`items`, `load`) says nothing alone. Such a test must also name the
+    type it belongs to. The few it misses are found by the next build.
+    """
+    words = {path: set(re.findall(r"\w+", source)) for path, source in tests.items()}
+    found = {path for path in tests if path in changed}
+    for path, (source, diff) in changed.items():
+        if path in tests:
+            continue
+        for name, owner in declared_in(source, diff):
+            naming = {test for test, known in words.items() if name in known}
+            if owner and len(naming) > len(tests) / 50:
+                naming = {test for test in naming if owner in words[test]}
+            found |= naming
+    return [path for path in tests if path in found]
 
 
 def words_in(source: str) -> set[str]:

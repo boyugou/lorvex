@@ -23,14 +23,17 @@
     /// (``LorvexDeepLinkRoute/init(spotlightIdentifier:)``).
     let identifier: String
     let title: String
-    /// Midnight, in the device's time zone, of a task's due day, so the result shows the day the
-    /// task is due wherever the device is.
-    var dueDate: Date?
+    /// The day a task is due, in words. The system shows its own due date attribute with a time of
+    /// day, and a task has none.
+    var due: String?
     let route: LorvexDeepLinkRoute
 
     init(task: TaskSearchIndexEntry) {
       self.init(.tasks, title: task.title, route: .task(task.id))
-      dueDate = task.dueDate.map { PlannedDayBridge.displayDate(forStorageDate: $0) }
+      // Stored as midnight in UTC, and read there, so it names the same day in every time zone.
+      due = task.dueDate.map {
+        LorvexTaskRowPlan.dueLabel(LorvexDateFormatters.string($0, dateStyle: .medium, timeZone: .gmt))
+      }
     }
 
     init(list: LorvexList) {
@@ -70,7 +73,7 @@
     var searchableItem: CSSearchableItem {
       let attributes = CSSearchableItemAttributeSet(contentType: domain == .tasks ? .text : .content)
       attributes.title = title
-      attributes.dueDate = dueDate
+      attributes.contentDescription = due
       attributes.contentURL = route.url
       return CSSearchableItem(
         uniqueIdentifier: identifier, domainIdentifier: domain.rawValue, attributeSet: attributes)
@@ -81,13 +84,10 @@
     var fingerprint: UInt64 {
       var hash: UInt64 = 0xcbf2_9ce4_8422_2325
       func add(_ byte: UInt8) { hash = (hash ^ UInt64(byte)) &* 0x100_0000_01b3 }
-      for text in [identifier, title] {
+      for text in [identifier, title, due ?? ""] {
         for byte in text.utf8 { add(byte) }
         // No text holds this byte, so the end of one part cannot pass for the start of the next.
         add(0xff)
-      }
-      if let dueDate {
-        withUnsafeBytes(of: dueDate.timeIntervalSinceReferenceDate.bitPattern.littleEndian) { $0.forEach(add) }
       }
       // Spread the last bytes over the whole value, which the sum of many needs.
       hash = (hash ^ (hash >> 30)) &* 0xbf58_476d_1ce4_e5b9

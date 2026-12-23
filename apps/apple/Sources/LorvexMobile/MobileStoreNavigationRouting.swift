@@ -145,15 +145,23 @@ extension MobileStore {
   /// under the page of its completed tasks, and only one of them may show and
   /// change the task that is selected.
   var frontmostTasksScope: MobileTasksScope? {
-    let path =
-      switch selectedTab {
-      case .today: routePath
-      case .tasks: tasksRoutePath
-      case .calendar: calendarRoutePath
-      case .review: reviewRoutePath
-      }
-    for case .tasksScope(let scope) in path.reversed() { return scope }
+    for case .tasksScope(let scope) in visiblePath.reversed() { return scope }
     return nil
+  }
+
+  /// Whether the visible stack ends in a task's own page. The selected task is
+  /// the one of that page then, whatever lists lie under it or have just closed.
+  var showsTaskPage: Bool {
+    if case .task? = visiblePath.last { true } else { false }
+  }
+
+  private var visiblePath: [MobileRoute] {
+    switch selectedTab {
+    case .today: routePath
+    case .tasks: tasksRoutePath
+    case .calendar: calendarRoutePath
+    case .review: reviewRoutePath
+    }
   }
 
   private func pushOnCurrentStack(_ route: MobileRoute) {
@@ -166,16 +174,17 @@ extension MobileStore {
   }
 
   /// Push a list's screen onto the active tab's stack rather than switching
-  /// tabs. Only the Tasks and Today stacks show lists; on the other tabs the
-  /// push is skipped.
+  /// tabs.
   public func openListRouteOnCurrentStack(_ id: LorvexList.ID) {
+    openTasksScopeOnCurrentStack(.list(id))
+  }
+
+  /// Push a page of tasks onto the active tab's stack. Only the Tasks and Today
+  /// stacks show lists; on the other tabs the push is skipped.
+  func openTasksScopeOnCurrentStack(_ scope: MobileTasksScope) {
     switch selectedTab {
-    case .today:
-      routePath.append(.tasksScope(.list(id)))
-    case .tasks:
-      tasksRoutePath.append(.tasksScope(.list(id)))
-    case .calendar, .review:
-      break
+    case .today, .tasks: pushOnCurrentStack(.tasksScope(scope))
+    case .calendar, .review: break
     }
   }
 

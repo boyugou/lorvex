@@ -48,11 +48,23 @@ struct MobileListHistorySection: View {
         // By the status itself: its string identifier would make the row a
         // choice in a list whose selection is a task identifier.
         ForEach(statuses, id: \.self) { status in
-          NavigationLink(value: MobileRoute.tasksScope(.listHistory(listID, status))) {
-            MobileNavigationRow(
-              title: status.collection.displayTitle(store: store),
-              systemImage: symbol(status), tint: tint(status), count: counts[status])
+          // Not a link: one tap on a link here opened its page twice on
+          // iOS 26.5. The list's selection is a task, and this row is none.
+          Button {
+            store.openTasksScopeOnCurrentStack(.listHistory(listID, status))
+          } label: {
+            HStack(spacing: LorvexDesign.Spacing.s) {
+              MobileNavigationRow(
+                title: status.collection.displayTitle(store: store),
+                systemImage: symbol(status), tint: tint(status), count: counts[status])
+              Image(systemName: "chevron.forward")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(.tertiary)
+                .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
           }
+          .buttonStyle(.plain)
           .accessibilityIdentifier("mobileTasks.listHistory.\(status.rawValue)")
         }
       }

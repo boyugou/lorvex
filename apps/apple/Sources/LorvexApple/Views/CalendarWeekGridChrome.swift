@@ -234,7 +234,7 @@ extension CalendarWeekGridView {
   /// never an event pill's fill and rail: a leading circle that completes it,
   /// on the calendar task surface. A finished task stays, struck through and
   /// faded, as the day's record. A task past its due day ends with the
-  /// overdue clock Today's rows use, since the circle's tint already speaks
+  /// overdue flag Today's rows use, since the circle's tint already speaks
   /// for priority. The pill opens the task on a click, Return, or Space.
   private func allDayTaskPill(_ task: LorvexTask, on day: CalendarGridDay) -> some View {
     let isDone = task.status == .completed
@@ -249,7 +249,7 @@ extension CalendarWeekGridView {
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
       if isOverdue {
-        Image(systemName: "clock.badge.exclamationmark")
+        Image(systemName: "flag.fill")
           .font(LorvexDesign.Typography.tertiaryText)
           .foregroundStyle(LorvexDesign.Palette.overdue)
           .accessibilityHidden(true)

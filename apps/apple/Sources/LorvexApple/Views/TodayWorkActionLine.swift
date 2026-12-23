@@ -94,7 +94,7 @@ struct TodayWorkActionLine: View {
         table: "Localizable", bundle: LorvexL10n.bundle)
     }
     guard let next = cue.upcoming else { return nil }
-    let duration = LorvexDurationFormat.hoursAndMinutes(next.minutesAway)
+    let duration = LorvexDurationFormat.minutes(next.minutesAway)
     return String(
       localized: "today.work.before_event", defaultValue: "\(duration) until \(next.title)",
       table: "Localizable", bundle: LorvexL10n.bundle)

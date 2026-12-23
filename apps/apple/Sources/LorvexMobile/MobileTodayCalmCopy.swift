@@ -25,7 +25,7 @@ enum MobileTodayCalmCopy {
     case .day(let tasks, let workMinutes, let meetings):
       var parts = [tasksLeft(tasks)]
       if !workIsStated, let workMinutes, workMinutes > 0 {
-        let length = lorvexUnbreakable(LorvexDurationFormat.hoursAndMinutes(roundedWork(workMinutes)))
+        let length = lorvexUnbreakable(LorvexDurationFormat.minutes(roundedWork(workMinutes)))
         parts.append(
           String(
             localized: "today.list.work", defaultValue: "about \(length) of work",
@@ -77,14 +77,14 @@ enum MobileTodayCalmCopy {
   /// The overbooked well's title: the estimated work against the free working
   /// time left ("About 6 hr of work, 4 hr free").
   static func overbookedTitle(_ overbooked: LorvexCalmToday.Overbooked) -> String {
-    let work = lorvexUnbreakable(LorvexDurationFormat.hoursAndMinutes(roundedWork(overbooked.workMinutes)))
+    let work = lorvexUnbreakable(LorvexDurationFormat.minutes(roundedWork(overbooked.workMinutes)))
     guard overbooked.freeMinutes > 0 else {
       return String(
         localized: "today.overbooked.title.no_free",
         defaultValue: "About \(work) of work and no free time left",
         table: "Localizable", bundle: MobileL10n.bundle)
     }
-    let free = lorvexUnbreakable(LorvexDurationFormat.hoursAndMinutes(roundedWork(overbooked.freeMinutes)))
+    let free = lorvexUnbreakable(LorvexDurationFormat.minutes(roundedWork(overbooked.freeMinutes)))
     return String(
       localized: "today.overbooked.title", defaultValue: "About \(work) of work, \(free) free",
       table: "Localizable", bundle: MobileL10n.bundle)
@@ -103,7 +103,7 @@ enum MobileTodayCalmCopy {
         table: "Localizable", bundle: MobileL10n.bundle)
     }
     let minutes = candidates.reduce(0) { $0 + max($1.estimatedMinutes ?? 0, 0) }
-    let freed = lorvexUnbreakable(LorvexDurationFormat.hoursAndMinutes(roundedWork(minutes)))
+    let freed = lorvexUnbreakable(LorvexDurationFormat.minutes(roundedWork(minutes)))
     let message: String
     switch candidates.count {
     case 1:

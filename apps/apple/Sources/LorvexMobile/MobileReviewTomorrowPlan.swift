@@ -83,7 +83,7 @@ struct MobileReviewTomorrowPlan: View {
                       fact(
                         task.title,
                         (task.time(on: dayKey)?.count ?? task.estimatedMinutes).map {
-                          LorvexDurationFormat.hoursAndMinutes($0)
+                          LorvexDurationFormat.minutes($0)
                         } ?? noEstimate)
                     case .now: EmptyView()
                     }
@@ -108,7 +108,7 @@ struct MobileReviewTomorrowPlan: View {
                 HStack(spacing: LorvexDesign.Spacing.m) {
                   Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
                     .foregroundStyle(isSelected ? LorvexDesign.Palette.Destination.review : Color.secondary)
-                  let estimate = task.estimatedMinutes.map { LorvexDurationFormat.hoursAndMinutes($0) } ?? noEstimate
+                  let estimate = task.estimatedMinutes.map { LorvexDurationFormat.minutes($0) } ?? noEstimate
                   let detail = task.planningDetail(relativeTo: store.logicalTodayString)
                   fact(task.title, [detail, estimate].compactMap { $0 }.joined(separator: " · "))
                 }
@@ -178,7 +178,7 @@ struct MobileReviewTomorrowPlan: View {
             .accessibilityIdentifier("today.transfer.forecast")
         } else {
           let remaining = window.count - load.plannedMinutes
-          let duration = lorvexUnbreakable(LorvexDurationFormat.hoursAndMinutes(abs(remaining)))
+          let duration = lorvexUnbreakable(LorvexDurationFormat.minutes(abs(remaining)))
           let caption =
             remaining < 0
             ? String(

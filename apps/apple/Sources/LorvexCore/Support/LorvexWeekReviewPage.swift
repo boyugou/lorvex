@@ -62,12 +62,7 @@ public enum LorvexWeekReviewSentence {
   public static func dueAgo(dayKey: String, now: Date, timeZone: TimeZone) -> String? {
     guard let due = LorvexDateFormatters.ymdUTC.date(from: dayKey) else { return nil }
     let days = PlannedDayBridge.dayOffset(from: now, toStorageDate: due, timeZone: timeZone)
-    if days <= -2 {
-      let count = -days
-      return String(
-        localized: "day_phrase.days_ago", defaultValue: "\(count) days ago", table: "Localizable",
-        bundle: CoreL10n.bundle)
-    }
+    if days <= -2 { return LorvexDayPhrase.daysAgo(-days) }
     return LorvexDateFormatters.relativeDays(days)
   }
 }

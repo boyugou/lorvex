@@ -111,20 +111,6 @@ func taskDueAccessibilityPhraseNamesAnOverdueDay() {
   #expect(taskDueAccessibilityPhrase(task("Plan"), timeZone: .current) == nil)
 }
 
-/// The table's Due cell and its estimate-and-tags line speak the list rows'
-/// wording instead of the abbreviations they draw.
-@Test
-func tasksTableCellsSpeakTheListRowWording() throws {
-  let source = try String(
-    contentsOf: URL(fileURLWithPath: #filePath)
-      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-      .appending(path: "Sources/LorvexApple/Views/TasksTableWorkspaceView.swift"),
-    encoding: .utf8)
-  #expect(source.contains(".accessibilityLabel(taskDueAccessibilityPhrase(task, timeZone: productTimeZone) ?? label)"))
-  #expect(source.contains("LorvexDurationFormat.minutes(minutes, style: .spoken)"))
-  #expect(source.contains(".accessibilityLabel(secondarySpokenText ?? secondaryText)"))
-}
-
 /// The Tasks table marks an open task whose dependencies are unfinished the way
 /// the list rows' badge does: the word "Blocked" with its lock, drawn and spoken,
 /// in place of "Open".

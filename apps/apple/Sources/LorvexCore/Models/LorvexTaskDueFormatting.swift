@@ -52,8 +52,8 @@ extension LorvexTask {
   /// the zone the day is anchored in.
   public func hiddenUntilShortLabel(now: Date = Date(), timeZone: TimeZone = .current) -> String? {
     guard isHiddenUntilFuture(now: now, timeZone: timeZone), let availableFrom else { return nil }
-    var style = Date.FormatStyle(date: .abbreviated, time: .omitted)
-    style.timeZone = .gmt
-    return availableFrom.formatted(style)
+    return LorvexDayPhrase.phrase(
+      for: availableFrom, storageToday: PlannedDayBridge.storageDate(forLocalInstant: now, timeZone: timeZone),
+      position: .inline)
   }
 }

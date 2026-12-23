@@ -75,6 +75,31 @@ public enum LorvexDayPhrase {
     }
   }
 
+  /// A deadline's day as the words after "Due". It reads as ``phrase`` does,
+  /// except that a day in the past week counts back ("3 days ago"): how late a
+  /// task is matters more than which date it missed.
+  public static func deadline(
+    _ date: Date, logicalDay: String, locale: Locale = .autoupdatingCurrent
+  ) -> String {
+    deadline(date, storageToday: LorvexDateFormatters.ymdUTC.date(from: logicalDay), locale: locale)
+  }
+
+  static func deadline(
+    _ date: Date, storageToday: Date?, locale: Locale = .autoupdatingCurrent
+  ) -> String {
+    if let days = storageToday.flatMap({ lorvexDayOffset(fromStorageDay: $0, to: date) }), (-6 ... -2).contains(days) {
+      return daysAgo(-days)
+    }
+    return phrase(for: date, storageToday: storageToday, position: .inline, locale: locale)
+  }
+
+  /// "3 days ago", for a count of two or more.
+  static func daysAgo(_ count: Int) -> String {
+    String(
+      localized: "day_phrase.days_ago", defaultValue: "\(count) days ago", table: "Localizable",
+      bundle: CoreL10n.bundle)
+  }
+
   /// Whether the stored day `date` falls in the logical today's year as
   /// `calendar` counts years: a Persian year turns at Nowruz in March, not on
   /// January 1. False when `logicalDay` is not a day key.

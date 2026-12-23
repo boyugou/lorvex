@@ -291,7 +291,7 @@ struct MobileCalendarAllDayStrip: View {
   /// never an event pill's fill and rail: a leading ring that completes it,
   /// on the calendar task surface. A finished task stays, struck through and
   /// faded, as the day's record. A task past its due day ends with the
-  /// overdue clock Today's rows use, since the ring's tint already speaks for
+  /// overdue flag Today's rows use, since the ring's tint already speaks for
   /// priority. The pill opens the task. A compact pill (`isCompact`) keeps
   /// only its title, in the overdue color when the task is overdue; its
   /// context menu still completes it.
@@ -316,7 +316,7 @@ struct MobileCalendarAllDayStrip: View {
         )
         .frame(maxWidth: .infinity, alignment: .leading)
       if isOverdue, !isCompact {
-        Image(systemName: "clock.badge.exclamationmark")
+        Image(systemName: "flag.fill")
           .font(LorvexDesign.Typography.tertiaryText)
           .foregroundStyle(LorvexDesign.Palette.overdue)
       }

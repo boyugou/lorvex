@@ -101,7 +101,7 @@ enum CalendarWeekDayLoadCaption: Equatable {
   private static func overrun(_ minutes: Int) -> String {
     String(
       localized: "calendar.week.load.over",
-      defaultValue: "\(LorvexDurationFormat.hoursAndMinutes(minutes)) over",
+      defaultValue: "\(LorvexDurationFormat.minutes(minutes)) over",
       table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
@@ -112,12 +112,12 @@ enum CalendarWeekDayLoadCaption: Equatable {
       return String(
         localized: "calendar.week.load.sentence",
         defaultValue:
-          "\(LorvexDurationFormat.hoursAndMinutes(minutes)) planned, \(LorvexDurationFormat.hoursAndMinutes(free)) free",
+          "\(LorvexDurationFormat.minutes(minutes)) planned, \(LorvexDurationFormat.minutes(free)) free",
         table: "Localizable", bundle: LorvexL10n.bundle)
     case .over(let minutes):
       return String(
         localized: "calendar.week.load.over_sentence",
-        defaultValue: "\(LorvexDurationFormat.hoursAndMinutes(minutes)) more than your day hours hold",
+        defaultValue: "\(LorvexDurationFormat.minutes(minutes)) more than your day hours hold",
         table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }

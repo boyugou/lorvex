@@ -211,7 +211,7 @@ struct HabitReminderWindowSection: View {
 
   private var previewText: String {
     let count = habit.targetCount
-    let interval = LorvexDurationFormat.hoursAndMinutes(
+    let interval = LorvexDurationFormat.minutes(
       HabitReminderTime.intervalMinutes(start: startMinutes, end: endMinutes, count: count))
     return String(
       localized: "habits.reminders.window.preview",

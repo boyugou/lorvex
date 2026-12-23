@@ -105,7 +105,7 @@ private struct TaskDetailDependenciesPanel: View {
 
 /// One task the detail's task waits on, as a nested task row: the task's
 /// circle, which completes or reopens it like every task row's, its title, and
-/// whether it has been started and when it is due (``TaskDependencyFacts``).
+/// whether it has been started and when it is due (``LorvexTaskFact``).
 /// Clicking the title opens that task; the trailing button removes the
 /// dependency, leaving the task itself alone. A target the store can no longer
 /// resolve (deleted or archived) is muted, reads "Unavailable", opens nothing,
@@ -202,9 +202,10 @@ private struct TaskDetailDependencyRow: View {
         .font(LorvexDesign.Typography.primaryText)
         .foregroundStyle(task.status.isResolved ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
         .lineLimit(2)
-      if let facts = TaskDependencyFacts(task: task, timeZone: productTimeZone) {
-        facts
-      }
+      LorvexTaskFactsLine(
+        LorvexTaskFact.dependency(task, words: TaskDisplayText.facts, timeZone: productTimeZone)
+      )
+      .accessibilityHidden(true)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .contentShape(Rectangle())
@@ -370,9 +371,10 @@ private struct TaskDetailDependencyPicker: View {
           .font(LorvexDesign.Typography.primaryText)
           .foregroundStyle(.primary)
           .lineLimit(1)
-        if let facts = TaskDependencyFacts(task: task, timeZone: productTimeZone) {
-          facts
-        }
+        LorvexTaskFactsLine(
+          LorvexTaskFact.dependency(task, words: TaskDisplayText.facts, timeZone: productTimeZone)
+        )
+        .accessibilityHidden(true)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .padding(.horizontal, LorvexDesign.Spacing.s)
@@ -423,56 +425,6 @@ private struct TaskDetailDependencyPicker: View {
     guard candidates.indices.contains(highlightedIndex) else { return }
     onSelect(candidates[highlightedIndex])
     dismiss()
-  }
-}
-
-/// What a row for a task that another task waits on says under its title:
-/// that the task has been started, and when it is due, in the overdue tint
-/// once that day has passed, the way a task row shows both. A completed or
-/// cancelled task shows neither, since its circle already says it is done.
-/// `init(task:timeZone:)` returns nil when neither fact applies, so such a row
-/// stays a single title line. The task's priority and plain status are left to
-/// its status circle, whose glyph and tint carry them. The due day is counted
-/// from today in the product time zone the hosting row passes.
-private struct TaskDependencyFacts: View {
-  let isStarted: Bool
-  let due: String?
-  let isOverdue: Bool
-
-  init?(task: LorvexTask, timeZone: TimeZone) {
-    isStarted = task.status == .inProgress
-    due = task.status.isResolved ? nil : task.cachedDueRelativeLabel(timeZone: timeZone)
-    isOverdue = due != nil && task.isOverdue(timeZone: timeZone)
-    guard isStarted || due != nil else { return nil }
-  }
-
-  var body: some View {
-    HStack(spacing: LorvexDesign.Spacing.xs) {
-      if isStarted {
-        HStack(spacing: LorvexDesign.Spacing.xs) {
-          Image(systemName: "play.fill")
-          Text(Self.startedText)
-        }
-        .foregroundStyle(.tint)
-      }
-      if let due {
-        if isStarted { Text(verbatim: "·").foregroundStyle(.tertiary) }
-        HStack(spacing: LorvexDesign.Spacing.xs) {
-          Image(systemName: isOverdue ? "clock.badge.exclamationmark" : "calendar")
-          Text(due).monospacedDigit()
-        }
-        .foregroundStyle(
-          isOverdue
-            ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.overdue)) : AnyShapeStyle(.secondary))
-      }
-    }
-    .font(LorvexDesign.Typography.tertiaryText)
-    .lineLimit(1)
-    .accessibilityHidden(true)
-  }
-
-  private static var startedText: String {
-    String(localized: "task.row.started", defaultValue: "Started", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 }
 

@@ -22,7 +22,7 @@ struct CalendarWeekTodayLoadTests {
     let carriedOver = task(minutes: 30)
     let strayScheduled = task(minutes: 15)
 
-    let counted = CalendarWeekGridView.loadTasks(
+    let counted = AppStore.loadTasks(
       scheduled: [planned, strayScheduled], todaysList: [dueToday, planned, carriedOver])
 
     #expect(counted.map(\.id) == [dueToday, planned, carriedOver, strayScheduled].map(\.id))
@@ -32,7 +32,7 @@ struct CalendarWeekTodayLoadTests {
   func otherDaysCountScheduledTasks() {
     let planned = task(minutes: 60)
 
-    let counted = CalendarWeekGridView.loadTasks(scheduled: [planned], todaysList: nil)
+    let counted = AppStore.loadTasks(scheduled: [planned], todaysList: nil)
 
     #expect(counted.map(\.id) == [planned.id])
   }
@@ -53,7 +53,7 @@ struct CalendarWeekTodayLoadTests {
       days: [
         .init(
           key: today, events: [],
-          tasks: CalendarWeekGridView.loadTasks(scheduled: [planned], todaysList: list))
+          tasks: AppStore.loadTasks(scheduled: [planned], todaysList: list))
       ],
       todayKey: today, workStart: window.lowerBound, workEnd: window.upperBound,
       nowMinutes: window.lowerBound)

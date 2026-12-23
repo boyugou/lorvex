@@ -100,6 +100,29 @@ extension MobileStore {
     DatabaseChangeSignal.broadcastCommittedChangeInProcess(origin: self)
   }
 
+  /// Reads and shows what Today draws around its tasks, right before the tasks
+  /// appear. Whatever another read brought meanwhile is newer and stays.
+  private func firstRead(on day: String?) async -> TodayFirstRead? {
+    guard let day else { return nil }
+    let (hadHabits, hadLists) = (habits != nil, lists != nil)
+    let read = await core.loadTodayFirstRead(day: day)
+    await loadWorkdayWindow()
+    if habits == nil { habits = read.habits }
+    if lists == nil { lists = read.lists }
+    if doneTodayTasks.isEmpty, let done = read.doneToday {
+      doneTodayTasks = done
+      doneTodayCount = done.count
+    }
+    let window = calendarWindowToReload
+    if calendarTimeline == nil, let timeline = read.timeline, let tasks = read.scheduledTasks,
+      window == nil || (window?.from == read.from && window?.to == read.to)
+    {
+      calendarTimeline = timeline
+      calendarScheduledTasks = tasks
+    }
+    return read.leavingOut(habits: hadHabits, lists: hadLists)
+  }
+
   /// Load and publish every local surface from the on-disk store, managing
   /// `isLoading` across the load. Returns `false` — after surfacing the error, and
   /// (only for a non-transient failure when `clearOnFailure` is true) clearing the loaded snapshots — when a
@@ -110,7 +133,9 @@ extension MobileStore {
     defer { isLoading = false }
     do {
       let loadedToday = try await core.loadToday()
+      let first = snapshot.today == .empty ? await firstRead(on: loadedToday.logicalDay) : nil
       await adoptToday(loadedToday, reloadingJournal: true)
+      if todayLoadFailure != nil { todayLoadFailure = nil }
       let date = logicalTodayString
       let weeklyAnchor = weeklyReviewAnchor
       let journalRead = weekJournal.beginRead(endingOn: weeklyAnchor ?? date)
@@ -140,7 +165,7 @@ extension MobileStore {
       adoptDayReviewEvidence(await loadedDayEvidence, readFor: reviewDate)
       let rows = await loadedWeekDigest
       weekJournal.finish(journalRead, with: rows)
-      let planningError = await loadPlanningSnapshotsPreservingLoadedState(date: date)
+      let planningError = await loadPlanningSnapshotsPreservingLoadedState(date: date, after: first)
       // Keep an already-open Memory workspace fresh after an out-of-band write
       // that reaches the full refresh rather than the selective `.memory` inbound
       // path — an in-process App Intent / Shortcut or an MCP edit. Only when
@@ -182,10 +207,15 @@ extension MobileStore {
       if clearOnFailure && !UserFacingError.isTemporaryDatabaseReadFailure(error) {
         clearLoadedSnapshots()
       }
+      todayLoadFailure = holdsNoDay ? userFacingMessage(for: error) : nil
       await presentRefreshFailure(error)
       return false
     }
   }
+
+  /// True until Today has been read, and again when a failed load cleared it.
+  /// The page then draws no day: an unread one would say nothing is planned.
+  var holdsNoDay: Bool { snapshot.today == .empty }
 
   @discardableResult
   func publishWidgetSnapshot() async throws -> WidgetSnapshot {

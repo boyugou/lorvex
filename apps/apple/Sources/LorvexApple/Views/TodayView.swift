@@ -190,7 +190,15 @@ private struct TodayPage: View {
           VStack(spacing: 0) {
             ScrollViewReader { scroll in
               LorvexScrollView {
-                mainColumn(content)
+                if store.todayStorage.holdsDay {
+                  mainColumn(content)
+                } else if let failure = store.todayLoadFailureState() {
+                  LorvexEmptyStatePanel(model: failure)
+                    .frame(maxWidth: TodayPageMetrics.columnMaxWidth)
+                    .padding(.horizontal, TodayPageMetrics.columnLeadingInset)
+                    .padding(.vertical, LorvexDesign.Spacing.xl)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
               }
               .workspaceTaskArrowKeyNavigation(
                 store.arrowKeyTaskNavigation(on: .today), proxy: scroll)

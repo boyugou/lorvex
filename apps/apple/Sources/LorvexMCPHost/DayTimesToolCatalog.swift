@@ -12,7 +12,7 @@ extension DayPlanningToolCatalog {
       + "will be on that day's list too unless it is finished or moved first, so leave room or say so. "
       + "Each personal task, started ones first and then by priority and due date, takes the earliest "
       + "free working time that holds it around calendar events, with a ten-minute break after it when "
-      + "it fits. A task without an "
+      + "it fits. A task that waits on others of the day comes after them. A task without an "
       + "estimate takes 30 minutes. Today starts at the current time: a task whose time is under way "
       + "keeps it, one whose time passed unfinished is placed again, and what no longer fits is in "
       + "unscheduled. Work the assistant holds keeps its exact saved slot and is left out when it has "

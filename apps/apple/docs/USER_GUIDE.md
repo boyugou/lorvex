@@ -4664,10 +4664,11 @@ ZIP files. Copies already saved to Files stay at the location you chose.
 
 ### Spotlight Indexing
 
-Lorvex adds your tasks, lists, and habits to the system's search: Spotlight on
-the Mac, and Search on iPhone and iPad. Search for a title, and the result opens
-it in Lorvex. On the Mac, calendar events and the day's review can be found too.
-Only titles, names, dates, and a task's due day are added — never notes,
+Lorvex adds your tasks, lists, habits, and events to the system's search:
+Spotlight on the Mac, and Search on iPhone and iPad. Search for a title, and the
+result opens it in Lorvex. An event opens on its next day, or on its last one
+when it is over. Events of the system's calendars are left to the Calendar app,
+which adds them itself. On the Mac, the day's review can be found too. Only titles, names, dates, and a task's due day are added — never notes,
 checklist text, or other private free text. The index stays on the device.
 
 The Mac app updates the index after every change. The iPhone and iPad app does
@@ -4832,8 +4833,8 @@ access to the same database (either local or via CloudKit sync when available).
 
 On the **Mac**, press ⌘Space and type any part of a task title. On **iPhone** and
 **iPad**, swipe down on the Home Screen and type it there. Lorvex results appear
-under the app's name, and choosing one opens the task in the app. Lists and
-habits work the same way.
+under the app's name, and choosing one opens the task in the app. Lists,
+habits, and events work the same way.
 
 Spotlight results carry `lorvex://task/<escaped-id>` links. If the app is not
 installed or the database is unavailable, the link cannot resolve.

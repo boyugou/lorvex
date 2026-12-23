@@ -90,7 +90,7 @@ func spotlightCalendarEventDocumentIndexesTitleOnly() {
 
   #expect(doc.identifier == "lorvex-calendar-event:event-planning")
   #expect(doc.title == "Planning Block")
-  #expect(doc.route.url == URL(string: "lorvex://open/calendar")!)
+  #expect(doc.route.url == URL(string: "lorvex://event/event-planning")!)
 
   // The event time, location, and source must not reach the system index.
   let attributes = doc.searchableItem.attributeSet

@@ -272,3 +272,19 @@ func appStoreTaskSpotlightIndexesTasksOutsideStaleTodaySnapshot() async throws {
 
   #expect(await taskIndexer.lastIndexedIDs().contains(created.id))
 }
+
+@MainActor
+@Test
+func anEventFoundInSpotlightOpensOnItsDay() async throws {
+  let core = try SwiftLorvexCoreService.inMemory()
+  let store = AppStore(core: core)
+  let day = try #require(LorvexDateFormatters.ymdUTCAddingDays(store.logicalTodayDateString, days: 40))
+  let event = try await core.createCalendarEvent(
+    title: "Dentist", startDate: day, endDate: nil, startTime: "09:00", endTime: "09:30", allDay: false,
+    location: nil, notes: nil, recurrence: nil, timezone: nil, url: nil, color: nil, eventType: nil,
+    personName: nil, attendees: nil)
+  await store.openDeepLinkRoute(.event(event.eventID))
+  #expect(store.selection == .calendar)
+  #expect(store.calendarPendingDayKey == day)
+  #expect(store.selectedCalendarEvent?.title == "Dentist")
+}

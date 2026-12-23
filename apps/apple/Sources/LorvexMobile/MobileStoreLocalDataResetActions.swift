@@ -131,6 +131,7 @@ extension MobileStore {
     calendarRoutePath = []
     reviewRoutePath = []
     calendarPendingDayKey = nil
+    calendarLinkedEvent = nil
     isPresentingCapture = false
     captureDraft = MobileCaptureDraft()
     closingCaptureDraft = nil

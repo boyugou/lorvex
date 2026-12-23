@@ -54,11 +54,12 @@ struct LorvexCalendarEventEntityQuery: EntityQuery, EntityStringQuery {
     guard !query.isEmpty else { return entities }
     return entities.filter { entity in
       entity.title.containsSearchTerm(query)
-        || entity.id.localizedStandardContains(query)
         || entity.scheduleSummary.localizedStandardContains(query)
     }
   }
 
+  /// The events a person can change: those of today and the coming year in the
+  /// order they come, then those of the last 30 days, the latest first.
   private static func allCalendarEventEntities(core: any LorvexCoreServicing) async throws
     -> [LorvexCalendarEventEntity]
   {
@@ -72,7 +73,9 @@ struct LorvexCalendarEventEntityQuery: EntityQuery, EntityStringQuery {
     }
     let events = try await core.loadCalendarTimeline(from: from, to: to).events
       .filter(\.editable)
-    let stableIDs = CalendarTimelineEvent.stableSourceRepresentatives(in: events)
+    let ahead = events.filter { ($0.endDate ?? $0.startDate) >= logicalDay }
+    let past = events.filter { ($0.endDate ?? $0.startDate) < logicalDay }
+    let stableIDs = CalendarTimelineEvent.stableSourceRepresentatives(in: ahead + past.reversed())
       .map(\.eventID)
     // A window can contain only a moved/replaced occurrence. Rehydrate each
     // stable address from the canonical row so the entity's title and schedule

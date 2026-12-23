@@ -47,10 +47,7 @@
     public func entities(matching string: String) async throws -> [LorvexWidgetListEntity] {
       let query = string.trimmingCharacters(in: .whitespacesAndNewlines)
       guard !query.isEmpty else { return Self.snapshotLists() }
-      return Self.snapshotLists().filter { entity in
-        entity.name.containsSearchTerm(query)
-          || entity.id.localizedStandardContains(query)
-      }
+      return Self.snapshotLists().filter { $0.name.containsSearchTerm(query) }
     }
 
     private static func snapshotLists() -> [LorvexWidgetListEntity] {

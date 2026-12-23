@@ -76,18 +76,23 @@ extension SwiftLorvexCoreService {
   }
 
   public func batchDeferTasks(
-    ids: [LorvexTask.ID], until date: Date, reason: String?, note: String?
+    _ moves: [TaskDeferralMove], reason: String?, note: String?
   ) async throws -> TaskBatchLifecycleResult {
     let reason = try Self.normalizedDeferField(reason, field: "reason")
     let note = try Self.normalizedDeferField(note, field: "note")
-    let planned = SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: date)
+    var days: [LorvexTask.ID: String] = [:]
+    for move in moves {
+      let day = SwiftLorvexTaskDeserializers.plannedDateFormatter.string(from: move.until)
+      for id in move.ids { days[id] = day }
+    }
     return try batchLifecycle(
-      ids: ids, operation: "batch_defer",
+      ids: moves.flatMap(\.ids), operation: "batch_defer",
       deferDetail: DeferChangelogDetail(structuredReason: reason, note: note)
     ) { db, hlc, deviceId, id in
+      guard let day = days[id] else { return .skipped }
       let result = try self.deferTaskInTransaction(
         db, hlc: hlc, deviceId: deviceId, id: id,
-        plannedDay: planned, reason: reason)
+        plannedDay: day, reason: reason)
       return result.updated ? .changed : .skipped
     }
   }

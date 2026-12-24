@@ -41,6 +41,22 @@ and compare rendered extremes such as longer translations and large text.
 Checked [Layout](https://developer.apple.com/design/human-interface-guidelines/layout.md)
 and [Color](https://developer.apple.com/design/human-interface-guidelines/color.md).
 
+### Reading the schedule and weekly journal
+
+December 24, 2026. On iPad the next meeting looked finished. In the iPhone
+schedule and iPad pane, keep an upcoming meeting as readable as a task.
+Let its calendar bar distinguish it from a checkbox. Emphasize the meeting
+that Today identifies as current and give it the same spoken state. A
+passed event can recede without losing its time.
+
+Keep the journal date and ratings together where they fit. Move the ratings
+below a long date, then stack them individually if needed. Keep the user's
+writing below this heading. Use the same secondary text color for small
+readings on the weekly chart, journal captions, schedule and memory notes.
+
+Checked [Typography](https://developer.apple.com/design/human-interface-guidelines/typography.md)
+and [Color](https://developer.apple.com/design/human-interface-guidelines/color.md).
+
 ### Searching beyond a matching task
 
 A search for “book” in open tasks finds the venue and misses the finished
@@ -2971,6 +2987,11 @@ typed, and the panel was a fixed 560 × 420 however little it held.
   name. `CommandPaletteIntent` holds the rule. New Task stays pinned under the
   matches, and ⌘Return creates from any row. A Return pressed before the
   search answers waits for it.
+- When results take long enough to show provisional rows, replace the
+  magnifier with a progress indicator in the same space. Hide the Return
+  arrow until its destination is known. Keep ⌘Return on the capture row
+  because that choice is available immediately. A click or explicit capture
+  supersedes a waiting Return. Closing the sheet retires the choice.
 - Places whose name the line begins lead, then tasks, habits, events, and
   places that hold it inside a word.
 - The panel is as tall as its rows, and scrolls past 392 pt. The system centers

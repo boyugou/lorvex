@@ -53,6 +53,7 @@ struct CommandPaletteView: View {
       return .handled
     }
     .onExitCommand { model.cancel() }
+    .onDisappear { model.finish() }
     .task {
       model.close = { dismiss() }
       model.openWindow = { openWindow($0) }
@@ -93,7 +94,19 @@ private struct CommandPaletteField: View {
       Image(systemName: "magnifyingglass")
         .foregroundStyle(.secondary)
         .frame(width: CommandPaletteMetrics.iconWidth)
+        .opacity(model.showsProgress ? 0 : 1)
         .accessibilityHidden(true)
+        .overlay {
+          if model.showsProgress {
+            ProgressView()
+              .controlSize(.small)
+              .accessibilityLabel(
+                String(
+                  localized: "common.loading", defaultValue: "Loading", table: "Localizable", bundle: LorvexL10n.bundle)
+              )
+              .accessibilityIdentifier("commandPalette.loading")
+          }
+        }
       TextField(
         String(
           localized: "command_palette.search.placeholder",

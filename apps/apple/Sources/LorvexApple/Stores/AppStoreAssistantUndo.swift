@@ -38,6 +38,23 @@ extension AppStore {
     return outcomes
   }
 
+  /// Takes back an assistant's completion or cancellation of `items`: the tasks still finished are
+  /// open again, with the plan and reminders finishing them took. Returns why one stayed finished.
+  func reopenAssistantFinishedTasks(_ items: [AssistantActivity.Item]) async -> String? {
+    let ids = items.map(\.id)
+    let record = FinishedTaskRecord()
+    record.tasks = (try? await core.tasksBeforeAssistantFinished(items.compactMap(\.finishID))) ?? []
+    await reopenTasksForUndo(ids, record: record)
+    do {
+      // A repeat whose next occurrence moved on stays finished, and the batch passes over it. Asking
+      // for it alone gives the reason.
+      for id in try await finishedTaskIDs(ids) { _ = try await core.reopenTask(id: id) }
+      return nil
+    } catch {
+      return await userFacingBannerMessage(for: error, source: "macos.assistant_activity.reopen")
+    }
+  }
+
   private func undoAssistantChange(_ id: String) async throws -> AssistantUndoOutcome {
     let edit = try await core.previewAssistantEdit(id: id)
     guard edit.canUndo else {

@@ -147,14 +147,31 @@ extension AppStore {
     }
   }
 
-  /// Brings back a task an assistant put in the Trash.
-  func restoreArchivedTask(_ id: LorvexTask.ID) async {
+  /// Puts away tasks an assistant created. No list shows them after that; Assistant Activity
+  /// brings them back.
+  func archiveTasks(_ ids: [LorvexTask.ID]) async {
+    await changeArchivedTasks(ids) { _ = try await $0.archiveTask(id: $1) }
+  }
+
+  /// Brings back tasks that were put in the Trash.
+  func restoreArchivedTasks(_ ids: [LorvexTask.ID]) async {
+    await changeArchivedTasks(ids) { _ = try await $0.unarchiveTask(id: $1) }
+  }
+
+  /// One that fails is reported once the others are written and shown.
+  private func changeArchivedTasks(
+    _ ids: [LorvexTask.ID], _ change: (any LorvexCoreServicing, LorvexTask.ID) async throws -> Void
+  ) async {
+    var failure: (any Error)?
+    for id in ids {
+      do { try await change(core, id) } catch { failure = failure ?? error }
+    }
     await perform {
-      _ = try await core.unarchiveTask(id: id)
-      await reconcileAfterCommittedMutation(source: "macos.task.unarchive.today.reconcile") {
+      await reconcileAfterCommittedMutation(source: "macos.task.archive.today.reconcile") {
         today = try await core.loadToday()
       }
       await afterSelectedTaskMutation()
+      if let failure { throw failure }
     }
   }
 

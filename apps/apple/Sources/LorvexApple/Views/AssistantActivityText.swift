@@ -14,11 +14,14 @@ extension AssistantActivity {
     return names.isEmpty ? subject.label : names.formatted(.list(type: .and))
   }
 
-  /// What happened, then what the title leaves open: how many, which day, or which kind.
+  /// What happened, then what the title leaves open: how many, which day, or which kind. A task that
+  /// was finished and is open again says so.
   func facts(logicalDay: String) -> [String] {
     let count = items.count > 1 ? "\(action.label) (\(items.count.formatted()))" : action.label
     switch subject {
-    case .task, .setting:
+    case .task:
+      return items.allSatisfy(wasReopened) ? [count, Action.reopened.label] : [count]
+    case .setting:
       return [count]
     case .review, .briefing, .schedule:
       let day = items.first.flatMap { LorvexDateFormatters.ymdUTC.date(from: $0.id) }

@@ -3184,7 +3184,9 @@ line is read like any capture field's: a day, a time, a length, a `#list`, or a
 priority you write in it becomes the task's own and shows under the field before
 you save, and a line that names no day stays undated. Under it, **Today** shows the task you are on, the rest of the day's schedule
 (events and timed tasks still ahead), then your other tasks and your habits;
-**Next 7 Days** shows the week ahead. Click a task or an event to open it in
+**Next 7 Days** shows events and open tasks from tomorrow through the seventh
+day ahead. Opening the menu leaves the main window on the dates you were
+browsing. Click a task or an event to open it in
 the main window: an event of today opens beside Today, one of a later day on
 its day in the Calendar.
 
@@ -3452,15 +3454,25 @@ Updates of tasks and events and deferrals with recorded snapshots can
 be undone here. The number on **Undo All** counts the tasks that can still be
 put back. Afterwards **Undone** marks each task that has its earlier values
 again, and **Keep Current** each one left as it is, in whole or in part: it changed
-since, or it moved to another list, which **Undo** leaves in place. Other actions, including creating a
+since, or it moved to another list, which **Undo** leaves in place.
+
+A task the assistant completed or cancelled opens in its row to **Reopen**. That
+puts back its planned day, the reminders still ahead and the tasks it waited on.
+For several finished at once, reopen one beside its name, or all of them with the
+button below. The row then adds **Reopened**. A repeating task whose next
+occurrence is finished too stays as it is, and the row says why. Other actions, including creating a
 task or changing a repeating event, appear in Assistant Activity without
 **Undo**. Incomplete records can appear as unavailable. Restored data follows
 your normal sync settings, and a restored event’s copy in Apple Calendar
 follows it.
 
+When an assistant created several tasks at once, **Archive** in the open row puts away
+all of them that are still to be done. **Restore** brings them back, one or all.
+
 An assistant can archive a task, which takes it out of every list without
 deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
-put the task back as it was. The row of a task, habit, or event an assistant
+put the task back as it was. On iPhone and iPad too, **Recover Deleted Items** in
+[Daily Backups](#daily-backups) lists every archived task. The row of a task, habit, or event an assistant
 deleted has a button for **Recover Deleted Items**, which brings back a copy
 from a daily backup.
 
@@ -4743,6 +4755,10 @@ Daily Backups** off asks first and then deletes every copy on that device. The
 switch belongs to that device alone: it is not synced, and erasing the device
 returns it to on with every other setting.
 
+**Recover Deleted Items** also lists **Archived Tasks**, the ones an assistant
+took out of your lists without deleting them. Choose one, then **Restore**: it
+goes back to its list as it was. This needs no backup.
+
 To get back a task, habit, or event you deleted, choose **Recover Deleted
 Items**, select a backup date, then select the item and confirm **Recover a
 Copy**. The list shows what the backup holds and Lorvex no longer does.
@@ -4850,7 +4866,11 @@ another. When nothing matches, or the text names a day, a time, a list, or
 another detail that capture reads ("call the dentist tomorrow"), Return creates
 a new task instead, with any matches listed below it. A sentence of three or
 more words also becomes a new task unless one title has all of them. ⌘Return
-creates the task whatever matched. In Review, ⌘← and ⌘→ move the cursor instead while
+creates the task whatever matched. While the search indicator is spinning,
+Return waits for the results. Clicking a row or pressing ⌘Return replaces
+that pending choice. Esc or ⌘K closes the palette and cancels it.
+
+In Review, ⌘← and ⌘→ move the cursor instead while
 you type a note. Lists has no numeric shortcut and no sidebar row of its
 own — the sidebar's list rows scope the Tasks workspace. The Lists catalog is
 reached from the Navigate menu or the Command Palette (⌘K), and the Workspace

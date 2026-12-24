@@ -19,6 +19,11 @@ extension MobileStore {
   /// their raw technical detail is routed to `error_logs` for diagnosis.
   func presentUserFacingError(_ error: Error) async {
     errorMessage = userFacingMessage(for: error)
+    await recordActionFailure(error)
+  }
+
+  /// Logs the failure of an action without an alert, for a control that says itself that it failed.
+  func recordActionFailure(_ error: Error) async {
     guard !(error is TaskRecurrenceEditorError) else { return }
     let classification = UserFacingError.classify(error)
     guard classification.category != .validation else { return }

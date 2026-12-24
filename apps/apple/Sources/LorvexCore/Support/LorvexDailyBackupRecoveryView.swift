@@ -246,11 +246,14 @@
     private func rowText(_ title: String, detail: String?) -> some View {
       Label {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+          // Named colors: a list row's button tints the hierarchical styles,
+          // and a date in the lighter accent measures 2:1.
           Text(userContent: title).lineLimit(2)
+            .foregroundStyle(Color.primary)
           if let detail {
             Text(verbatim: detail)
               .font(LorvexDesign.Typography.tertiaryText)
-              .foregroundStyle(.secondary)
+              .foregroundStyle(Color.secondary)
           }
         }
       } icon: {

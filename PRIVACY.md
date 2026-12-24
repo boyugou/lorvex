@@ -161,6 +161,11 @@ not use a push-notification service to deliver reminder content.
   [The MCP server](#the-mcp-server-optional-local-user-directed)). Turning off **Keep Daily Backups**
   in Settings deletes them on that device, and resetting or erasing the
   device deletes them with everything else.
+- Deleting an item for good removes it from your planner, on every device that
+  syncs. Its last content can remain in the daily backups, and in the activity
+  log of the device that recorded it, until those age out. If you use iCloud sync, the record
+  of the deletion keeps that content in encrypted form in your iCloud account
+  until you delete Lorvex's iCloud data.
 - **On Mac**, you can reset or delete this Mac's local Lorvex data at any time
   from within the app (Settings → Data → "Erase Local Lorvex Data"). This
   is local to that Mac; a copy already synced to iCloud is not affected.

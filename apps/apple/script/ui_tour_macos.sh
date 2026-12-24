@@ -44,6 +44,7 @@
 # Tasks, Calendar, Review and Memory. Choose a word absent from the seed.
 # -uiPreviewBehindDesktop keeps the tour behind the desktop during capture.
 # -uiPreviewScreenWidth 900 simulates the width policy of a portrait Mac.
+# -uiPreviewSetupOnly captures the two first-launch pages.
 # -uiPreviewTasksOnly limits the tour to task lists and inspectors.
 # -uiPreviewReviewsOnly captures the week, a linked entry, and today.
 # -uiPreviewHabitsOnly limits a run to Habits and its inspectors. With stress

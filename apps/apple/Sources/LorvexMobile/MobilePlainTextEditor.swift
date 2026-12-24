@@ -130,12 +130,7 @@ struct MobileTextViewShield: Layout {
       private var focusRequest: Task<Void, Never>?
       private var typing = MobileTypingSession()
 
-      private var pendingTap: CGPoint?
-
-      init(_ parent: GrowingNotesEditor) {
-        self.parent = parent
-        pendingTap = parent.initialTap
-      }
+      init(_ parent: GrowingNotesEditor) { self.parent = parent }
 
       func textViewDidChange(_ view: UITextView) {
         parent.text = view.text
@@ -143,7 +138,6 @@ struct MobileTextViewShield: Layout {
       }
 
       func textViewDidBeginEditing(_ view: UITextView) {
-        pendingTap = nil
         parent.editing?.wrappedValue = true
       }
 
@@ -174,15 +168,16 @@ struct MobileTextViewShield: Layout {
             parent.editing?.wrappedValue == requested
           else { return }
           if requested {
-            // Position the caret before the keyboard scrolls the page. UIKit
-            // resolves glyph boundaries, line wrapping and text direction.
-            if let point = pendingTap, view.markedTextRange == nil {
+            // UIKit establishes its selection on focus. Replace it once, before
+            // the keyboard follows the caret, using the current layout.
+            let tap = parent.initialTap
+            view.becomeFirstResponder()
+            if let point = tap, view.isFirstResponder, view.markedTextRange == nil {
               view.layoutIfNeeded()
               if let caret = view.closestPosition(to: point) {
                 view.selectedTextRange = view.textRange(from: caret, to: caret)
               }
             }
-            view.becomeFirstResponder()
           } else {
             view.resignFirstResponder()
           }
@@ -197,8 +192,6 @@ struct MobileTextViewShield: Layout {
       view.font = .preferredFont(forTextStyle: .body)
       view.adjustsFontForContentSizeCategory = true
       view.textContainer.lineFragmentPadding = 0
-      // A tap on a saved paragraph is local to the text, without editor padding.
-      if initialTap != nil { view.textContainerInset = .zero }
       view.isScrollEnabled = false
       view.backgroundColor = .clear
       view.textColor = .label
@@ -210,6 +203,10 @@ struct MobileTextViewShield: Layout {
       context.coordinator.parent = self
       view.accessibilityLabel = label
       if view.isEditable != isEnabled { view.isEditable = isEnabled }
+      // A list can reuse the editor that created the note for a subsequent tap.
+      // Apply this entry's origin on update, not just when the view is made.
+      let inset = initialTap == nil ? UIEdgeInsets(top: 8, left: 0, bottom: 8, right: 0) : .zero
+      if view.textContainerInset != inset { view.textContainerInset = inset }
       context.coordinator.followText(text, in: view)
       context.coordinator.followFocus(view)
     }

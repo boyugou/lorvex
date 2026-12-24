@@ -46,7 +46,22 @@ public struct MobileStoreCalendarView: View {
       }
     }
     .safeAreaInset(edge: .bottom) {
-      if offersSystemCalendar { offer }
+      if case .unavailable(let id) = store.calendarLinkFailure {
+        MobileActionBanner(
+          message: String(
+            localized: "route.event_load_failed", defaultValue: "Couldn’t Load Event", table: "Localizable",
+            bundle: MobileL10n.bundle),
+          buttonTitle: String(
+            localized: "common.try_again", defaultValue: "Try Again", table: "Localizable",
+            bundle: MobileL10n.bundle),
+          identifier: "calendar.eventLink",
+          action: { store.navigate(to: .event(id)) },
+          dismissReceipt: { store.calendarLinkFailure = nil }
+        )
+        .padding(LorvexDesign.Spacing.m)
+      } else if offersSystemCalendar {
+        offer
+      }
     }
     .onAppear { systemHasNotAsked = LorvexCalendarOffer.systemHasNotAsked }
     // The grid stays in the hierarchy under the results, so the day it shows
@@ -70,6 +85,13 @@ public struct MobileStoreCalendarView: View {
         // A constant-true getter, as in the day view: deriving it from the
         // event, which `.sheet(item:)` already owns, double-dismisses.
         isPresented: Binding(get: { true }, set: { if !$0 { store.calendarLinkedEvent = nil } }))
+    }
+    .sheet(
+      isPresented: Binding(
+        get: { store.calendarLinkFailure == .missing },
+        set: { if !$0, store.calendarLinkFailure == .missing { store.calendarLinkFailure = nil } })
+    ) {
+      MissingEventSearch(store: store)
     }
     // Event search finds events by title, location, or notes on any date, as
     // the macOS Calendar workspace's search does.
@@ -118,3 +140,60 @@ public struct MobileStoreCalendarView: View {
     }
   }
 #endif
+
+/// Give a stale result its own search, leaving the grid and any previous
+/// Calendar query where they were when the link arrived.
+private struct MissingEventSearch: View {
+  let store: MobileStore
+  @Environment(\.dismiss) private var dismiss
+  @State private var query = ""
+
+  var body: some View {
+    let prompt = String(
+      localized: "calendar.search.prompt", defaultValue: "Search events", table: "Localizable",
+      bundle: MobileL10n.bundle)
+    let words = query.trimmingCharacters(in: .whitespacesAndNewlines)
+    NavigationStack {
+      Group {
+        if words.isEmpty {
+          ScrollView {
+            VStack(spacing: LorvexDesign.Spacing.m) {
+              LorvexSearchIllustration()
+              Text(
+                String(
+                  localized: "route.event_search_hint",
+                  defaultValue: "Search by event title, location, or notes.",
+                  table: "Localizable", bundle: MobileL10n.bundle)
+              )
+              .font(LorvexDesign.Typography.primaryText)
+              .multilineTextAlignment(.center)
+              .foregroundStyle(.secondary)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(LorvexDesign.Spacing.l)
+          }
+          .defaultScrollAnchor(.center, for: .alignment)
+        } else {
+          MobileCalendarSearchResults(store: store, query: words, calendar: .current)
+        }
+      }
+      .mobileSheetTitle(
+        words.isEmpty
+          ? String(
+            localized: "route.event_not_found", defaultValue: "Event Not Found", table: "Localizable",
+            bundle: MobileL10n.bundle) : prompt
+      )
+      #if os(iOS)
+        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: prompt)
+      #else
+        .searchable(text: $query, prompt: prompt)
+      #endif
+      .toolbar {
+        ToolbarItem(placement: .confirmationAction) {
+          Button(MobileTaskFieldCopy.done) { dismiss() }
+        }
+      }
+    }
+    .mobileCompactEditorSheetPresentation()
+  }
+}

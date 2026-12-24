@@ -3,9 +3,7 @@ import SwiftUI
 
 enum MobileTaskComposerAnchor: Hashable { case checklist, reminder }
 
-/// How far the icon-only Add buttons of the composer rows reach past their
-/// glyph on every side, so the tap target is thumb-sized while the row keeps
-/// its height.
+/// Increase the checklist Add button's hit target without enlarging its row.
 private let composerAddTapOutset: CGFloat = 11
 
 /// Inline composer for a new checklist item. It replaces the "Add Checklist
@@ -89,36 +87,47 @@ struct MobileChecklistComposerRow: View {
   }
 }
 
-/// Composes a new reminder for a task, in place of the "Add Reminder" row, as
-/// rows of the Reminders section: one row per quick preset that is still
-/// ahead, naming it and showing when it rings ("Tomorrow morning … Fri
-/// 09:00"), which adds the reminder in one tap; then an "Other Time" row with
-/// a date-and-time picker and an add button. The host's section header
-/// carries Cancel. Every path hands `addReminder` a single `Date`, then asks
-/// the host to dismiss the composer.
-///
-/// "In an hour" is an absolute elapsed-time preset. Evening and tomorrow are
-/// wall-clock presets in Lorvex's synced product timezone, so travel or a
-/// device-zone mismatch never changes the time another device will display.
-/// A task deadline is a civil `YYYY-MM-DD` with no due-time component, so a
-/// "before due" preset would invent an instant and is intentionally absent.
+/// A failed write leaves the selection editable. Do not let a second tap
+/// send another copy while the first write is still in flight.
+@MainActor @Observable
+final class MobileReminderSubmission {
+  private(set) var pending = false
+  private(set) var didFail = false
+
+  func clearFailure() {
+    didFail = false
+  }
+
+  func submit(
+    _ date: Date, now: Date = Date(),
+    save: (Date) async -> Bool, dismiss: () -> Void
+  ) async {
+    guard !pending else { return }
+    didFail = false
+    guard date > now else {
+      didFail = true
+      return
+    }
+    pending = true
+    if await save(date) {
+      dismiss()
+    } else {
+      pending = false
+      didFail = true
+    }
+  }
+}
+
+/// A preset saves in one tap. Other Time opens a draft, with its own
+/// confirmation next to the calendar. No default time is a second preset.
 struct MobileReminderComposerRow: View {
   let timeZone: TimeZone
+  let submission: MobileReminderSubmission
   let dismiss: () -> Void
-  let addReminder: (Date) async -> Void
+  let addReminder: (Date) async -> Bool
 
-  @State private var date: Date
-
-  init(
-    timeZone: TimeZone,
-    dismiss: @escaping () -> Void,
-    addReminder: @escaping (Date) async -> Void
-  ) {
-    self.timeZone = timeZone
-    self.dismiss = dismiss
-    self.addReminder = addReminder
-    _date = State(initialValue: TaskReminderDateTime.defaultDate(timeZone: timeZone))
-  }
+  @State private var editing = false
+  @State private var now = LorvexPreviewClock.now(in: .current)
 
   private enum ReminderPreset: Identifiable {
     case inOneHour
@@ -154,71 +163,96 @@ struct MobileReminderComposerRow: View {
   }
 
   var body: some View {
-    ForEach(availablePresets(now: LorvexPreviewClock.now(in: .current)), id: \.preset.id) { entry in
+    ForEach(availablePresets(now: now), id: \.preset.id) { entry in
       Button {
-        add(entry.date)
+        let instant = Date()
+        now = instant
+        // Recalculate elapsed time from the tap. Never silently move a
+        // displayed evening or morning to a different day.
+        save(entry.preset == .inOneHour ? instant.addingTimeInterval(3600) : entry.date)
       } label: {
-        // An explicit HStack, not a `Label`: a List tints a button's whole
-        // label, and the preset reads as a choice with an accent icon, not as
-        // a link.
-        HStack(spacing: LorvexDesign.Spacing.s) {
-          Image(systemName: entry.preset.systemImage)
-            .foregroundStyle(LorvexDesign.Palette.accent)
-            .frame(minWidth: 28)
-          Text(entry.preset.title)
-          Spacer(minLength: LorvexDesign.Spacing.s)
-          Text(entry.date.formatted(presetTimeStyle))
+        choice(entry.preset.systemImage) {
+          let title = Text(entry.preset.title).foregroundStyle(.primary)
+          let time = Text(entry.date.formatted(presetTimeStyle))
             .font(LorvexDesign.Typography.secondaryText)
             .foregroundStyle(Color.primary.opacity(0.72))
             .monospacedDigit()
+          ViewThatFits(in: .horizontal) {
+            HStack {
+              title.fixedSize()
+              Spacer(minLength: LorvexDesign.Spacing.s)
+              time.fixedSize()
+            }
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+              title
+              time
+            }
+            .fixedSize(horizontal: false, vertical: true)
+          }
         }
-        .contentShape(Rectangle())
       }
       .foregroundStyle(.primary)
+      .disabled(submission.pending)
       .accessibilityIdentifier("task.detail.reminders.preset.\(entry.preset.id)")
     }
 
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      MobileDateTimeField(
-        String(
-          localized: "reminder.other_time", defaultValue: "Other Time", table: "Localizable",
-          bundle: MobileL10n.bundle),
-        selection: $date,
-        displayedComponents: [.date, .hourAndMinute]
-      )
-      .labelStyle(.titleOnly)
-      .environment(\.timeZone, timeZone)
-      Button {
-        add(date)
-      } label: {
-        Label(
+    Button {
+      submission.clearFailure()
+      editing = true
+    } label: {
+      choice("calendar.badge.clock") {
+        Text(
           String(
-            localized: "reminder.add", defaultValue: "Add Reminder", table: "Localizable",
-            bundle: MobileL10n.bundle), systemImage: "plus.circle.fill"
+            localized: "reminder.other_time", defaultValue: "Other Time", table: "Localizable",
+            bundle: MobileL10n.bundle)
         )
-        .padding(composerAddTapOutset)
-        .contentShape(Rectangle())
+        .foregroundStyle(.primary)
+        Spacer(minLength: LorvexDesign.Spacing.s)
+        Image(systemName: "chevron.forward")
+          .font(.footnote.weight(.semibold))
+          .foregroundStyle(.tertiary)
+          .accessibilityHidden(true)
       }
-      .labelStyle(.iconOnly)
-      .imageScale(.large)
-      .buttonStyle(.borderless)
-      .padding(-composerAddTapOutset)
-      // A reminder in the past is rejected at arm time (`fireDate > now`) and
-      // would otherwise persist as a row that silently never fires. Disable
-      // the confirm button until the chosen instant is in the future.
-      .disabled(date <= Date())
-      .accessibilityIdentifier("task.detail.reminders.confirm")
     }
-    .padding(.bottom, LorvexDesign.Spacing.s)
+    .foregroundStyle(.primary)
+    .disabled(submission.pending)
+    .accessibilityIdentifier("task.detail.reminders.other")
     .id(MobileTaskComposerAnchor.reminder)
-    .onChange(of: timeZone.identifier) { _, _ in
-      date = TaskReminderDateTime.defaultDate(timeZone: timeZone)
+    .task(id: ObjectIdentifier(submission)) {
+      // The list may stay open across a minute boundary or a return from sleep.
+      while !Task.isCancelled {
+        let instant = Date()
+        now = LorvexPreviewClock.now(in: .current, tick: instant)
+        let seconds = 60 - instant.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 60)
+        do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
+      }
     }
+    .sheet(isPresented: $editing, onDismiss: submission.clearFailure) {
+      MobileCustomReminder(timeZone: timeZone, submission: submission, save: save)
+    }
+    if !editing && submission.didFail { MobileReminderFailure() }
   }
 
-  private func add(_ date: Date) {
-    Task { await addReminder(date) }
-    dismiss()
+  private func choice<Content: View>(_ symbol: String, @ViewBuilder content: () -> Content) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+      Image(systemName: symbol)
+        .foregroundStyle(LorvexDesign.Palette.accent)
+        .frame(minWidth: 28)
+        .accessibilityHidden(true)
+      content()
+    }
+    .multilineTextAlignment(.leading)
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .contentShape(Rectangle())
+  }
+
+  private func save(_ date: Date) {
+    Task {
+      await submission.submit(date, save: addReminder) {
+        editing = false
+        dismiss()
+      }
+    }
   }
 
   /// A preset's ring time: the weekday and the clock ("Fri 09:00"), in the
@@ -259,5 +293,124 @@ struct MobileReminderComposerRow: View {
     }
 
     return entries.map { (preset: $0.0, date: $0.1) }
+  }
+}
+
+private struct MobileReminderFailure: View {
+  var body: some View {
+    Label(
+      String(
+        localized: "reminder.save_failed", defaultValue: "Couldn’t add the reminder. Check the time and try again.",
+        table: "Localizable", bundle: MobileL10n.bundle),
+      systemImage: "exclamationmark.circle"
+    )
+    .font(.callout)
+    .foregroundStyle(LorvexDesign.Palette.overdue)
+    .fixedSize(horizontal: false, vertical: true)
+    .accessibilityElement(children: .combine)
+  }
+}
+
+private struct MobileCustomReminder: View {
+  let timeZone: TimeZone
+  let submission: MobileReminderSubmission
+  let save: (Date) -> Void
+  @State private var date: Date
+  @Environment(\.dismiss) private var dismiss
+
+  init(timeZone: TimeZone, submission: MobileReminderSubmission, save: @escaping (Date) -> Void) {
+    self.timeZone = timeZone
+    self.submission = submission
+    self.save = save
+    _date = State(initialValue: TaskReminderDateTime.defaultDate(timeZone: timeZone))
+  }
+
+  var body: some View {
+    let title = String(
+      localized: "reminder.add", defaultValue: "Add Reminder",
+      table: "Localizable", bundle: MobileL10n.bundle)
+    NavigationStack {
+      ScrollView {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+          // native-picker-editor: edit one instant in the task's product time zone.
+          let picker = DatePicker(title, selection: $date, in: Date()..., displayedComponents: [.date, .hourAndMinute])
+          #if os(iOS)
+            picker.datePickerStyle(.graphical)
+          #else
+            picker
+          #endif
+          if submission.didFail { MobileReminderFailure() }
+        }
+        .padding(.horizontal, LorvexDesign.Spacing.l)
+        .disabled(submission.pending)
+      }
+      .scrollBounceBehavior(.basedOnSize)
+      .mobileSheetTitle(title)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          Button(
+            String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: MobileL10n.bundle)
+          ) {
+            dismiss()
+          }
+          .disabled(submission.pending)
+          .accessibilityIdentifier("task.detail.reminders.back")
+        }
+        ToolbarItem(placement: .confirmationAction) {
+          Button {
+            save(date)
+          } label: {
+            if submission.pending {
+              ProgressView()
+            } else {
+              Text(
+                String(localized: "common.add", defaultValue: "Add", table: "Localizable", bundle: MobileL10n.bundle))
+            }
+          }
+          .mobileProminentToolbarButtonStyle()
+          .disabled(submission.pending || date <= Date())
+          .accessibilityLabel(title)
+          .accessibilityIdentifier("task.detail.reminders.confirm")
+        }
+      }
+    }
+    .lorvexClockLocale()
+    .environment(\.timeZone, timeZone)
+    .interactiveDismissDisabled(submission.pending)
+    .mobileCompactEditorSheetPresentation(cardHeight: 500)
+  }
+}
+
+/// Saving the reminder and delivering a local alert are separate outcomes.
+/// Show the device setting next to the saved times, not as a failed write.
+struct MobileReminderPermissionNotice: View {
+  var body: some View {
+    Link(destination: LorvexNotificationSettingsURL.settingsURL) {
+      Label {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+          Text(
+            String(
+              localized: "reminder.notifications_off", defaultValue: "Notifications are off on this device.",
+              table: "Localizable", bundle: MobileL10n.bundle)
+          )
+          .foregroundStyle(Color.primary.opacity(0.76))
+          Text(
+            String(
+              localized: "permissions.open_settings", defaultValue: "Open Settings",
+              table: "Localizable", bundle: MobileL10n.bundle)
+          )
+          .foregroundStyle(LorvexDesign.Palette.accent)
+        }
+      } icon: {
+        Image(systemName: "bell.slash").foregroundStyle(Color.primary.opacity(0.76)).accessibilityHidden(true)
+      }
+      .font(.footnote)
+      .multilineTextAlignment(.leading)
+      .fixedSize(horizontal: false, vertical: true)
+      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("task.detail.reminders.notificationsOff")
   }
 }

@@ -27,7 +27,7 @@ struct QuickAddPreviewLine: View {
 /// soon as the user chooses the original title.
 struct QuickAddCaptureOptions: View {
   let reading: QuickAddReading
-  @Binding var corrections: LorvexCaptureCorrections
+  @Binding var corrections: MacCaptureChoices
   @Binding var keepsOriginalTitle: Bool
   var previewLimit: CGFloat? = nil
   var embeddedDay: Binding<Bool>? = nil
@@ -36,7 +36,7 @@ struct QuickAddCaptureOptions: View {
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      if !keepsOriginalTitle {
+      Group {
         let line = QuickAddEditableLine(
           reading: reading, corrections: $corrections, editingDay: editingDay,
           embedsCalendar: embeddedDay != nil)
@@ -53,17 +53,19 @@ struct QuickAddCaptureOptions: View {
           line
         }
       }
-      LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
-        LorvexCaptureTitleToggle(keepsOriginalTitle: $keepsOriginalTitle)
-          .frame(minHeight: CaptureChip.height)
-        if !keepsOriginalTitle {
-          Text(reading.preview.addsLine)
-            .font(LorvexDesign.Typography.secondaryText)
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
-            .truncationMode(.middle)
+      if reading.hasDetails || keepsOriginalTitle {
+        LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
+          LorvexCaptureTitleToggle(keepsOriginalTitle: $keepsOriginalTitle)
             .frame(minHeight: CaptureChip.height)
-            .accessibilityIdentifier("workspace.quickAdd.title")
+          if !keepsOriginalTitle {
+            Text(reading.preview.addsLine)
+              .font(LorvexDesign.Typography.secondaryText)
+              .foregroundStyle(.secondary)
+              .lineLimit(1)
+              .truncationMode(.middle)
+              .frame(minHeight: CaptureChip.height)
+              .accessibilityIdentifier("workspace.quickAdd.title")
+          }
         }
       }
       if let embeddedDay, embeddedDay.wrappedValue {

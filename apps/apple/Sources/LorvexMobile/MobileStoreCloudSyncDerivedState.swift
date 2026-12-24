@@ -67,4 +67,68 @@ extension MobileStore {
     }
     cloudKitAccountAvailability = await cloudSyncController.accountAvailability()
   }
+
+  var settingsSyncSummary: String {
+    guard cloudSyncMode == .live else { return cloudSyncBackendLabel }
+    if cloudSyncPauseReason != nil {
+      return String(
+        localized: "settings.sync.paused", defaultValue: "Sync Paused", table: "Localizable", bundle: MobileL10n.bundle)
+    }
+    if cloudKitAccountAvailability != .available && cloudKitAccountAvailability != .couldNotDetermine {
+      return syncAccountValue
+    }
+    return syncActivityValue ?? cloudSyncBackendLabel
+  }
+
+  /// Cloud Sync state for the Status row, or `nil` while the user's chosen mode
+  /// is Off — the mode footer already covers that case, and a state line for a
+  /// sync that will not run would be noise.
+  var syncActivityValue: String? {
+    switch cloudSyncActivityState {
+    case .disabled:
+      return nil
+    case .checking:
+      return String(
+        localized: "settings.sync.status.checking", defaultValue: "Checking…", table: "Localizable",
+        bundle: MobileL10n.bundle)
+    case .upToDate:
+      return String(
+        localized: "settings.sync.status.up_to_date", defaultValue: "Up to date",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    case .syncing:
+      return String(
+        localized: "settings.sync.status.syncing", defaultValue: "Syncing…", table: "Localizable",
+        bundle: MobileL10n.bundle)
+    case .waiting:
+      return String(
+        localized: "settings.sync.status.waiting", defaultValue: "Waiting to sync",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
+  }
+
+  var syncAccountValue: String {
+    switch cloudKitAccountAvailability {
+    case .available:
+      return String(
+        localized: "settings.sync.account.available", defaultValue: "Available",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    case .noAccount:
+      return String(
+        localized: "settings.sync.account.no_account", defaultValue: "Not signed in",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    case .restricted:
+      return String(
+        localized: "settings.sync.account.restricted", defaultValue: "Restricted",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    case .couldNotDetermine:
+      return String(
+        localized: "settings.sync.account.unknown", defaultValue: "Unknown", table: "Localizable",
+        bundle: MobileL10n.bundle)
+    case .temporarilyUnavailable:
+      return String(
+        localized: "settings.sync.account.temporarily_unavailable",
+        defaultValue: "Temporarily unavailable", table: "Localizable", bundle: MobileL10n.bundle)
+    }
+  }
+
 }

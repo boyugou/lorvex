@@ -29,7 +29,7 @@
 #         habits review
 #         review-week calendar-offer setup-welcome setup-cloudSync
 #         settings settings-bottom settings-export settings-end settings-backups
-#         settings-backups-list memory lists task-detail
+#         settings-backups-list memory lists task-detail task-missing event-missing
 #         habit-detail
 #         habit-detail-middle habit-detail-end habit-editor review-end review-week-end
 #         memory-detail task-detail-checklist task-detail-reminder capture
@@ -106,15 +106,14 @@
 #         setup-welcome and setup-cloudSync open the first-run wizard on that
 #         page (the DEBUG -lorvexSetupStep hook) over Today, with the
 #         setup-completed flag cleared for that launch only.
-#         settings-bottom opens Settings scrolled to its Diagnostics section
+#         settings-bottom opens the Diagnostics page in Settings
 #         (the DEBUG -lorvexScrollSettingsToDiagnostics hook), which puts the
 #         summary card and the newest failure rows on screen together;
-#         settings-export opens it scrolled to Data Export
+#         settings-export opens Data Export
 #         (-lorvexScrollSettingsToDataExport), settings-backups to Daily
 #         Backups (-lorvexScrollSettingsToDailyBackups), settings-backups-list
 #         opens the list of backups (-lorvexOpenDailyBackups), and settings-end at the end
-#         of the list (-lorvexScrollSettingsToEnd): the last diagnostics
-#         rows and their Share button, Reset and About; the
+#         of the list (-lorvexScrollListTo end): About and Reset. The
 #         *-search-empty routes
 #         pre-fill a query that matches nothing so the no-results row renders.
 # Env:    LORVEX_SIM_DEVICE  device name (default: iPhone 17 Pro; e.g.
@@ -170,6 +169,8 @@ url_for() {
     today-suggestion|today-workload) echo "lorvex://tab/today" ;;
     tasks-search-empty) echo "lorvex://tab/tasks/search/quokka" ;;
     habits-search-empty) echo "lorvex://tab/habits/search/quokka" ;;
+    event-missing) echo "lorvex://event/removed-sample" ;;
+    task-missing) echo "lorvex://task/removed-sample" ;;
     task-detail) echo "lorvex://firsttask" ;;
     habit-detail|habit-detail-end|habit-detail-middle|habit-editor) echo "lorvex://firsthabit" ;;
     memory-detail) echo "lorvex://firstmemory/push" ;;
@@ -210,7 +211,7 @@ extra_args_for() {
     settings-export) echo "-lorvexScrollSettingsToDataExport" ;;
     settings-backups) echo "-lorvexScrollSettingsToDailyBackups" ;;
     settings-backups-list) echo "-lorvexOpenDailyBackups" ;;
-    settings-end) echo "-lorvexScrollSettingsToEnd" ;;
+    settings-end) echo "-lorvexScrollListTo end" ;;
     habit-detail-end) echo "-lorvexScrollHabitDetailToEnd" ;;
     habit-detail-middle) echo "-lorvexScrollHabitDetailToMiddle" ;;
     habit-editor) echo "-lorvexOpenHabitEditor" ;;

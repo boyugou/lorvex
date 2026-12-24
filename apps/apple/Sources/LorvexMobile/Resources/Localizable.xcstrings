@@ -66677,6 +66677,192 @@
         }
       }
     },
+    "reminder.notifications_off": {
+      "comment": "Shown with saved reminders when this device cannot deliver notifications.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الإشعارات متوقفة على هذا الجهاز."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "এই ডিভাইসে বিজ্ঞপ্তি বন্ধ আছে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Gerät sind Mitteilungen deaktiviert."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Οι γνωστοποιήσεις είναι απενεργοποιημένες σε αυτή τη συσκευή."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off on this device."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las notificaciones están desactivadas en este dispositivo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اعلان‌ها در این دستگاه خاموش هستند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les notifications sont désactivées sur cet appareil."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "העדכונים כבויים במכשיר זה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इस डिवाइस पर सूचनाएँ बंद हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemberitahuan di perangkat ini dinonaktifkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le notifiche sono disattivate su questo dispositivo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "このデバイスでは通知がオフになっています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 기기에서 알림이 꺼져 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "या डिव्हाइसवर सूचना बंद आहेत."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pemberitahuan dimatikan pada peranti ini."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meldingen zijn uitgeschakeld op dit apparaat."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Powiadomienia na tym urządzeniu są wyłączone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As notificações estão desativadas neste dispositivo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notificările sunt dezactivate pe acest dispozitiv."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На этом устройстве уведомления отключены."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "இந்தச் சாதனத்தில் அறிவிப்புகள் முடக்கப்பட்டுள்ளன."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈ పరికరంలో నోటిఫికేషన్‌లు ఆఫ్‌లో ఉన్నాయి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปิดการแจ้งเตือนอยู่บนอุปกรณ์นี้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu aygıtta bildirimler kapalı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "На цьому пристрої сповіщення вимкнено."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اس ڈیوائس پر اطلاعات بند ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông báo trên thiết bị này đang tắt."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此设备已关闭通知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此裝置已關閉通知。"
+          }
+        }
+      }
+    },
     "reminder.other_time": {
       "comment": "Reminder composer row: pick a custom date and time",
       "extractionState": "manual",
@@ -67229,6 +67415,192 @@
           "stringUnit": {
             "state": "translated",
             "value": "今晚"
+          }
+        }
+      }
+    },
+    "reminder.save_failed": {
+      "comment": "The reminder did not save. Keep the chosen time editable.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذرت إضافة التذكير. تحقّق من الوقت وحاول مرة أخرى."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "রিমাইন্ডার যোগ করা যায়নি। সময় দেখে আবার চেষ্টা করুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Erinnerung konnte nicht hinzugefügt werden. Prüfe die Uhrzeit und versuche es erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ήταν δυνατή η προσθήκη της υπενθύμισης. Ελέγξτε την ώρα και δοκιμάστε ξανά."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t add the reminder. Check the time and try again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo añadir el recordatorio. Comprueba la hora e inténtalo de nuevo."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یادآور اضافه نشد. زمان را بررسی کنید و دوباره تلاش کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible d’ajouter le rappel. Vérifiez l’heure et réessayez."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה להוסיף את התזכורת. כדאי לבדוק את השעה ולנסות שוב."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "रिमाइंडर नहीं जोड़ा जा सका। समय जाँचें और फिर से प्रयास करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pengingat tidak dapat ditambahkan. Periksa waktunya dan coba lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile aggiungere il promemoria. Controlla l’ora e riprova."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "リマインダーを追加できませんでした。時刻を確認して、もう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "미리 알림을 추가할 수 없습니다. 시간을 확인하고 다시 시도하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्मरणपत्र जोडता आले नाही. वेळ तपासा आणि पुन्हा प्रयत्न करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peringatan tidak dapat ditambah. Semak masa dan cuba lagi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herinnering toevoegen mislukt. Controleer de tijd en probeer het opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się dodać przypomnienia. Sprawdź godzinę i spróbuj ponownie."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível adicionar o lembrete. Confira o horário e tente novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mementoul nu a putut fi adăugat. Verifică ora și încearcă din nou."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось добавить напоминание. Проверьте время и повторите попытку."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நினைவூட்டலைச் சேர்க்க முடியவில்லை. நேரத்தைச் சரிபார்த்து மீண்டும் முயலவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "రిమైండర్‌ను జోడించలేకపోయాం. సమయాన్ని తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "เพิ่มการเตือนความจำไม่ได้ โปรดตรวจสอบเวลาแล้วลองอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anımsatıcı eklenemedi. Saati kontrol edip tekrar deneyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося додати нагадування. Перевірте час і спробуйте ще раз."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "یاددہانی شامل نہیں کی جا سکی۔ وقت چیک کریں اور دوبارہ کوشش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể thêm lời nhắc. Hãy kiểm tra giờ rồi thử lại."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未能添加提醒。请检查时间后重试。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法加入提醒。請確認時間後再試一次。"
           }
         }
       }
@@ -74654,6 +75026,561 @@
         }
       }
     },
+    "route.event_not_found": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لم يتم العثور على الحدث"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ইভেন্ট পাওয়া যায়নি"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ereignis nicht gefunden"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το γεγονός δεν βρέθηκε"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event Not Found"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró el evento"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رویداد پیدا نشد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Événement introuvable"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "האירוע לא נמצא"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इवेंट नहीं मिला"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acara tidak ditemukan"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evento non trovato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イベントが見つかりません"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이벤트를 찾을 수 없음"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इव्हेंट सापडला नाही"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acara tidak ditemui"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activiteit niet gevonden"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie znaleziono wydarzenia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evento não encontrado"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evenimentul nu a fost găsit"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Событие не найдено"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நிகழ்வு கிடைக்கவில்லை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈవెంట్ కనిపించలేదు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่พบกิจกรรม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etkinlik bulunamadı"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подію не знайдено"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایونٹ نہیں ملا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy sự kiện"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未找到事件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "找不到事件"
+          }
+        }
+      }
+    },
+    "route.event_load_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحميل الحدث"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ইভেন্ট লোড করা যায়নি"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ereignis konnte nicht geladen werden"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ήταν δυνατή η φόρτωση του γεγονότος"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t Load Event"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar el evento"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بارگیری رویداد ممکن نشد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger l’événement"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לטעון את האירוע"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इवेंट लोड नहीं हो सका"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acara tidak dapat dimuat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare l’evento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イベントを読み込めませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이벤트를 불러올 수 없음"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इव्हेंट लोड करता आला नाही"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acara tidak dapat dimuatkan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activiteit kan niet worden geladen"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się wczytać wydarzenia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível carregar o evento"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evenimentul nu a putut fi încărcat"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось загрузить событие"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நிகழ்வை ஏற்ற முடியவில்லை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈవెంట్‌ను లోడ్ చేయలేకపోయాం"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถโหลดกิจกรรมได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etkinlik yüklenemedi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося завантажити подію"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایونٹ لوڈ نہیں ہو سکا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể tải sự kiện"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法加载事件"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法載入事件"
+          }
+        }
+      }
+    },
+    "route.event_search_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ابحث بعنوان الحدث أو موقعه أو ملاحظاته."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ইভেন্টের শিরোনাম, স্থান বা নোট দিয়ে খুঁজুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suche nach Titel, Ort oder Notizen des Ereignisses."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Αναζητήστε με τίτλο, τοποθεσία ή σημειώσεις του γεγονότος."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search by event title, location, or notes."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busca por título, ubicación o notas del evento."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بر اساس عنوان، مکان یا یادداشت‌های رویداد جستجو کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recherchez un événement par titre, lieu ou notes."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ניתן לחפש לפי כותרת האירוע, המיקום או ההערות."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इवेंट के शीर्षक, स्थान या नोट्स से खोजें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari berdasarkan judul, lokasi, atau catatan acara."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerca per titolo, luogo o note dell’evento."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "イベントのタイトル、場所、メモで検索できます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이벤트 제목, 위치 또는 메모로 검색하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "इव्हेंटचे शीर्षक, ठिकाण किंवा नोट्स वापरून शोधा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari mengikut tajuk, lokasi atau nota acara."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoek op titel, locatie of notities van de activiteit."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szukaj według tytułu, miejsca lub notatek wydarzenia."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Busque pelo título, local ou notas do evento."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Caută după titlul, locul sau notițele evenimentului."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ищите по названию, месту или заметкам к событию."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "நிகழ்வின் தலைப்பு, இடம் அல்லது குறிப்புகளை வைத்து தேடுங்கள்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ఈవెంట్ శీర్షిక, స్థానం లేదా గమనికలతో వెతకండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ค้นหาจากชื่อ สถานที่ หรือโน้ตของกิจกรรม"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etkinlik başlığına, konumuna veya notlarına göre arayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Шукайте за назвою, місцем або нотатками до події."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ایونٹ کے عنوان، مقام یا نوٹس سے تلاش کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm theo tiêu đề, địa điểm hoặc ghi chú của sự kiện."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以用事件标题、地点或备注搜索。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可以用事件標題、地點或備註搜尋。"
+          }
+        }
+      }
+    },
     "route.habit_not_found": {
       "extractionState": "manual",
       "localizations": {
@@ -74835,6 +75762,191 @@
           "stringUnit": {
             "state": "translated",
             "value": "找不到習慣"
+          }
+        }
+      }
+    },
+    "route.task_load_failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر تحميل المهمة"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "কাজ লোড করা যায়নি"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufgabe konnte nicht geladen werden"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ήταν δυνατή η φόρτωση της εργασίας"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t Load Task"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar la tarea"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "بارگیری کار ممکن نشد"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de charger la tâche"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לטעון את המשימה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य लोड नहीं हो सका"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas tidak dapat dimuat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile caricare l’attività"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクを読み込めませんでした"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "작업을 불러올 수 없습니다"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "काम लोड करता आले नाही"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tugas tidak dapat dimuatkan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Taak laden mislukt"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się wczytać zadania"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível carregar a tarefa"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarcina nu a putut fi încărcată"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось загрузить задачу"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "பணியை ஏற்ற முடியவில்லை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పనిని లోడ్ చేయలేకపోయాము"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "โหลดงานไม่ได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Görev yüklenemedi"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося завантажити завдання"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کام لوڈ نہیں ہو سکا"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể tải công việc"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂时无法加载任务"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暫時無法載入任務"
           }
         }
       }
@@ -75916,192 +77028,6 @@
         }
       }
     },
-    "settings.appearance": {
-      "comment": "Accessibility/picker label for the appearance picker",
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "المظهر"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "রূপ"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erscheinungsbild"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Εμφάνιση"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appearance"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apariencia"
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ظاهر"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apparence"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "מראה"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दिखावट"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tampilan"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aspetto"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "外観モード"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "화면 모드"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दिखावट"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Penampilan"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weergave"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wygląd"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aparência"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aspect"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Оформление"
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "தோற்றம்"
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "కనిపించే తీరు"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "รูปแบบ"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Görünüş"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Вигляд"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ظاہری شکل"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Giao diện"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "外观"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "外觀模式"
-          }
-        }
-      }
-    },
     "settings.appearance.dark": {
       "comment": "Dark appearance picker option",
       "extractionState": "manual",
@@ -77027,6 +77953,378 @@
           "stringUnit": {
             "state": "translated",
             "value": "顯示到期任務徽章"
+          }
+        }
+      }
+    },
+    "settings.permissions.status.not_set": {
+      "comment": "Permission status shown before the user has made a choice",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "غير محدد"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সেট হয়নি"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht festgelegt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν έχει οριστεί"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not Set"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin definir"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تنظیم نشده"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non défini"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא הוגדר"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "तय नहीं"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum Diatur"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non impostato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未設定"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "설정 안 됨"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सेट केलेले नाही"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belum Ditetapkan"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Niet ingesteld"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie ustawiono"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não definido"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neconfigurat"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не задано"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "அமைக்கவில்லை"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "సెట్ చేయలేదు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่ได้ตั้งค่า"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ayarlanmamış"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не задано"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "سیٹ نہیں"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa đặt"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未设置"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未設定"
+          }
+        }
+      }
+    },
+    "settings.calendar.device_title": {
+      "comment": "Settings row for mirroring calendars from this device into Lorvex.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقويمات الجهاز"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ডিভাইসের ক্যালেন্ডার"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerätekalender"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ημερολόγια συσκευής"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device Calendars"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendarios del dispositivo"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تقویم‌های دستگاه"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendriers de l’appareil"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לוחות שנה במכשיר"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिवाइस के कैलेंडर"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalender Perangkat"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendari del dispositivo"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "デバイスのカレンダー"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "기기 캘린더"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "डिव्हाइसवरील कॅलेंडर"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalendar Peranti"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenda’s op apparaat"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kalendarze urządzenia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendários do dispositivo"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calendarele dispozitivului"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Календари устройства"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "சாதனக் காலெண்டர்கள்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "పరికర క్యాలెండర్లు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปฏิทินบนอุปกรณ์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aygıt Takvimleri"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Календарі пристрою"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ڈیوائس کے کیلنڈرز"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lịch trên thiết bị"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "设备日历"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "裝置行事曆"
           }
         }
       }
@@ -82771,191 +84069,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "外觀模式"
-          }
-        }
-      }
-    },
-    "settings.section.calendar": {
-      "extractionState": "manual",
-      "localizations": {
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "التقويم"
-          }
-        },
-        "bn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ক্যালেন্ডার"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalender"
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ημερολόγιο"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendar"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendario"
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "تقویم"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendrier"
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "לוח שנה"
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "कैलेंडर"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalender"
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendario"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "カレンダー"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "캘린더"
-          }
-        },
-        "mr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "दिनदर्शिका"
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalendar"
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agenda"
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kalendarz"
-          }
-        },
-        "pt-BR": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendário"
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Calendar"
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Календарь"
-          }
-        },
-        "ta": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "கேலண்டர்"
-          }
-        },
-        "te": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "క్యాలెండర్"
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ปฏิทิน"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Takvim"
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Календар"
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "کیلنڈر"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lịch"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "日历"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "行事曆"
           }
         }
       }
@@ -111842,187 +112955,372 @@
         }
       }
     },
+    "settings.reset.widget_cache_warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم مسح البيانات المحلية، لكن تعذّر على Lorvex مسح ذاكرة التخزين المؤقت للأداة. أعد تشغيل Lorvex وامسح البيانات المحلية مرة أخرى."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লোকাল ডেটা মুছে ফেলা হয়েছে, কিন্তু Lorvex উইজেট ক্যাশ মুছে ফেলতে পারেনি। Lorvex রিস্টার্ট করে আবার লোকাল ডেটা মুছে ফেলুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die lokalen Daten wurden gelöscht, aber Lorvex konnte den Widget-Cache nicht leeren. Starte Lorvex neu und lösche die lokalen Daten erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα τοπικά δεδομένα διαγράφηκαν, αλλά το Lorvex δεν μπόρεσε να εκκαθαρίσει την προσωρινή μνήμη των widget. Επανεκκινήστε το Lorvex και διαγράψτε ξανά τα τοπικά δεδομένα."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local data was erased, but Lorvex couldn’t clear the widget cache. Restart Lorvex and erase local data again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borraron los datos locales, pero Lorvex no pudo borrar la caché del widget. Reinicia Lorvex y vuelve a borrar los datos locales."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "داده‌های محلی پاک شد، اما Lorvex نتوانست حافظه نهان ویجت را پاک کند. Lorvex را دوباره راه‌اندازی کنید و داده‌های محلی را دوباره پاک کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données locales ont été effacées, mais Lorvex n’a pas pu vider le cache des widgets. Redémarrez Lorvex et effacez de nouveau les données locales."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנתונים המקומיים נמחקו, אך לא ניתן היה לנקות את מטמון הווידג׳טים. יש להפעיל מחדש את Lorvex ולמחוק שוב את הנתונים המקומיים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थानीय डेटा मिटा दिया गया, पर Lorvex विजेट कैश साफ़ नहीं कर सका। Lorvex को दोबारा शुरू करें और स्थानीय डेटा फिर से मिटाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data lokal telah dihapus, tetapi Lorvex tidak dapat membersihkan cache widget. Mulai ulang Lorvex dan hapus data lokal lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dati locali sono stati cancellati, ma Lorvex non è riuscito a svuotare la cache dei widget. Riavvia Lorvex e cancella di nuovo i dati locali."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルデータは消去されましたが、Lorvexはウィジェットのキャッシュを消去できませんでした。Lorvexを再起動して、もう一度ローカルデータを消去してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 데이터는 지워졌지만 Lorvex가 위젯 캐시를 지우지 못했습니다. Lorvex를 다시 시작하고 로컬 데이터를 다시 지우세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थानिक डेटा इरेझ केला गेला, पण विजेट कॅश क्लिअर करता आला नाही. Lorvex रीस्टार्ट करा आणि स्थानिक डेटा पुन्हा इरेझ करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data setempat telah dipadam, tetapi Lorvex tidak dapat mengosongkan cache widget. Mulakan semula Lorvex dan padam data setempat sekali lagi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De lokale gegevens zijn gewist, maar Lorvex kon de widgetcache niet wissen. Start Lorvex opnieuw op en wis de lokale gegevens opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dane lokalne zostały usunięte, ale nie udało się wyczyścić pamięci podręcznej widżetów. Uruchom ponownie Lorvex i usuń dane lokalne jeszcze raz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os dados locais foram apagados, mas o Lorvex não conseguiu limpar o cache dos widgets. Reinicie o Lorvex e apague os dados locais novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele locale au fost șterse, dar Lorvex nu a putut goli memoria cache a widgeturilor. Reporniți Lorvex și ștergeți din nou datele locale."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Локальные данные стёрты, но очистить кэш виджетов не удалось. Перезапустите Lorvex и снова сотрите локальные данные."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உள்ளகத் தரவு அழிக்கப்பட்டது, ஆனால் விட்ஜெட் கேஷை அழிக்க முடியவில்லை. Lorvexஐ மீண்டும் தொடங்கி, உள்ளகத் தரவை மீண்டும் அழிக்கவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "లోకల్ డేటా ఎరేజ్ చేయబడింది, కానీ విడ్జెట్ కాష్‌ను క్లియర్ చేయడం వీలుపడలేదు. Lorvexను రీస్టార్ట్ చేసి, లోకల్ డేటాను మళ్ళీ ఎరేజ్ చేయండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลบข้อมูลในเครื่องแล้ว แต่ Lorvex ล้างแคชของวิดเจ็ตไม่ได้ รีสตาร์ท Lorvex แล้วลบข้อมูลในเครื่องอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerel veriler silindi ancak Lorvex araç takımı önbelleğini temizleyemedi. Lorvex’i yeniden başlatıp yerel verileri yeniden silin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Локальні дані стерто, але очистити кеш віджетів не вдалося. Перезапустіть Lorvex і знову сотріть локальні дані."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقامی ڈیٹا مٹا دیا گیا، لیکن Lorvex ویجٹ کیش صاف نہیں کر سکا۔ Lorvex دوبارہ شروع کریں اور مقامی ڈیٹا دوبارہ مٹائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu cục bộ đã bị xóa, nhưng Lorvex không thể xóa bộ nhớ đệm của tiện ích. Hãy khởi động lại Lorvex và xóa dữ liệu cục bộ lần nữa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地数据已清除，但 Lorvex 无法清除小组件缓存。请重新启动 Lorvex，并再次清除本地数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機資料已清除，但 Lorvex 無法清除小工具快取。請重新啟動 Lorvex，再清除一次本機資料。"
+          }
+        }
+      }
+    },
     "settings.reset_device.confirm.action": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسح هذا الجهاز"
+            "value": "مسح البيانات المحلية"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ডিভাইস মুছে ফেলুন"
+            "value": "স্থানীয় ডেটা মুছুন"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daten dieses Geräts löschen"
+            "value": "Lokale Daten löschen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Διαγραφή δεδομένων της συσκευής"
+            "value": "Διαγραφή τοπικών δεδομένων"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erase This Device"
+            "value": "Erase Local Data"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Borrar este dispositivo"
+            "value": "Borrar datos locales"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "پاک کردن داده‌های این دستگاه"
+            "value": "پاک کردن داده‌های محلی"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Effacer cet appareil"
+            "value": "Effacer les données locales"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מחיקת נתוני המכשיר הזה"
+            "value": "מחיקת נתונים מקומיים"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस को मिटाएँ"
+            "value": "स्थानीय डेटा मिटाएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hapus Data Perangkat Ini"
+            "value": "Hapus Data Lokal"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancella questo dispositivo"
+            "value": "Cancella dati locali"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスを消去"
+            "value": "端末内のデータを消去"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 기기 지우기"
+            "value": "로컬 데이터 지우기"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "हे डिव्हाइस इरेझ करा"
+            "value": "स्थानिक डेटा मिटवा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Padam Data Peranti Ini"
+            "value": "Padam Data Setempat"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wis gegevens van dit apparaat"
+            "value": "Lokale gegevens wissen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usuń dane z urządzenia"
+            "value": "Wymaż dane lokalne"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apagar este dispositivo"
+            "value": "Apagar dados locais"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ștergeți datele de pe acest dispozitiv"
+            "value": "Șterge datele locale"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стереть данные устройства"
+            "value": "Стереть локальные данные"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தச் சாதனத்தை அழி"
+            "value": "உள்ளூர் தரவை அழி"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ డివైజ్‌ను ఎరేజ్ చేయండి"
+            "value": "స్థానిక డేటాను తొలగించండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ลบข้อมูลในอุปกรณ์เครื่องนี้"
+            "value": "ลบข้อมูลในเครื่อง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu aygıttaki verileri sil"
+            "value": "Yerel Verileri Sil"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стерти дані пристрою"
+            "value": "Стерти локальні дані"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس ڈیوائس کا ڈیٹا مٹائیں"
+            "value": "مقامی ڈیٹا مٹائیں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xóa dữ liệu của thiết bị này"
+            "value": "Xóa dữ liệu cục bộ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "抹掉此设备"
+            "value": "抹掉本机数据"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "清除此裝置"
+            "value": "清除本機資料"
           }
         }
       }
@@ -112057,7 +113355,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This permanently erases all Lorvex data and settings on this device. It doesn’t touch iCloud: if sync was on, your data stays in iCloud and can download again when sync is re-enabled. To remove the iCloud copy too, use Delete iCloud Data first."
+            "value": "All Lorvex data and settings on this device will be permanently erased. Anything synced to iCloud stays there. Turn sync back on to download it again."
           }
         },
         "es": {
@@ -112201,13 +113499,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这将永久清除此设备上的所有 Lorvex 数据和设置。此操作不影响 iCloud：如果之前开启了同步，数据仍会保留在 iCloud 中，重新启用同步后可能会再次下载。若要同时删除 iCloud 中的副本，请先使用“删除 iCloud 数据”。"
+            "value": "这会永久删除本机上的所有 Lorvex 数据和设置。已同步到 iCloud 的数据会保留，重新开启同步后可再次下载。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這會永久清除此裝置上所有 Lorvex 資料與設定，但不會影響 iCloud：如果同步原本是開啟的，你的資料會留在 iCloud 中，重新啟用同步後即可再次下載。若要連同 iCloud 上的副本一併移除，請先使用「刪除 iCloud 資料」。"
+            "value": "此操作會永久刪除本機上的所有 Lorvex 資料和設定。已同步到 iCloud 的資料會保留，重新開啟同步後即可再次下載。"
           }
         }
       }
@@ -112218,181 +113516,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هل تريد مسح بيانات هذا الجهاز؟"
+            "value": "هل تريد مسح بيانات Lorvex المحلية؟"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ডিভাইসের ডেটা মুছে ফেলবেন?"
+            "value": "Lorvex-এর স্থানীয় ডেটা মুছবেন?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daten dieses Geräts löschen?"
+            "value": "Lokale Lorvex-Daten löschen?"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Να διαγραφούν τα δεδομένα αυτής της συσκευής;"
+            "value": "Διαγραφή τοπικών δεδομένων Lorvex;"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erase this device’s data?"
+            "value": "Erase local Lorvex data?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Borrar los datos de este dispositivo?"
+            "value": "¿Borrar los datos locales de Lorvex?"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "داده‌های این دستگاه پاک شود؟"
+            "value": "داده‌های محلی Lorvex پاک شوند؟"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Effacer les données de cet appareil ?"
+            "value": "Effacer les données locales de Lorvex ?"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "למחוק את נתוני המכשיר הזה?"
+            "value": "למחוק את נתוני Lorvex המקומיים?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस का डेटा मिटाएँ?"
+            "value": "Lorvex का स्थानीय डेटा मिटाएँ?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hapus data perangkat ini?"
+            "value": "Hapus data lokal Lorvex?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancellare i dati di questo dispositivo?"
+            "value": "Cancellare i dati locali di Lorvex?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスのデータを消去しますか？"
+            "value": "端末内のLorvexデータを消去しますか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 기기의 데이터를 지우시겠습니까?"
+            "value": "기기에 저장된 Lorvex 데이터를 지울까요?"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "या डिव्हाइसचा डेटा इरेझ करायचा का?"
+            "value": "Lorvex चा स्थानिक डेटा मिटवायचा आहे का?"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Padam data peranti ini?"
+            "value": "Padam data setempat Lorvex?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gegevens van dit apparaat wissen?"
+            "value": "Lokale Lorvex-gegevens wissen?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usunąć dane z tego urządzenia?"
+            "value": "Wymazać lokalne dane Lorvex?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apagar os dados deste dispositivo?"
+            "value": "Apagar os dados locais do Lorvex?"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ștergeți datele de pe acest dispozitiv?"
+            "value": "Ștergi datele locale Lorvex?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стереть данные этого устройства?"
+            "value": "Стереть локальные данные Lorvex?"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தச் சாதனத்தின் தரவை அழிக்கவா?"
+            "value": "Lorvex உள்ளூர் தரவை அழிக்கவா?"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ డివైజ్‌లోని డేటాను ఎరేజ్ చేయాలా?"
+            "value": "Lorvex స్థానిక డేటాను తొలగించాలా?"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ลบข้อมูลในอุปกรณ์เครื่องนี้หรือไม่"
+            "value": "ลบข้อมูล Lorvex ในเครื่องหรือไม่"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu aygıttaki veriler silinsin mi?"
+            "value": "Yerel Lorvex verileri silinsin mi?"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стерти дані цього пристрою?"
+            "value": "Стерти локальні дані Lorvex?"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس ڈیوائس کا ڈیٹا مٹا دیں؟"
+            "value": "Lorvex کا مقامی ڈیٹا مٹائیں؟"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xóa dữ liệu của thiết bị này?"
+            "value": "Xóa dữ liệu Lorvex trên thiết bị?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "要抹掉此设备上的数据吗？"
+            "value": "抹掉本机的 Lorvex 数据？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "要清除此裝置的資料嗎？"
+            "value": "清除本機的 Lorvex 資料？"
           }
         }
       }
@@ -112958,181 +114256,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسح بيانات هذا الجهاز…"
+            "value": "مسح بيانات Lorvex المحلية…"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ডিভাইসের ডেটা মুছে ফেলুন…"
+            "value": "Lorvex-এর স্থানীয় ডেটা মুছুন…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daten dieses Geräts löschen …"
+            "value": "Lokale Lorvex-Daten löschen…"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Διαγραφή δεδομένων αυτής της συσκευής…"
+            "value": "Διαγραφή τοπικών δεδομένων Lorvex…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erase This Device’s Data…"
+            "value": "Erase Local Lorvex Data…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Borrar los datos de este dispositivo…"
+            "value": "Borrar datos locales de Lorvex…"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "پاک کردن داده‌های این دستگاه…"
+            "value": "پاک کردن داده‌های محلی Lorvex…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Effacer les données de cet appareil…"
+            "value": "Effacer les données locales de Lorvex…"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מחיקת נתוני המכשיר הזה…"
+            "value": "מחיקת נתוני Lorvex המקומיים…"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस का डेटा मिटाएँ…"
+            "value": "Lorvex का स्थानीय डेटा मिटाएँ…"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hapus Data Perangkat Ini…"
+            "value": "Hapus Data Lokal Lorvex…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancella i dati di questo dispositivo…"
+            "value": "Cancella i dati locali di Lorvex…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスのデータを消去…"
+            "value": "端末内のLorvexデータを消去…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 기기의 데이터 지우기…"
+            "value": "기기에 저장된 Lorvex 데이터 지우기…"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "या डिव्हाइसचा डेटा इरेझ करा…"
+            "value": "Lorvex चा स्थानिक डेटा मिटवा…"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Padam Data Peranti Ini…"
+            "value": "Padam Data Setempat Lorvex…"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wis gegevens van dit apparaat…"
+            "value": "Lokale Lorvex-gegevens wissen…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usuń dane z tego urządzenia…"
+            "value": "Wymaż lokalne dane Lorvex…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apagar os dados deste dispositivo…"
+            "value": "Apagar dados locais do Lorvex…"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ștergeți datele de pe acest dispozitiv…"
+            "value": "Șterge datele locale Lorvex…"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стереть данные этого устройства…"
+            "value": "Стереть локальные данные Lorvex…"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தச் சாதனத்தின் தரவை அழி…"
+            "value": "Lorvex உள்ளூர் தரவை அழி…"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ డివైజ్‌లోని డేటాను ఎరేజ్ చేయండి…"
+            "value": "Lorvex స్థానిక డేటాను తొలగించండి…"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ลบข้อมูลในอุปกรณ์เครื่องนี้…"
+            "value": "ลบข้อมูล Lorvex ในเครื่อง…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu aygıttaki verileri sil…"
+            "value": "Yerel Lorvex Verilerini Sil…"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стерти дані цього пристрою…"
+            "value": "Стерти локальні дані Lorvex…"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس ڈیوائس کا ڈیٹا مٹائیں…"
+            "value": "Lorvex کا مقامی ڈیٹا مٹائیں…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xóa dữ liệu của thiết bị này…"
+            "value": "Xóa dữ liệu Lorvex trên thiết bị…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "抹掉此设备上的数据…"
+            "value": "抹掉本机的 Lorvex 数据…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "清除此裝置的資料…"
+            "value": "清除本機的 Lorvex 資料…"
           }
         }
       }
@@ -124393,6 +125691,191 @@
           "stringUnit": {
             "state": "translated",
             "value": "明天需要記得什麼？"
+          }
+        }
+      }
+    },
+    "review.week.ending": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نهاية الأسبوع"
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "সপ্তাহের শেষ দিন"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Letzter Tag der Woche"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τελευταία ημέρα της εβδομάδας"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Week Ending"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último día de la semana"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "آخرین روز هفته"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin de la semaine"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יום אחרון בשבוע"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "सप्ताह का अंतिम दिन"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hari terakhir minggu"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fine settimana di riferimento"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7日間の最終日"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막 날짜"
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आठवड्याचा शेवटचा दिवस"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hari terakhir minggu"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laatste dag van de week"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ostatni dzień tygodnia"
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Último dia da semana"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ultima zi a săptămânii"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Последний день недели"
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "வாரத்தின் கடைசி நாள்"
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "వారంలో చివరి రోజు"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "วันสุดท้ายของสัปดาห์"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haftanın son günü"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Останній день тижня"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ہفتے کا آخری دن"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngày cuối tuần được chọn"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "七天的截止日期"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "七天的截止日期"
           }
         }
       }

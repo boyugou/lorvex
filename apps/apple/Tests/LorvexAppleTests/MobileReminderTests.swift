@@ -205,3 +205,59 @@ func mobileReminderRowNamesTheDayAndTheTimeInTheProductZone() throws {
   let unreadable = TaskReminder(id: "x", reminderAt: "not a time", status: nil)
   #expect(MobileReminderRow.title(unreadable, logicalDay: "2026-10-03", timeZone: tokyo) == "not a time")
 }
+
+@MainActor
+@Test
+func mobileReminderSubmissionKeepsThePickerOpenUntilItsFirstSuccessfulWrite() async {
+  let submission = MobileReminderSubmission()
+  let moment = Date(timeIntervalSince1970: 1_779_494_400)
+  let choice = moment.addingTimeInterval(60)
+  var attempts: [Date] = []
+  var dismissals = 0
+
+  await submission.submit(
+    choice, now: moment,
+    save: { date in
+      attempts.append(date)
+      #expect(submission.pending)
+      // A second tap before the store has replied must not create a duplicate.
+      await submission.submit(
+        choice, now: moment,
+        save: { duplicate in
+          attempts.append(duplicate)
+          return true
+        }, dismiss: { dismissals += 1 })
+      return false
+    }, dismiss: { dismissals += 1 })
+  #expect(attempts == [choice])
+  #expect(dismissals == 0)
+  #expect(submission.didFail)
+  #expect(!submission.pending)
+
+  await submission.submit(
+    choice, now: moment,
+    save: { date in
+      attempts.append(date)
+      return true
+    }, dismiss: { dismissals += 1 })
+  #expect(attempts == [choice, choice])
+  #expect(!submission.didFail)
+  #expect(dismissals == 1)
+}
+
+@MainActor
+@Test
+func mobileReminderSubmissionRejectsASelectionThatExpiredWhileEditing() async {
+  let submission = MobileReminderSubmission()
+  let date = Date(timeIntervalSince1970: 1_779_494_400)
+  for delay in [0.0, 30.0] {
+    await submission.submit(
+      date, now: date.addingTimeInterval(delay),
+      save: { _ in
+        Issue.record("An expired reminder would never fire")
+        return true
+      }, dismiss: { Issue.record("The user needs to pick a later time") })
+    #expect(submission.didFail)
+    #expect(!submission.pending)
+  }
+}

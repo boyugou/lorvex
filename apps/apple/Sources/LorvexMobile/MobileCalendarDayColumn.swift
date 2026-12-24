@@ -29,7 +29,7 @@ struct MobileCalendarDayColumn: View {
   /// Deletes the events the column draws, asking first: each block and pill
   /// carries the question (``MobileCalendarEventDeletion``).
   let deletion: MobileCalendarEventDeletion
-  var onOpenWeekTasks: ((MobileCalendarWeekTasks) -> Void)? = nil
+  var onOpenWeekItems: ((MobileCalendarWeekItems) -> Void)? = nil
   var onOpenOverlap: ((MobileCalendarWeekOverlap) -> Void)? = nil
   let onTapTask: (LorvexTask) -> Void
   let onDropTask: (LorvexTaskRef, Date) -> Void
@@ -145,7 +145,7 @@ struct MobileCalendarDayColumn: View {
           eventColor: eventColor,
           onTapEvent: onTapEvent,
           deletion: deletion,
-          onOpenWeekTasks: onOpenWeekTasks,
+          onOpenWeekItems: onOpenWeekItems,
           onTapTask: onTapTask,
           onToggleTask: onToggleTask,
           onDropTask: onDropTask

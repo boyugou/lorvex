@@ -44,7 +44,7 @@ final class AccessibilityAuditTests: XCTestCase {
     Screen(name: "settings", url: "lorvex://dest/settings"),
     Screen(
       name: "settings-end", url: "lorvex://dest/settings",
-      arguments: ["-lorvexScrollSettingsToEnd"]),
+      arguments: ["-lorvexScrollListTo", "end"]),
   ]
 
   private static let kinds: [(XCUIAccessibilityAuditType, String)] = [

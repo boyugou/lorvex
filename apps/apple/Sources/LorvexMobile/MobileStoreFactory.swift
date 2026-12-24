@@ -29,6 +29,7 @@ public struct MobileStoreFactory {
   private let habitReminderSchedulerFactory: HabitReminderSchedulerFactory
   private let widgetSnapshotPublisherFactory: WidgetSnapshotPublisherFactory
   private let searchIndexerFactory: SearchIndexerFactory
+  private let clearDeliveredNotifications: @Sendable () async -> Void
   private let setBadge: BadgeSetter
   private let setupPreferencesFactory: SetupPreferencesFactory
   private let notificationAuthorizationStatusProvider: NotificationAuthorizationStatusProvider
@@ -74,6 +75,7 @@ public struct MobileStoreFactory {
     searchIndexerFactory: @escaping SearchIndexerFactory = {
       (NoopTaskSearchIndexer(), NoopContentSearchIndexer())
     },
+    clearDeliveredNotifications: @escaping @Sendable () async -> Void = {},
     setBadge: @escaping BadgeSetter = BadgeCoordinator.noOpBadgeSetter,
     setupPreferencesFactory: @escaping SetupPreferencesFactory = { MobileSetupPreferences() },
     // Safe, inert default: "already resolved" so a factory-level test that
@@ -93,6 +95,7 @@ public struct MobileStoreFactory {
     self.habitReminderSchedulerFactory = habitReminderSchedulerFactory
     self.widgetSnapshotPublisherFactory = widgetSnapshotPublisherFactory
     self.searchIndexerFactory = searchIndexerFactory
+    self.clearDeliveredNotifications = clearDeliveredNotifications
     self.setBadge = setBadge
     self.setupPreferencesFactory = setupPreferencesFactory
     self.notificationAuthorizationStatusProvider = notificationAuthorizationStatusProvider
@@ -128,6 +131,7 @@ public struct MobileStoreFactory {
       widgetSnapshotPublisher: widgetSnapshotPublisherFactory(core),
       taskSearchIndexer: taskSearchIndexer,
       contentSearchIndexer: contentSearchIndexer,
+      clearDeliveredNotifications: clearDeliveredNotifications,
       setBadge: setBadge,
       badgeEnabled: prefs.badgeEnabled,
       isSetupCompleted: prefs.setupCompleted,

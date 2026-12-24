@@ -9,8 +9,7 @@ struct MobileStoreDataExportSection: View {
   @Bindable var store: MobileStore
   @State private var exportItem: MobileDataExportTransferable?
   @State private var calendarExportItem: MobileCalendarICSTransferable?
-  @State private var selectedCategories: Set<LorvexDataExportCategory> = Set(
-    LorvexDataExportCategory.allCases)
+  @Binding var selectedCategories: Set<LorvexDataExportCategory>
 
   private static var categoriesTitle: String {
     String(
@@ -103,11 +102,6 @@ struct MobileStoreDataExportSection: View {
         }
         .accessibilityIdentifier("mobileDataExport.share")
       }
-    } header: {
-      Text(
-        String(
-          localized: "settings.section.data_export", defaultValue: "Data Export",
-          table: "Localizable", bundle: MobileL10n.bundle))
     } footer: {
       Text(
         String(

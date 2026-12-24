@@ -24,7 +24,8 @@ struct MobileTaskDetailContent<Actions: View>: View {
   let toggleChecklistItem: ((TaskChecklistItem) async -> Void)?
   let addChecklistItem: ((String) async -> Bool)?
   let removeChecklistItem: ((TaskChecklistItem) async -> Void)?
-  let addReminder: ((Date) async -> Void)?
+  let notificationsDenied: Bool
+  let addReminder: ((Date) async -> Bool)?
   let removeReminder: ((TaskReminder) async -> Void)?
   let resolveDependencyTasks: (([LorvexTask.ID]) async -> [LorvexTask])?
   /// Changes whenever the store's task data may have changed, which reads
@@ -54,7 +55,10 @@ struct MobileTaskDetailContent<Actions: View>: View {
   // Detail menu unfolds the section with its composer open. A section that
   // has items keeps an "Add …" row for the next one.
   @State private var isComposingChecklistItem = false
-  @State private var isComposingReminder = false
+  // List can reuse the composer rows when another reminder is added.
+  // Each opening owns an independent save and any failure it reports.
+  @State private var reminderSubmission: MobileReminderSubmission?
+  private var isComposingReminder: Bool { reminderSubmission != nil }
   @State private var isWritingNotes = false
   @FocusState private var writingTitle: Bool
   @State private var writingNotes = false
@@ -82,7 +86,8 @@ struct MobileTaskDetailContent<Actions: View>: View {
     toggleChecklistItem: ((TaskChecklistItem) async -> Void)? = nil,
     addChecklistItem: ((String) async -> Bool)? = nil,
     removeChecklistItem: ((TaskChecklistItem) async -> Void)? = nil,
-    addReminder: ((Date) async -> Void)? = nil,
+    notificationsDenied: Bool = false,
+    addReminder: ((Date) async -> Bool)? = nil,
     removeReminder: ((TaskReminder) async -> Void)? = nil,
     resolveDependencyTasks: (([LorvexTask.ID]) async -> [LorvexTask])? = nil,
     dependencyRefreshKey: UInt64 = 0,
@@ -108,6 +113,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
     self.toggleChecklistItem = toggleChecklistItem
     self.addChecklistItem = addChecklistItem
     self.removeChecklistItem = removeChecklistItem
+    self.notificationsDenied = notificationsDenied
     self.addReminder = addReminder
     self.removeReminder = removeReminder
     self.resolveDependencyTasks = resolveDependencyTasks
@@ -206,16 +212,21 @@ struct MobileTaskDetailContent<Actions: View>: View {
               reminder: reminder,
               logicalDay: logicalDay,
               timeZone: timeZone,
-              removeReminder: removeReminder)
+              removeReminder: removeReminder
+            )
+            .accessibilityIdentifier("task.detail.reminders.saved.\(reminder.id)")
           }
           if let addReminder {
-            if isComposingReminder {
+            if let submission = reminderSubmission {
               MobileReminderComposerRow(
                 timeZone: timeZone,
-                dismiss: { setComposingReminder(false) }
-              ) { date in
-                await addReminder(date)
-              }
+                submission: submission,
+                dismiss: {
+                  if reminderSubmission === submission { setComposingReminder(false) }
+                },
+                addReminder: addReminder
+              )
+              .disabled(isMutating)
             } else {
               addRow(
                 String(
@@ -226,27 +237,41 @@ struct MobileTaskDetailContent<Actions: View>: View {
             }
           }
         } header: {
-          // While the composer is open, its Cancel sits at the trailing end of
-          // the section's label line, as section actions do.
-          HStack(alignment: .firstTextBaseline) {
-            Text(
+          let heading = Text(
+            String(
+              localized: "task_detail.section.reminders", defaultValue: "Reminders",
+              table: "Localizable", bundle: MobileL10n.bundle)
+          )
+          .foregroundStyle(Color.primary.opacity(0.72))
+          if isComposingReminder {
+            let cancel = Button(
               String(
-                localized: "task_detail.section.reminders", defaultValue: "Reminders",
-                table: "Localizable", bundle: MobileL10n.bundle)
-            )
-            .foregroundStyle(Color.primary.opacity(0.72))
-            Spacer()
-            if isComposingReminder {
-              Button(
-                String(
-                  localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-                  bundle: MobileL10n.bundle)
-              ) { setComposingReminder(false) }
-              .font(LorvexDesign.Typography.secondaryText)
-              .foregroundStyle(LorvexDesign.Palette.accent)
-              .textCase(nil)
-              .accessibilityIdentifier("task.detail.reminders.cancel")
+                localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
+                bundle: MobileL10n.bundle)
+            ) { setComposingReminder(false) }
+            .font(LorvexDesign.Typography.secondaryText)
+            .foregroundStyle(LorvexDesign.Palette.accent)
+            .textCase(nil)
+            .disabled(isMutating || reminderSubmission?.pending == true)
+            .accessibilityIdentifier("task.detail.reminders.cancel")
+            ViewThatFits(in: .horizontal) {
+              HStack(alignment: .firstTextBaseline) {
+                heading.fixedSize()
+                Spacer()
+                cancel.fixedSize()
+              }
+              VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+                heading
+                cancel
+              }
+              .fixedSize(horizontal: false, vertical: true)
             }
+          } else {
+            heading
+          }
+        } footer: {
+          if notificationsDenied, !task.reminders.isEmpty, !isComposingReminder {
+            MobileReminderPermissionNotice()
           }
         }
       }
@@ -264,7 +289,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
         // one composer so its expanded state can be captured without a tap.
         switch MobileTaskDetailDebugState.takeInitialComposer() {
         case .checklist?: isComposingChecklistItem = true
-        case .reminder?: isComposingReminder = true
+        case .reminder?: reminderSubmission = MobileReminderSubmission()
         case .notes?: isWritingNotes = true
         case nil: break
         }
@@ -447,7 +472,9 @@ struct MobileTaskDetailContent<Actions: View>: View {
   }
 
   private func setComposingReminder(_ isComposing: Bool) {
-    lorvexAnimated(LorvexDesign.Motion.standard) { isComposingReminder = isComposing }
+    lorvexAnimated(LorvexDesign.Motion.standard) {
+      reminderSubmission = isComposing ? MobileReminderSubmission() : nil
+    }
   }
 
   private var handoff: LorvexTaskDelegationMarker? { LorvexTaskDelegationMarker(task: task) }

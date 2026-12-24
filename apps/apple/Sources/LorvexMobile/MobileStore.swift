@@ -183,6 +183,10 @@ public final class MobileStore {
   var pendingTaskSearch: String?
   /// The event a link opened, shown over the calendar until it is closed.
   var calendarLinkedEvent: CalendarTimelineEvent?
+  var calendarLinkFailure: EventLinkFailure?
+  @ObservationIgnored var calendarLinkRequest: UUID?
+  @ObservationIgnored var calendarEditorOpen = false
+  @ObservationIgnored var deferredEventID: String?
   public var calendarDraft: MobileCalendarDraft
   public internal(set) var isMutatingCalendarEvent = false
   public internal(set) var isExportingCalendarICS = false
@@ -245,7 +249,11 @@ public final class MobileStore {
   /// (``InboundReloadScope/refreshesReviewReads(_:)``).
   public internal(set) var reviewReadRevision: UInt64 = 0
   public var taskDetailRecurrenceDraft = TaskRecurrenceEditorDraft()
-  public var selectedTab: MobileTab
+  public var selectedTab: MobileTab {
+    didSet {
+      if oldValue == .calendar, selectedTab != .calendar { clearEventLink() }
+    }
+  }
   public var routePath: [MobileRoute]
   /// Navigation path for the Tasks tab's `NavigationStack`, so a programmatic
   /// open (e.g. keyboard-driven) pushes detail here without teleporting to the
@@ -301,7 +309,7 @@ public final class MobileStore {
   /// Serializes reminder reads, notification replacement, and delivery receipts.
   @ObservationIgnored let reminderReplanFlight = RefreshSingleFlight<Void>()
 
-  @ObservationIgnored let systemSearchFlight = RefreshSingleFlight<Void>()
+  @ObservationIgnored let searchUpdates = MobileSearchUpdates()
 
   /// Coalesces the best-effort surfaces a habit write refreshes once it has
   /// committed: the widget snapshot and the reminder plan. A write that lands
@@ -325,6 +333,7 @@ public final class MobileStore {
   let widgetSnapshotPublisher: any MobileWidgetSnapshotPublishing
   let taskSearchIndexer: any TaskSearchIndexing
   let contentSearchIndexer: any ContentSearchIndexing
+  let clearDeliveredNotifications: @Sendable () async -> Void
   let setBadge: @Sendable (Int) async -> Void
   /// Live `UNUserNotificationCenter` authorization read, injected so tests can
   /// script the OS decision deterministically instead of depending on the
@@ -416,6 +425,7 @@ public final class MobileStore {
       NoopMobileWidgetSnapshotPublisher(),
     taskSearchIndexer: any TaskSearchIndexing = NoopTaskSearchIndexer(),
     contentSearchIndexer: any ContentSearchIndexing = NoopContentSearchIndexer(),
+    clearDeliveredNotifications: @escaping @Sendable () async -> Void = {},
     setBadge: @escaping @Sendable (Int) async -> Void = { _ in },
     badgeEnabled: Bool = true,
     isSetupCompleted: Bool = true,
@@ -448,6 +458,7 @@ public final class MobileStore {
     self.widgetSnapshotPublisher = widgetSnapshotPublisher
     self.taskSearchIndexer = taskSearchIndexer
     self.contentSearchIndexer = contentSearchIndexer
+    self.clearDeliveredNotifications = clearDeliveredNotifications
     self.setBadge = setBadge
     self.badgeEnabled = badgeEnabled
     self.isSetupCompleted = isSetupCompleted

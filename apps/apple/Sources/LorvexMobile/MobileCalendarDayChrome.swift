@@ -99,7 +99,7 @@ struct MobileCalendarAllDayStrip: View {
   let onTapEvent: (CalendarTimelineEvent) -> Void
   /// Deletes an all-day event from its pill's context menu, asking first.
   let deletion: MobileCalendarEventDeletion
-  var onOpenWeekTasks: ((MobileCalendarWeekTasks) -> Void)? = nil
+  var onOpenWeekItems: ((MobileCalendarWeekItems) -> Void)? = nil
   let onTapTask: (LorvexTask) -> Void
   let onToggleTask: (LorvexTask) -> Void
   let onDropTask: (LorvexTaskRef, Date) -> Void
@@ -137,8 +137,13 @@ struct MobileCalendarAllDayStrip: View {
   /// chosen can be run off the main thread, where its main-actor closure traps.
   var body: some View {
     let hasContent = Self.hasContent(columns)
-    MobileScrollCapLayout(maxHeight: baseMaxHeight * (horizontalSizeClass == .regular ? 2 : 1)) {
-      ScrollView(.vertical) { rows(hasContent: hasContent) }
+    let spanRows = pageWidth > gutterWidth && columns.count > 1 ? CalendarAllDaySpans.rows(in: columns) : []
+    // Two wrapping bars can leave half a task button under the fade.
+    // Allow two more lines only when they are needed in a narrow week.
+    let narrowWeek = isCompact && columns.count == 7 && horizontalSizeClass != .regular
+    let allowance = narrowWeek && spanRows.count > 1 ? 2 * cellMinHeight : 0
+    MobileScrollCapLayout(maxHeight: baseMaxHeight * (horizontalSizeClass == .regular ? 2 : 1) + allowance) {
+      ScrollView(.vertical) { rows(hasContent: hasContent, spanRows: spanRows) }
         .scrollBounceBehavior(.basedOnSize)
         .onScrollGeometryChange(for: Bool.self) { scroll in
           scroll.contentOffset.y + scroll.containerSize.height < scroll.contentSize.height - 1
@@ -165,8 +170,7 @@ struct MobileCalendarAllDayStrip: View {
       bundle: MobileL10n.bundle)
   }
 
-  private func rows(hasContent: Bool) -> some View {
-    let spanRows = pageWidth > gutterWidth && columns.count > 1 ? CalendarAllDaySpans.rows(in: columns) : []
+  private func rows(hasContent: Bool, spanRows: [[CalendarAllDaySpans.Span]]) -> some View {
     let spansByColumn = spanRows.joined().reduce(into: [Int: Set<String>]()) { result, span in
       for column in span.columns {
         result[column, default: []].insert(span.event.id)
@@ -218,12 +222,16 @@ struct MobileCalendarAllDayStrip: View {
     let isFree = dayEvents.isEmpty && day.scheduledTasks.isEmpty
     let namingDay = columns.count > 1 ? day : nil
     return VStack(spacing: LorvexDesign.Spacing.xxs) {
-      ForEach(dayEvents) { event in
-        eventPill(event, on: day)
+      let narrowWeek = isCompact && columns.count == 7
+      let groupEvents = narrowWeek && dayEvents.count > 1 && onOpenWeekItems != nil
+      if !groupEvents {
+        ForEach(dayEvents) { event in
+          eventPill(event, on: day)
+        }
       }
-      if isCompact, columns.count == 7, day.scheduledTasks.count > 1, let onOpenWeekTasks {
-        MobileCalendarWeekTaskButton(
-          day: day, calendar: calendar, open: onOpenWeekTasks)
+      if narrowWeek, groupEvents || day.scheduledTasks.count > 1, let onOpenWeekItems {
+        MobileCalendarWeekItemButton(
+          day: day, events: groupEvents ? dayEvents : [], calendar: calendar, open: onOpenWeekItems)
       } else {
         LazyVStack(spacing: LorvexDesign.Spacing.xxs) {
           ForEach(day.scheduledTasks) { task in

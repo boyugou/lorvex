@@ -3,6 +3,8 @@ import LorvexCore
 import LorvexWidgetKitSupport
 
 public protocol MobileWidgetSnapshotPublishing: Sendable {
+  var factoryResetTarget: WidgetSnapshotFactoryResetTarget? { get }
+
   /// Publishes one transactionally captured source, so the projection never
   /// mixes Today, habit, list, and stats revisions and the managed-storage
   /// generation orders the write.
@@ -15,6 +17,7 @@ public protocol MobileWidgetSnapshotPublishing: Sendable {
 
 extension MobileWidgetSnapshotPublishing {
   public var wantsNextDay: Bool { false }
+  public var factoryResetTarget: WidgetSnapshotFactoryResetTarget? { nil }
 }
 
 /// The no-op mobile publisher used when no App Group is configured: an engine
@@ -81,6 +84,12 @@ public struct MobileFileWidgetSnapshotPublisher: MobileWidgetSnapshotPublishing 
     self.reloadTrigger = reloadTrigger
     self.mirror = mirror
     self.mirrorIsReachable = mirrorIsReachable
+  }
+
+  public var factoryResetTarget: WidgetSnapshotFactoryResetTarget? {
+    managedDatabasePath.map {
+      WidgetSnapshotFactoryResetTarget(snapshotURL: snapshotURL, managedDatabasePath: $0, reload: reloadTrigger.reload)
+    }
   }
 
   public var wantsNextDay: Bool { mirror != nil && mirrorIsReachable() }

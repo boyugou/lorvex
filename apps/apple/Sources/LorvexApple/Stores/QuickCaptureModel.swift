@@ -77,7 +77,7 @@ final class QuickCaptureModel {
 
   /// What the capture will create from the typed line, for the preview under
   /// the field.
-  var corrections: LorvexCaptureCorrections {
+  var corrections: MacCaptureChoices {
     get { draft.corrections }
     set { draft.corrections = newValue }
   }

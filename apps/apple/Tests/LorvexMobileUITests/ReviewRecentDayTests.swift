@@ -229,6 +229,8 @@ final class ReviewRecentDayTests: XCTestCase {
     let oldDate = XCTNSPredicateExpectation(
       predicate: NSPredicate(format: "label CONTAINS %@", "March 7"), object: header)
     XCTAssertEqual(XCTWaiter.wait(for: [oldDate], timeout: 8), .completed)
+    XCTAssertTrue(header.label.contains("2001"), header.label)
+    capture("Historical day")
     header.tap()
     app.buttons["review.day.browse"].tap()
 
@@ -246,13 +248,80 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertTrue(app.buttons["review.day.returnToday"].isHittable)
   }
 
+  @MainActor func testChooseWeekEndingAndReturnToToday() throws {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexOpenURL", "lorvex://tab/review/week",
+    ]
+    app.launch()
+    let date = app.buttons["review.week.date"]
+    XCTAssertTrue(date.waitForExistence(timeout: 16))
+    let original = date.label
+    let picker = app.segmentedControls["review.mode.picker"]
+    let center = picker.frame.midX
+    let previous = app.buttons["review.week.previous"]
+    let position = previous.frame.origin
+    let today = app.buttons["review.today"]
+    XCTAssertFalse(today.isEnabled)
+    capture("Direct week")
+    let calendar = Calendar(identifier: .gregorian)
+    // Pick a day in the visible month even if today is the first of a month.
+    let count = calendar.component(.day, from: Date()) == 1 ? 1 : 0
+    if count == 1 {
+      previous.tap()
+      XCTAssertTrue(today.wait(for: \.isEnabled, toEqual: true, timeout: 8))
+    }
+    let base = date.label
+    let target = try XCTUnwrap(calendar.date(byAdding: .day, value: -1 - count * 7, to: Date()))
+    let formatter = DateFormatter()
+    formatter.locale = Locale(identifier: "en_US")
+    formatter.dateFormat = "MMMM d"
+    // The chart behind the sheet also contains a button with this date.
+    let day = app.buttons.matching(
+      NSPredicate(
+        format: "NOT (identifier BEGINSWITH 'review.week.shape.') AND (label CONTAINS %@ OR value CONTAINS %@)",
+        formatter.string(from: target), formatter.string(from: target))
+    ).firstMatch
+    let preview = app.staticTexts["review.week.preview"]
+    let sheet = app.navigationBars["Week Ending"]
+    for commit in [false, true] {
+      date.tap()
+      XCTAssertTrue(preview.waitForExistence(timeout: 6), app.debugDescription)
+      XCTAssertEqual(preview.label, base)
+      XCTAssertTrue(day.waitForExistence(timeout: 6), app.debugDescription)
+      day.tap()
+      let range = preview.label
+      XCTAssertNotEqual(range, base)
+      if commit { capture("Preview before choosing a week") }
+      sheet.buttons[commit ? "Done" : "Cancel"].tap()
+      XCTAssertTrue(date.wait(for: \.label, toEqual: commit ? range : base, timeout: 8))
+    }
+    XCTAssertTrue(today.isEnabled)
+    XCTAssertEqual(previous.frame.origin, position)
+    XCTAssertTrue(previous.wait(for: \.isEnabled, toEqual: true, timeout: 8))
+    let selected = date.label
+    previous.tap()
+    let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", selected), object: date)
+    XCTAssertEqual(XCTWaiter.wait(for: [changed], timeout: 8), .completed)
+    XCTAssertTrue(today.wait(for: \.isEnabled, toEqual: true, timeout: 8))
+    today.tap()
+    XCTAssertTrue(date.wait(for: \.label, toEqual: original, timeout: 8))
+    XCTAssertFalse(today.isEnabled)
+    picker.buttons.firstMatch.tap()
+    XCTAssertTrue(app.buttons["review.day.date"].waitForExistence(timeout: 8))
+    XCTAssertEqual(picker.frame.midX, center, accuracy: 1)
+    capture("Day after switching")
+  }
+
   @MainActor func testWeekReviewCanStepToAnOlderPeriodAndBack() {
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     openReview(app)
     app.buttons["Week"].firstMatch.tap()
-    let date = app.staticTexts["review.week.date"]
+    let date = app.buttons["review.week.date"]
     XCTAssertTrue(date.waitForExistence(timeout: 8))
     XCTAssertFalse(date.label.isEmpty)
     let original = date.label
@@ -495,7 +564,7 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertTrue(previous.waitForExistence(timeout: 8))
     // Go back far enough to avoid any entries created by the other tests.
     for _ in 0..<2 {
-      let heading = app.staticTexts["review.week.date"]
+      let heading = app.buttons["review.week.date"]
       let before = heading.label
       previous.tap()
       let changed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label != %@", before), object: heading)

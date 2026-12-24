@@ -66,7 +66,7 @@ Reminders are delivered as local, on-device notifications only.
 
 On Mac, you can reset or delete this Mac's local data from Settings → Data at
 any time — that is local to that Mac, and a copy already synced to iCloud is
-not affected. On iPhone/iPad, Settings → Reset → "Erase This Device's Data"
+not affected. On iPhone/iPad, Settings → Reset → "Erase Local Lorvex Data"
 erases this device's local data and leaves iCloud alone; uninstalling Lorvex
 also removes its local data on that device. Settings
 also offers "Delete iCloud Data" (Settings → Data on macOS, Settings → Cloud

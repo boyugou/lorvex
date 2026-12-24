@@ -1,5 +1,24 @@
 import LorvexCore
 
+/// A second pass should queue only behind writes to the same index. In
+/// particular, the calendar may still be publishing at launch when a person
+/// saves a task and leaves the app to look for it on the Home Screen.
+@MainActor
+struct MobileSearchUpdates {
+  let tasks = RefreshSingleFlight<Void>()
+  let lists = RefreshSingleFlight<Void>()
+  let habits = RefreshSingleFlight<Void>()
+  let events = RefreshSingleFlight<Void>()
+
+  /// Reset has already stopped new publishers. Let all old writes finish
+  /// before clearing even the first index.
+  func waitForCurrentUpdates() async {
+    for update in [tasks, lists, habits, events] {
+      await update.waitForCurrentRun()
+    }
+  }
+}
+
 extension MobileStore {
   /// Brings the system's search up to date with this device's tasks, lists, habits and events.
   ///
@@ -9,15 +28,20 @@ extension MobileStore {
   /// the time the app is left, only what changed since is still to be written. Nothing on screen
   /// waits for it. A read that fails keeps what was findable before.
   public func updateSystemSearch() async {
-    await systemSearchFlight.run {
-      let signpost = LorvexSignpost.begin(.spotlightReplace)
-      defer { LorvexSignpost.end(signpost) }
-      // At once: the system can be slow to take each of them in, and the time after leaving is short.
-      async let tasks: Void = indexTasks()
-      async let lists: Void = indexLists()
-      async let habits: Void = indexHabits()
-      async let events: Void = indexEvents()
-      _ = await (tasks, lists, habits, events)
+    guard !isLocalDataResetRunning else { return }
+    let signpost = LorvexSignpost.begin(.spotlightReplace)
+    defer { LorvexSignpost.end(signpost) }
+    async let tasks: Void = publish(searchUpdates.tasks, indexTasks)
+    async let lists: Void = publish(searchUpdates.lists, indexLists)
+    async let habits: Void = publish(searchUpdates.habits, indexHabits)
+    async let events: Void = publish(searchUpdates.events, indexEvents)
+    _ = await (tasks, lists, habits, events)
+  }
+
+  private func publish(_ update: RefreshSingleFlight<Void>, _ write: @MainActor () async -> Void) async {
+    await update.run {
+      guard !isLocalDataResetRunning else { return }
+      await write()
     }
   }
 
@@ -46,11 +70,39 @@ extension MobileStore {
     try? await contentSearchIndexer.replaceIndexedCalendarEvents(events)
   }
 
-  /// Removes everything the app wrote to the system's search, before its data is erased.
-  func clearSystemSearch() async {
-    try? await taskSearchIndexer.replaceIndexedTasks([])
-    try? await contentSearchIndexer.replaceIndexedLists([])
-    try? await contentSearchIndexer.replaceIndexedHabits([])
-    try? await contentSearchIndexer.replaceIndexedCalendarEvents([])
+  enum SearchCleanupFailure: Error { case unresponsive }
+
+  /// A previous publication or a system deletion can stop answering. Bound the
+  /// entire preflight, including the wait for old work. Only the caller can
+  /// erase storage, so a late reply cannot turn a refusal into an erase.
+  func clearSystemSearch(deadline: Duration = .seconds(10)) async throws {
+    let (result, completion) = AsyncThrowingStream<Void, Error>.makeStream()
+    let cleanup = Task {
+      do {
+        await searchUpdates.waitForCurrentUpdates()
+        try Task.checkCancellation()
+        try await taskSearchIndexer.replaceIndexedTasks([])
+        try Task.checkCancellation()
+        try await contentSearchIndexer.replaceIndexedLists([])
+        try Task.checkCancellation()
+        try await contentSearchIndexer.replaceIndexedHabits([])
+        try Task.checkCancellation()
+        try await contentSearchIndexer.replaceIndexedCalendarEvents([])
+        completion.finish()
+      } catch {
+        completion.finish(throwing: error)
+      }
+    }
+    let timer = Task {
+      do { try await Task.sleep(for: deadline) } catch { return }
+      completion.finish(throwing: SearchCleanupFailure.unresponsive)
+    }
+    defer {
+      timer.cancel()
+      cleanup.cancel()
+    }
+    var iterator = result.makeAsyncIterator()
+    _ = try await iterator.next()
+    try Task.checkCancellation()
   }
 }

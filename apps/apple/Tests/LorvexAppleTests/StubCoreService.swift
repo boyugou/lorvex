@@ -76,6 +76,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   /// Optional deterministic task-read seam for detached-window race tests. The
   /// value is captured before the gate suspends, modelling a stale read that
   /// completes after the window closes or changes generation.
+  var loadTaskError: LorvexCoreError?
   var loadTaskOverride: LorvexTask?
   var loadTaskGate: (@Sendable () async -> Void)?
   var weeklySnapshotReadGate: (@Sendable (String?) async throws -> Void)?

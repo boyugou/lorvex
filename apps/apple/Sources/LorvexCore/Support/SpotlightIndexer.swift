@@ -135,8 +135,17 @@
     }
 
     /// Returns when the documents can be found.
+    ///
+    /// Without documents it returns when nothing can be found any more: an erase relies on that, and
+    /// goes no further when this throws.
     func replace(_ domain: SpotlightDomain, with documents: [SpotlightDocument]) async throws {
       try await inTurn(domain) { try await self.write(domain, documents) }
+      guard documents.isEmpty else { return }
+      await deletions[domain]?.value
+      guard let holding = indexed[domain], !holding.isAlone else { return }
+      // The deletion failed.
+      try await backend.deleteEarlierGroups(domain, holding.group)
+      try await inTurn(domain) { try await self.finish(domain, holding.group) }
     }
 
     /// Returns when no deletion is under way.

@@ -4,6 +4,103 @@ import XCTest
 /// app and swiping down on the Home Screen.
 final class SystemSearchTests: XCTestCase {
   @MainActor
+  func testMissingTaskLetsTheUserFindAndChooseAnotherTask() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexOpenURL", "lorvex://task/removed-sample",
+    ]
+    app.launch()
+    let search = app.descendants(matching: .any)["mobileRoute.searchTasks"].firstMatch
+    XCTAssertTrue(search.waitForExistence(timeout: 20))
+    XCTAssertTrue(app.staticTexts["Task Not Found"].exists)
+    let image = XCTAttachment(screenshot: app.screenshot())
+    image.name = "Missing task"
+    image.lifetime = .keepAlways
+    add(image)
+    let submit = app.buttons["mobileRoute.submitSearch"]
+    XCTAssertFalse(submit.isEnabled)
+    search.tap()
+    app.typeText("dentist")
+    XCTAssertTrue(submit.isEnabled)
+    submit.tap()
+    let result = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS 'dentist'")
+    ).firstMatch
+    XCTAssertTrue(result.waitForExistence(timeout: 8))
+    XCTAssertTrue(app.navigationBars["dentist"].waitForExistence(timeout: 5), app.debugDescription)
+    let clear = app.buttons["mobileTasks.search.clearSubmitted"]
+    XCTAssertTrue(clear.isHittable)
+    let results = XCTAttachment(screenshot: app.screenshot())
+    results.name = "Matching tasks"
+    results.lifetime = .keepAlways
+    add(results)
+    result.tap()
+    XCTAssertTrue(app.showsTask("Book the dentist appointment", timeout: 8))
+    app.backButton.tap()
+    XCTAssertTrue(clear.waitForExistence(timeout: 8))
+    clear.tap()
+    XCTAssertTrue(app.buttons["mobileTasks.collection.All"].waitForExistence(timeout: 8))
+  }
+
+  @MainActor
+  func testEventLinkWaitsForNewEventDraft() throws {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexOpenURL", "lorvex://sheet/event/days",
+    ]
+    app.launch()
+    let notes = app.descendants(matching: .any)["mobileCreateCalendarEvent.notes"].firstMatch
+    XCTAssertTrue(notes.waitForExistence(timeout: 30))
+    notes.tap()
+    notes.typeText("Bring a field notebook")
+    // XCUIApplication.open relaunches the app. Deliver to the running editor.
+    XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: "lorvex://event/removed-sample")))
+    XCTAssertTrue(notes.waitForExistence(timeout: 8))
+    XCTAssertEqual(notes.value as? String, "Bring a field notebook")
+    app.buttons["mobileCreateCalendarEvent.cancel"].tap()
+    XCTAssertTrue(app.staticTexts["Event Not Found"].waitForExistence(timeout: 8), app.debugDescription)
+    app.buttons["Done"].firstMatch.tap()
+    XCTAssertTrue(app.staticTexts["Event Not Found"].waitForNonExistence(timeout: 8))
+  }
+
+  @MainActor
+  func testMissingEventOpensCalendarSearch() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexOpenURL", "lorvex://event/removed-sample",
+    ]
+    app.launch()
+    let title = app.staticTexts["Event Not Found"].firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 15), app.debugDescription)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Missing event"
+    shot.lifetime = .keepAlways
+    add(shot)
+    let field = app.searchFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    field.tap()
+    field.typeText("standup")
+    let result = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Team standup'")).firstMatch
+    XCTAssertTrue(result.waitForExistence(timeout: 8))
+    XCTAssertTrue(result.isHittable)
+    let matches = XCTAttachment(screenshot: app.screenshot())
+    matches.name = "Calendar matches"
+    matches.lifetime = .keepAlways
+    add(matches)
+    result.tap()
+    let close = app.buttons["mobileEditCalendarEvent.cancel"]
+    XCTAssertTrue(close.waitForExistence(timeout: 8))
+    close.tap()
+    XCTAssertTrue(result.waitForExistence(timeout: 8))
+  }
+
+  @MainActor
   func testTaskIsFoundInSystemSearchAndOpens() {
     continueAfterFailure = false
     let app = LorvexApp()
@@ -11,13 +108,20 @@ final class SystemSearchTests: XCTestCase {
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
-    let title = "Submit the weekly timesheet"
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
-    XCTAssertTrue(app.buttons["Capture"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
-
-    // The app writes everything to the search once its first page has settled, and what changed since
-    // as it is left.
-    Thread.sleep(forTimeInterval: 8)
+    // Each launch has a fresh workspace, but Spotlight can still offer a
+    // result for yesterday's copy of the same sample task. Create a dated
+    // task with a distinct name so we can tell when this write has arrived.
+    let prefix = "Check project timesheet"
+    let title = prefix + " ref" + UUID().uuidString.prefix(6).lowercased()
+    let capture = app.buttons["Capture"].firstMatch
+    XCTAssertTrue(capture.waitForExistence(timeout: 30), app.debugDescription)
+    capture.tap()
+    let editor = app.descendants(matching: .any)["mobileCapture.title"].firstMatch
+    XCTAssertTrue(editor.waitForExistence(timeout: 10))
+    app.typeText(title + " due tomorrow")
+    app.buttons["mobileCapture.confirm"].tap()
+    XCTAssertTrue(app.buttons["capture.receipt.button"].waitForExistence(timeout: 10))
     XCUIDevice.shared.press(.home)
     let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     XCTAssertTrue(home.wait(for: .runningForeground, timeout: 10))
@@ -40,12 +144,13 @@ final class SystemSearchTests: XCTestCase {
     for _ in 0..<8 where !result.exists {
       let clear = field.buttons["Clear text"]
       if clear.exists { clear.tap() }
-      field.typeText("weekly timesheet")
+      field.typeText("project timesheet")
       _ = result.waitForExistence(timeout: 12)
     }
     XCTAssertTrue(result.exists, search.debugDescription)
     XCTAssertFalse(result.label.contains("12:00"), result.label)
-    // The task of an earlier run, from a store that is gone, went with the rest of its domain.
+    // Top Hit can show a different task opened on a prior run. Count
+    // copies of this task and preserve the whole result screen for review.
     XCTAssertEqual(results.count, 1, search.debugDescription)
     let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
     picture.name = "System search"

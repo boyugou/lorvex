@@ -10,7 +10,7 @@ final class InlineCaptureDraft {
     let id = UUID()
     let text: String
     let keepOriginal: Bool
-    let corrections: LorvexCaptureCorrections
+    let corrections: MacCaptureChoices
   }
 
   struct Receipt {
@@ -18,10 +18,16 @@ final class InlineCaptureDraft {
     let listName: String?
   }
 
-  var corrections = LorvexCaptureCorrections()
+  let destination: InlineCaptureDestination
+
+  init(destination: InlineCaptureDestination = .inbox) {
+    self.destination = destination
+  }
+
+  var corrections = MacCaptureChoices()
   var title = "" {
     didSet {
-      if title.isEmpty {
+      if title.trimmedNilIfEmpty == nil {
         keepsOriginalTitle = false
         corrections = .init()
       }

@@ -15,10 +15,11 @@ on:
 permissions:
   contents: read
 
-# A newer push to the same branch carries the older ones: its run replaces theirs.
+# Let the running gate on next finish even during a burst of merges.
+# GitHub keeps just the latest waiting revision in this group.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/next' }}
 
 jobs:
   # verify_all.sh builds every product, runs both test suites and every static verifier

@@ -128,6 +128,11 @@
           emit("LORVEX_UI_PREVIEW_TOUR_DONE")
           exit(0)
         }
+        if CommandLine.arguments.contains("-uiPreviewSetupOnly") {
+          await emitSetupStops(store: store, settings: settings, beside: window)
+          emit("LORVEX_UI_PREVIEW_TOUR_DONE")
+          exit(0)
+        }
         if CommandLine.arguments.contains("-uiPreviewPaletteOnly") {
           await emitCaptureStops(store: store, beside: window)
           await emitPaletteStops(store: store, beside: window)
@@ -358,16 +363,21 @@
         emit("LORVEX_UI_PREVIEW_WINDOW=\(written.windowNumber)")
         await emitStop("quick-capture-done")
         written.orderOut(nil)
-        // The first-run sheet in a window of its own, a stop per page.
-        for step in SetupWizardStep.allCases {
-          let wizard = makeSetupWizardWindow(store: store, settings: settings, step: step, beside: window)
-          wizard.showForTour()
-          try? await Task.sleep(for: .seconds(2))
-          emit("LORVEX_UI_PREVIEW_WINDOW=\(wizard.windowNumber)")
-          await emitStop("setup-\(step)")
-          wizard.orderOut(nil)
-        }
+        await emitSetupStops(store: store, settings: settings, beside: window)
         emit("LORVEX_UI_PREVIEW_TOUR_DONE")
+      }
+    }
+
+    @MainActor
+    private static func emitSetupStops(store: AppStore, settings: AppSettingsStore, beside window: NSWindow) async {
+      // The first-run sheet in a window of its own, a stop per page.
+      for step in SetupWizardStep.allCases {
+        let wizard = makeSetupWizardWindow(store: store, settings: settings, step: step, beside: window)
+        wizard.showForTour()
+        try? await Task.sleep(for: .seconds(2))
+        emit("LORVEX_UI_PREVIEW_WINDOW=\(wizard.windowNumber)")
+        await emitStop("setup-\(step)")
+        wizard.orderOut(nil)
       }
     }
 

@@ -16,7 +16,6 @@ struct MobileStoreReviewDayPage: View {
   @State private var tomorrow: LorvexAgendaDay?
   @State private var planningDay: String?
   @State private var showsDatePicker = false
-  @State private var pickedDate = Date()
 
   @State private var calendar: CalendarTimelinePresentation?
 
@@ -87,7 +86,11 @@ struct MobileStoreReviewDayPage: View {
       if new < old, let focusedField { reader.scrollTo(focusedField) }
     }
     .accessibilityIdentifier("review.day")
-    .sheet(isPresented: $showsDatePicker) { datePicker }
+    .sheet(isPresented: $showsDatePicker) {
+      MobileReviewDatePicker(mode: .daily, date: store.selectedReviewDate, today: store.logicalTodayString) { date in
+        Task { await store.selectReviewDay(date) }
+      }
+    }
     // Reserve space for writing controls. The keyboard toolbar can cover
     // the last line and report an invalid frame on first focus.
     .safeAreaInset(edge: .bottom, spacing: 0) {
@@ -211,7 +214,6 @@ struct MobileStoreReviewDayPage: View {
         Divider()
         Button {
           focusedField = nil
-          pickedDate = LorvexDateFormatters.ymdUTC.date(from: store.selectedReviewDate) ?? pickerToday
           showsDatePicker = true
         } label: {
           Label(dateLabel + "…", systemImage: "calendar")
@@ -219,7 +221,7 @@ struct MobileStoreReviewDayPage: View {
         .accessibilityIdentifier("review.day.browse")
       } label: {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-          Text(MobileTodayCalmCopy.dateLine(logicalDay: store.selectedReviewDate), serifVoice: .pageSentence)
+          Text(Copy.dayHeading(store.selectedReviewDate, today: store.logicalTodayString), serifVoice: .pageSentence)
           Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(
             Color.primary.opacity(0.72))
         }
@@ -251,43 +253,6 @@ struct MobileStoreReviewDayPage: View {
 
   private var dateLabel: String {
     String(localized: "task_edit.date", defaultValue: "Date", table: "Localizable", bundle: MobileL10n.bundle)
-  }
-
-  private var pickerToday: Date {
-    LorvexDateFormatters.ymdUTC.date(from: store.logicalTodayString) ?? Date()
-  }
-
-  private var datePicker: some View {
-    NavigationStack {
-      ScrollView {
-        // native-picker-editor: browse review days in the floating storage calendar.
-        DatePicker(dateLabel, selection: $pickedDate, in: ...pickerToday, displayedComponents: .date)
-          .datePickerStyle(.graphical)
-          .labelsHidden()
-          .environment(\.calendar, LorvexDateFormatters.gregorianCalendar(timeZone: .gmt))
-          .environment(\.timeZone, .gmt)
-          .mobilePageMargins()
-          .accessibilityIdentifier("review.day.picker")
-      }
-      .mobileSheetTitle(dateLabel)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(
-            String(
-              localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-              bundle: MobileL10n.bundle)
-          ) { showsDatePicker = false }
-        }
-        ToolbarItem(placement: .confirmationAction) {
-          Button(MobileTaskFieldCopy.done) {
-            showsDatePicker = false
-            let selected = LorvexDateFormatters.ymdUTC.string(from: pickedDate)
-            Task { await store.selectReviewDay(selected) }
-          }
-        }
-      }
-    }
-    .mobileCompactEditorSheetPresentation(cardHeight: 460)
   }
 
   private func dayChoice(_ date: String) -> String {

@@ -29,8 +29,7 @@ extension SwiftLorvexCoreService {
         table: "lists", scopeWhere: "archived_at IS NULL",
         kind: .list, entityType: EntityName.list,
         orderedIDs: orderedIDs, summaryNoun: "list")
-      let rows = try ListRepo.getAllListsWithCounts(db)
-      return ListCatalogSnapshot(lists: rows.map(SwiftLorvexListDeserializers.list))
+      return try Self.activeListCatalog(db)
     }
   }
 

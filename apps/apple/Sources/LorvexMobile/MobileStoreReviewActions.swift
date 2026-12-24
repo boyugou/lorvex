@@ -215,7 +215,14 @@ extension MobileStore {
     guard !isNavigatingReviewWeek,
       let target = LorvexDateFormatters.ymdUTCAddingDays(viewedDay, days: weeks * 7)
     else { return }
-    let anchor = target < today ? target : nil
+    await selectReviewWeek(endingOn: target)
+  }
+
+  /// Moving back to today must restore the rolling window, not pin it to
+  /// today's date. Never show future days when advancing a partial week.
+  func selectReviewWeek(endingOn target: String) async {
+    guard !isNavigatingReviewWeek, LorvexDateFormatters.ymdUTC.date(from: target) != nil else { return }
+    let anchor = target < logicalTodayString ? target : nil
     guard anchor != weeklyReviewAnchor else { return }
     isNavigatingReviewWeek = true
     defer { isNavigatingReviewWeek = false }

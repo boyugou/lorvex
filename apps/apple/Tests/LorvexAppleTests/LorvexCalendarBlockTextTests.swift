@@ -4,6 +4,18 @@
   import SwiftUI
   import Testing
 
+  @MainActor
+  @Test("A tall lane gives its title more than two lines and keeps the time")
+  func tallCalendarBlockUsesSpareHeight() {
+    let title = "Quarterly planning workshop"
+    func height(_ title: String, time: String?) -> CGFloat {
+      let text = LorvexCalendarBlockText(title: title, time: time)
+      return NSHostingController(rootView: text).sizeThatFits(in: CGSize(width: 70, height: 100)).height
+    }
+    #expect(height(title, time: "10:00") > height("Quarterly planning", time: "10:00"))
+    #expect(height(title, time: "10:00") > height(title, time: nil))
+  }
+
   /// A grid block's text arranges itself inside the room the block gives it:
   /// whatever the block's height and width, the title's script, or whether it
   /// wraps, the arrangement drawn asks for no more height than the block has,

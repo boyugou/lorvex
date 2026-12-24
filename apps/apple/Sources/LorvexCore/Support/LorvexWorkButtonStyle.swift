@@ -12,7 +12,7 @@ public struct LorvexWorkButtonStyle: ButtonStyle {
       .labelStyle(.titleAndIcon)
       .imageScale(.small)
       .font(LorvexDesign.Typography.primaryEmphasis)
-      .foregroundStyle(LorvexDesign.Palette.card)
+      .foregroundStyle(isEnabled ? LorvexDesign.Palette.card : Color.secondary)
       .padding(.horizontal, LorvexDesign.Spacing.cardPadding)
       .padding(.vertical, LorvexDesign.Spacing.xs)
       #if os(macOS)
@@ -20,8 +20,8 @@ public struct LorvexWorkButtonStyle: ButtonStyle {
       #else
         .frame(minHeight: 44)
       #endif
-      .background(Color.primary, in: Capsule())
+      .background(isEnabled ? Color.primary : LorvexDesign.Palette.insetFill, in: Capsule())
       .contentShape(Capsule())
-      .opacity(isEnabled ? (configuration.isPressed ? 0.72 : 1) : 0.48)
+      .opacity(isEnabled && configuration.isPressed ? 0.72 : 1)
   }
 }

@@ -14,6 +14,7 @@ extension StubCoreService {
     try await preview.resolveTaskSuggestion(id: id, decision: decision)
   }
   func loadTask(id: LorvexTask.ID) async throws -> LorvexTask {
+    if let loadTaskError { throw loadTaskError }
     if let task = loadTaskOverride {
       await loadTaskGate?()
       return task

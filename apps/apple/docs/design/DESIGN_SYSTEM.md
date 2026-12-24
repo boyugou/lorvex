@@ -21,6 +21,21 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Choosing a task reminder on iPhone and iPad
+
+- December 24, 2026. In the task detail, Other Time repeated the morning
+  preset and a small plus saved the adjacent value. Give that row a chevron
+  and put Add with the calendar and clock. Compare the “Reminder choices”
+  and “Custom reminder” attachments in StartedTaskChecklistTests.
+- December 24, 2026. The first pass tinted every name like a link. Keep the
+  icons accented and let a long time wrap under its name. A denied permission
+  leaves saved times intact. Put the device notice and Settings link with
+  those times (the “Saved reminders” attachment on a fresh simulator).
+
+Checked [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers.md),
+[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets.md)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md).
+
 ### Adjusting a suggestion before accepting
 
 Show the proposed day and clock range together. Keep the deadline, the first
@@ -2940,3 +2955,41 @@ Check the plain, filled and recurring captures in both appearances, and
 `TaskPlanningTests` for the order of typing, touch targets and batch preview.
 See [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
 and [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields).
+
+### 2026-12-24 · Choosing a review period on iPhone and iPad
+
+- Opening Week directly on iPhone 17 placed the period switch at the
+  leading edge. Opening Day centered it. Search and Share now flank the
+  switch, including when Share appears only after loading the entry.
+- Review and Calendar share the same three paging targets. The middle one
+  returns to today. A review always ends on the chosen day, so show the
+  exact seven dates as a range above the calendar before committing. For
+  example, January 3 reaches back to December 28 of the previous year.
+- Keep a long date from moving either arrow. Above XL, put the controls on
+  their own line above the range. Show the year on historical daily links
+  and both years on a review spanning New Year.
+- Verify with MobileReviewPeriodTests, MobilePeriodPickerTests and
+  ReviewRecentDayTests. Compare the review and review-week captures on a
+  phone and a tablet, including a direct launch and a switch in the app.
+
+### 2026-12-24 · Switching tasks in the Mac inspector
+
+Reading a long note and selecting another task could leave the new title and
+close button above the pane. A different task opens at its title, as in the
+event and habit inspectors. A new revision of the current task leaves the
+reader in place. Check both paths in `TaskInspectorReadingTests` and typing
+across selections in `TaskNotesCompositionTests`.
+
+### 2026-12-24 · Choosing a day and list in Mac capture
+
+A plain title used to reveal neither control. Keep the calendar and folder
+together at the start of one line as soon as a title has content. The day
+shows the plan (including Today or No Date) and the folder names the
+destination. Only these editable values have chevrons. Leave the passive
+details to wrap after them. Show the title comparison only when there are
+words to interpret. The empty field and the confirmation stay one line.
+
+Compare the Mac palette tour stops quick-capture-plain, quick-capture-filed,
+quick-capture-clock, quick-capture-kept and quick-add-plain in both appearances.
+MacQuickAddTests checks that details grow away from the field at either edge.
+MacCaptureCorrectionTests checks the saved day and list against the preview.

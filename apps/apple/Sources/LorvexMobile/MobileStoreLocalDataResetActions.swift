@@ -1,5 +1,8 @@
 import Foundation
 import LorvexCore
+import LorvexWidgetKitSupport
+
+private enum ResetFailure: Error { case widgetDestinationMismatch, reminderCleanup }
 
 extension MobileStore {
   /// Hermetic override for the destructive reset lifecycle. Production leaves
@@ -36,11 +39,11 @@ extension MobileStore {
   /// mirror whose real events live in the system Calendar and are re-ingested on
   /// demand, and Lorvex's write-back calendar is left in place.
   ///
-  /// Returns `nil` on success, or a localized user-facing message when nothing
-  /// was erased.
+  /// Returns `nil` on success, or a localized message if the reset could not finish.
   public func performLocalDataReset() async -> String? {
     guard !isSettingCloudSyncMode, !isDataImportRunning, !isCloudDataDeletionRunning,
-      !isLocalDataResetRunning
+      !isLocalDataResetRunning, !isSettingEventKitEnabled, !isApplyingEventKitSettings,
+      !isMutatingTask, !isCapturing, !isSavingReview, !isSavingMemory
     else {
       return String(
         localized: "settings.reset_device.error.busy",
@@ -57,7 +60,6 @@ extension MobileStore {
         table: "Localizable", bundle: MobileL10n.bundle)
     }
     isLocalDataResetRunning = true
-    defer { isLocalDataResetRunning = false }
 
     // Stop sync before touching the files: turning the runtime mode off keeps
     // the reset's own refresh from starting a pass, and stopping the
@@ -67,36 +69,46 @@ extension MobileStore {
     cloudSyncMode = .off
     await cloudSyncController?.stop()
 
-    // Clear the OS-owned derived surfaces while the canonical rows are still
-    // readable. The ordinary scheduling fan-out preserves prior content on
-    // failure; an erase has the opposite contract.
-    await clearNotificationSurfacesForLocalDataReset()
-    await clearSystemSearch()
-
+    // Finish any old reads before the last writes to the system surfaces.
+    // The reset flag blocks new publishers until the replacement is ready.
+    await localSurfaceFlight.waitForCurrentRun()
     let coreToClose = core
-    let cutover: @Sendable () async throws -> Void = {
-      // The store reopens lazily on the next read/write, so the same service
-      // instance continues against the recreated file — no core replacement.
-      // Cached per-surface services (intents, notification actions) hold their
-      // own connections to the file being deleted, hence the eviction.
-      //
-      // The reopen resolves the managed path rather than restoring whatever the
-      // service opened before, so closing an IN-MEMORY core here turns it into a
-      // managed-store core on its next read. That only matters to tests and
-      // previews, which is why this action's tests assert on settings and
-      // runtime state instead of reading rows back afterwards.
+    let resetStorage: @Sendable () throws -> Int = {
       (coreToClose as? SwiftLorvexCoreService)?.closeStoreForCutover()
       LorvexCoreRuntimeFactory.invalidateCachedServices()
-      _ = try SwiftLorvexCoreService.resetManagedStorage(at: url)
+      return try SwiftLorvexCoreService.resetManagedStorage(at: url)
     }
 
+    let widgetReset: WidgetSnapshotFactoryResetOutcome?
     do {
-      try await cutover()
+      let target = widgetSnapshotPublisher.factoryResetTarget
+      if let target, target.managedDatabasePath != url.path {
+        throw ResetFailure.widgetDestinationMismatch
+      }
+      try await clearSystemSearch()
+      try await clearNotificationSurfacesForLocalDataReset()
+      if let target {
+        // The first refresh replaces this empty barrier with the new workspace.
+        // Until then an old projection cannot put erased titles back.
+        widgetReset = try await target.replaceWithEmptyBarrier(
+          logicalDay: logicalTodayString, resetStorage: resetStorage)
+      } else {
+        _ = try resetStorage()
+        widgetReset = nil
+      }
     } catch {
       // The erase did not report a completed wipe. Restore the runtime sync mode
       // and rebuild from whatever canonical database remains before reporting.
       cloudSyncMode = previousCloudSyncMode
+      isLocalDataResetRunning = false
       _ = await refresh()
+      // The system may still be unavailable. Never block the retry UI on
+      // the same service that just timed out.
+      if error is SearchCleanupFailure {
+        Task { await self.updateSystemSearch() }
+      } else {
+        await updateSystemSearch()
+      }
       return String(
         localized: "settings.reset_device.error.failed",
         defaultValue: "Couldn’t finish erasing this device’s data. Reopen Lorvex and try again.",
@@ -106,25 +118,57 @@ extension MobileStore {
     // The erased database took the engine state with it; drop the cached
     // record versions too, so turning sync back on fetches the zone afresh.
     await cloudSyncController?.forgetCachedRecordState()
-    MobileSetupPreferences(defaults: defaults).resetToDefaults()
+    let preferences = MobileSetupPreferences(defaults: defaults)
+    preferences.resetToDefaults()
+    eventKitEnabled = preferences.eventKitEnabled
+    eventKitCalendarFilterMode = preferences.eventKitCalendarFilterMode
+    eventKitIncludedCalendarIDs = preferences.eventKitIncludedCalendarIDs
+    eventKitExcludedCalendarIDs = preferences.eventKitExcludedCalendarIDs
+    clearEventKitSettingsRecovery()
+    badgeEnabled = preferences.badgeEnabled
     calendarDuplicateGrouping = .strict
     clearNavigationForLocalDataReset()
+    clearLoadedSnapshots()
+    isSetupCompleted = false
+    isLocalDataResetRunning = false
     _ = await refresh()
+    if widgetReset?.publicationSucceeded == false, (try? await publishWidgetSnapshot()) == nil {
+      errorMessage = String(
+        localized: "settings.reset.widget_cache_warning",
+        defaultValue:
+          "Local data was erased, but Lorvex couldn’t clear the widget cache. Restart Lorvex and erase local data again.",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
     return nil
   }
 
   /// Drop every scheduled reminder and snooze this device owns. Runs before the
   /// wipe, while the rows the schedulers key off are still readable.
-  private func clearNotificationSurfacesForLocalDataReset() async {
-    _ = await taskReminderScheduler.scheduleReminders([])
+  private func clearNotificationSurfacesForLocalDataReset() async throws {
+    await reminderReplanFlight.waitForCurrentRun()
+    let tasks = await taskReminderScheduler.scheduleReminders([])
+    let habits = await habitReminderScheduler.replaceScheduledHabitReminders(for: [])
+    guard [tasks, habits].allSatisfy({ $0.status == .scheduled || $0.status == .disabled }) else {
+      throw ResetFailure.reminderCleanup
+    }
     await taskReminderScheduler.cancelAllSnoozes()
-    lastHabitReminderScheduleReport =
-      await habitReminderScheduler.replaceScheduledHabitReminders(for: [])
+    await clearDeliveredNotifications()
+    await setBadge(0)
+    lastTaskReminderScheduleReport = tasks
+    lastHabitReminderScheduleReport = habits
   }
 
   /// A successful device erase invalidates all tabs, including the hidden ones.
   /// Capture receipts carry task titles even after their rows have gone.
   private func clearNavigationForLocalDataReset() {
+    dismissUndoOffer()
+    pendingTaskSearch = nil
+    memory = nil
+    milestoneCelebration = nil
+    doneTodayCount = 0
+    doneTodayTasks = []
+    calendarTimelineLoadToken &+= 1
+    calendarRequestedWindow = nil
     selectedTab = .today
     routePath = []
     tasksRoutePath = []

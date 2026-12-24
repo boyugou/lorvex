@@ -40,7 +40,7 @@ struct MobileCalendarWeekOverlapButton: View {
         .frame(maxWidth: .infinity)
         .background(tint.opacity(0.09))
         ForEach(group.entries.prefix(room)) { entry in
-          LorvexCalendarCompactBlockTitle(entry.title, width: width - 2 - inset * 2)
+          LorvexCalendarCompactBlockTitle(entry.title, width: width - 2 - inset * 2, inStack: true)
             .multilineTextAlignment(.leading)
             .padding(.horizontal, inset)
         }

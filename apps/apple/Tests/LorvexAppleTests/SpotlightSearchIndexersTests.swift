@@ -39,7 +39,8 @@ private actor FakeSystemIndex {
     summaries[domain] = batch.summary?.stored
   }
 
-  func deleteGroups(of domain: SpotlightDomain, before group: Int) async {
+  func deleteGroups(of domain: SpotlightDomain, before group: Int) async throws {
+    if refusesDeletes { throw Refused() }
     clearedDomains.append(domain)
     let names = domain.names(beforeGroup: group)
     if waiting == nil { delete(names) } else { await withCheckedContinuation { waiting?.append((names, $0)) } }
@@ -86,7 +87,7 @@ private actor FakeSystemIndex {
     SpotlightIndexBackend(
       loadSummary: loadSummary,
       write: { try await self.write($1, to: $0) },
-      deleteEarlierGroups: { await self.deleteGroups(of: $0, before: $1) },
+      deleteEarlierGroups: { try await self.deleteGroups(of: $0, before: $1) },
       lastGroup: { domain in self.groups.withLock { $0[domain] } },
       rememberGroup: { domain, group in self.groups.withLock { $0[domain] = group } })
   }
@@ -241,6 +242,32 @@ struct SpotlightSearchIndexersTests {
     await system.catchUp()
     for run in [second, third] { await run.settle() }
     #expect(await system.titles == ["lorvex-task:a": "One, edited again", "lorvex-task:c": "Three"])
+  }
+
+  /// Erasing this device's data goes on only once nothing of it can be found.
+  @Test("Clearing a domain returns when its earlier items are gone", .timeLimit(.minutes(1)))
+  func clearingWaits() async throws {
+    try await wholeRun(.tasks, [task("a", "One")])
+    await system.fallBehind()
+    let indexer = newRun()
+    let clearing = Task { try await indexer.replace(.tasks, with: []) }
+    while await system.clearedDomains.count < 2 { await Task.yield() }
+    #expect(await system.titles == ["lorvex-task:a": "One"])
+    await system.catchUp()
+    try await clearing.value
+    #expect(await system.titles.isEmpty)
+  }
+
+  @Test("Clearing fails when the system refuses, and can be tried again")
+  func refusedClearing() async throws {
+    try await wholeRun(.tasks, [task("a", "One")])
+    let indexer = newRun()
+    await system.refuseDeletes(true)
+    await #expect(throws: FakeSystemIndex.Refused.self) { try await indexer.replace(.tasks, with: []) }
+    #expect(await system.titles == ["lorvex-task:a": "One"])
+    await system.refuseDeletes(false)
+    try await indexer.replace(.tasks, with: [])
+    #expect(await system.titles.isEmpty)
   }
 
   @Test("A run that ended before the deletion leaves everything to the next")

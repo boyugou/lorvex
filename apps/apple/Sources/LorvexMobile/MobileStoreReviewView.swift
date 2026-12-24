@@ -201,7 +201,9 @@ public struct MobileStoreReviewView: View {
           MobileReviewModePicker(mode: $mode)
         }
       }
-      ToolbarItem(placement: .automatic) {
+      // Keep the period control between two independent actions, even
+      // when the share payload appears after the journal loads.
+      ToolbarItem(placement: searchPresented ? .automatic : .navigation) {
         if searchPresented && editingMatch == nil {
           Button(action: closeSearch) {
             Label(

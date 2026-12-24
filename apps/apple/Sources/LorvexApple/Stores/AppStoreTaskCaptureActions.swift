@@ -43,7 +43,7 @@ extension AppStore {
   @discardableResult
   func captureLine(
     _ line: String, keepOriginalTitle: Bool = false,
-    corrections: LorvexCaptureCorrections = .init()
+    corrections: MacCaptureChoices = .init()
   ) async -> Bool {
     switch await commitCapture(line, keepOriginalTitle: keepOriginalTitle, corrections: corrections) {
     case nil:
@@ -74,7 +74,7 @@ extension AppStore {
   /// shared alert or in a window of its own.
   func commitCapture(
     _ line: String, keepOriginalTitle: Bool = false,
-    corrections: LorvexCaptureCorrections = .init()
+    corrections: MacCaptureChoices = .init()
   ) async
     -> Result<CaptureReceipt, any Error>?
   {
@@ -131,7 +131,7 @@ extension AppStore {
   @discardableResult
   func createInlineTask(
     _ text: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool = false,
-    corrections: LorvexCaptureCorrections = .init()
+    corrections: MacCaptureChoices = .init()
   ) async -> Bool {
     guard let trimmed = text.trimmedNilIfEmpty else { return false }
     let draft = inlineDraft(for: destination)
@@ -164,7 +164,7 @@ extension AppStore {
   /// created task, or why the write failed, which it does not present.
   private func commitSerialized(
     _ trimmed: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool,
-    corrections: LorvexCaptureCorrections
+    corrections: MacCaptureChoices
   ) async -> Result<LorvexTask, any Error> {
     let previous = inlineCaptureCommitTail
     let commit = Task { @MainActor in
@@ -182,10 +182,10 @@ extension AppStore {
   /// earlier commit, so a `#list` naming a list created a moment ago resolves.
   private func commitInlineTask(
     _ trimmed: String, destination: InlineCaptureDestination, keepOriginalTitle: Bool,
-    corrections: LorvexCaptureCorrections
+    corrections: MacCaptureChoices
   ) async -> Result<LorvexTask, any Error> {
     let original = keepOriginalTitle ? LorvexCaptureParser.plainTitle(trimmed) : captureParse(trimmed)
-    let parse = corrections.resolved(original, logicalDay: logicalTodayDateString)
+    let parse = corrections.resolved(original, logicalDay: logicalTodayDateString, destination: destination)
     let result: Result<LorvexTask, any Error>
     do {
       var draft = TaskCreateDraft(title: parse.title)
@@ -194,11 +194,8 @@ extension AppStore {
       draft.tags = parse.tags.isEmpty ? nil : parse.tags
       draft.rawInput = parse.hasDetails ? trimmed : nil
       draft.listID = parse.listID
-      if case .list(let listID) = destination, draft.listID == nil { draft.listID = listID }
       if let offset = parse.resolvedPlannedDayOffset {
         draft.plannedDate = try storageDate(daysFromLogicalToday: offset)
-      } else if destination == .today, original.resolvedPlannedDayOffset == nil {
-        draft.plannedDate = try storageDate(daysFromLogicalToday: 0)
       }
       draft.plannedTime = parse.plannedTime
       if let offset = parse.resolvedDueDayOffset {

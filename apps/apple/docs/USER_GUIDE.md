@@ -26,13 +26,29 @@ and schedule work. Open Today to see what it scheduled and adjust it there.
    page, you can enter the task there as well.
 4. On Mac, **Connect an Assistant…** opens **Settings → Assistant** directly from Welcome. Copy the setup prompt there to connect your client.
 5. To bring over an existing plan, choose **Sync with iCloud** on Welcome,
-   then **Turn On iCloud Sync**. Setup closes and the sync starts. You can
-   also enable sync later in **Settings → Cloud Sync**. **Not Now** returns to
-   Welcome.
+   then **Turn On iCloud Sync**. Sync starts and setup closes unless you
+   have a task in progress. In that case, you return to Welcome with your
+   draft intact. **Not Now** takes you back with sync off. Only **Add to Today**
+   saves the task. You can also enable sync later in **Settings → Cloud Sync**.
 6. The Calendar page offers to show the events of your system calendar. **Turn
    On** asks for access and brings them in. **Not Now** hides the offer, and
-   **Settings → Calendar** turns it on later. Lorvex asks to send notifications
-   when you set the first reminder.
+   **Settings → Device Calendars** on iPhone and iPad or **Settings → Calendar**
+   on Mac turns it on later. Lorvex asks to send notifications when you set the
+   first reminder.
+
+### Settings on iPhone and iPad
+
+Tap the gear on Today. Select **System** to follow the device appearance or tap
+the daylight or night preview to keep Lorvex light or dark. At accessibility
+text sizes the same choices appear as rows.
+
+The next three rows show the current state of **Cloud Sync**, **Device Calendars**
+and **Notifications**. Open a row to change its settings. If Device Calendars
+is off, events created in Lorvex are still available. You can edit **Day Hours**
+directly on the main settings page.
+
+Open **Diagnostics** to inspect recent errors. **Reset** is separate from the
+iCloud controls and affects only this device.
 
 ### Storage
 
@@ -41,8 +57,10 @@ Lorvex keeps your data in a single managed local SQLite database. Every surface
 same managed store, and cross-device sync is handled entirely by iCloud
 (CloudKit). There is no storage picker or external-file option.
 
-To move your data between installs or keep a backup, use **Settings → Data →
-Export** to write a file and **Settings → Data → Import Data** to bring it back.
+On Mac, use **Settings → Data → Export** to write a file and **Settings → Data →
+Import Data** to bring it back. On iPhone or iPad, use **Settings → Data Export**
+and **Settings → Data Import**. Your category selection lasts until you leave
+Settings. Check it before preparing an export.
 Export/import is the supported way to carry your data to another machine — live
 SQLite files must not be shared through a sync folder.
 
@@ -118,10 +136,9 @@ Lorvex may request the following permissions on first use:
 Grant each permission in **System Settings → Privacy & Security** if the
 system dialog does not appear. Denying Calendar access does not
 block core Lorvex data; it only affects the corresponding EventKit overlay.
-On iPhone and iPad, the Notifications row in Lorvex's Settings shows whether
-notifications are allowed: **Allow** asks for access when iOS has not asked
-yet, and **Open Settings** goes to Lorvex's page in the Settings app after
-access was declined.
+On iPhone and iPad, open **Settings → Notifications** in Lorvex. Tap **Allow**
+if iOS has not yet asked for permission. If you previously declined, tap
+**Open Settings** to go to Lorvex’s page in the Settings app.
 
 ---
 
@@ -175,8 +192,9 @@ appears on its date and time in the calendar's display zone.
 
 ### Duplicate Calendar Events
 
-Settings → Calendar → Combine Duplicate Events controls how imported copies
-appear in Today, Calendar, Review and calendar search. **Matching Details** is
+In Settings, open **Device Calendars** on iPhone and iPad or **Calendar** on Mac.
+**Combine Duplicate Events** controls how imported copies appear in Today,
+Calendar, Review and calendar search. **Matching Details** is
 the default: the title, exact times, location, notes, participants, organizer,
 links and recurrence context must match across different source calendars.
 **Same Title and Time** also combines copies whose other details differ;
@@ -202,8 +220,15 @@ In a separate list window, **⌘N** keeps you in that list. From a page
 without a task field, Lorvex opens Tasks in the main window.
 
 Click **Add** or press **Return** to save. You can type the next task
-immediately. Dates, lists, and other details appear beside the field
-as Lorvex recognizes them.
+immediately. To plan or file a task first, type a title and click the
+calendar or folder beside the field. These choices also appear in Quick
+Capture and the menu bar. Try “Call the caterer”, pick **Tomorrow**, then
+type “3pm”. The call stays on tomorrow's plan.
+
+Today starts with today's date. Clear it to leave a task unplanned. An
+open list starts with that list. Elsewhere the folder shows your default
+list, usually Inbox. A day or list in the text takes precedence. Delete those
+words to return to your choice. The next task starts fresh.
 
 On Mac, a checkmark briefly shows where the task went. Click it to open
 the task, even if you scheduled it for another day or sent it to another
@@ -211,8 +236,7 @@ list. You can also keep typing. Starting the next task clears the checkmark.
 
 If a date or tag belongs in the title, choose **Keep title as typed** in the
 capture preview. For example, this saves “Watch The Day After Tomorrow” as
-the movie title. On Today the task still lands on today, and in a list it
-still lands in that list. The next entry reads dates and tags again.
+the movie title. You can still pick a date and list separately. The next entry reads dates and tags again.
 On iPhone or iPad the choice also applies to each line of a pasted batch.
 In the Mac command palette, choose the **Keep title as typed** result. A task
 whose title already contains the whole line comes before both.
@@ -3155,7 +3179,7 @@ words and stay in the title ("அவசர சிகிச்சை", "முக
 ### From the Menu Bar Icon
 
 Click the Lorvex icon in the menu bar. The compact menu shows an inline
-quick-add field — type a line and press **Return** to save it to your inbox. The
+quick-add field — type a line and press **Return** to save it to your default list. The
 line is read like any capture field's: a day, a time, a length, a `#list`, or a
 priority you write in it becomes the task's own and shows under the field before
 you save, and a line that names no day stays undated. Under it, **Today** shows the task you are on, the rest of the day's schedule
@@ -3264,7 +3288,9 @@ day's schedule beside it where the window has room:
   when it wrote one. Choose the task count below the date to see how much
   time each task contributes. For a 9–10 AM task at 9:40 AM, that is 20
   minutes. Tasks without an estimate or a time still appear. Choose any
-  row to open the task and adjust its plan.
+  row to open the task and adjust its plan. On iPhone and narrower iPad
+  layouts, tap the event count to open **Schedule**, even after finishing
+  the last task. On larger screens the schedule is already alongside.
 - When today holds more estimated work than the free working time you have
   left, one line says so and offers to move the least urgent tasks that do not
   fit to tomorrow
@@ -3692,7 +3718,11 @@ than normal after the task's title.
   When, How long, Due, List, Priority, Repeat, Tags, Hide until — each with its
   value; tap a row to change only that field. For an open task, choose **When → Set Date** to pick a work day. The deadline stays on its own **Due** row. **Add Detail** lists the other fields
   the task does not have yet, plus a checklist and a reminder when it has
-  none. Choosing either brings the input or reminder times into view.
+  none. Tap a reminder preset to save it immediately. For a different date
+  or time, choose **Other Time**, set the date and clock, then tap **Add**.
+  **Cancel** returns to the choices without adding a reminder. If notifications
+  are off on this device, the saved time stays on the task. Tap **Open Settings**
+  below the reminders to enable notifications.
   Tap **Edit** to change the title and notes. Swipe a checklist item or
   a reminder to delete it, or tap a checklist item's circle to mark it
   complete. **More → Share** sends the task as plain text in your language: its
@@ -3971,11 +4001,13 @@ Tap a row to open it. Use the arrows to change weeks or the calendar button to
 return to the time grid for the same week. Lorvex remembers your choice
 separately for standard and accessibility text sizes.
 
-In a narrow **Week** grid, two or more tasks without a time share a
-checklist button at the top of their day. The number includes finished tasks.
-Tap it to read the full titles. Tap a circle to finish or reopen a task,
-or tap the title to open its details. **Done** returns to the same week.
-A single task opens directly. Tasks with a time stay on the timeline.
+In a narrow **Week** grid, look at the top of each day for all-day events
+and tasks without a time. A single event opens directly. When several share
+that day, the calendar icon shows how many there are. A checklist count
+includes finished tasks. Tap the counts to see full titles, open an event
+or task, or tap a circle to finish or reopen a task. **Done** returns to
+the same week. Events spanning several columns keep their own bars.
+Tasks with a time stay on the timeline.
 
 When appointments or timed tasks overlap in a narrow **Week** grid, the
 stack shows how many plans share that stretch of time. Tap anywhere on it
@@ -4161,7 +4193,8 @@ reminder of what **All Events** does.
 
 ### Importing from System Calendars
 
-In **Settings → Calendar**, choose which Apple Calendar calendars to overlay.
+Choose the calendars to display in **Settings → Device Calendars** on iPhone
+and iPad or **Settings → Calendar** on Mac.
 Lorvex reads those calendars through EventKit and merges their events into the
 Calendar workspace view. Import failures (permission errors, missing calendars)
 are recorded in the import report visible in Settings diagnostics.
@@ -4300,7 +4333,16 @@ You can add your own notes below.
 
 ### Weekly Review
 
-Switch the review to **Week** to read the week on one page. If you kept a journal, the most recent day
+Switch **Review** to **Week** to see the seven days ending today.
+
+On iPhone and iPad, tap the date range and choose the **last day** you
+want to include. The dates above the calendar show which seven days you’ll
+see. For example, choose January 3 to look back through December 28.
+Choose **Done** to open that week or **Cancel** to stay where you were.
+The arrows move seven days at a time. Tap the calendar with a clock
+between them to return to the seven days ending today.
+
+If you kept a journal, the most recent day
 appears first. Each entry includes the summary, wins, blockers and learnings
 you wrote. Feeling and energy appear beside their symbols, including on days
 with only a rating. Select the date, note or ratings to open the full entry.
@@ -4693,11 +4735,13 @@ which adds them itself. On the Mac, the day's review can be found too. Only
 titles, names, dates, and a task's due day are added, never notes, checklist
 text, or other private free text. The index stays on the device.
 
-The Mac app updates the index after every change. The iPhone and iPad app does
-so shortly after it opens, when you leave it, and after a sync in the
-background. To leave Lorvex out of the search, turn it off in the system's
-settings for Siri and search. Erasing this device's data in Lorvex empties the
-index too.
+The Mac app updates the index after every change. On iPhone and iPad, Lorvex
+updates Search shortly after launch, when you leave the app and after a
+background sync. Tasks, lists, habits and events update independently. If you
+need a new task before it appears on the Home Screen, search in **Tasks**.
+
+To exclude Lorvex from system search, turn it off in the system settings for
+Siri and search. Erasing this device's data in Lorvex clears the app's index.
 
 ---
 
@@ -4860,8 +4904,16 @@ under the app's name, and choosing one opens the task in the app. Lists,
 habits, and events work the same way. **Search in App** goes on with the same words
 in the app's Tasks search.
 
-Spotlight results carry `lorvex://task/<escaped-id>` links. If the app is not
-installed or the database is unavailable, the link cannot resolve.
+Spotlight opens a task by its ID, even if two tasks have the same title. On
+iPhone and iPad, if a link no longer points to a task on this device, enter a
+few words on the **Task Not Found** screen. Submit the search and choose the
+task you want. If Lorvex couldn’t read the task, tap **Try Again** to reopen
+the original link.
+
+On iPhone and iPad, an event link waits while you finish editing an event.
+When you save or cancel, the most recent link opens. If the event is missing,
+search by title, location or notes and choose a result. If the calendar
+couldn’t load, **Try Again** looks up the same event.
 
 ---
 

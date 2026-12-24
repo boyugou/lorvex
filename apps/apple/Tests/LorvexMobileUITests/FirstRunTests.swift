@@ -28,4 +28,112 @@ final class FirstRunTests: XCTestCase {
     decline.tap()
     XCTAssertTrue(decline.waitForNonExistence(timeout: 5))
   }
+
+  @MainActor
+  func testFirstTaskSurvivesCheckingSyncOptions() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "NO", "-lorvexSeedSampleData",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let field = app.textFields["today.firstTask.title"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 25), app.debugDescription)
+    func capture(_ name: String) {
+      let image = XCTAttachment(screenshot: app.screenshot())
+      image.name = name
+      image.lifetime = .keepAlways
+      add(image)
+    }
+    capture("Welcome")
+    let title = "Book the reading room"
+    field.tap()
+    field.typeText(title)
+    capture("Writing the first task")
+    let sync = app.buttons["Sync with iCloud"].firstMatch
+    for _ in 0..<3 where !sync.isHittable { app.swipeUp() }
+    XCTAssertTrue(sync.isHittable, app.debugDescription)
+    sync.tap()
+    let notNow = app.buttons["setup.sync.notNow"]
+    XCTAssertTrue(notNow.waitForExistence(timeout: 8))
+    capture("iCloud choice")
+    notNow.tap()
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    capture("Back to the first task")
+    XCTAssertEqual(field.value as? String, title)
+
+    let skip = app.buttons["setup.firstTask.skip"]
+    skip.tap()
+    let alert = app.alerts.firstMatch
+    XCTAssertTrue(alert.waitForExistence(timeout: 5))
+    capture("Confirm before leaving")
+    alert.buttons["Cancel"].tap()
+    XCTAssertEqual(field.value as? String, title)
+    app.buttons["today.firstTask.add"].firstMatch.tap()
+    XCTAssertTrue(skip.waitForNonExistence(timeout: 8))
+    let tasks = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS %@", title))
+    XCTAssertTrue(tasks.firstMatch.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertEqual(tasks.count, 1)
+  }
+
+  @MainActor
+  func testDiscardingTheWelcomeDraftLeavesTodayEmpty() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = ["-setupCompleted", "NO", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let field = app.textFields["today.firstTask.title"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 20))
+    field.tap()
+    field.typeText("Unfinished task")
+    let skip = app.buttons["setup.firstTask.skip"]
+    skip.tap()
+    let discard = app.alerts.firstMatch.buttons["Discard"]
+    XCTAssertTrue(discard.waitForExistence(timeout: 5))
+    discard.tap()
+    XCTAssertTrue(skip.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    XCTAssertFalse(app.buttons["today.firstTask.add"].firstMatch.isEnabled)
+  }
+
+  #if targetEnvironment(simulator)
+    @MainActor
+    func testEraseLocalDataReturnsToWelcome() {
+      continueAfterFailure = false
+      let app = LorvexApp()
+      app.launchArguments = [
+        "-setupCompleted", "YES", "-lorvexSeedSampleData",
+        "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-lorvexOpenURL", "lorvex://dest/settings",
+      ]
+      app.launch()
+      XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 20))
+      let erase = app.buttons["mobileSettings.resetDevice"]
+      for _ in 0..<4 where !erase.exists || !erase.isHittable { app.swipeUp() }
+      XCTAssertTrue(erase.isHittable)
+      erase.tap()
+      let cancel = app.buttons["mobileSettings.resetDevice.confirm.cancel"]
+      XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+      let image = XCTAttachment(screenshot: app.screenshot())
+      image.name = "Erase on this device"
+      image.lifetime = .keepAlways
+      add(image)
+      cancel.tap()
+      XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+      XCTAssertTrue(erase.isHittable)
+      erase.tap()
+      let confirm = app.buttons["mobileSettings.resetDevice.confirm.confirm"]
+      XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+      confirm.tap()
+      let welcome = app.buttons["setup.firstTask.skip"]
+      XCTAssertTrue(welcome.waitForExistence(timeout: 20))
+      let reset = XCTAttachment(screenshot: app.screenshot())
+      reset.name = "Welcome after local reset"
+      reset.lifetime = .keepAlways
+      add(reset)
+      app.buttons["setup.firstTask.skip"].tap()
+      XCTAssertTrue(app.textFields["today.firstTask.title"].firstMatch.waitForExistence(timeout: 8))
+    }
+  #endif
 }

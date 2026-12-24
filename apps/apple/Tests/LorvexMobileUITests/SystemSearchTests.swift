@@ -15,6 +15,9 @@ final class SystemSearchTests: XCTestCase {
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
     XCTAssertTrue(app.buttons["Capture"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
 
+    // The app writes everything to the search once its first page has settled, and what changed since
+    // as it is left.
+    Thread.sleep(forTimeInterval: 8)
     XCUIDevice.shared.press(.home)
     let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     XCTAssertTrue(home.wait(for: .runningForeground, timeout: 10))
@@ -24,7 +27,8 @@ final class SystemSearchTests: XCTestCase {
     let field = search.textFields.firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10), search.debugDescription)
     // The rows alone: the field completes what is typed with the same words.
-    let result = search.cells.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+    let results = search.cells.matching(NSPredicate(format: "label CONTAINS %@", title))
+    let result = results.firstMatch
     // The search keeps the words of the last time, and a result that was opened as it read then.
     for name in ["Clear text", "Clear"] {
       let clear = search.buttons[name].firstMatch
@@ -33,7 +37,7 @@ final class SystemSearchTests: XCTestCase {
     XCTAssertTrue(result.waitForNonExistence(timeout: 5), search.debugDescription)
     // It answers from what the system has taken in when words are typed, which on a busy machine
     // lags behind the app.
-    for _ in 0..<4 where !result.exists {
+    for _ in 0..<8 where !result.exists {
       let clear = field.buttons["Clear text"]
       if clear.exists { clear.tap() }
       field.typeText("weekly timesheet")
@@ -41,6 +45,8 @@ final class SystemSearchTests: XCTestCase {
     }
     XCTAssertTrue(result.exists, search.debugDescription)
     XCTAssertFalse(result.label.contains("12:00"), result.label)
+    // The task of an earlier run, from a store that is gone, went with the rest of its domain.
+    XCTAssertEqual(results.count, 1, search.debugDescription)
     let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
     picture.name = "System search"
     picture.lifetime = .keepAlways

@@ -209,7 +209,7 @@ public enum LorvexDesign {
     public static let tightBlockHeight: CGFloat = 16
 
     /// Lane width below which a timed block goes compact: its title alone
-    /// (`LorvexCalendarCompactBlockTitle`), with up to three lines that fit
+    /// (`LorvexCalendarCompactBlockTitle`), with up to five lines that fit
     /// the block, with no time line and no completion ring. A seven-day week on a
     /// phone gives each day about 44pt, and a Mac week of three overlapping
     /// blocks in a 1440pt window about 54pt a lane, where a title beside a
@@ -231,7 +231,8 @@ public enum LorvexDesign {
     /// which it scrolls within itself: about four and a half rows of pills, the
     /// half row showing that more follow. The strip sits above the hours, so a
     /// day with a dozen unscheduled tasks would otherwise push the hours off the
-    /// screen. A wide layout allows twice as much.
+    /// screen. A narrow week with stacked multi-day events can use two more
+    /// lines. A wide layout allows twice the base height.
     public static let allDayStripMaxHeight: CGFloat = 124
 
     /// The title face of a compact block (``compactLaneWidth``) and of the

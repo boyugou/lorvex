@@ -230,7 +230,7 @@ final class SuggestionReviewTests: XCTestCase {
     XCTAssertTrue(receipt.waitForExistence(timeout: 8))
     capture("Saved after remaining suggestions were declined")
     receipt.tap()
-    XCTAssertTrue(app.staticTexts["Prepare the weekly studio brief"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.showsTask("Prepare the weekly studio brief", timeout: 8))
     XCTAssertTrue(app.buttons["task.detail.add"].waitForExistence(timeout: 8))
     let savedTime = app.descendants(matching: .any).matching(
       NSPredicate(format: "label CONTAINS '3:00' AND label CONTAINS '3:25'")
@@ -276,7 +276,7 @@ final class SuggestionReviewTests: XCTestCase {
     let saved = app.buttons["suggestions.saved"].firstMatch
     XCTAssertTrue(saved.waitForExistence(timeout: 8))
     saved.tap()
-    XCTAssertTrue(app.staticTexts["Prepare the weekly studio brief"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.showsTask("Prepare the weekly studio brief", timeout: 8))
     app.swipeUp()
     capture("Saved reminder")
     let stored = app.descendants(matching: .any).matching(
@@ -316,7 +316,7 @@ final class SuggestionReviewTests: XCTestCase {
     XCTAssertTrue((title.value as? String)?.contains("today") == true)
     saved.tap()
     confirmation.buttons["Discard"].tap()
-    XCTAssertTrue(app.staticTexts["Prepare the weekly studio brief"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.showsTask("Prepare the weekly studio brief", timeout: 8))
     XCTAssertFalse(app.buttons["capture.receipt.button"].exists)
   }
 

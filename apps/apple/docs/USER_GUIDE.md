@@ -3971,11 +3971,13 @@ Tap a row to open it. Use the arrows to change weeks or the calendar button to
 return to the time grid for the same week. Lorvex remembers your choice
 separately for standard and accessibility text sizes.
 
-In a narrow **Week** grid, two or more tasks without a time share a
-checklist button at the top of their day. The number includes finished tasks.
-Tap it to read the full titles. Tap a circle to finish or reopen a task,
-or tap the title to open its details. **Done** returns to the same week.
-A single task opens directly. Tasks with a time stay on the timeline.
+In a narrow **Week** grid, look at the top of each day for all-day events
+and tasks without a time. A single event opens directly. When several share
+that day, the calendar icon shows how many there are. A checklist count
+includes finished tasks. Tap the counts to see full titles, open an event
+or task, or tap a circle to finish or reopen a task. **Done** returns to
+the same week. Events spanning several columns keep their own bars.
+Tasks with a time stay on the timeline.
 
 When appointments or timed tasks overlap in a narrow **Week** grid, the
 stack shows how many plans share that stretch of time. Tap anywhere on it

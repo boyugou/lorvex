@@ -103,7 +103,7 @@ extension MobileCalendarDayColumn {
     .lorvexSensoryFeedback(.impact(weight: .medium), trigger: active) { _, isActive in isActive }
   }
 
-  /// A compact block's title takes up to three lines. A wider block shows
+  /// A compact block's title takes up to five lines. A wider block shows
   /// its title and time when they fit
   /// (``LorvexCalendarBlockText``).
   @ViewBuilder

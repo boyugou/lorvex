@@ -13,6 +13,8 @@ struct MobileCalendarAgendaRow: View {
   let dayKey: String
   var isPast = false
   var searchQuery = ""
+  var showsFullTitle = false
+  @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
@@ -29,7 +31,7 @@ struct MobileCalendarAgendaRow: View {
         Text(userContent: event.title, matching: searchQuery)
           .font(.body)
           .foregroundStyle(isPast ? AnyShapeStyle(Color.primary.opacity(0.7)) : AnyShapeStyle(.primary))
-          .lineLimitUnlessAccessibilitySize(2)
+          .lineLimit(showsFullTitle || dynamicTypeSize.isAccessibilitySize ? nil : 2)
         subtitle
           .font(LorvexDesign.Typography.secondaryText)
           .foregroundStyle(Color.primary.opacity(0.72))

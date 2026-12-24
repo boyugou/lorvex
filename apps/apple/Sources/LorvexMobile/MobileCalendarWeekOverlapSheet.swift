@@ -62,18 +62,24 @@ struct MobileCalendarWeekOverlapSheet: View {
         if empty { dismiss() }
       }
     }
-    // Room for the date, section header and up to five rows, including
-    // a wrapped title. Larger groups scroll or expand to full height.
-    .mobileCompactEditorSheetPresentation(cardHeight: 130 + 84 * CGFloat(min(5, group.entries.count)))
+    .mobileCalendarWeekSheet(rowCount: group.entries.count)
   }
 
   private func eventRow(_ block: CalendarGridTimedBlock) -> some View {
     Button {
       select(.event(block.event))
     } label: {
-      MobileCalendarAgendaRow(event: block.event, dayKey: group.dayKey)
+      MobileCalendarAgendaRow(event: block.event, dayKey: group.dayKey, showsFullTitle: true)
     }
     .buttonStyle(.plain)
     .accessibilityIdentifier("mobileCalendar.conflicts.event.\(block.id)")
+  }
+}
+
+extension View {
+  /// Room for the date, section header and up to five rows with wrapped
+  /// titles. Larger groups scroll or expand to full height.
+  func mobileCalendarWeekSheet(rowCount: Int) -> some View {
+    mobileCompactEditorSheetPresentation(cardHeight: 130 + 84 * CGFloat(min(5, rowCount)))
   }
 }

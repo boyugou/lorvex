@@ -1,21 +1,13 @@
-/// Tells a change made elsewhere from an older draft, for a text view that has the keyboard.
-///
-/// Between two keystrokes SwiftUI can hand a text view the draft of a moment ago. Taking it would
-/// lose what was typed since. A change by the assistant or by another device arrives the same way,
-/// and leaving that out would write the old words over it with the next keystroke. The text view has
-/// shown every older draft, and it has not shown a change made elsewhere.
+/// A focused field owns its keystrokes. SwiftUI can deliver a binding value
+/// from several keystrokes ago. Apply each change adopted by the draft once,
+/// even if its words happen to match an earlier local edit.
 struct MobileTypingSession {
-  private var shown: Set<Int>
+  private var displayedRevision = 0
 
-  init(showing text: String) { shown = [text.hashValue] }
-
-  mutating func typed(_ text: String) { shown.insert(text.hashValue) }
-
-  /// Whether the text view should show `text`, which its draft holds now. What it showed before is
-  /// then no older draft of it any more.
-  mutating func takes(_ text: String) -> Bool {
-    guard !shown.contains(text.hashValue) else { return false }
-    self = MobileTypingSession(showing: text)
+  mutating func takes(revision: Int, focused: Bool) -> Bool {
+    guard revision >= displayedRevision else { return false }
+    if focused && revision == displayedRevision { return false }
+    displayedRevision = revision
     return true
   }
 }

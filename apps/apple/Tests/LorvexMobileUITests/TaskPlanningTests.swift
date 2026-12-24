@@ -810,7 +810,9 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
-  func testAHardwareKeyboardAsksOverADraftAndSavesIt() {
+  func testAHardwareKeyboardAsksOverADraftAndSavesIt() throws {
+    // XCTest supports keyboard events on iPad. The touch path runs on both devices.
+    try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
@@ -820,13 +822,16 @@ final class TaskPlanningTests: XCTestCase {
     capture.tap()
     let title = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
     XCTAssertTrue(title.waitForExistence(timeout: 10))
-    app.typeText("Read the guide")
-    app.typeKey(.escape, modifierFlags: [])
+    app.typeText("Read the guid")
+    title.typeKey("e", modifierFlags: [])
+    XCTAssertEqual(title.value as? String, "Read the guide")
+    XCTAssertTrue(app.buttons["mobileCapture.confirm"].isEnabled)
+    title.typeKey(.escape, modifierFlags: [])
     let confirmation = app.alerts["Discard unsaved changes?"]
     XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
     confirmation.buttons["Keep Editing"].tap()
     XCTAssertEqual(title.value as? String, "Read the guide")
-    app.typeKey(.return, modifierFlags: .command)
+    title.typeKey(.return, modifierFlags: .command)
     XCTAssertTrue(title.waitForNonExistence(timeout: 10))
     XCTAssertTrue(app.staticTexts["Read the guide"].firstMatch.waitForExistence(timeout: 10))
   }

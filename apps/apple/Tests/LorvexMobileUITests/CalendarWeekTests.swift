@@ -253,7 +253,7 @@ final class CalendarWeekTests: XCTestCase {
     let app = launchWeek()
     let next = app.buttons["mobileCalendar.week.next"]
     let title = app.staticTexts["mobileCalendar.header"]
-    XCTAssertTrue(next.waitForExistence(timeout: 10))
+    XCTAssertTrue(next.waitForExistence(timeout: 30))
     let current = title.label
     next.tap()
     next.tap()

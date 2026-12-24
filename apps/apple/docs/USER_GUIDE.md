@@ -3719,12 +3719,19 @@ than normal after the task's title.
   sidebar returns when you close it. Showing the sidebar (**⌃⌘S**) while Task
   Detail is open closes Task Detail instead. Habit and event details work the
   same way.
+- **Estimate.** Open a task and choose **Estimate**. Choose a preset,
+  use the minus and plus buttons for 15-minute steps, or enter the exact
+  number of minutes from 1 to 1440. On Mac, press Return or choose **Done**
+  after typing. On iPhone and iPad, tap **Done** to save. Choose **No Estimate**
+  to remove it. If you have already set a time, **On calendar** shows the
+  length of that reservation. You can estimate 25 minutes of work and still
+  keep an hour free for it. Change the reservation separately under **When**.
 - **Mobile Task Detail.** On iPhone and iPad, open a task and look under its
   title to start or pause it, defer it, or move it to Someday. The actions
   depend on the task's status. If **Start** is unavailable, check **Waits On**
   below the actions. You can finish a prerequisite right there.
   A task's set fields are rows —
-  When, How long, Due, List, Priority, Repeat, Tags, Hide until — each with its
+  When, Estimate, Due, List, Priority, Repeat, Tags, Hide until — each with its
   value; tap a row to change only that field. For an open task, choose **When → Set Date** to pick a work day. The deadline stays on its own **Due** row. **Add Detail** lists the other fields
   the task does not have yet, plus a checklist and a reminder when it has
   none. Tap a reminder preset to save it immediately. For a different date

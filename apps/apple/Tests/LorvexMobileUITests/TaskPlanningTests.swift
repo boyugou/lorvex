@@ -961,6 +961,52 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testEditingExactEstimateLeavesReservedTimeAlone() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://findtask/Review%20the%20Q3%20planning%20doc",
+    ]
+    app.launch()
+    let estimate = app.buttons["task.detail.row.estimate"]
+    let plan = app.buttons["task.detail.row.doOn"]
+    XCTAssertTrue(plan.waitForExistence(timeout: 15))
+    let block = plan.label
+    XCTAssertFalse(block.isEmpty)
+    for _ in 0..<4 where !estimate.isHittable { app.swipeUp() }
+    estimate.tap()
+    let done = app.buttons["task.field.done"]
+    let minutes = app.textFields["task.estimate.minutes"]
+    XCTAssertTrue(minutes.waitForExistence(timeout: 8))
+    XCTAssertEqual(minutes.value as? String, "45")
+    attach(app, "Original estimate")
+    minutes.tap()
+    app.typeText("1441")
+    XCTAssertFalse(done.isEnabled)
+    attach(app, "Over a day")
+    app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8))
+    app.typeText("25")
+    XCTAssertEqual(minutes.value as? String, "25")
+    XCTAssertTrue(done.isEnabled)
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(estimate.label.contains("25"), estimate.label)
+    XCTAssertEqual(plan.label, block)
+    attach(app, "Shorter estimate, same time")
+    estimate.tap()
+    XCTAssertTrue(minutes.waitForExistence(timeout: 8))
+    XCTAssertEqual(minutes.value as? String, "25")
+    let hour = app.buttons["task.estimate.preset.60"]
+    for _ in 0..<4 where !hour.isHittable { app.swipeUp() }
+    hour.tap()
+    XCTAssertEqual(minutes.value as? String, "60")
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 8))
+    XCTAssertEqual(plan.label, block)
+  }
+
+  @MainActor
   func testClearingAPlanRemovesItsTimeButKeepsTheDeadline() {
     continueAfterFailure = false
     let app = LorvexApp()

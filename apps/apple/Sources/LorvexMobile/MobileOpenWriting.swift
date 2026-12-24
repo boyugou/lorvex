@@ -1,0 +1,32 @@
+import Foundation
+import LorvexCore
+
+/// The titles and notes being written in place, with no Save button.
+///
+/// They are saved when their field loses the keyboard or their page closes. Leaving the app does
+/// neither, and iOS may end it from there. Finishing a repeating task does neither, and its next
+/// occurrence takes over the words the task holds. So whoever needs the words saved asks here.
+@MainActor
+final class MobileOpenWriting {
+  private struct Field {
+    let taskID: LorvexTask.ID
+    let hasEdit: () -> Bool
+    let save: () async -> Void
+  }
+
+  private var fields: [UUID: Field] = [:]
+
+  /// Whether some field holds words its task does not.
+  var hasEdits: Bool { fields.values.contains { $0.hasEdit() } }
+
+  func open(_ id: UUID, of taskID: LorvexTask.ID, hasEdit: @escaping () -> Bool, save: @escaping () async -> Void) {
+    fields[id] = Field(taskID: taskID, hasEdit: hasEdit, save: save)
+  }
+
+  func close(_ id: UUID) { fields[id] = nil }
+
+  /// Saves what is written for `taskID`, or for every task, and returns when the tasks hold it.
+  func save(for taskID: LorvexTask.ID? = nil) async {
+    for field in fields.values where taskID == nil || field.taskID == taskID { await field.save() }
+  }
+}

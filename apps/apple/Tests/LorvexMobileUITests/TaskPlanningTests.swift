@@ -918,6 +918,32 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertFalse(notes.exists)
   }
 
+  /// Going to the Home Screen neither closes the page nor takes the keyboard from its field.
+  @MainActor
+  func testLeavingTheAppKeepsTheWordsBeingWritten() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    _ = captureAndOpen("Review the travel plan", in: app)
+    app.buttons["task.detail.add"].tap()
+    app.buttons["Notes"].firstMatch.tap()
+    XCTAssertTrue(app.textViews["task.detail.notes.editor"].firstMatch.waitForExistence(timeout: 5))
+    app.typeText("Bring both passports")
+    XCUIDevice.shared.press(.home)
+    XCTAssertTrue(
+      XCUIApplication(bundleIdentifier: "com.apple.springboard").wait(for: .runningForeground, timeout: 10))
+    XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10))
+    Thread.sleep(forTimeInterval: 3)
+    app.terminate()
+    app.launchArguments += ["-lorvexOpenURL", "lorvex://findtask/Review%20the%20travel%20plan"]
+    app.launch()
+    XCTAssertTrue(app.showsTask("Review the travel plan", timeout: 15))
+    let notes = app.staticTexts["task.detail.notes"].firstMatch
+    XCTAssertTrue(notes.waitForExistence(timeout: 5))
+    XCTAssertEqual(notes.label, "Bring both passports")
+  }
+
   @MainActor
   func testAnEmptiedTitleKeepsTheTasksName() {
     continueAfterFailure = false

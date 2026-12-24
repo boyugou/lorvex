@@ -44,6 +44,9 @@ struct MobileStoreTaskDetailView: View {
       isDependencyMutating: { store.taskIsMutating($0) },
       properties: MobileTaskProperties(task: task, listName: listName, logicalDay: store.logicalTodayString),
       delegate: { action in
+        // The assistant is handed what the page says, and the review checks it against the task.
+        await store.openWriting.save(for: task.id)
+        let task = store.resolveTask(task.id) ?? task
         if action == .handToAssistant {
           handoffTask = task
         } else {
@@ -55,6 +58,7 @@ struct MobileStoreTaskDetailView: View {
       isMutating: isMutating, complete: actions.complete, reopen: reopen,
       saveTitle: { title in await store.saveTaskWriting(task) { $0.title = title } },
       saveNotes: { notes in await store.saveTaskWriting(task) { $0.notes = notes } },
+      writing: store.openWriting,
       cancel: cancel, cancelRecurring: cancelRecurring,
       // The page pops before the task leaves the lists, so it slides away
       // intact and its row then disappears from the list beneath it. A split's

@@ -174,8 +174,8 @@ struct ContentView: View {
         table: "Localizable",
         bundle: LorvexL10n.bundle),
       isPresented: Binding(
-        get: { store.databaseRecoveryMessage != nil },
-        set: { if !$0 { store.dismissDatabaseRecoveryNotice() } }
+        get: { store.showsDatabaseRecoveryNotice },
+        set: { store.showsDatabaseRecoveryNotice = $0 }
       )
     ) {
       if store.databaseRecoveryBackup != nil {

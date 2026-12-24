@@ -135,17 +135,20 @@
     }
 
     /// Returns when the documents can be found.
-    ///
-    /// Without documents it returns when nothing can be found any more: an erase relies on that, and
-    /// goes no further when this throws.
     func replace(_ domain: SpotlightDomain, with documents: [SpotlightDocument]) async throws {
       try await inTurn(domain) { try await self.write(domain, documents) }
-      guard documents.isEmpty else { return }
-      await deletions[domain]?.value
-      guard let holding = indexed[domain], !holding.isAlone else { return }
-      // The deletion failed.
-      try await backend.deleteEarlierGroups(domain, holding.group)
-      try await inTurn(domain) { try await self.finish(domain, holding.group) }
+    }
+
+    /// Returns when nothing can be found any more in the domains last replaced without documents. An
+    /// erase relies on that, and goes no further when this throws.
+    func waitUntilErased() async throws {
+      for domain in indexed.filter({ $0.value.items.isEmpty }).keys {
+        await deletions[domain]?.value
+        guard let holding = indexed[domain], holding.items.isEmpty, !holding.isAlone else { continue }
+        // The deletion failed.
+        try await backend.deleteEarlierGroups(domain, holding.group)
+        try await inTurn(domain) { try await self.finish(domain, holding.group) }
+      }
     }
 
     /// Returns when no deletion is under way.
@@ -231,6 +234,8 @@
     public func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
       try await indexer.replace(.tasks, with: tasks.map(SpotlightDocument.init(task:)))
     }
+
+    public func waitUntilErased() async throws { try await indexer.waitUntilErased() }
   }
 
   public struct SpotlightContentSearchIndexer: ContentSearchIndexing {
@@ -253,5 +258,7 @@
     public func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) async throws {
       try await indexer.replace(.calendarEvents, with: events.map(SpotlightDocument.init(event:)))
     }
+
+    public func waitUntilErased() async throws { try await indexer.waitUntilErased() }
   }
 #endif

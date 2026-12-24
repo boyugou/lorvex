@@ -244,13 +244,29 @@ struct SpotlightSearchIndexersTests {
     #expect(await system.titles == ["lorvex-task:a": "One, edited again", "lorvex-task:c": "Three"])
   }
 
+  /// A new install has nothing to write at first, and the first task was held up by the deletion.
+  @Test("A kind of item there is none of holds nothing up", .timeLimit(.minutes(1)))
+  func emptyKindDoesNotWait() async throws {
+    await system.fallBehind()
+    let indexer = newRun()
+    try await indexer.replace(.tasks, with: [])
+    try await indexer.replace(.tasks, with: [task("a", "One")])
+    #expect(await system.titles == ["lorvex-task:a": "One"])
+    await system.catchUp()
+    await indexer.settle()
+    #expect(await system.titles == ["lorvex-task:a": "One"])
+  }
+
   /// Erasing this device's data goes on only once nothing of it can be found.
   @Test("Clearing a domain returns when its earlier items are gone", .timeLimit(.minutes(1)))
   func clearingWaits() async throws {
     try await wholeRun(.tasks, [task("a", "One")])
     await system.fallBehind()
     let indexer = newRun()
-    let clearing = Task { try await indexer.replace(.tasks, with: []) }
+    let clearing = Task {
+      try await indexer.replace(.tasks, with: [])
+      try await indexer.waitUntilErased()
+    }
     while await system.clearedDomains.count < 2 { await Task.yield() }
     #expect(await system.titles == ["lorvex-task:a": "One"])
     await system.catchUp()
@@ -263,10 +279,12 @@ struct SpotlightSearchIndexersTests {
     try await wholeRun(.tasks, [task("a", "One")])
     let indexer = newRun()
     await system.refuseDeletes(true)
-    await #expect(throws: FakeSystemIndex.Refused.self) { try await indexer.replace(.tasks, with: []) }
+    try await indexer.replace(.tasks, with: [])
+    await #expect(throws: FakeSystemIndex.Refused.self) { try await indexer.waitUntilErased() }
     #expect(await system.titles == ["lorvex-task:a": "One"])
     await system.refuseDeletes(false)
     try await indexer.replace(.tasks, with: [])
+    try await indexer.waitUntilErased()
     #expect(await system.titles.isEmpty)
   }
 

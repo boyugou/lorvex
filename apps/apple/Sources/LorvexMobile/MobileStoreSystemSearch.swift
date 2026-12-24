@@ -91,6 +91,9 @@ extension MobileStore {
         try await contentSearchIndexer.replaceIndexedHabits([])
         try Task.checkCancellation()
         try await contentSearchIndexer.replaceIndexedCalendarEvents([])
+        try Task.checkCancellation()
+        try await taskSearchIndexer.waitUntilErased()
+        try await contentSearchIndexer.waitUntilErased()
         completion.finish()
       } catch {
         completion.finish(throwing: error)

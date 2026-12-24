@@ -20,6 +20,9 @@
   /// (Habits and Progress). Without it every section is shown.
   struct WidgetGalleryHostView: View {
     private typealias Sample = WidgetGallerySample
+    // Sample IDs don't exist in the app. Show where a title goes in its
+    // own caption so a tap can be checked without leaving the gallery.
+    @State private var destinations: [String: URL] = [:]
 
     enum Section: String, CaseIterable {
       case today, large, lock, more
@@ -160,10 +163,22 @@
       @ViewBuilder _ content: () -> some View
     ) -> some View {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-        Text(title).font(.caption.weight(.medium)).foregroundStyle(.secondary)
+        Text(verbatim: destinations[title]?.absoluteString ?? title)
+          .font(.caption.weight(.medium))
+          .foregroundStyle(.secondary)
+          .lineLimit(1)
+          .frame(width: width, alignment: .leading)
+          .accessibilityIdentifier("gallery.\(title)")
         // The widget views draw inside WidgetKit's content margins and add
         // none of their own; 16pt is the system's margin on iPhone and iPad.
         content()
+          .environment(
+            \.openURL,
+            OpenURLAction { url in
+              destinations[title] = url
+              return .handled
+            }
+          )
           .padding(LorvexDesign.Spacing.cardPadding)
           .frame(width: width, height: height, alignment: .top)
           .background(LorvexDesign.Palette.card)

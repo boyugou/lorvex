@@ -914,7 +914,8 @@ that hides two items behind an extra hover.
   configured Today widget shows, "Habits", "Progress"), except where the lead
   task's ring or the all-clear seal stands at the top-left of the small Today
   widget. A task's circle completes it in place and takes its priority's
-  tint; the lead's ring fills while its time runs. Medium Today keeps a row
+  tint. The lead's ring fills while its time runs. Keep the center empty
+  until completion. Tapping the title opens that task. Medium Today keeps a row
   for the current or next timed event, or an all-day event when no timed
   event remains. Large Today keeps its agenda order. Both show the agenda
   when it is the only thing left on Today. A widget scoped to a list shows
@@ -3077,3 +3078,17 @@ Compare the Mac palette tour stops quick-capture-plain, quick-capture-filed,
 quick-capture-clock, quick-capture-kept and quick-add-plain in both appearances.
 MacQuickAddTests checks that details grow away from the field at either edge.
 MacCaptureCorrectionTests checks the saved day and list against the preview.
+
+### 2026-12-24 · Opening a task from Today widgets
+
+- The small widget's lead was plain text. Check that tapping the title
+  opens the same task before and during its time slot. A decorative check
+  made an unfinished task read as selected. Verify both the empty center
+  and the button's accessibility state.
+- With the largest text, the open day could show only a count. Keep a
+  title and a separate completion button. Check the all-clear state too,
+  since its footer could be cut in half.
+
+Run `WidgetLinkTests` in the iPhone gallery. Compare the Today sheet in
+`WidgetGalleryRenderTests` and the Mac tour's `menubar-capture` in both
+appearances for the shared ring.

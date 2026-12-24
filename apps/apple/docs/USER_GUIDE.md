@@ -4553,9 +4553,13 @@ Mac, Control-click the desktop and choose **Edit Widgets**.
 Tapping a task's circle completes it, and tapping a habit's ring checks the
 habit in, without opening the app. Those are the only controls on a widget,
 which deliberately leaves out destructive actions. Tapping a task's title
-opens that task. To see just one list's tasks for today, edit the Today widget
-and choose a list. Tap the background to open that list, even when it has
-nothing left today. Without a list selected, the background opens Today.
+opens that task, including the current or upcoming task on the small Today
+widget. At accessibility text sizes, the small widget gives one task the
+full width and puts its circle above the title.
+
+To see just one list's tasks for today, edit the Today widget and choose a
+list. Tap the background to open that list, even when it has nothing left
+today. Without a list selected, the background opens Today.
 The Habits widget opens Habits.
 
 Widgets refresh from a shared App Group snapshot the main app publishes. If the

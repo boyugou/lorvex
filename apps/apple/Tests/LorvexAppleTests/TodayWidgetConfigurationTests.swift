@@ -100,9 +100,11 @@ struct TodayWidgetConfigurationTests {
     ).scoped(toList: id)
     let task = LorvexDeepLinkContract.taskURLString("lead")
     #expect(render(snapshot, .accessoryInline).urlString == task)
-    let medium = render(snapshot, .systemMedium)
-    #expect(medium.lead?.urlString == task)
-    #expect(medium.urlString == LorvexDeepLinkContract.listURL(id).absoluteString)
+    for family: WidgetFamilyKind in [.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular] {
+      let model = render(snapshot, family)
+      #expect(model.lead?.urlString == task)
+      #expect(model.urlString == LorvexDeepLinkContract.listURL(id).absoluteString)
+    }
   }
 
   @MainActor

@@ -747,8 +747,11 @@ noticed.
   only as screenshots until build 174 added Share to the list. TestFlight's
   crash submissions were read for the first time on 2026-11-22
   (`apps/apple/script/testflight_crashes.py`): five, the newest from
-  2026-10-18 on build 135, and none for a build since. Not read so far:
-  TestFlight's screenshot feedback, and which builds run side by side on one
+  2026-10-18 on build 135, and none for a build since. TestFlight's screenshot
+  feedback was read for the first time on 2026-12-24
+  (`apps/apple/script/testflight_feedback.py`): five, from builds 2, 7 and 15,
+  about swiping between days, the number of habit icons, sync and a crash, all
+  dealt with since. Not read so far: which builds run side by side on one
   person's devices (on 2026-11-22 the owner's Mac ran 171 beside a phone on
   173). First steps: read App Store Connect's crash and feedback records in
   each release cycle, and read the Mac's log at the start of a work session.

@@ -240,16 +240,21 @@
           try capture(host, "long-task-\(distance)", path)
         }
         let frame = scroll.convert(scroll.bounds, to: nil)
+        // Deliver one click in a single turn. Yielding between down and up can
+        // let another window test take focus or turn the click into a long press.
+        let down = ProcessInfo.processInfo.systemUptime
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
           let click = try #require(
             NSEvent.mouseEvent(
               with: type, location: CGPoint(x: frame.minX + 9, y: frame.maxY - 11), modifierFlags: [],
-              timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+              timestamp: type == .leftMouseDown ? down : down + 0.04, windowNumber: window.windowNumber,
               context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
           window.sendEvent(click)
-          await Task.yield()
         }
-        #expect(completions == (distance == 0 ? 1 : 2), "Scrolled by \(distance)")
+        let expected = distance == 0 ? 1 : 2
+        let expectedNext = distance == 240 ? 1 : 0
+        #expect(
+          try await waitForUIState { completions == expected && nextBlock == expectedNext }, "Scrolled by \(distance)")
       }
       #expect(nextBlock == 1)
     }

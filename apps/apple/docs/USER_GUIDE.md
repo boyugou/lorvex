@@ -259,7 +259,13 @@ Paste one task per line to use the same choices for several tasks. A day,
 repeat schedule, or list written into a line takes precedence for that line.
 For example, with **Tomorrow** selected, “Buy paper” goes on tomorrow's plan
 and “Print tickets today” stays on today's. Tap the task count to check
-each title, list and schedule. Blank lines are skipped.
+each title, list and schedule. Blank lines are skipped. Notes you add below
+the list go on every task.
+
+For a title followed by instructions, select **Task + notes**. Only the first
+nonblank line sets the title and schedule. The remaining lines go into Notes
+as written, followed by any additional notes. Switch back to **One per line**
+to review separate tasks without retyping anything.
 
 Turn on **Keep title as typed** to keep the words in each title and use
 only your manual choices.

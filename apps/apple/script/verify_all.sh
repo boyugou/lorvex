@@ -77,8 +77,11 @@ swift build --build-tests
 # bundles with neither compiled tables nor catalogs, or catalogs with no
 # `xcstringstool`, fail the gate rather than ship an untested localization path.
 ./script/compile_xcstrings.sh
+# These tests send pointer events to AppKit windows. Give them their own
+# process so concurrent tests cannot change their window or responder chain.
+swift test --skip-build --no-parallel --filter CalendarAllDayInteractionTests
 # Keep the main actor available to tests exercising real background deadlines.
-swift test --experimental-maximum-parallelization-width "${LORVEX_JOBS:-4}"
+swift test --experimental-maximum-parallelization-width "${LORVEX_JOBS:-4}" --skip CalendarAllDayInteractionTests
 fi
 
 if wants core; then

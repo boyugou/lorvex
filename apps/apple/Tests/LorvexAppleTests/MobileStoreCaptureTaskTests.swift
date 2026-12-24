@@ -147,6 +147,71 @@ func mobileCaptureWaitsForCommit() async throws {
   #expect(!feedback.recorded.contains(.captureSubmitted))
 }
 
+@Test
+func mobileCaptureLineChoiceKeepsBothEditorsAndResetsForFreshInput() {
+  let source = " \r\n First \r\n \r\n  Second\r\n\r\n第三行\r\n "
+  var draft = MobileCaptureDraft(title: source, notes: "Extra")
+  #expect(draft.parsedTitles == ["First", "Second", "第三行"])
+  draft.asOneTask = true
+  #expect(draft.parsedTitles == ["First"])
+  #expect(draft.plan.notes == "  Second\r\n\r\n第三行\n\nExtra")
+  draft.asOneTask = false
+  #expect(draft.title == source && draft.plan.notes == "Extra")
+  #expect(draft.parsedTitles.count == 3)
+  draft.asOneTask = true
+  draft.title = "First\n \n"
+  #expect(!draft.plan.offersChoice && !draft.asOneTask)
+  draft.title += "New item"
+  #expect(draft.parsedTitles == ["First", "New item"])
+}
+
+@MainActor
+@Test
+func mobileCaptureCorrectionsFollowOnlyTheSingleTitle() async throws {
+  let core = try makeInMemoryCore()
+  let store = MobileStore(core: core)
+  let first = "Read tomorrow"
+  let second = "Call tomorrow"
+  store.captureDraft.title = first + "\n" + second
+  store.captureDraft.asOneTask = true
+  let chosen = try store.captureStorageDate(daysFromLogicalToday: 5)
+  let tomorrow = try store.captureStorageDate(daysFromLogicalToday: 1)
+  store.captureDraft.chooseDay(chosen, for: store.captureParse(first), logicalDay: store.logicalTodayString)
+  store.captureDraft.asOneTask = false
+  for line in store.captureDraft.parsedTitles {
+    #expect(try store.captureTaskDraft(line: line, notes: "").plannedDate == tomorrow)
+  }
+  store.captureDraft.asOneTask = true
+  #expect(try store.captureTaskDraft(line: first, notes: "").plannedDate == chosen)
+  store.captureDraft.title = first
+  #expect(!store.captureDraft.plan.offersChoice)
+  #expect(try store.captureTaskDraft(line: first, notes: "").plannedDate == chosen)
+}
+
+@MainActor
+@Test
+func mobileCaptureOnlyReadsDetailsFromFirstLineWhenSavingNotes() async throws {
+  let core = try makeInMemoryCore()
+  let project = try await core.createList(name: "Studio", description: nil)
+  _ = try await core.createList(name: "House", description: nil)
+  let store = MobileStore(core: core)
+  await store.refresh()
+  let first = "Read tomorrow 20 min"
+  let body = "Call every Wednesday #House\n\n  Bring the notes today"
+  store.captureDraft = MobileCaptureDraft(title: first + "\n" + body, notes: "Appendix")
+  store.captureDraft.defaultListID = project.id
+  store.captureDraft.asOneTask = true
+  await store.submitCaptureDraft()
+  let receipt = try #require(store.captureReceipt)
+  #expect(receipt.entries.map(\.title) == ["Read"])
+  let saved = try await core.loadTask(id: receipt.entries[0].id)
+  #expect(saved.listID == project.id && saved.estimatedMinutes == 20)
+  #expect(saved.rawInput == first && saved.recurrence == nil)
+  #expect(saved.plannedDate == (try store.captureStorageDate(daysFromLogicalToday: 1)))
+  #expect(saved.notes == body + "\n\nAppendix")
+  #expect(store.captureDraft == MobileCaptureDraft())
+}
+
 @MainActor
 @Test
 func mobileStoreCaptureCreatesMultipleTasksFromMultilineTitle() async throws {

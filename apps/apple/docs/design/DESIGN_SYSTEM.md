@@ -41,6 +41,17 @@ and compare rendered extremes such as longer translations and large text.
 Checked [Layout](https://developer.apple.com/design/human-interface-guidelines/layout.md)
 and [Color](https://developer.apple.com/design/human-interface-guidelines/color.md).
 
+### Pasting into Capture on iPhone and iPad
+
+Show the choice only when the input has at least two nonblank lines.
+Keep the insertion point in the original text. Changing the choice updates
+the task count and the scope of Notes without rewriting either field.
+Show a short excerpt of the lines that become notes so the user can check
+where the title ends. Let the choices stack when they cannot fit side by side.
+See Apple's [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls.md)
+and [Text views](https://developer.apple.com/design/human-interface-guidelines/text-views.md)
+guidance (checked December 24, 2026).
+
 ### Checking in from a day review
 
 On iPhone and iPad the journal date can scroll away. Repeat a past date at

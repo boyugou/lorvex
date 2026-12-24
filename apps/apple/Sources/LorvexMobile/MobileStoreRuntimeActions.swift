@@ -304,12 +304,11 @@ extension MobileStore {
     await refreshAfterTaskCreation()
   }
 
-  /// Each captured line becomes one task with the details its words name
-  /// (see `captureTaskDraft(line:notes:)`); several lines go through one batch.
   private func submitCaptureDraftTasks() async throws -> [LorvexTask] {
-    let lines = captureDraft.parsedTitles
+    let plan = captureDraft.plan
+    let lines = plan.titles
     let drafts = try (lines.isEmpty ? [captureDraft.trimmedTitle] : lines).map {
-      try captureTaskDraft(line: $0, notes: captureDraft.notes, keepOriginalTitle: captureDraft.keepsOriginalTitle)
+      try captureTaskDraft(line: $0, notes: plan.notes, keepOriginalTitle: captureDraft.keepsOriginalTitle)
     }
     if drafts.count == 1 {
       return [try await core.createTask(drafts[0])]

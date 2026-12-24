@@ -286,16 +286,129 @@ final class StartedTaskChecklistTests: XCTestCase {
     XCTAssertTrue(reminder.waitForExistence(timeout: 5), app.debugDescription)
     reminder.tap()
     let preset = app.buttons["task.detail.reminders.preset.inOneHour"]
+    let other = app.buttons["task.detail.reminders.other"]
     let confirm = app.buttons["task.detail.reminders.confirm"]
     XCTAssertTrue(preset.waitForExistence(timeout: 8))
     XCTAssertTrue(preset.isHittable)
-    XCTAssertTrue(confirm.isHittable)
+    XCTAssertTrue(other.isHittable)
+    if bar.exists { XCTAssertLessThanOrEqual(other.frame.maxY, bar.frame.minY) }
+    XCTAssertFalse(confirm.exists)
     let snapshot = XCTAttachment(screenshot: app.screenshot())
     snapshot.name = "Reminder choices"
     snapshot.lifetime = .keepAlways
     add(snapshot)
+    other.tap()
+    XCTAssertTrue(confirm.waitForExistence(timeout: 8))
+    XCTAssertTrue(confirm.isHittable)
+    let custom = XCTAttachment(screenshot: app.screenshot())
+    custom.name = "Custom reminder"
+    custom.lifetime = .keepAlways
+    add(custom)
+    app.buttons["task.detail.reminders.back"].tap()
+    XCTAssertTrue(confirm.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(preset.isHittable)
+    XCTAssertFalse(app.buttons["task.detail.reminders.add"].exists)
     app.buttons["task.detail.reminders.cancel"].tap()
     XCTAssertTrue(preset.waitForNonExistence(timeout: 5))
+  }
+
+  @MainActor
+  func testReminderSavesOnceFromThePickerThenOffersQuickChoicesAgain() throws {
+    #if !targetEnvironment(simulator)
+      throw XCTSkip("Only change notification permission on a simulator")
+    #endif
+    continueAfterFailure = false
+    let app = openSample("lorvex://firsttask")
+    let add = app.buttons["task.detail.add"]
+    XCTAssertTrue(add.waitForExistence(timeout: 35))
+    if !add.isHittable { app.swipeUp() }
+    add.tap()
+    let reminder = app.buttons["Reminder"].firstMatch
+    XCTAssertTrue(reminder.waitForExistence(timeout: 5))
+    reminder.tap()
+    let other = app.buttons["task.detail.reminders.other"]
+    XCTAssertTrue(other.waitForExistence(timeout: 8))
+    other.tap()
+    let confirm = app.buttons["task.detail.reminders.confirm"]
+    XCTAssertTrue(confirm.waitForExistence(timeout: 8))
+    confirm.tap()
+    let system = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+    let alert = system.alerts.firstMatch
+    let prompted = alert.waitForExistence(timeout: 4)
+    if prompted {
+      let deny = alert.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Don' AND label ENDSWITH 'Allow'"))
+        .firstMatch
+      XCTAssertTrue(deny.exists, alert.debugDescription)
+      deny.tap()
+    }
+    let again = app.buttons["task.detail.reminders.add"]
+    XCTAssertTrue(again.waitForExistence(timeout: 12), app.debugDescription)
+    XCTAssertTrue(confirm.waitForNonExistence(timeout: 8))
+    XCTAssertFalse(other.exists)
+    let rows = app.descendants(matching: .any).matching(
+      NSPredicate(format: "identifier BEGINSWITH 'task.detail.reminders.saved.'"))
+    // A saved row can expose its label and its swipe container with
+    // the same identifier. Count the reminder IDs, not the elements.
+    let first = Set(rows.allElementsBoundByIndex.map(\.identifier))
+    XCTAssertEqual(first.count, 1, app.debugDescription)
+    if prompted {
+      let notice = app.descendants(matching: .any)["task.detail.reminders.notificationsOff"].firstMatch
+      XCTAssertTrue(notice.waitForExistence(timeout: 6), app.debugDescription)
+      XCTAssertTrue(notice.isHittable)
+    }
+    again.tap()
+    let preset = app.buttons["task.detail.reminders.preset.inOneHour"]
+    XCTAssertTrue(preset.waitForExistence(timeout: 8))
+    XCTAssertTrue(preset.isEnabled)
+    preset.tap()
+    XCTAssertTrue(again.waitForExistence(timeout: 12))
+    XCTAssertTrue(preset.waitForNonExistence(timeout: 8))
+    let both = Set(rows.allElementsBoundByIndex.map(\.identifier))
+    XCTAssertEqual(both.count, 2, app.debugDescription)
+    XCTAssertTrue(first.isSubset(of: both))
+    let saved = XCTAttachment(screenshot: app.screenshot())
+    saved.name = "Saved reminders"
+    saved.lifetime = .keepAlways
+    self.add(saved)
+  }
+
+  @MainActor
+  func testReminderTimeWrapsBelowALongPresetAtLargeText() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://firsttask/compose/reminder",
+      "-AppleLanguages", "(de)", "-AppleLocale", "de_DE",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
+    ]
+    app.launch()
+    let morning = app.buttons["task.detail.reminders.preset.tomorrowMorning"]
+    let other = app.buttons["task.detail.reminders.other"]
+    let bar = app.tabBars.firstMatch
+    let first = app.buttons["task.detail.reminders.preset.inOneHour"]
+    XCTAssertTrue(first.waitForExistence(timeout: 35) || morning.exists)
+    for _ in 0..<5 {
+      if other.exists && other.isHittable && (!bar.exists || other.frame.maxY <= bar.frame.minY) { break }
+      app.swipeUp()
+    }
+    XCTAssertTrue(morning.isHittable)
+    XCTAssertTrue(other.isHittable)
+    XCTAssertGreaterThan(morning.frame.height, other.frame.height)
+    XCTAssertLessThanOrEqual(morning.frame.maxY.rounded(), other.frame.minY.rounded())
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Large reminder choices"
+    shot.lifetime = .keepAlways
+    add(shot)
+    other.tap()
+    let addReminder = app.buttons["task.detail.reminders.confirm"]
+    XCTAssertTrue(addReminder.waitForExistence(timeout: 6))
+    XCTAssertTrue(addReminder.isHittable)
+    let editor = XCTAttachment(screenshot: app.screenshot())
+    editor.name = "Large reminder picker"
+    editor.lifetime = .keepAlways
+    add(editor)
+    app.buttons["task.detail.reminders.back"].tap()
+    XCTAssertTrue(addReminder.waitForNonExistence(timeout: 6))
   }
 
   @MainActor

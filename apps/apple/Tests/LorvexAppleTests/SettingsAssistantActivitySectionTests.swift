@@ -53,4 +53,27 @@
     #expect(store.taskWorkspaceStorage.openTasks.map(\.id) == [task.id])
     #expect(store.errorMessage == nil)
   }
+
+  @MainActor
+  @Test func aTaskAnAssistantCompletedIsReopenedFromItsRow() async throws {
+    let core = try makeInMemoryCore()
+    let ids = [
+      try await core.createTask(title: "Call Anna", notes: "").id,
+      try await core.createTask(title: "Buy milk", notes: "").id,
+    ]
+    try await SwiftLorvexCoreService.$currentInitiator.withValue(
+      SwiftLorvexCoreService.ChangelogInitiator.assistant
+    ) { _ = try await core.batchCompleteTasks(ids: ids) }
+    let store = AppStore(core: core)
+    await store.loadTaskWorkspace()
+    var entry = try #require(try await core.loadAssistantActivity(limit: 1).entries.first)
+    #expect(entry.facts(logicalDay: store.logicalTodayDateString) == ["Completed (2)"])
+
+    await store.reopenTasksForUndo(entry.items.filter(entry.canReopen).map(\.id))
+
+    #expect(Set(store.taskWorkspaceStorage.openTasks.map(\.id)) == Set(ids))
+    #expect(store.errorMessage == nil)
+    entry = try #require(try await core.loadAssistantActivity(limit: 1).entries.first)
+    #expect(entry.facts(logicalDay: store.logicalTodayDateString) == ["Completed (2)", "Reopened"])
+  }
 #endif

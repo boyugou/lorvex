@@ -12,6 +12,8 @@ public struct AiChangelogActivityRow: Sendable, Equatable {
     public let name: String?
     /// True for a task in the Trash, which every list of tasks leaves out.
     public let isArchived: Bool
+    /// True for a task that is completed or cancelled now.
+    public let isFinished: Bool
     /// True when the item is no longer stored.
     public let isGone: Bool
     /// The log row to compare and undo this item's change by. Nil when the log did not keep the item
@@ -129,18 +131,18 @@ extension AiChangelogQueryRepo {
       guard let kind = EntityKind.parse(row["entity_type"]) else { continue }
       itemIDs[kind, default: []].formUnion(ids(of: row, batches))
     }
-    var names: [EntityKind: [String: (name: String, isArchived: Bool)]] = [:]
+    var names: [EntityKind: [String: (name: String, isArchived: Bool, isFinished: Bool)]] = [:]
     for (kind, ids) in itemIDs {
       guard let source = activityNames[kind] else { continue }
-      let isArchived = kind == .task ? "archived_at IS NOT NULL" : "0"
+      let state = kind == .task ? "archived_at IS NOT NULL, status IN ('completed', 'cancelled')" : "0, 0"
       let found = try Row.fetchAll(
         db,
         sql: """
-          SELECT id, \(source.column), \(isArchived) FROM \(source.table)
+          SELECT id, \(source.column), \(state) FROM \(source.table)
           WHERE id IN (SELECT value FROM json_each(?))
           """,
         arguments: [try json(Array(ids))])
-      for item in found { names[kind, default: [:]][item[0]] = (item[1], item[2]) }
+      for item in found { names[kind, default: [:]][item[0]] = (item[1], item[2], item[3]) }
     }
 
     return writes.compactMap { rows in
@@ -157,6 +159,7 @@ extension AiChangelogQueryRepo {
           let name = activityKindsNamedByID.contains(kind) ? id : current?.name ?? recorded
           return AiChangelogActivityRow.Item(
             id: id, name: name, isArchived: current?.isArchived ?? false,
+            isFinished: current?.isFinished ?? false,
             isGone: current == nil && !activityKindsNamedByID.contains(kind),
             changeID: ids.count == 1 && row["can_compare"] ? row["id"] : nil)
         }

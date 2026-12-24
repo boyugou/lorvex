@@ -6,8 +6,8 @@ import SwiftUI
 ///
 /// A recorded edit of a task or an event opens in place with its values before and after and an undo.
 /// A batch opens to the items it covered, and each of those to its own edit. A task an assistant
-/// archived is in no list, so its row brings it back. The row of a deleted item leads to the daily
-/// backups.
+/// archived is in no list, so its row brings it back, and the row of one it completed or cancelled
+/// reopens it. The row of a deleted item leads to the daily backups.
 struct AssistantActivityView: View {
   let store: AppStore
   /// Which entry the window comes up with opened, for a capture.
@@ -87,6 +87,11 @@ struct AssistantActivityView: View {
             } restore: { item in
               Task {
                 await store.restoreArchivedTask(item.id)
+                reading.changes += 1
+              }
+            } reopen: { items in
+              Task {
+                await store.reopenTasksForUndo(items.map(\.id))
                 reading.changes += 1
               }
             } recover: {

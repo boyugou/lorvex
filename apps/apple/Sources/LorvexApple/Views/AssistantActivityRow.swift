@@ -12,12 +12,15 @@ struct AssistantActivityRow: View {
   let toggle: () -> Void
   let show: (LorvexDeepLinkRoute) -> Void
   let restore: (AssistantActivity.Item) -> Void
+  let reopen: ([AssistantActivity.Item]) -> Void
   /// Opens the page that brings back deleted items.
   let recover: () -> Void
 
   /// The recorded change of a write to one item.
   private var changeID: String? { entry.items.count == 1 ? entry.items[0].changeID : nil }
-  private var opens: Bool { changeID != nil || entry.items.count > 1 }
+  private var opens: Bool {
+    changeID != nil || entry.items.count > 1 || entry.items.contains(where: entry.canReopen)
+  }
 
   private func route(to item: AssistantActivity.Item) -> LorvexDeepLinkRoute? {
     entry.route(to: item, today: store.logicalTodayDateString)
@@ -51,7 +54,7 @@ struct AssistantActivityRow: View {
           }
         }
       }
-      if isOpen { details.padding(.leading, LorvexDesign.Spacing.xl) }
+      if isOpen && opens { details.padding(.leading, LorvexDesign.Spacing.xl) }
     }
     .padding(.vertical, LorvexDesign.Spacing.s)
   }
@@ -89,8 +92,17 @@ struct AssistantActivityRow: View {
           Button(Self.showLabel) { show(route) }
         }
       }
+    } else if entry.items.count == 1, let item = entry.items.first {
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        Button(Self.reopenLabel) { reopen([item]) }
+          .accessibilityIdentifier("assistant.activity.reopen")
+        if let route = route(to: item) {
+          Button(Self.showLabel) { show(route) }
+        }
+      }
     } else {
-      AssistantActivityItems(store: store, entry: entry, isSaving: $isSaving, action: itemButton)
+      AssistantActivityItems(
+        store: store, entry: entry, isSaving: $isSaving, reopen: reopen, action: itemButton)
     }
   }
 
@@ -110,6 +122,10 @@ struct AssistantActivityRow: View {
         accessibilityIdentifier: "assistant.activity.show"
       ) { show(route) }
     }
+  }
+
+  static var reopenLabel: String {
+    String(localized: "common.reopen", defaultValue: "Reopen", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
   private static var restoreLabel: String {

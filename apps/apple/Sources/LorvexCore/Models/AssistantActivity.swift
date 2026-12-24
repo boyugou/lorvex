@@ -23,6 +23,8 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
     /// True for a task an assistant put in the Trash. No list of tasks shows it, so it can only be
     /// brought back from here or by an assistant.
     public let isArchived: Bool
+    /// True for a task that is completed or cancelled now, whoever finished it.
+    public let isFinished: Bool
     /// True when it was deleted since. The log may still know its name.
     public let isGone: Bool
     /// What to compare and put back its change by (`previewAssistantEdit(id:)`); nil when that is
@@ -30,12 +32,13 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
     public let changeID: String?
 
     public init(
-      id: String, name: String?, isArchived: Bool = false, isGone: Bool = false,
-      changeID: String? = nil
+      id: String, name: String?, isArchived: Bool = false, isFinished: Bool = false,
+      isGone: Bool = false, changeID: String? = nil
     ) {
       self.id = id
       self.name = name
       self.isArchived = isArchived
+      self.isFinished = isFinished
       self.isGone = isGone
       self.changeID = changeID
     }
@@ -71,7 +74,7 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
           id: item.id,
           name: subject == .list
             ? item.name.map { LorvexListNaming.displayName(id: item.id, name: $0) } : item.name,
-          isArchived: item.isArchived, isGone: item.isGone,
+          isArchived: item.isArchived, isFinished: item.isFinished, isGone: item.isGone,
           changeID: isUndoable && !item.isGone ? item.changeID : nil)
       })
   }
@@ -94,6 +97,18 @@ extension AssistantActivity {
     case .tag, .setting: return nil
     }
   }
+
+  /// True for a task this write completed or cancelled that is still finished.
+  public func canReopen(_ item: Item) -> Bool {
+    finishedTasks && item.isFinished && !item.isArchived
+  }
+
+  /// True for a task this write completed or cancelled that is unfinished again.
+  public func wasReopened(_ item: Item) -> Bool {
+    finishedTasks && !item.isFinished && !item.isArchived && !item.isGone
+  }
+
+  private var finishedTasks: Bool { subject == .task && [.completed, .cancelled].contains(action) }
 
   /// True for an item a daily backup can bring back.
   public func isRecoverable(_ item: Item) -> Bool {

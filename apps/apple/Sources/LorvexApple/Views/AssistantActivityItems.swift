@@ -2,12 +2,13 @@ import LorvexCore
 import SwiftUI
 
 /// The items of one batch. One whose change the log kept opens to its own comparison, and all of them
-/// can be put back at once.
+/// can be put back at once. Tasks the batch finished can be reopened, one by one or together.
 struct AssistantActivityItems<Action: View>: View {
   let store: AppStore
   let entry: AssistantActivity
   /// True while an undo is being saved.
   @Binding var isSaving: Bool
+  let reopen: ([AssistantActivity.Item]) -> Void
   @ViewBuilder let action: (AssistantActivity.Item) -> Action
 
   @State private var openedID: String?
@@ -22,6 +23,7 @@ struct AssistantActivityItems<Action: View>: View {
 
   private var changeIDs: [String] { entry.items.compactMap(\.changeID) }
   private var undoable: Int { undo.undoableCount(of: changeIDs) }
+  private var finished: [AssistantActivity.Item] { entry.items.filter(entry.canReopen) }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -31,6 +33,17 @@ struct AssistantActivityItems<Action: View>: View {
             disclosure(item, changeID)
           } else {
             name(item)
+          }
+          if entry.canReopen(item) {
+            LorvexIconButton(
+              systemImage: "arrow.counterclockwise", label: AssistantActivityRow.reopenLabel,
+              accessibilityIdentifier: "assistant.activity.item.reopen"
+            ) { reopen([item]) }
+          } else if entry.wasReopened(item) {
+            Text(AssistantActivity.Action.reopened.label)
+              .font(LorvexDesign.Typography.secondaryText)
+              .foregroundStyle(.secondary)
+              .fixedSize()
           }
           action(item)
         }
@@ -51,6 +64,19 @@ struct AssistantActivityItems<Action: View>: View {
         .disabled(isSaving || undo.states == nil)
         .padding(.top, LorvexDesign.Spacing.s)
         .accessibilityIdentifier("assistant.activity.undo_all")
+      }
+      if finished.count > 1 {
+        Button {
+          reopen(finished)
+        } label: {
+          Label {
+            Text(verbatim: "\(AssistantActivityRow.reopenLabel) (\(finished.count.formatted()))").monospacedDigit()
+          } icon: {
+            Image(systemName: "arrow.counterclockwise")
+          }
+        }
+        .padding(.top, LorvexDesign.Spacing.s)
+        .accessibilityIdentifier("assistant.activity.reopen_all")
       }
     }
     .task(id: Reading(isSaving: isSaving, changes: changes)) { await readStates() }

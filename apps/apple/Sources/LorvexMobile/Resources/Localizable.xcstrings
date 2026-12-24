@@ -106688,7 +106688,7 @@
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cerca in tutti gli elenchi e nella cronologia"
+            "value": "Cerca in tutte le liste e nella cronologia"
           }
         },
         "ja": {
@@ -106760,7 +106760,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ค้นหาในทุกรายการและประวัติ"
+            "value": "ค้นหาในทุกลิสต์และประวัติ"
           }
         },
         "tr": {
@@ -106796,7 +106796,7 @@
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "搜尋所有列表和歷史任務"
+            "value": "搜尋所有清單和歷史任務"
           }
         }
       }
@@ -117554,7 +117554,7 @@
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "หนึ่งบรรทัดต่อหนึ่งงาน คำอย่าง “พรุ่งนี้”, “บ่ายสามโมง”, “ทุกวันจันทร์”, “20 นาที” หรือ “#รายการ” จะเติมรายละเอียดของงานให้"
+            "value": "หนึ่งบรรทัดต่อหนึ่งงาน คำอย่าง “พรุ่งนี้”, “บ่ายสามโมง”, “ทุกวันจันทร์”, “20 นาที” หรือ “#ลิสต์” จะเติมรายละเอียดของงานให้"
           }
         },
         "tr": {

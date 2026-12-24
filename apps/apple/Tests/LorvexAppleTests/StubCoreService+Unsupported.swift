@@ -55,6 +55,9 @@ extension StubCoreService {
   {
     try await preview.removeTaskReminder(taskID: taskID, reminderID: reminderID)
   }
+  func clearReviewedTaskAINotes(_ reviewed: LorvexTask) async throws -> LorvexTask {
+    try await preview.clearReviewedTaskAINotes(reviewed)
+  }
   func setTaskAINotes(taskID: LorvexTask.ID, notes: String) async throws -> LorvexTask {
     throw unsupportedStubCoreOperation()
   }
@@ -280,6 +283,12 @@ extension StubCoreService {
     -> HabitCatalogSnapshot
   {
     try await preview.batchCompleteHabits(ids: ids, date: date)
+  }
+
+  func batchCompleteHabitsWithReceipt(ids: [LorvexHabit.ID], date: String) async throws
+    -> McpHabitBatchCompletionReceipt
+  {
+    try await preview.batchCompleteHabitsWithReceipt(ids: ids, date: date)
   }
   func getHabitReminderPolicies(id: LorvexHabit.ID) async throws -> [HabitReminderPolicy] {
     try await preview.getHabitReminderPolicies(id: id)

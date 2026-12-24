@@ -65,8 +65,9 @@ struct SetLorvexTaskRecurrenceIntent: LorvexAuthenticatedIntent {
   }
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
     let updated = try await LorvexTaskIntentRunner.setTaskRecurrence(
-      taskID: task.id,
+      taskID: current.id,
       frequency: frequency.ruleFrequency,
       interval: interval,
       weekdays: weekdays?.map(\.ruleCode),

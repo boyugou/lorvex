@@ -2,15 +2,12 @@ import Foundation
 import LorvexDomain
 
 /// The choices the task-detail field pickers offer on macOS and iPhone, so the
-/// length and day words edit the same way on both. Wording stays with each
-/// platform's copy table; this holds only the values.
+/// estimate, calendar reservation and deadline stay distinct.
 public enum LorvexTaskFieldChoices {
   /// The common lengths offered as one-tap choices, in minutes.
   public static let lengthPresets = [15, 30, 45, 60, 90, 120]
   /// How far one press of a length stepper moves, in minutes.
   public static let lengthStep = 15
-  /// The length at which the length ring is full, in minutes.
-  public static let lengthRingFull = 120
   /// The longest estimate a task can hold, in minutes (a full day).
   public static let lengthMax = Int(ValidationLimits.maxEstimatedMinutes)
 
@@ -30,15 +27,27 @@ public enum LorvexTaskFieldChoices {
     return sign + LorvexDurationFormat.minutes(abs(delta), style: .spoken, locale: locale)
   }
 
-  /// How full the length ring is for `minutes`, from 0 to 1.
-  public static func lengthFraction(_ minutes: Int) -> Double {
-    min(max(Double(minutes) / Double(lengthRingFull), 0), 1)
+  public static var estimateTitle: String {
+    String(
+      localized: "task_detail.picker.length", defaultValue: "Estimate", table: "Localizable",
+      bundle: CoreL10n.bundle)
   }
 
-  /// The minutes a draft's length text holds, in any script's digits
-  /// (``LorvexNumberInput/integer(from:)``); 0 when it is empty or not a number.
-  public static func minutes(fromText text: String) -> Int {
-    LorvexNumberInput.integer(from: text) ?? 0
+  /// Without a reservation the duration stands alone. If it differs from
+  /// the scheduled block, say which time it represents.
+  public static func estimateLabel(_ task: LorvexTask, style: LorvexDurationFormat.Style = .compact) -> String? {
+    guard let minutes = task.estimatedMinutes else { return nil }
+    let duration = LorvexDurationFormat.minutes(minutes, style: style)
+    guard let block = task.plannedTime else { return duration }
+    if block.count == minutes { return style == .spoken ? duration : nil }
+    return estimateTitle + " " + duration
+  }
+
+  /// Parse before stepping or formatting. A paste may be outside the
+  /// supported range or even overflow an integer.
+  public static func estimate(from text: String) -> Int? {
+    guard let value = LorvexNumberInput.integer(from: text), (1...lengthMax).contains(value) else { return nil }
+    return value
   }
 
   /// The draft text for `minutes` in `locale`'s digits; empty for no length.

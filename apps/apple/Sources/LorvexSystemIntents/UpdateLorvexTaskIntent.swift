@@ -103,8 +103,9 @@ struct UpdateLorvexTaskIntent: LorvexAuthenticatedIntent {
   }
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
     let updated = try await LorvexTaskIntentRunner.updateTask(
-      id: task.id,
+      id: current.id,
       title: title,
       notes: notes,
       priority: priority?.level,

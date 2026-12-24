@@ -129,8 +129,8 @@ struct MobileTaskRowContent: View, Equatable {
   /// duration. Keep a different estimate. Today owns its live time label.
   private var labels: [String] {
     var parts: [String] = []
-    if timeLabel == nil, let minutes = task.estimatedMinutes, minutes != task.plannedTime?.count {
-      parts.append(LorvexDurationFormat.minutes(minutes))
+    if timeLabel == nil, let estimate = LorvexTaskFieldChoices.estimateLabel(task) {
+      parts.append(estimate)
     }
     for tag in task.metadataTags(limit: Self.tagLimit, excluding: searchMatch) {
       // In a mixed search result a bare tag can look like a list name.

@@ -26,6 +26,21 @@ extension TaskRepo {
         WHERE id = :id AND :version > version
         """)
 
+    /// The id of the occurrence to do next in the series `taskID` belongs to:
+    /// its open or started task, or `nil` when the series has none left or the
+    /// task never repeated.
+    public static func openOccurrenceID(_ db: Database, inSeriesOf taskID: String) throws -> String? {
+      try String.fetchOne(
+        db,
+        sql: """
+          SELECT id FROM tasks \
+          WHERE recurrence_group_id = (SELECT recurrence_group_id FROM tasks WHERE id = ?1) \
+          AND status IN (?2, ?3) AND archived_at IS NULL \
+          ORDER BY due_date, id LIMIT 1
+          """,
+        arguments: [taskID, StatusName.open, StatusName.inProgress])
+    }
+
     /// Add a recurrence exception date to a task.
     ///
     /// Validates: task exists, task is recurring, date is valid YYYY-MM-DD,

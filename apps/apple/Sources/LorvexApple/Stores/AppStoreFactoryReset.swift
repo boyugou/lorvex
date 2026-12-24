@@ -198,6 +198,8 @@ extension AppStore {
     try await contentSearchIndexer.replaceIndexedHabits([])
     try await contentSearchIndexer.replaceIndexedDailyReview(nil)
     try await contentSearchIndexer.replaceIndexedCalendarEvents([])
+    try await taskSearchIndexer.waitUntilErased()
+    try await contentSearchIndexer.waitUntilErased()
 
     let taskReport = await taskReminderScheduler.scheduleReminders([])
     guard taskReport.status == .scheduled || taskReport.status == .disabled else {

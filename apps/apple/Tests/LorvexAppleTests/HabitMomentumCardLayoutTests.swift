@@ -128,6 +128,35 @@ struct HabitMomentumCardLayoutTests {
     }
   }
 
+  @Test("Partial days keep the weekday in a compact window and fit a large goal on the board")
+  func partialDays() throws {
+    let habit = card(streak: 0, target: 1000, skipped: false).habit
+    let today = try #require(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-12-24"))
+    for scheme in [ColorScheme.light, .dark] {
+      var marks = Set<Data>()
+      for count in [0, 1, 500, 999, 1000] {
+        let cells = HabitRhythmStrip.cells(
+          completions: [], dailyCounts: ["2026-12-24": count],
+          habit: habit, today: today, timeZone: .gmt)
+        let cell = try #require(cells.last)
+        let board = HabitBoardMark(cell: cell, identity: .blue, loaded: true)
+        let renderer = ImageRenderer(content: board.environment(\.colorScheme, scheme))
+        renderer.proposedSize = .init(width: 30, height: nil)
+        #expect(try #require(renderer.nsImage).size.width == 30)
+        func compact(_ label: String) throws -> Data {
+          let mark = HabitRhythmMark(cell: cell, label: label, identity: .blue)
+          let renderer = ImageRenderer(content: mark.frame(width: 24).environment(\.colorScheme, scheme))
+          renderer.scale = 2
+          return try #require(renderer.nsImage?.tiffRepresentation)
+        }
+        let thursday = try compact("T")
+        #expect(try compact("W") != thursday)
+        marks.insert(thursday)
+      }
+      #expect(marks.count == 5)
+    }
+  }
+
   @Test("The board's columns follow the product day and ISO week through the new year")
   func boardPeriods() throws {
     var habit = card(streak: 2, target: 1, skipped: false).habit

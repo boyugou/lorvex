@@ -63,7 +63,27 @@ extension SwiftLorvexCoreService {
         try Int.fetchOne(
           db, sql: "SELECT COALESCE(SUM(value), 0) FROM habit_completions WHERE habit_id = ?",
           arguments: [id]) ?? 0
-      let completionsToday = try Self.habitValueOnDate(db, habitId: id, date: todayStr)
+      // Widen the existing today read only for rows that display daily counts.
+      var dailyCounts: [String: Int] = [:]
+      let completionsToday: Int
+      if case .daily = cadence, targetCount > 1,
+        let first = LorvexDateFormatters.ymdUTCAddingDays(todayStr, days: -6)
+      {
+        let rows = try Row.fetchCursor(
+          db,
+          sql: """
+            SELECT completed_date, value FROM habit_completions
+            WHERE habit_id = ? AND completed_date BETWEEN ? AND ? AND value > 0
+            """,
+          arguments: [id, first, todayStr])
+        while let row = try rows.next() {
+          let date: String = row["completed_date"]
+          dailyCounts[date] = row["value"]
+        }
+        completionsToday = dailyCounts[todayStr] ?? 0
+      } else {
+        completionsToday = try Self.habitValueOnDate(db, habitId: id, date: todayStr)
+      }
       let adherence = try Self.habitAdherence(
         db, habitId: id, createdAt: habitRow["created_at"], cadence: cadence,
         targetCount: targetCount, through: todayStr)
@@ -97,6 +117,7 @@ extension SwiftLorvexCoreService {
         completionRate30d: adherence.rate,
         progressKind: habitProgressKind(targetCount: targetCount).rawValue,
         recentCompletions: recentCompletions,
+        recentDailyCounts: dailyCounts,
         recentSkips: recentSkips,
         milestoneTarget: milestoneTarget,
         metric: HabitMilestoneProjection.metricString(for: metric),

@@ -149,6 +149,15 @@ and [Text fields](https://developer.apple.com/design/human-interface-guidelines/
   See [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
   and [Menus](https://developer.apple.com/design/human-interface-guidelines/menus.md).
 
+### Reading a counted daily habit
+
+- December 24, 2026. On the Mac a day with one of two check-ins looked
+  untouched. Share the weekly fraction on the board. In narrow cards the
+  weekday is the only date label, so keep it and vary the length of the
+  line below. Leave a visible gap until the goal is met. Hover and VoiceOver
+  provide the exact count. See “Partial days” in HabitMomentumCardLayoutTests.
+  Checked [Charts](https://developer.apple.com/design/human-interface-guidelines/charts.md).
+
 ### Reading a weekly habit at a glance
 
 - December 24, 2026. In the Mac Habits board a week with two days toward

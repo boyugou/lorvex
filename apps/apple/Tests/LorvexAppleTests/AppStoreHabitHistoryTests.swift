@@ -34,13 +34,41 @@ struct AppStoreHabitHistoryTests {
     let two = try #require(await store.changeHabitDay(one, by: .add))
     let full = try #require(await store.changeHabitDay(two, by: .add))
     #expect(full.isMet)
+    #expect(store.habitStats(for: id)?.recentDailyCounts == [today: 1, prior: 3])
+    #expect(store.habitStats(for: id)?.recentCompletions == [prior])
     #expect(await store.changeHabitDay(full, by: .add) == nil)
     #expect(await store.changeHabitDay(full, by: .remove) == two)
     #expect(store.orderedHabits.first { $0.id == id }?.completionsToday == 1)
     let detail = try #require(store.habitDetail(for: id))
     #expect(detail.completions.completions.first { $0.completedDate == prior }?.value == 2)
+    #expect(detail.stats.recentDailyCounts == [today: 1, prior: 2])
+    #expect(detail.stats.recentCompletions.isEmpty)
+    #expect(detail.stats.currentStreak == 0)
     #expect(store.habitStats(for: id) == detail.stats)
     #expect(store.selectedHabitID == id)
+  }
+
+  @Test("The board keeps seven dates of check-ins even when no inspector is open")
+  func countedBoard() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let (store, id) = try await setup(core, target: 8)
+    let today = store.logicalTodayDateString
+    let first = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -6))
+    let outside = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: -7))
+    for day in [first, outside] {
+      _ = try await core.completeHabit(id: id, date: day)
+    }
+    let row = try #require(store.orderedHabits.first { $0.id == id })
+    store.selectedHabitID = nil
+    await store.adjustHabitCompletion(row, delta: 1)
+    let stats = try #require(store.habitStats(for: id))
+    #expect(stats.recentDailyCounts == [today: 1, first: 1])
+    #expect(stats.completionsToday == 1)
+    #expect(stats.totalCompletions == 3)
+    #expect(stats.recentCompletions.isEmpty)
+    let current = try #require(store.orderedHabits.first { $0.id == id })
+    await store.adjustHabitCompletion(current, delta: -1)
+    #expect(store.habitStats(for: id)?.recentDailyCounts == [first: 1])
   }
 
   @Test("A skip is reversible, and completing a skipped day clears only that skip")

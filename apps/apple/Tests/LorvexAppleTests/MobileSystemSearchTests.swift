@@ -14,9 +14,11 @@ private struct SilentSearch: TaskSearchIndexing {
 
 private actor SearchRecorder: TaskSearchIndexing, ContentSearchIndexing {
   private let eventGate: ReviewGate?
+  private let taskEraseGate: ReviewGate?
   private(set) var eventWrites = 0
 
-  init(eventGate: ReviewGate? = nil) {
+  init(eventGate: ReviewGate? = nil, taskEraseGate: ReviewGate? = nil) {
+    self.taskEraseGate = taskEraseGate
     self.eventGate = eventGate
   }
 
@@ -25,7 +27,10 @@ private actor SearchRecorder: TaskSearchIndexing, ContentSearchIndexing {
   private(set) var habits: [String] = []
   private(set) var events: [String] = []
 
-  func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) { self.tasks = tasks.map(\.title) }
+  func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async {
+    if tasks.isEmpty { await taskEraseGate?.hold() }
+    self.tasks = tasks.map(\.title)
+  }
   func replaceIndexedLists(_ lists: [LorvexList]) { self.lists = lists.map(\.name) }
   func replaceIndexedHabits(_ habits: [LorvexHabit]) { self.habits = habits.map(\.name) }
   func replaceIndexedDailyReview(_ review: DailyReviewEntry?) {}
@@ -138,6 +143,36 @@ struct MobileSystemSearchTests {
     _ = await store.refreshAfterDatabaseChange()
     #expect(store.snapshot.today.tasks.map(\.title) == ["Book the ferry"])
     await store.reloadInboundDomains([.tasks, .lists, .habits, .calendar])
+  }
+
+  @Test("A slow task erase lets the other indexes clear but keeps the wipe waiting", .timeLimit(.minutes(1)))
+  func independentCleanup() async throws {
+    let gate = ReviewGate()
+    let index = SearchRecorder(taskEraseGate: gate)
+    let store = MobileStore(
+      core: try SwiftLorvexCoreService.inMemory(), taskSearchIndexer: index, contentSearchIndexer: index)
+    _ = try await store.core.createTask(TaskCreateDraft(title: "Return a book"))
+    _ = try await addDentist(store)
+    await store.updateSystemSearch()
+    try #require(await index.events == ["Dentist"])
+    store.isLocalDataResetRunning = true
+    var finished = false
+    let cleanup = Task {
+      try await store.clearSystemSearch()
+      finished = true
+    }
+    await gate.waitUntilHeld()
+    let deadline = ContinuousClock.now + .seconds(3)
+    while await !index.events.isEmpty && ContinuousClock.now < deadline {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    #expect(await index.events.isEmpty)
+    #expect(await index.tasks == ["Return a book"])
+    #expect(!finished)
+    await gate.release()
+    try await cleanup.value
+    #expect(await index.tasks.isEmpty)
+    #expect(finished)
   }
 
   @Test("Erasing this device's data empties the system's search too")

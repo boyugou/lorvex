@@ -137,13 +137,28 @@ struct MobileRegularLayoutParityTests {
     #expect(actions.contains(".buttonStyle(LorvexWorkButtonStyle())"))
     #expect(actions.contains(".foregroundStyle(isEnabled ? Color.primary : Color.secondary)"))
     #expect(actions.contains(".buttonStyle(LorvexTileButtonStyle())"))
+  }
 
-    // The busy spinner is an overlay on the row, never a replacement label:
-    // swapping the label out would resize the row mid-flight.
-    let reset = try mobileSource("MobileStoreLocalDataResetSection.swift")
-    #expect(reset.contains("if resetInProgress { ProgressView() }"))
-    let cloud = try mobileSource("MobileSettingsSections.swift")
-    #expect(cloud.contains("if deleteCloudInProgress { ProgressView() }"))
+  @Test("Erasing data names its scope and reserves the icon column for progress")
+  func eraseProgressNamesTheDestination() throws {
+    // An overlay covered the last word on a phone. Use the Label's icon
+    // column so the status can occupy several lines without covering it.
+    let sheet = try mobileSource("MobileDestructiveConfirmationSheet.swift")
+    let component = try #require(sheet.range(of: "struct MobileErasureProgress"))
+    let progress = sheet[component.upperBound...]
+    let icon = try #require(progress.range(of: "icon:"))
+    #expect(progress[..<icon.lowerBound].contains("Text(message)"))
+    #expect(progress[icon.upperBound...].contains("ProgressView()"))
+    #expect(progress.contains(".accessibilityLabel(message)"))
+    for (file, key) in [
+      ("MobileStoreLocalDataResetSection.swift", "settings.reset_device.progress"),
+      ("MobileSettingsSections.swift", "settings.sync.delete_cloud.progress"),
+    ] {
+      let source = try mobileSource(file)
+      let status = try #require(source.range(of: "MobileErasureProgress("))
+      let action = try #require(source[status.upperBound...].range(of: "Button(role: .destructive)"))
+      #expect(source[status.upperBound..<action.lowerBound].contains(key), "\(file)")
+    }
   }
 
   @Test("Tinted tracks and muted glyphs follow the color scheme")

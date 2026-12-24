@@ -12,6 +12,40 @@ public protocol HabitReminderScheduling: Sendable {
   func replaceScheduledHabitReminders(
     for occurrences: [DueHabitReminderOccurrence]
   ) async -> TaskReminderScheduleReport
+
+  /// The habits whose reminder has fired and still waits in Notification
+  /// Center. Default: none.
+  func deliveredReminderHabitIDs() async -> Set<LorvexHabit.ID>
+
+  /// Take the fired reminders of `habitIDs` out of Notification Center.
+  /// Default: no-op.
+  func removeDeliveredReminders(forHabitIDs habitIDs: Set<LorvexHabit.ID>) async
+}
+
+extension HabitReminderScheduling {
+  public func deliveredReminderHabitIDs() async -> Set<LorvexHabit.ID> { [] }
+
+  public func removeDeliveredReminders(forHabitIDs habitIDs: Set<LorvexHabit.ID>) async {}
+
+  /// Take out of Notification Center the fired reminders of the habits that
+  /// ask for nothing more today: checked in, set aside for the day, done for
+  /// the week or month, archived or deleted, here or on another device. The
+  /// habits are read only while a reminder waits there, and a read that fails
+  /// keeps it for the next pass.
+  public func clearRemindersOfSettledHabits(
+    core: any LorvexHabitServicing & LorvexSystemServicing
+  ) async {
+    let delivered = await deliveredReminderHabitIDs()
+    guard !delivered.isEmpty, let today = try? await core.getSessionContext().date,
+      let habits = try? await core.loadHabits(date: today).habits
+    else { return }
+    let waiting = habits.filter { habit in
+      !habit.archived && !habit.isSkipped && habit.completionsToday < max(habit.targetCount, 1)
+        && !HabitPeriodProgress.current(habit: habit).isComplete
+    }
+    let settled = delivered.subtracting(waiting.map(\.id))
+    if !settled.isEmpty { await removeDeliveredReminders(forHabitIDs: settled) }
+  }
 }
 
 /// A scheduler that performs no work. Used as the default in non-production contexts.
@@ -63,6 +97,15 @@ public struct ScheduledHabitReminder: Equatable, Sendable {
     return UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
   }
 
+  /// The habit a notification built by ``notificationRequest`` reminds of,
+  /// which it names in the link it opens.
+  static func habitID(of request: UNNotificationRequest) -> LorvexHabit.ID? {
+    guard let link = request.content.userInfo[LorvexNotificationRoute.deepLinkUserInfoKey] as? String,
+      let url = URL(string: link), case .habit(let id)? = LorvexDeepLinkRoute(url: url)
+    else { return nil }
+    return id
+  }
+
   static func identifier(for occurrence: DueHabitReminderOccurrence) -> String {
     UserNotificationHabitReminderScheduler.identifierPrefix + occurrence.policy.id
       + ":" + fireInstantKey(occurrence.fireDate)
@@ -105,6 +148,27 @@ public struct UserNotificationHabitReminderScheduler: HabitReminderScheduling {
   ) async -> TaskReminderScheduleReport {
     let reports = await ReminderNotificationScheduler.live.replace([batch(for: occurrences)])
     return reports[0]
+  }
+
+  public func deliveredReminderHabitIDs() async -> Set<LorvexHabit.ID> {
+    Set(await Self.deliveredReminders().map(\.habitID))
+  }
+
+  public func removeDeliveredReminders(forHabitIDs habitIDs: Set<LorvexHabit.ID>) async {
+    let identifiers = await Self.deliveredReminders()
+      .filter { habitIDs.contains($0.habitID) }.map(\.identifier)
+    guard !identifiers.isEmpty else { return }
+    UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: identifiers)
+  }
+
+  /// The habit reminders that wait in Notification Center.
+  private static func deliveredReminders() async -> [(identifier: String, habitID: LorvexHabit.ID)] {
+    await UNUserNotificationCenter.current().deliveredNotifications().compactMap { notification in
+      let request = notification.request
+      guard request.identifier.hasPrefix(identifierPrefix), let habitID = ScheduledHabitReminder.habitID(of: request)
+      else { return nil }
+      return (request.identifier, habitID)
+    }
   }
 
   func batch(for occurrences: [DueHabitReminderOccurrence]) -> ReminderNotificationScheduler.Batch {

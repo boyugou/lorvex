@@ -21,6 +21,27 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Estimating work separately from booking time
+
+- December 24, 2026. On Mac and iPhone, the two-hour ring looked full
+  for every longer estimate. The steps could take 45 minutes to 30 or
+  60 but never to 25. Make the number editable and keep the presets in
+  reading order. Compare a task with a 45-minute block before and after
+  entering 25 in TaskPlanningTests. Show the reservation independently
+  and name the estimate in a row when the times differ. Read the same
+  distinction aloud. Keep **When** in charge of the reservation.
+
+Checked [Steppers](https://developer.apple.com/design/human-interface-guidelines/steppers.md)
+and [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields.md).
+
+### Showing the scope of an erase
+
+- December 24, 2026. Both recordings of the local erase in run 51569549739
+  showed a spinner over the final letters of the action. In Settings, use
+  the leading icon column for progress and let the status wrap. Name the
+  destination throughout the wait. On-device and iCloud erasure have
+  different consequences. See [Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators.md).
+
 ### Reading an appointment already underway
 
 - December 24, 2026. Open the Mac Week tour with stress data at 1200 × 800.

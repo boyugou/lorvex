@@ -51,8 +51,8 @@ public func taskAccessibilityLabel(
     facts.append(task.plannedTime == nil ? plan.work : plan.work.replacingOccurrences(of: " · ", with: ", "))
   }
   facts.append(contentsOf: details)
-  if let minutes = task.estimatedMinutes {
-    facts.append(LorvexDurationFormat.minutes(minutes, style: .spoken))
+  if let estimate = LorvexTaskFieldChoices.estimateLabel(task, style: .spoken) {
+    facts.append(estimate)
   }
   if finished == nil, plan?.sharesDeadline != true || plan?.overdue == true,
     let due = taskDueAccessibilityPhrase(task, timeZone: timeZone)

@@ -3226,6 +3226,13 @@ calendar reads their events. **Read Task Dependencies** returns the unfinished
 tasks a task waits on, or every task still waiting on another, and **Find Lists
 with Overdue Tasks** returns the lists that need attention.
 
+A shortcut set up with a repeating task keeps working from one occurrence to
+the next: **Complete Task**, **Start Task**, **Pause Task**, **Defer Task** and
+**Cancel Task** act on the one that is due or started, and **Plan Task for Today**
+and the actions that change a task’s reminders, notes, checklist, list, repeat or
+details on the next one, whatever its day. Once today’s occurrence is done,
+**Complete Task** says so and leaves tomorrow’s open.
+
 The **Open Lorvex** shortcut can jump directly to Today, Tasks, Lists, Calendar,
 Habits, Reviews, or Memory. On iPhone and iPad, destinations
 that do not have a dedicated tab route into the closest native mobile workspace.
@@ -3412,8 +3419,8 @@ Review the result and choose **Add** to create the task. If the update
 already includes all your edits, you can review it without choosing.
 
 To see what an assistant did on your Mac, choose **Workspace → Assistant
-Activity**. The window lists each addition, change, completion and deletion
-by day, newest first, and follows along while an assistant works. The arrow
+Activity**, or type “activity” in the Command Palette (⌘K). The window lists
+each addition, change, completion and deletion by day, newest first, and follows along while an assistant works. The arrow
 at the end of a row shows the item in the main window: a repeating event on
 its next occurrence, a saved schedule as its day in the calendar, and today’s
 briefing in Today. A row for several
@@ -3719,12 +3726,19 @@ than normal after the task's title.
   sidebar returns when you close it. Showing the sidebar (**⌃⌘S**) while Task
   Detail is open closes Task Detail instead. Habit and event details work the
   same way.
+- **Estimate.** Open a task and choose **Estimate**. Choose a preset,
+  use the minus and plus buttons for 15-minute steps, or enter the exact
+  number of minutes from 1 to 1440. On Mac, press Return or choose **Done**
+  after typing. On iPhone and iPad, tap **Done** to save. Choose **No Estimate**
+  to remove it. If you have already set a time, **On calendar** shows the
+  length of that reservation. You can estimate 25 minutes of work and still
+  keep an hour free for it. Change the reservation separately under **When**.
 - **Mobile Task Detail.** On iPhone and iPad, open a task and look under its
   title to start or pause it, defer it, or move it to Someday. The actions
   depend on the task's status. If **Start** is unavailable, check **Waits On**
   below the actions. You can finish a prerequisite right there.
   A task's set fields are rows —
-  When, How long, Due, List, Priority, Repeat, Tags, Hide until — each with its
+  When, Estimate, Due, List, Priority, Repeat, Tags, Hide until — each with its
   value; tap a row to change only that field. For an open task, choose **When → Set Date** to pick a work day. The deadline stays on its own **Due** row. **Add Detail** lists the other fields
   the task does not have yet, plus a checklist and a reminder when it has
   none. Tap a reminder preset to save it immediately. For a different date
@@ -4745,14 +4759,27 @@ ZIP is a raw archive for examining the set-aside files outside Lorvex.
 Resetting this device removes its local recovery archives and any prepared
 ZIP files. Copies already saved to Files stay at the location you chose.
 
+### Erasing data on an iPhone or iPad
+
+In **Settings → Reset**, choose **Erase Local Lorvex Data** to clear only
+this device. The row names what is being erased while you wait. Lorvex waits
+for system search to clear its entries before removing your local database.
+If search fails or times out, the database stays on this device. Reopen
+Lorvex and retry. A successful reset takes you back to the welcome screen.
+
+Synced records stay in iCloud and can return when you turn sync back on.
+**Delete iCloud Data** is a separate action that removes the cloud copy for
+all your devices and keeps the data on this device.
+
 ### Spotlight Indexing
 
 Lorvex adds your tasks, lists, habits, and events to the system's search:
 Spotlight on the Mac, and Search on iPhone and iPad. Search for a title, and the
 result opens it in Lorvex. An event opens on its next day, or on its last one
 when it is over. Events of the system's calendars are left to the Calendar app,
-which adds them itself. On the Mac, the day's review can be found too. Only titles, names, dates, and a task's due day are added — never notes,
-checklist text, or other private free text. The index stays on the device.
+which adds them itself. On the Mac, the day's review can be found too. Only
+titles, names, dates, and a task's due day are added, never notes, checklist
+text, or other private free text. The index stays on the device.
 
 The Mac app updates the index after every change. On iPhone and iPad, Lorvex
 updates Search shortly after launch, when you leave the app and after a

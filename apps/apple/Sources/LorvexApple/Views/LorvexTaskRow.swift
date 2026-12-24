@@ -202,8 +202,8 @@ struct LorvexTaskRow: View {
   /// duration. Keep a different estimate. Today owns its live time label.
   private var labels: [String] {
     var parts: [String] = []
-    if timeLabel == nil, let minutes = task.estimatedMinutes, minutes != task.plannedTime?.count {
-      parts.append(LorvexDurationFormat.minutes(minutes))
+    if timeLabel == nil, let estimate = LorvexTaskFieldChoices.estimateLabel(task) {
+      parts.append(estimate)
     }
     parts.append(contentsOf: task.metadataTags(limit: Self.tagLimit, excluding: searchMatch))
     return parts

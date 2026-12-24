@@ -19,7 +19,7 @@ struct MobileStoreTaskDetailView: View {
   let toggleChecklistItem: (TaskChecklistItem) async -> Void
   let addChecklistItem: (String) async -> Bool
   let removeChecklistItem: (TaskChecklistItem) async -> Bool
-  let addReminder: (Date) async -> Bool
+  let addReminder: (Date) async throws -> Void
   let removeReminder: (TaskReminder) async -> Bool
   let cancel: () async -> Void
   let cancelRecurring: (RecurringTaskCancelScope) async -> Void
@@ -83,6 +83,7 @@ struct MobileStoreTaskDetailView: View {
         request, committed in
         await store.handOffReviewedTask(reviewed, request: request, onCommitted: committed)
       }
+      .mobileSheetErrorAlert()
       .mobileCompactEditorSheetPresentation(cardHeight: 310, allowsExpansion: false)
     }
     .sheet(item: $editingField) { field in

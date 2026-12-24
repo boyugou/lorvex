@@ -51,8 +51,7 @@ extension AppStore {
     case .doOn:
       String(localized: "task_detail.add.when", defaultValue: "When", table: "Localizable", bundle: LorvexL10n.bundle)
     case .estimate:
-      String(
-        localized: "task_detail.add.length", defaultValue: "How long", table: "Localizable", bundle: LorvexL10n.bundle)
+      LorvexTaskFieldChoices.estimateTitle
     case .due:
       String(localized: "task_detail.add.due", defaultValue: "Due", table: "Localizable", bundle: LorvexL10n.bundle)
     case .list:

@@ -4866,7 +4866,11 @@ another. When nothing matches, or the text names a day, a time, a list, or
 another detail that capture reads ("call the dentist tomorrow"), Return creates
 a new task instead, with any matches listed below it. A sentence of three or
 more words also becomes a new task unless one title has all of them. ⌘Return
-creates the task whatever matched. In Review, ⌘← and ⌘→ move the cursor instead while
+creates the task whatever matched. While the search indicator is spinning,
+Return waits for the results. Clicking a row or pressing ⌘Return replaces
+that pending choice. Esc or ⌘K closes the palette and cancels it.
+
+In Review, ⌘← and ⌘→ move the cursor instead while
 you type a note. Lists has no numeric shortcut and no sidebar row of its
 own — the sidebar's list rows scope the Tasks workspace. The Lists catalog is
 reached from the Navigate menu or the Command Palette (⌘K), and the Workspace

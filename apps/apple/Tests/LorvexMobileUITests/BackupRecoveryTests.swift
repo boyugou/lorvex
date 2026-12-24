@@ -35,6 +35,18 @@ final class BackupRecoveryTests: XCTestCase {
     continueAfterFailure = false
     launch("lorvex://dest/settings", seeding: true)
     openBackups()
+    // The day's backup can be from before the sample data was there. Turning
+    // backups off and on again writes another.
+    let keep = app.switches["mobileSettings.dailyBackups.toggle"].firstMatch
+    keep.switches.firstMatch.tap()
+    let turnOff = app.buttons["Turn Off"].firstMatch
+    XCTAssertTrue(turnOff.waitForExistence(timeout: 5), app.debugDescription)
+    turnOff.tap()
+    let recoverItems = app.buttons["mobileSettings.dailyBackups.recover"]
+    XCTAssertTrue(recoverItems.waitForNonExistence(timeout: 10))
+    XCTAssertTrue(keep.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+    keep.switches.firstMatch.tap()
+    XCTAssertTrue(recoverItems.waitForExistence(timeout: 30))
 
     launch("lorvex://tab/habits")
     let habit = app.staticTexts["Meditate"].firstMatch

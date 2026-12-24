@@ -3406,8 +3406,8 @@ Review the result and choose **Add** to create the task. If the update
 already includes all your edits, you can review it without choosing.
 
 To see what an assistant did on your Mac, choose **Workspace → Assistant
-Activity**. The window lists each addition, change, completion and deletion
-by day, newest first, and follows along while an assistant works. The arrow
+Activity**, or type “activity” in the Command Palette (⌘K). The window lists
+each addition, change, completion and deletion by day, newest first, and follows along while an assistant works. The arrow
 at the end of a row shows the item in the main window: a repeating event on
 its next occurrence, a saved schedule as its day in the calendar, and today’s
 briefing in Today. A row for several

@@ -15,6 +15,8 @@ struct MacCaptureReceiptTests {
     let list = try #require(store.orderedLists.first { !$0.isInbox })
     let hash = list.name.filter { $0.isLetter || $0.isNumber }
     let draft = store.inlineDraft(for: .today)
+    // Publishing to other surfaces can outlast the receipt on a busy Mac.
+    draft.receiptLifetime = nil
     draft.title = "Pick up samples tomorrow #\(hash)"
     let write = try #require(
       draft.submit { line in
@@ -47,8 +49,9 @@ struct MacCaptureReceiptTests {
     let window = parent.makeDetachedWindowStore()
     await window.loadDetachedListWindow(listID: list.id)
     let destination = InlineCaptureDestination.list(list.id)
-    #expect(await window.createInlineTask("Pick up copies", destination: destination))
     let draft = window.inlineDraft(for: destination)
+    draft.receiptLifetime = nil
+    #expect(await window.createInlineTask("Pick up copies", destination: destination))
     let receipt = try #require(draft.receipt)
     #expect(receipt.listName == list.displayName)
     let editor = TaskEditorSheet.Selection(id: receipt.task.id, from: window, undoManager: nil)
@@ -63,6 +66,17 @@ struct MacCaptureReceiptTests {
     #expect(draft.title == "The next task")
     #expect(parent.selectedTaskID == main.id)
     #expect(parent.taskDetailTitle == "Leave this edit alone")
+  }
+
+  @Test("The confirmation expires even when its row is not on screen")
+  func automaticExpiry() async throws {
+    let task = try await makeInMemoryCore().createTask(title: "Return the keys", notes: "")
+    let draft = InlineCaptureDraft()
+    #expect(draft.receiptLifetime == .seconds(7))
+    draft.receiptLifetime = .zero
+    draft.confirm(task, listName: "Inbox", for: draft.beginCapture())
+    #expect(draft.receipt?.task.id == task.id)
+    #expect(try await waitForUIState { draft.receipt == nil })
   }
 
   @Test("A superseded save or expiry cannot replace a new line or its confirmation")

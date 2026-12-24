@@ -98,6 +98,7 @@ func archivedWorkspaceKeepsItsIdentityAndCaptureDestinationWhileCatalogsLoad() a
   #expect(view.quickAddRow.placeholder == "Add a task to “Field notes”")
   #expect(view.quickAddRow.draft === row.draft)
 
+  row.draft.receiptLifetime = nil
   #expect(
     await view.quickAddRow.submit(.init(text: "File the field report", keepOriginal: false, corrections: .init())))
   #expect(row.draft.receipt?.listName == store.taskWorkspaceList.map(store.taskListDisplayName))

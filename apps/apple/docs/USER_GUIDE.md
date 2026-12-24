@@ -4323,7 +4323,16 @@ You can add your own notes below.
 
 ### Weekly Review
 
-Switch the review to **Week** to read the week on one page. If you kept a journal, the most recent day
+Switch **Review** to **Week** to see the seven days ending today.
+
+On iPhone and iPad, tap the date range and choose the **last day** you
+want to include. The dates above the calendar show which seven days you’ll
+see. For example, choose January 3 to look back through December 28.
+Choose **Done** to open that week or **Cancel** to stay where you were.
+The arrows move seven days at a time. Tap the calendar with a clock
+between them to return to the seven days ending today.
+
+If you kept a journal, the most recent day
 appears first. Each entry includes the summary, wins, blockers and learnings
 you wrote. Feeling and energy appear beside their symbols, including on days
 with only a rating. Select the date, note or ratings to open the full entry.

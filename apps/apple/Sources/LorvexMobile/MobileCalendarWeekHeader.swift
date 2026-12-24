@@ -54,48 +54,10 @@ struct MobileCalendarWeekHeader: View {
   }
 
   private var paging: some View {
-    HStack(spacing: 0) {
-      Button {
-        offset -= 1
-      } label: {
-        Image(systemName: "chevron.backward").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-      }
-      .disabled(offset <= pageRange.lowerBound)
-      .accessibilityLabel(
-        String(
-          localized: "calendar.nav.previous_week", defaultValue: "Previous week",
-          table: "Localizable", bundle: MobileL10n.bundle)
-      )
-      .accessibilityIdentifier("mobileCalendar.week.previous")
-      Button(action: goToToday) {
-        Image(systemName: "calendar.badge.clock").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-      }
-      .disabled(isOnToday)
-      .accessibilityLabel(
-        String(
-          localized: "calendar.today", defaultValue: "Today", table: "Localizable",
-          bundle: MobileL10n.bundle)
-      )
-      .accessibilityIdentifier("mobileCalendar.today")
-      Button {
-        offset += 1
-      } label: {
-        Image(systemName: "chevron.forward").frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
-      }
-      .disabled(offset >= pageRange.upperBound)
-      .accessibilityLabel(
-        String(
-          localized: "calendar.nav.next_week", defaultValue: "Next week", table: "Localizable",
-          bundle: MobileL10n.bundle)
-      )
-      .accessibilityIdentifier("mobileCalendar.week.next")
-    }
-    .font(LorvexDesign.Typography.primaryEmphasis)
-    .buttonStyle(.plain)
-    .background {
-      Capsule().fill(LorvexDesign.Palette.insetFill)
-        .padding(.vertical, LorvexDesign.Spacing.xs)
-    }
+    MobileWeekPager(
+      identifier: "mobileCalendar", canGoBack: offset > pageRange.lowerBound,
+      canGoForward: offset < pageRange.upperBound, isOnToday: isOnToday,
+      previous: { offset -= 1 }, goToToday: goToToday, next: { offset += 1 })
   }
 
   private var layoutButton: some View {

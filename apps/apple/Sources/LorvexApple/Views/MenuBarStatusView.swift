@@ -22,7 +22,7 @@ struct MenuBarStatusView: View {
   @FocusState private var quickAddFocused: Bool
   /// The menu-bar capture's own draft, so half-typed text here never bleeds
   /// into a capture field in the main window.
-  @State private var corrections = LorvexCaptureCorrections()
+  @State private var corrections = MacCaptureChoices()
   @State private var keepsOriginalTitle = false
   @State private var captureSubmission = 0
   @State private var quickAddText: String
@@ -252,7 +252,7 @@ struct MenuBarStatusView: View {
   /// main window's quick-add rows. No notes field and no separate button — the
   /// lightest possible capture.
   private var quickAdd: some View {
-    let reading = store.captureReading(quickAddText, corrections: corrections)
+    let reading = store.captureReading(quickAddText, corrections: corrections, keepOriginalTitle: keepsOriginalTitle)
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       HStack(spacing: LorvexDesign.Spacing.s) {
         Image(systemName: "plus.circle.fill")
@@ -272,7 +272,7 @@ struct MenuBarStatusView: View {
         .lorvexSingleLine($quickAddText)
         .onChange(of: quickAddText) { _, text in
           corrections.retainMatches(in: reading.original)
-          if text.isEmpty { keepsOriginalTitle = false }
+          if text.trimmedNilIfEmpty == nil { keepsOriginalTitle = false; corrections = .init() }
         }
         .accessibilityIdentifier("menubar.quickAdd")
       }
@@ -280,7 +280,7 @@ struct MenuBarStatusView: View {
       .padding(.vertical, LorvexDesign.Spacing.sm)
       .background(.quaternary.opacity(0.5), in: Capsule())
 
-      if reading.hasDetails || keepsOriginalTitle {
+      if quickAddText.trimmedNilIfEmpty != nil {
         QuickAddCaptureOptions(reading: reading, corrections: $corrections, keepsOriginalTitle: $keepsOriginalTitle)
           .padding(.horizontal, LorvexDesign.Spacing.s)
           .transition(.opacity)

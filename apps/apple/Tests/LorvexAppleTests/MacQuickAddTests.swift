@@ -87,7 +87,8 @@ struct MacQuickAddTests {
       let plain = try measure(store, title: "Read", edge: edge)
       let parsed = try measure(store, title: "Read tomorrow 30 min", edge: edge)
       let pasted = try measure(store, title: long, edge: edge)
-      #expect(blank.height == plain.height)
+      #expect(plain.height > blank.height)
+      #expect(plain.height <= blank.height + CaptureChip.height + 8)
       #expect(parsed.height > plain.height)
       #expect(pasted.height > parsed.height)
       #expect(pasted.height <= blank.height + QuickAddRowMetrics.previewLimit + 40)
@@ -113,7 +114,10 @@ struct MacQuickAddTests {
     let blank = host.fittingSize
     model.text = "Read the brief"
     host.layoutSubtreeIfNeeded()
-    #expect(host.fittingSize == blank)
+    _ = try await waitForUIState { host.fittingSize.height > blank.height }
+    #expect(host.fittingSize.width == blank.width)
+    #expect(host.fittingSize.height <= blank.height + CaptureChip.height + 10)
+    #expect(editableField(host) === field)
     let write = try #require(model.submit())
     defer { write.cancel() }
     _ = try await waitForUIState { model.phase != .editing }

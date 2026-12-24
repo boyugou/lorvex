@@ -220,8 +220,15 @@ In a separate list window, **⌘N** keeps you in that list. From a page
 without a task field, Lorvex opens Tasks in the main window.
 
 Click **Add** or press **Return** to save. You can type the next task
-immediately. Dates, lists, and other details appear beside the field
-as Lorvex recognizes them.
+immediately. To plan or file a task first, type a title and click the
+calendar or folder beside the field. These choices also appear in Quick
+Capture and the menu bar. Try “Call the caterer”, pick **Tomorrow**, then
+type “3pm”. The call stays on tomorrow's plan.
+
+Today starts with today's date. Clear it to leave a task unplanned. An
+open list starts with that list. Elsewhere the folder shows your default
+list, usually Inbox. A day or list in the text takes precedence. Delete those
+words to return to your choice. The next task starts fresh.
 
 On Mac, a checkmark briefly shows where the task went. Click it to open
 the task, even if you scheduled it for another day or sent it to another
@@ -229,8 +236,7 @@ list. You can also keep typing. Starting the next task clears the checkmark.
 
 If a date or tag belongs in the title, choose **Keep title as typed** in the
 capture preview. For example, this saves “Watch The Day After Tomorrow” as
-the movie title. On Today the task still lands on today, and in a list it
-still lands in that list. The next entry reads dates and tags again.
+the movie title. You can still pick a date and list separately. The next entry reads dates and tags again.
 On iPhone or iPad the choice also applies to each line of a pasted batch.
 In the Mac command palette, choose the **Keep title as typed** result. A task
 whose title already contains the whole line comes before both.
@@ -3173,7 +3179,7 @@ words and stay in the title ("அவசர சிகிச்சை", "முக
 ### From the Menu Bar Icon
 
 Click the Lorvex icon in the menu bar. The compact menu shows an inline
-quick-add field — type a line and press **Return** to save it to your inbox. The
+quick-add field — type a line and press **Return** to save it to your default list. The
 line is read like any capture field's: a day, a time, a length, a `#list`, or a
 priority you write in it becomes the task's own and shows under the field before
 you save, and a line that names no day stays undated. Under it, **Today** shows the task you are on, the rest of the day's schedule

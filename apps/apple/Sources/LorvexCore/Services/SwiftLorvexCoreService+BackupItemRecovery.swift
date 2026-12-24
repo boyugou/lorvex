@@ -266,10 +266,15 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
       backup.updatedAt, field: "memory updatedAt", fallback: SyncTimestampFormat.syncTimestampNow())
     return { [memory] db, hlc, deviceID in
       var key = original
+      var stem = original
       var number = 1
       while try MemoryRepo.getMemoryEntry(db, key: key) != nil {
         number += 1
-        key = try Self.normalizedMemoryKey("\(original) \(number)")
+        let suffix = " \(number)"
+        // Keys are limited in scalars, but the copy must keep whole characters.
+        let room = ValidationLimits.kvKeyMaxChars - suffix.unicodeScalars.count
+        while stem.unicodeScalars.count > room { stem.removeLast() }
+        key = try Self.normalizedMemoryKey(stem + suffix)
       }
       _ = try self.upsertImportedMemoryInTx(
         db, hlc: hlc, deviceId: deviceID, key: key, entry: memory, content: content, now: updatedAt)

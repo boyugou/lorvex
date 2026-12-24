@@ -164,7 +164,7 @@ not use a push-notification service to deliver reminder content.
 - **On Mac**, you can reset or delete this Mac's local Lorvex data at any time
   from within the app (Settings → Data → "Reset This Device"). This
   is local to that Mac; a copy already synced to iCloud is not affected.
-- **On iPhone/iPad**, Settings → Reset → "Erase This Device's Data" erases this
+- **On iPhone/iPad**, Settings → Reset → "Erase Local Lorvex Data" erases this
   device's local Lorvex data; it does not touch iCloud. Uninstalling the app
   also removes its local data, and "Delete iCloud Data" (below) removes the
   synced copy.

@@ -1,22 +1,13 @@
 import LorvexCore
 import SwiftUI
 
-/// Confirmation sheet for the destructive Settings actions (erasing this
-/// device's data, deleting the Lorvex iCloud data).
-///
-/// The friction is the consequence statement plus a destructive-role button the
-/// user has to aim at, which is how the system's own irreversible actions
-/// confirm. Store-agnostic (plain data in, one callback out), hence the
-/// `Mobile` — not `MobileStore` — prefix. It opens at half height, and at
-/// full height at accessibility text sizes, where the statement and the button
-/// under it would not both fit in half of the screen.
+/// Keep the scope, consequences and action in reading order, even when larger
+/// text pushes the confirmation below the fold.
 struct MobileDestructiveConfirmationSheet: View {
+  let systemImage: String
   let title: String
   let message: String
-  /// Destructive button title.
   let confirmTitle: String
-  /// Dot-separated prefix for the sheet's accessibility identifiers
-  /// (`<prefix>.confirm`, `<prefix>.cancel`).
   let accessibilityIdentifierPrefix: String
   let onConfirm: () -> Void
 
@@ -24,40 +15,64 @@ struct MobileDestructiveConfirmationSheet: View {
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
-    NavigationStack {
-      Form {
-        Section {
-          Text(message)
-            .font(LorvexDesign.Typography.secondaryText)
-            .foregroundStyle(.secondary)
+    ScrollView {
+      VStack(spacing: 0) {
+        Image(systemName: systemImage)
+          .font(.largeTitle.weight(.medium))
+          .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
+        Text(title)
+          .font(.title2.bold())
+          .multilineTextAlignment(.center)
+          .accessibilityAddTraits(.isHeader)
+          .padding(.top, LorvexDesign.Spacing.m)
+        Text(message)
+          .font(LorvexDesign.Typography.primaryText)
+          .foregroundStyle(.primary)
+          .fixedSize(horizontal: false, vertical: true)
+          .padding(.top, LorvexDesign.Spacing.s)
+        Button(role: .destructive) {
+          dismiss()
+          onConfirm()
+        } label: {
+          Text(confirmTitle)
+            .font(LorvexDesign.Typography.sectionHeader)
+            .frame(maxWidth: .infinity, minHeight: 28)
         }
-
-        Section {
-          Button(role: .destructive) {
-            dismiss()
-            onConfirm()
-          } label: {
-            Text(confirmTitle)
-              .frame(maxWidth: .infinity)
-          }
-          .accessibilityIdentifier("\(accessibilityIdentifierPrefix).confirm")
-        }
-      }
-      .mobileSheetTitle(title)
-      .toolbar {
-        ToolbarItem(placement: .cancellationAction) {
-          Button(
+        .buttonStyle(.borderedProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .tint(LorvexDesign.Palette.error)
+        .accessibilityIdentifier("\(accessibilityIdentifierPrefix).confirm")
+        .padding(.top, LorvexDesign.Spacing.l)
+        Button(role: .cancel) {
+          dismiss()
+        } label: {
+          Text(
             String(
               localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
               bundle: MobileL10n.bundle)
-          ) {
-            dismiss()
-          }
-          .accessibilityIdentifier("\(accessibilityIdentifierPrefix).cancel")
+          )
+          .font(LorvexDesign.Typography.sectionHeader)
+          .frame(maxWidth: .infinity, minHeight: 48)
+          .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .keyboardShortcut(.cancelAction)
+        .accessibilityIdentifier("\(accessibilityIdentifierPrefix).cancel")
+        .padding(.top, LorvexDesign.Spacing.xs)
       }
+      .frame(maxWidth: 460)
+      .padding(.horizontal, LorvexDesign.Spacing.l)
+      .padding(.top, LorvexDesign.Spacing.l)
+      .padding(.bottom, LorvexDesign.Spacing.s)
+      .frame(maxWidth: .infinity)
     }
+    .defaultScrollAnchor(.center, for: .alignment)
+    .scrollBounceBehavior(.basedOnSize)
+    .presentationBackground(.background)
     .mobileSystemContentMargins()
-    .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium])
+    .presentationDragIndicator(.visible)
+    .presentationDetents(dynamicTypeSize > .large ? [.large] : [.medium, .large])
   }
 }

@@ -46,6 +46,7 @@ extension MobileStore {
   }
 
   private func readLocalSurfaces(_ request: MobileSurfaceRead) async -> Bool {
+    guard !isLocalDataResetRunning else { return false }
     pendingSurfaceRead = pendingSurfaceRead?.merged(with: request) ?? request
     return await localSurfaceFlight.run {
       let next = pendingSurfaceRead ?? request

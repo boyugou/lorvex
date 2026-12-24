@@ -7,7 +7,9 @@ extension MobileStore {
   /// a pass that stopped before habits keeps the previous habit report, which
   /// still describes them.
   func rescheduleReminders() async {
+    guard !isLocalDataResetRunning else { return }
     await reminderReplanFlight.run {
+      guard !isLocalDataResetRunning else { return }
       let signpost = LorvexSignpost.begin(.notificationsReplace)
       defer { LorvexSignpost.end(signpost) }
       let outcome = await ReminderReplan.run(

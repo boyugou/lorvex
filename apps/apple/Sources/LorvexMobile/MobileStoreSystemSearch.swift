@@ -9,7 +9,9 @@ extension MobileStore {
   /// the time the app is left, only what changed since is still to be written. Nothing on screen
   /// waits for it. A read that fails keeps what was findable before.
   public func updateSystemSearch() async {
+    guard !isLocalDataResetRunning else { return }
     await systemSearchFlight.run {
+      guard !isLocalDataResetRunning else { return }
       let signpost = LorvexSignpost.begin(.spotlightReplace)
       defer { LorvexSignpost.end(signpost) }
       // At once: the system can be slow to take each of them in, and the time after leaving is short.
@@ -46,11 +48,39 @@ extension MobileStore {
     try? await contentSearchIndexer.replaceIndexedCalendarEvents(events)
   }
 
-  /// Removes everything the app wrote to the system's search, before its data is erased.
-  func clearSystemSearch() async {
-    try? await taskSearchIndexer.replaceIndexedTasks([])
-    try? await contentSearchIndexer.replaceIndexedLists([])
-    try? await contentSearchIndexer.replaceIndexedHabits([])
-    try? await contentSearchIndexer.replaceIndexedCalendarEvents([])
+  enum SearchCleanupFailure: Error { case unresponsive }
+
+  /// A previous publication or a system deletion can stop answering. Bound the
+  /// entire preflight, including the wait for old work. Only the caller can
+  /// erase storage, so a late reply cannot turn a refusal into an erase.
+  func clearSystemSearch(deadline: Duration = .seconds(10)) async throws {
+    let (result, completion) = AsyncThrowingStream<Void, Error>.makeStream()
+    let cleanup = Task {
+      do {
+        await systemSearchFlight.waitForCurrentRun()
+        try Task.checkCancellation()
+        try await taskSearchIndexer.replaceIndexedTasks([])
+        try Task.checkCancellation()
+        try await contentSearchIndexer.replaceIndexedLists([])
+        try Task.checkCancellation()
+        try await contentSearchIndexer.replaceIndexedHabits([])
+        try Task.checkCancellation()
+        try await contentSearchIndexer.replaceIndexedCalendarEvents([])
+        completion.finish()
+      } catch {
+        completion.finish(throwing: error)
+      }
+    }
+    let timer = Task {
+      do { try await Task.sleep(for: deadline) } catch { return }
+      completion.finish(throwing: SearchCleanupFailure.unresponsive)
+    }
+    defer {
+      timer.cancel()
+      cleanup.cancel()
+    }
+    var iterator = result.makeAsyncIterator()
+    _ = try await iterator.next()
+    try Task.checkCancellation()
   }
 }

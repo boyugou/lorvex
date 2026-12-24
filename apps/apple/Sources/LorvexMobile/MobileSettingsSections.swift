@@ -348,6 +348,7 @@ struct MobileStoreSettingsCloudSyncSection: View {
       .accessibilityIdentifier("mobileSettings.sync.deleteCloudData")
       .sheet(isPresented: $showDeleteCloudConfirmation) {
         MobileDestructiveConfirmationSheet(
+          systemImage: "icloud.slash",
           title: String(
             localized: "settings.sync.delete_cloud.confirm.action",
             defaultValue: "Delete iCloud Data", table: "Localizable", bundle: MobileL10n.bundle),

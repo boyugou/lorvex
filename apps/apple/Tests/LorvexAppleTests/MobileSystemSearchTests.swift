@@ -76,11 +76,34 @@ struct MobileSystemSearchTests {
     _ = try await store.core.createTask(TaskCreateDraft(title: "Book the ferry"))
     _ = try await addDentist(store)
     await store.updateSystemSearch()
-    await store.clearSystemSearch()
+    try await store.clearSystemSearch()
     #expect(await recorder.tasks.isEmpty)
     #expect(await recorder.lists.isEmpty)
     #expect(await recorder.habits.isEmpty)
     #expect(await recorder.events.isEmpty)
+  }
+
+  @Test("An unresponsive search service aborts cleanup instead of trapping Settings", .timeLimit(.minutes(1)))
+  func cleanupTimesOut() async throws {
+    let store = MobileStore(core: try SwiftLorvexCoreService.inMemory(), taskSearchIndexer: SilentSearch())
+    await #expect(throws: MobileStore.SearchCleanupFailure.unresponsive) {
+      try await store.clearSystemSearch(deadline: .milliseconds(50))
+    }
+  }
+
+  @Test("A background trigger during an erase cannot republish the old workspace")
+  func searchStaysEmptyUntilCutover() async throws {
+    let store = try makeStore()
+    _ = try await store.core.createTask(TaskCreateDraft(title: "Return a book"))
+    _ = try await addDentist(store)
+    store.isLocalDataResetRunning = true
+    await store.updateSystemSearch()
+    #expect(await recorder.tasks.isEmpty)
+    #expect(await recorder.events.isEmpty)
+    #expect(await recorder.lists.isEmpty)
+    store.isLocalDataResetRunning = false
+    await store.updateSystemSearch()
+    #expect(await recorder.tasks == ["Return a book"])
   }
 
   @Test("A chosen result opens its task")

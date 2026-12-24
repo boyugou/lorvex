@@ -91,8 +91,8 @@ struct MobileDetailPaneActions<Actions: View>: View {
       .buttonBorderShape(.capsule)
       // The regular size is 34 pt tall, too small for a thumb.
       .controlSize(.large)
-      // The accent alone is 2.6:1 on the button's gray.
-      .tint(LorvexDesign.Palette.accent.mix(with: .primary, by: 0.32))
+      // As the buttons of the bar above. The accent is 2.6:1 on the button's gray.
+      .tint(.primary)
   }
 }
 

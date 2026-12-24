@@ -69,4 +69,10 @@ final class ListDraft: Identifiable {
 
   /// The name as it is saved: without leading or trailing whitespace.
   var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+  /// Whether Cancel would lose a changed name or description.
+  var holdsWriting: Bool {
+    trimmedName != baseline?.name ?? ""
+      || description.trimmingCharacters(in: .whitespacesAndNewlines) != baseline?.description ?? ""
+  }
 }

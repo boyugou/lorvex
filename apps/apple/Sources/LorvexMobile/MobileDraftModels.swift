@@ -185,6 +185,12 @@ public struct MobileListDraft: Equatable, Sendable {
     return trimmedName != opened.name || trimmedDescription != opened.description
       || color != opened.color || icon != opened.icon
   }
+
+  /// Cancel leaves a changed icon or color in one tap and asks before losing a
+  /// changed name or description.
+  var requiresDiscardConfirmation: Bool {
+    trimmedName != baseline?.name ?? "" || trimmedDescription != baseline?.description ?? ""
+  }
 }
 
 /// The top-level rhythm segment shown in the habit cadence editor. Projects the
@@ -329,6 +335,12 @@ public struct MobileHabitDraft: Equatable, Sendable {
   /// while the cadence is daily, changes nothing.
   public var hasUnsavedChanges: Bool {
     savedValues != (baseline ?? MobileHabitDraft().savedValues)
+  }
+
+  /// Cancel leaves a changed rhythm, goal or appearance in one tap and asks
+  /// before losing a changed name or encouragement.
+  var requiresDiscardConfirmation: Bool {
+    trimmedName != baseline?.name ?? "" || trimmedCue ?? "" != baseline?.cue ?? ""
   }
 
   /// The wire `frequency_type` the current editor selections resolve to — used

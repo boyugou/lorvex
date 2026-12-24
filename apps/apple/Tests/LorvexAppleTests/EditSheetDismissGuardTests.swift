@@ -308,6 +308,63 @@ struct EditSheetDismissGuardTests {
     #expect(!draft.hasUnsavedChanges(opening: opening))
   }
 
+  // MARK: Cancel
+
+  @Test("Cancel asks about a habit's words, not its rhythm, goal or color")
+  func habitCancel() {
+    for opened in [MobileHabitDraft(), MobileHabitDraft(habit: habit(frequencyType: "daily"))] {
+      var draft = opened
+      draft.cadenceMode = .monthly
+      draft.milestoneTargetText = "21"
+      draft.color = "#FF9500"
+      draft.name += "  "
+      #expect(draft.hasUnsavedChanges && !draft.requiresDiscardConfirmation)
+      draft.name = "Read"
+      #expect(draft.requiresDiscardConfirmation)
+      draft.name = opened.name
+      draft.cue = "Before breakfast"
+      #expect(draft.requiresDiscardConfirmation)
+    }
+  }
+
+  @Test("Cancel asks about a list's words, not its icon or color")
+  func listCancel() {
+    let list = LorvexList(
+      id: "list-guard", name: "Apple Platform", color: "#007AFF", icon: "apple.logo",
+      description: "Ship the native apps", openCount: 3, totalCount: 5,
+      updatedAt: "2026-05-23T09:00:00Z")
+    for opened in [MobileListDraft(), MobileListDraft(list: list)] {
+      var draft = opened
+      draft.icon = "hammer"
+      draft.color = "#FF9500"
+      draft.description += "\n"
+      #expect(draft.hasUnsavedChanges && !draft.requiresDiscardConfirmation)
+      draft.description = "Everything for the trip"
+      #expect(draft.requiresDiscardConfirmation)
+      draft.description = opened.description
+      draft.name = "Errands"
+      #expect(draft.requiresDiscardConfirmation)
+    }
+  }
+
+  @Test("Cancel asks about an event's words, not its time")
+  func calendarCancel() throws {
+    let opening = MobileCalendarDraft.timedDefault(start: Date(timeIntervalSince1970: 1_800_000_000))
+    for opened in [opening, MobileCalendarDraft(event: event(allDay: false), fallbackDate: Date())] {
+      var draft = opened
+      draft.timing.allDay = true
+      draft.title += " "
+      #expect(draft.hasUnsavedChanges(opening: opening))
+      #expect(!draft.requiresDiscardConfirmation(opening: opening))
+      for field in [\MobileCalendarDraft.title, \.location, \.notes] {
+        draft[keyPath: field] = "Bring a field notebook"
+        #expect(draft.requiresDiscardConfirmation(opening: opening))
+        draft[keyPath: field] = opened[keyPath: field]
+      }
+      #expect(!draft.requiresDiscardConfirmation(opening: opening))
+    }
+  }
+
   // MARK: Memory edit sheet
 
   @Test("a memory edit is dirty while its key or content differs")

@@ -41,8 +41,9 @@ public protocol EventKitProviderServicing: AnyObject, Sendable {
   /// Record what copies now say, and drop the records of `forgotten` events.
   func recordEventCopies(
     _ records: [String: EventCopyRecord], forgetting forgotten: Set<String>) throws
-  /// Record that the copies of `eventIDs` match the stored events.
-  func settleEventCopies(_ eventIDs: Set<String>) throws
+  /// Record that the copies of `eventIDs` match the stored events, and that
+  /// `skippedDay` was removed from them.
+  func settleEventCopies(_ eventIDs: Set<String>, skipping skippedDay: String?) throws
   /// Drop the whole record of copies.
   func forgetEventCopies() throws
 }

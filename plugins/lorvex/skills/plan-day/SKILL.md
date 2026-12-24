@@ -16,14 +16,17 @@ earlier, and every started task. A task's day is its `planned_date` when it has
 one, else its `due_date`. Planning the day means deciding what belongs on that
 list.
 
-To plan tomorrow or a later day, follow the same steps with these differences:
+For tomorrow or a later day, use the requested date throughout. Find its
+tasks with `get_upcoming_tasks`. Give `get_calendar_timeline` that day's
+bounds. Pass the target `date` when reading, proposing and saving a schedule
+and when calling `set_daily_briefing`. Use that day as the `planned_date`
+for additions. Leave today's briefing and timetable alone.
 
-- Its tasks so far are in `get_upcoming_tasks`. Pass the date to
-  `get_calendar_timeline`, `get_daily_schedule` and `propose_daily_schedule`.
-- `carried_over` in the suggestion is unfinished work of the days before. It
-  will be on that day's list too, so count its estimates in the load and ask
-  what should move further.
-- Give `set_daily_briefing` the date, so today's briefing stays as it is.
+Check which arguments the installed app offers on `propose_daily_schedule`.
+If `keep_free` or `task_windows` is absent, omit that argument and check the
+corresponding constraints yourself before proposing times. If the suggestion
+includes `carried_over`, leave room for unfinished work from prior days. The
+sample lists at most ten tasks, so check the count before totaling estimates.
 
 Extra context from the user, if any: $ARGUMENTS
 
@@ -84,10 +87,10 @@ it:
    with the same `keep_free` now that the day's list is settled. Say in
    `task_windows` which tasks belong in a part of the day: what prepares a
    meeting ends before it, and a call the user wants to make after three does
-   not start earlier. For today it
-   starts no earlier than now and returns tasks that no longer fit as
-   unscheduled; name them. Save with `save_daily_schedule` only after the user
-   accepts the times. To time a single task, use `update_task` with
+   not start earlier. Name any tasks that no longer fit. Save only after
+   the user accepts the times. A call to `save_daily_schedule` replaces the
+   whole timetable. Include existing times the user is keeping and every
+   assistant reservation. To time a single task, use `update_task` with
    `planned_start_time` and `planned_end_time`.
 
 ## 4. Close

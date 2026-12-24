@@ -50,7 +50,9 @@ struct TasksWorkspaceHeader: View {
 
   private func scopedHeader(_ action: LorvexEmptyStateAction, showsTitle: Bool) -> some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
+      // Allow the title to yield its unused space before dropping the action label.
       identity
+        .frame(idealWidth: WorkspaceHeaderTitleMetrics.minimumIdentityWidth, alignment: .leading)
       Spacer(minLength: 0)
       Button(action: action.handler) {
         HStack(spacing: LorvexDesign.Spacing.xs) {

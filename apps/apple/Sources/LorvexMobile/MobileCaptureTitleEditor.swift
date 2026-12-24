@@ -48,10 +48,16 @@
 
     final class Coordinator: NSObject, UITextViewDelegate {
       var text: Binding<String>
+      private(set) var publishingEdit = false
 
       init(text: Binding<String>) { self.text = text }
 
       func textViewDidChange(_ view: UITextView) {
+        // Setting the draft can synchronously reenter updateUIView with the
+        // pre-keystroke value. Replacing "S" with "" and back moves the caret
+        // before the S on iOS 18, so the next character goes in front of it.
+        publishingEdit = true
+        defer { publishingEdit = false }
         text.wrappedValue = view.text
         view.invalidateIntrinsicContentSize()
       }
@@ -79,7 +85,7 @@
 
     func updateUIView(_ view: TitleView, context: Context) {
       context.coordinator.text = $text
-      if view.text != text, view.markedTextRange == nil { view.text = text }
+      if !context.coordinator.publishingEdit, view.markedTextRange == nil, view.text != text { view.text = text }
       view.accessibilityLabel = accessibilityLabel
       view.isUserInteractionEnabled = isEnabled
     }

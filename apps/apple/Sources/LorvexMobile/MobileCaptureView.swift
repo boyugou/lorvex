@@ -22,15 +22,14 @@ struct MobileCaptureSections<Destinations: View>: View {
         titleField
           .frame(minHeight: 44, alignment: .topLeading)
         destinations()
-        Divider().padding(.top, LorvexDesign.Spacing.xs)
         if !preview.title.isEmpty || lines.count > 1 || draft.keepsOriginalTitle {
           MobileCaptureSummary(
             lines: lines, preview: preview, previewLine: previewLine,
             keepsOriginalTitle: $draft.keepsOriginalTitle
           )
           .padding(.top, LorvexDesign.Spacing.xs)
-          Divider()
         }
+        Divider().padding(.top, LorvexDesign.Spacing.xs)
         notesField
       }
       .padding(.horizontal, LorvexDesign.Spacing.m)

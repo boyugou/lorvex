@@ -67,7 +67,7 @@ extension MobileStore {
 }
 
 /// The switch that keeps the sentence as the title, with the title the task
-/// gets otherwise under it; the details are chips above. A paste of several
+/// gets otherwise under it; the details sit above. A paste of several
 /// lines lists its tasks, folded, so moving the insertion point doesn't parse
 /// the whole clipboard each time.
 struct MobileCaptureSummary: View {
@@ -143,7 +143,7 @@ struct MobileCaptureSummary: View {
 
 /// Schedule and filing terms use the same voice. A symbol conveys the field
 /// even when color is unavailable, and a long recurrence can wrap in full.
-private struct MobileCaptureFacts: View {
+struct MobileCaptureFacts: View {
   let words: [LorvexCapturePreview.Word]
 
   var body: some View {
@@ -153,7 +153,7 @@ private struct MobileCaptureFacts: View {
           if let symbol = word.systemImage {
             Image(systemName: symbol)
               .font(.footnote)
-              .foregroundStyle(word.role == .plan ? Color.accentColor : .secondary)
+              .foregroundStyle(word.tint)
               .accessibilityHidden(true)
           }
           Text(userContent: word.label)

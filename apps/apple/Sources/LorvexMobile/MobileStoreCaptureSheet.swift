@@ -106,10 +106,10 @@ struct MobileStoreCaptureSheet: View {
                   selection: day, logicalDay: today,
                   hasTime: line?.startMinutes != nil, replacesDay: line?.plannedDayOffset != nil)
               }
-              // The list and the day have a chip of their own.
-              ForEach(preview.words.filter { $0.id != "list" && !(showDay && $0.id == "when") }) { word in
-                MobileCaptureOption(word)
-              }
+            }
+            let facts = preview.words.filter { $0.id != "list" && !(showDay && $0.id == "when") }
+            if !facts.isEmpty {
+              MobileCaptureFacts(words: facts)
             }
           }
         ) {

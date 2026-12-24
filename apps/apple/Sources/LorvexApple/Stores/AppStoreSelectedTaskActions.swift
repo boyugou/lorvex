@@ -270,7 +270,7 @@ extension AppStore {
   /// inverse of a batch completion. It waits for a completion of them still
   /// being written, and leaves a task that is not finished as it is: an undo
   /// registered as a batch completion was asked for outlives a write that
-  /// failed. Assistant Activity takes back an assistant's completion with it.
+  /// failed.
   func reopenTasksForUndo(_ ids: [LorvexTask.ID], record: FinishedTaskRecord? = nil) async {
     await waitForCompletionWrites(of: ids)
     await perform {

@@ -39,6 +39,7 @@ struct AssistantActivityItems<Action: View>: View {
               systemImage: "arrow.counterclockwise", label: AssistantActivityRow.reopenLabel,
               accessibilityIdentifier: "assistant.activity.item.reopen"
             ) { reopen([item]) }
+            .disabled(isSaving)
           } else if entry.wasReopened(item) {
             Text(AssistantActivity.Action.reopened.label)
               .font(LorvexDesign.Typography.secondaryText)
@@ -75,6 +76,7 @@ struct AssistantActivityItems<Action: View>: View {
             Image(systemName: "arrow.counterclockwise")
           }
         }
+        .disabled(isSaving)
         .padding(.top, LorvexDesign.Spacing.s)
         .accessibilityIdentifier("assistant.activity.reopen_all")
       }

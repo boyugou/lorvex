@@ -12,9 +12,13 @@ struct AssistantActivityRow: View {
   let toggle: () -> Void
   let show: (LorvexDeepLinkRoute) -> Void
   let restore: (AssistantActivity.Item) -> Void
-  let reopen: ([AssistantActivity.Item]) -> Void
   /// Opens the page that brings back deleted items.
   let recover: () -> Void
+  /// Called once a task was reopened.
+  let changed: () -> Void
+
+  /// Why a task could not be reopened.
+  @State private var problem: String?
 
   /// The recorded change of a write to one item.
   private var changeID: String? { entry.items.count == 1 ? entry.items[0].changeID : nil }
@@ -95,14 +99,36 @@ struct AssistantActivityRow: View {
     } else if entry.items.count == 1, let item = entry.items.first {
       HStack(spacing: LorvexDesign.Spacing.s) {
         Button(Self.reopenLabel) { reopen([item]) }
+          .disabled(isSaving)
           .accessibilityIdentifier("assistant.activity.reopen")
         if let route = route(to: item) {
           Button(Self.showLabel) { show(route) }
         }
       }
+      refusal
     } else {
       AssistantActivityItems(
         store: store, entry: entry, isSaving: $isSaving, reopen: reopen, action: itemButton)
+      refusal
+    }
+  }
+
+  @ViewBuilder private var refusal: some View {
+    if let problem {
+      Label(problem, systemImage: "exclamationmark.circle")
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+
+  private func reopen(_ items: [AssistantActivity.Item]) {
+    guard !isSaving else { return }
+    isSaving = true
+    Task {
+      problem = await store.reopenAssistantFinishedTasks(items)
+      isSaving = false
+      changed()
     }
   }
 

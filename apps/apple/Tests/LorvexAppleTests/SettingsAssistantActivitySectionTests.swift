@@ -69,7 +69,7 @@
     var entry = try #require(try await core.loadAssistantActivity(limit: 1).entries.first)
     #expect(entry.facts(logicalDay: store.logicalTodayDateString) == ["Completed (2)"])
 
-    await store.reopenTasksForUndo(entry.items.filter(entry.canReopen).map(\.id))
+    #expect(await store.reopenAssistantFinishedTasks(entry.items) == nil)
 
     #expect(Set(store.taskWorkspaceStorage.openTasks.map(\.id)) == Set(ids))
     #expect(store.errorMessage == nil)

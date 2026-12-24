@@ -95,6 +95,25 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertFalse(entry.items.contains(where: entry.wasReopened))
   }
 
+  func testATaskFinishedAnewSinceIsNotReadFromTheEarlierWrite() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let task = try await service.createTask(title: "Call Anna", notes: "")
+    _ = try await assist("complete_task") { try await service.completeTask(id: task.id) }
+    let entry = try await newest(service)
+    let finishIDs = entry.items.compactMap(\.finishID)
+    var before = try await service.tasksBeforeAssistantFinished(finishIDs)
+    XCTAssertEqual(before.map(\.id), [task.id])
+    XCTAssertEqual(before.map(\.status), [.open])
+
+    _ = try await service.reopenTask(id: task.id)
+    before = try await service.tasksBeforeAssistantFinished(finishIDs)
+    XCTAssertTrue(before.isEmpty, "it is open")
+    try await Task.sleep(for: .milliseconds(5))
+    _ = try await service.completeTask(id: task.id)
+    before = try await service.tasksBeforeAssistantFinished(finishIDs)
+    XCTAssertTrue(before.isEmpty, "the person finished it this time")
+  }
+
   func testOnlyAWriteThatFinishedATaskOffersToReopenIt() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let task = try await assist("create_task") { try await service.createTask(title: "Book the room", notes: "") }

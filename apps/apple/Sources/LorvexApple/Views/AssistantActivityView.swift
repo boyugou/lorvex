@@ -89,13 +89,10 @@ struct AssistantActivityView: View {
                 await store.restoreArchivedTask(item.id)
                 reading.changes += 1
               }
-            } reopen: { items in
-              Task {
-                await store.reopenTasksForUndo(items.map(\.id))
-                reading.changes += 1
-              }
             } recover: {
               isRecovering = true
+            } changed: {
+              reading.changes += 1
             }
           }
         }

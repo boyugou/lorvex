@@ -387,6 +387,9 @@ extension StubCoreService {
   func loadAssistantActivity(limit: Int) async throws -> AssistantActivityPage {
     try await preview.loadAssistantActivity(limit: limit)
   }
+  func tasksBeforeAssistantFinished(_ finishIDs: [String]) async throws -> [LorvexTask] {
+    try await preview.tasksBeforeAssistantFinished(finishIDs)
+  }
   func previewAssistantEdit(id: String) async throws -> AssistantEdit {
     try await preview.previewAssistantEdit(id: id)
   }

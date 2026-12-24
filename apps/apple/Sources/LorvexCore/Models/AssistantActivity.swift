@@ -30,10 +30,13 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
     /// What to compare and put back its change by (`previewAssistantEdit(id:)`); nil when that is
     /// not possible.
     public let changeID: String?
+    /// The log row that holds a task as it was before this write completed or cancelled it, for
+    /// `tasksBeforeAssistantFinished(_:)`; nil when the log did not keep it.
+    public let finishID: String?
 
     public init(
       id: String, name: String?, isArchived: Bool = false, isFinished: Bool = false,
-      isGone: Bool = false, changeID: String? = nil
+      isGone: Bool = false, changeID: String? = nil, finishID: String? = nil
     ) {
       self.id = id
       self.name = name
@@ -41,6 +44,7 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
       self.isFinished = isFinished
       self.isGone = isGone
       self.changeID = changeID
+      self.finishID = finishID
     }
   }
 
@@ -75,7 +79,8 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
           name: subject == .list
             ? item.name.map { LorvexListNaming.displayName(id: item.id, name: $0) } : item.name,
           isArchived: item.isArchived, isFinished: item.isFinished, isGone: item.isGone,
-          changeID: isUndoable && !item.isGone ? item.changeID : nil)
+          changeID: isUndoable && !item.isGone ? item.changeID : nil,
+          finishID: subject == .task && action.finishes && !item.isGone ? item.changeID : nil)
       })
   }
 }
@@ -108,7 +113,7 @@ extension AssistantActivity {
     finishedTasks && !item.isFinished && !item.isArchived && !item.isGone
   }
 
-  private var finishedTasks: Bool { subject == .task && [.completed, .cancelled].contains(action) }
+  private var finishedTasks: Bool { subject == .task && action.finishes }
 
   /// True for an item a daily backup can bring back.
   public func isRecoverable(_ item: Item) -> Bool {
@@ -135,6 +140,9 @@ extension AssistantActivity.Subject {
 }
 
 extension AssistantActivity.Action {
+  /// True for one after which a task is done with.
+  var finishes: Bool { self == .completed || self == .cancelled }
+
   /// What a recorded write means to a person. An operation without a word of its own changed the
   /// item in some other way.
   init(operation: String, subject: AssistantActivity.Subject, tool: String?) {

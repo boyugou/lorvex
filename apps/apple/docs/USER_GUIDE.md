@@ -3447,9 +3447,11 @@ put back. Afterwards **Undone** marks each task that has its earlier values
 again, and **Keep Current** each one left as it is, in whole or in part: it changed
 since, or it moved to another list, which **Undo** leaves in place.
 
-A task the assistant completed or cancelled opens in its row to **Reopen**. For several finished at
-once, reopen one beside its name, or all of them with the button below. The row
-then adds **Reopened**. Other actions, including creating a
+A task the assistant completed or cancelled opens in its row to **Reopen**. That
+puts back its planned day, the reminders still ahead and the tasks it waited on.
+For several finished at once, reopen one beside its name, or all of them with the
+button below. The row then adds **Reopened**. A repeating task whose next
+occurrence is finished too stays as it is, and the row says why. Other actions, including creating a
 task or changing a repeating event, appear in Assistant Activity without
 **Undo**. Incomplete records can appear as unavailable. Restored data follows
 your normal sync settings, and a restored event’s copy in Apple Calendar

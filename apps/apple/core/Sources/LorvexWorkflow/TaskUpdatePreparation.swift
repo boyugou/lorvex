@@ -300,7 +300,11 @@ public enum TaskUpdatePreparation {
   /// gate. Wrapping any `ValidationError` description in
   /// `StoreError.validation`.
   public static func validateTaskIdShape(_ id: String, fieldName: String) throws {
-    switch EntityID.parseIDWithSentinel(id, field: fieldName, sentinel: nil) {
+    try validateIdShape(id, fieldName: fieldName, sentinel: nil)
+  }
+
+  private static func validateIdShape(_ id: String, fieldName: String, sentinel: String?) throws {
+    switch EntityID.parseIDWithSentinel(id, field: fieldName, sentinel: sentinel) {
     case .success: return
     case .failure(let e): throw StoreError.validation(e.description)
     }
@@ -325,7 +329,7 @@ public enum TaskUpdatePreparation {
     if listId.trimmingCharacters(in: .whitespaces).isEmpty {
       throw StoreError.validation("list_id must not be empty")
     }
-    try validateTaskIdShape(listId, fieldName: "list_id")
+    try validateIdShape(listId, fieldName: "list_id", sentinel: inboxSentinel)
     let exists =
       (try Int64.fetchOne(
         db,

@@ -138,6 +138,7 @@ public struct LorvexMobileStoreRootView: View {
         MobileStoreCaptureSheet(store: store, showsAsCard: horizontalSizeClass == .regular)
           .onAppear { captureSheetVisible = true }
       }
+      .environment(\.mobileErrorStore, store)
   }
 
   /// The tab bar's selection: one of the store's tabs, or the round + that

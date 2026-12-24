@@ -19,7 +19,7 @@ struct MobileStoreTaskDetailView: View {
   let toggleChecklistItem: (TaskChecklistItem) async -> Void
   let addChecklistItem: (String) async -> Bool
   let removeChecklistItem: (TaskChecklistItem) async -> Bool
-  let addReminder: (Date) async -> Bool
+  let addReminder: (Date) async throws -> Void
   let removeReminder: (TaskReminder) async -> Bool
   let cancel: () async -> Void
   let cancelRecurring: (RecurringTaskCancelScope) async -> Void

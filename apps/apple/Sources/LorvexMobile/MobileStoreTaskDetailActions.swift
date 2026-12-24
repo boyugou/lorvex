@@ -29,12 +29,15 @@ extension MobileStore {
     }
   }
 
-  /// The controls that add a reminder say themselves that it failed, so this raises no alert.
-  public func addReminder(taskID: LorvexTask.ID, date: Date) async -> Bool {
+  /// The controls that add a reminder say themselves why it was refused, so this throws a
+  /// ``MobileReminderRefusal`` and raises no alert.
+  public func addReminder(taskID: LorvexTask.ID, date: Date) async throws {
     let reminderAt = LorvexDateFormatters.iso8601.string(from: date)
-    return await mutateTaskReturningTask(id: taskID, showsFailure: false) {
+    var failure: (any Error)?
+    let isAdded = await mutateTaskReturningTask(id: taskID, onFailure: { failure = $0 }) {
       try await core.addTaskReminder(taskID: taskID, reminderAt: reminderAt)
     }
+    if !isAdded { throw MobileReminderRefusal(reason: failure.map(userFacingMessage(for:))) }
   }
 
   public func removeReminder(taskID: LorvexTask.ID, reminder: TaskReminder) async -> Bool {

@@ -2,7 +2,8 @@ import LorvexCore
 import SwiftUI
 
 extension EnvironmentValues {
-  /// The store whose errors the open sheets show, or nil outside the app's shell.
+  /// The store whose errors the open sheets show, or nil outside the app's shell. A sheet has the
+  /// environment of the place it is attached at, so the shell sets this below its last sheet.
   @Entry var mobileErrorStore: MobileStore?
 }
 
@@ -11,7 +12,6 @@ extension View {
   /// it do so in its place (``mobileSheetErrorAlert()``).
   func mobileErrorAlert(_ store: MobileStore) -> some View {
     modifier(MobileErrorAlert(store: store, sheet: nil))
-      .environment(\.mobileErrorStore, store)
   }
 
   /// Shows the store's error on the sheet that mounts it. The page under a sheet closes the sheet to

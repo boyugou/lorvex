@@ -74,6 +74,7 @@ struct MacCaptureCorrectionTests {
     #expect(reading.day == nil && reading.canChooseDay)
     #expect(reading.preview.words.map(\.label) == [LorvexListNaming.localizedInboxName])
     core.createTaskError = nil
+    draft.receiptLifetime = nil
     let retry = try #require(draft.submit(using: create))
     await retry.value
     let receipt = try #require(draft.receipt)

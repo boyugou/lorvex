@@ -167,6 +167,7 @@ struct QuickAddRowRestoreTests {
     returned.resume(try #require(returned.unsent.first))
     core.createTaskGate = nil
     core.createTaskError = nil
+    returned.receiptLifetime = nil
     let retry = try #require(returned.submit(using: create))
     await retry.value
     let tasks = try await core.preview.listTasks(

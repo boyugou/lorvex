@@ -21,6 +21,17 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Reading assistant context on Mac
+
+- December 24, 2026. The only action beside the assistant’s text in
+  `tasks-inspector-assistant` was Clear. Put Copy there, with room for
+  the confirmation to keep the title still. Group Clear Context with
+  the assistant commands in More. A return can leave earlier context
+  unchanged, so label the person’s original request separately and
+  preserve the read state when copying or clearing text.
+  See [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
+  and [Menus](https://developer.apple.com/design/human-interface-guidelines/menus.md).
+
 ### Reading a weekly habit at a glance
 
 - December 24, 2026. In the Mac Habits board a week with two days toward

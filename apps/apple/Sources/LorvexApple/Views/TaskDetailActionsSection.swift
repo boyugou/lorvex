@@ -32,6 +32,37 @@ extension TaskDetailView {
     // Each chip fills the row's height, which is the tallest chip's.
     .fixedSize(horizontal: false, vertical: true)
     .accessibilityIdentifier("task.detail.header.actions")
+    .confirmationDialog(
+      String(
+        localized: "task_detail.ai_notes.clear_confirm.title",
+        defaultValue: "Clear assistant context?",
+        table: "Localizable",
+        bundle: LorvexL10n.bundle
+      ),
+      isPresented: Binding(
+        get: { contextToClear != nil },
+        set: { if !$0 { contextToClear = nil } }),
+      presenting: contextToClear
+    ) { reviewed in
+      Button(
+        clearContextTitle,
+        role: .destructive,
+        action: { Task { await store.clearTaskAINotes(reviewing: reviewed) } }
+      )
+      Button(
+        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
+        role: .cancel
+      ) {}
+    } message: { _ in
+      Text(
+        LocalizedStringResource(
+          "task_detail.ai_notes.clear_confirm.message",
+          defaultValue:
+            "This removes the assistant-maintained context for this task. The task body and activity history are unchanged.",
+          table: "Localizable",
+          bundle: LorvexL10n.bundle
+        ))
+    }
   }
 
   @ViewBuilder
@@ -188,6 +219,15 @@ extension TaskDetailView {
     }
   }
 
+  private var clearContextTitle: String {
+    String(
+      localized: "task_detail.ai_notes.clear_confirm.button",
+      defaultValue: "Clear Context",
+      table: "Localizable",
+      bundle: LorvexL10n.bundle
+    )
+  }
+
   private func moreActionsMenu(task: LorvexTask) -> some View {
     Menu {
       completionMenuItem
@@ -198,6 +238,14 @@ extension TaskDetailView {
         Label(AssistantEditCopy.title, systemImage: "clock.arrow.circlepath")
       }
       .accessibilityIdentifier("task.detail.assistantEdits")
+      if let notes = task.aiNotes, !notes.isEmpty {
+        Button(role: .destructive) {
+          contextToClear = task
+        } label: {
+          Label(clearContextTitle + "…", systemImage: "eraser")
+        }
+        .accessibilityIdentifier("task.detail.aiNotes.clear")
+      }
       Divider()
 
       TaskDeferMenu(

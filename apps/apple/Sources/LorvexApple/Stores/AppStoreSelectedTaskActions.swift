@@ -113,14 +113,15 @@ extension AppStore {
     }
   }
 
-  func clearSelectedTaskAINotes() async {
-    guard let id = selectedTask?.id else { return }
-    await perform {
-      let updated = try await core.setTaskAINotes(taskID: id, notes: "")
-      replaceTask(updated)
-      await afterSelectedTaskMutation()
-      syncSelectedTaskDraft()
-    }
+  func clearTaskAINotes(reviewing task: LorvexTask) async {
+    guard selectedTaskID == task.id else { return }
+    guard
+      let updated = await performCanonicalMutation({
+        try await core.clearReviewedTaskAINotes(task)
+      })
+    else { return }
+    replaceTask(updated)
+    await afterSelectedTaskMutation()
   }
 
   func completeSelectedTask(undoManager: UndoManager? = nil) async {

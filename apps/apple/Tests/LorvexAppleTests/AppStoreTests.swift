@@ -99,11 +99,48 @@ func appStoreClearsSelectedTaskAssistantContext() async throws {
   await store.loadSelectedTaskDetail()
   #expect(store.selectedTask?.aiNotes == "Temporary assistant context")
 
-  await store.clearSelectedTaskAINotes()
+  let reviewed = try #require(store.selectedTask)
+  await store.clearTaskAINotes(reviewing: reviewed)
 
   #expect(store.selectedTask?.aiNotes == nil)
   let reloaded = try await core.loadTask(id: task.id)
   #expect(reloaded.aiNotes == nil)
+}
+
+@MainActor
+@Test
+func appStoreClearsOnlyTheAssistantContextConfirmedInTheInspector() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let first = try await core.createTask(title: "Draft", notes: "Personal note")
+  let reviewed = try await core.setTaskAINotes(taskID: first.id, notes: "Original draft")
+  let second = try await core.createTask(title: "Other task", notes: "")
+  _ = try await core.setTaskAINotes(taskID: second.id, notes: "Other context")
+  let store = AppStore(core: core)
+  await store.refresh()
+  store.selectTaskFromList(second.id)
+  await store.loadSelectedTaskDetail()
+  await store.clearTaskAINotes(reviewing: reviewed)
+  #expect(try await core.loadTask(id: first.id).aiNotes == "Original draft")
+  #expect(try await core.loadTask(id: second.id).aiNotes == "Other context")
+
+  store.selectTaskFromList(first.id)
+  await store.loadSelectedTaskDetail()
+  // The database can be ahead of the inspector while confirmation is open.
+  let revision = try await core.setTaskAINotes(taskID: first.id, notes: "New draft")
+  await store.clearTaskAINotes(reviewing: reviewed)
+  #expect(store.errorMessage != nil)
+  #expect(try await core.loadTask(id: first.id).aiNotes == "New draft")
+
+  _ = try await core.delegateTask(id: first.id, request: "Check prices")
+  let returned = try await core.returnDelegatedTask(id: first.id, result: nil)
+  await #expect(throws: LorvexCoreError.self) {
+    try await core.clearReviewedTaskAINotes(revision)
+  }
+  #expect(try await core.loadTask(id: first.id).aiNotes == "New draft")
+  let cleared = try await core.clearReviewedTaskAINotes(returned)
+  #expect(cleared.aiNotes == nil)
+  #expect(cleared.notes == "Personal note")
+  #expect(cleared.delegation?.state == .returned)
 }
 
 @MainActor

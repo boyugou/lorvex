@@ -4722,11 +4722,13 @@ Copy**. The list shows what the backup holds and Lorvex no longer does.
   list is still active. Set up any planned date or time, reminders, repeating
   schedule, or dependencies again.
 - A habit comes back with its check-ins, skipped days, and reminders. A habit
-  that was archived comes back as an active one.
+  that was archived comes back as an active one. If another active habit has its
+  name by now, a number follows the name.
 - An event comes back with its time, place, notes, and repeat, and with the days
   of a repeating event that you had changed or cancelled. Link its tasks again.
   If you had changed the event from one day on, the parts before and after that
-  day are two items in the list, as you deleted them.
+  day are two items in the list, as you deleted them. Days you removed from an
+  event that is still there are not in the list.
 
 On the Mac, the `list_daily_backups` and `compare_with_daily_backup` MCP tools
 let an assistant find other missing items or see what changed. A backup can

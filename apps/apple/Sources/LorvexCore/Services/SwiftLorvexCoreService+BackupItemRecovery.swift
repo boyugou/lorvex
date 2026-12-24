@@ -13,6 +13,8 @@ struct LorvexRecoverableBackupItem: Identifiable, Sendable {
   let title: String
   /// The day of an event, which several events of one title differ in.
   var day: String?
+  /// The day a later part of a split series begins.
+  fileprivate var boundaryDay: String?
   fileprivate let source: RecoveryBackupSource
 }
 
@@ -21,12 +23,15 @@ struct LorvexBackupItemRecoveryRequest: Sendable {
   let kind: LorvexRecoverableBackupItem.Kind
   let itemID: String
   let copyID: String
+  /// The series an event's copy belongs to. A later part has an ID of its own in it.
+  fileprivate let rootID: String
   fileprivate let source: RecoveryBackupSource
 
   init(item: LorvexRecoverableBackupItem) {
     self.kind = item.kind
     self.itemID = item.id
-    self.copyID = EntityID.newEntityIDString()
+    self.rootID = EntityID.newEntityIDString()
+    self.copyID = BackupEventCopy.id(rootID: rootID, boundaryDay: item.boundaryDay)
     self.source = item.source
   }
 
@@ -63,12 +68,20 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
     let habits = (payload.habits ?? []).map {
       LorvexRecoverableBackupItem(kind: .habit, id: $0.id, title: $0.name, source: source)
     }
+    let boundaryDays = BackupEventCopy.boundaryDays(in: payload)
     let events = BackupEventCopy.parts(in: payload)
-      .sorted { ($0.startDate, $0.startTime) > ($1.startDate, $1.startTime) }
-      .map {
-        LorvexRecoverableBackupItem(
-          kind: .event, id: $0.id, title: $0.title, day: $0.startDate, source: source)
+      .map { event in
+        let boundaryDay = boundaryDays[event.id]
+        // A repeating part can have begun before its boundary, where it does not show.
+        let day = event.recurrence == nil ? event.startDate : max(event.startDate, boundaryDay ?? "")
+        return (
+          LorvexRecoverableBackupItem(
+            kind: .event, id: event.id, title: event.title, day: day, boundaryDay: boundaryDay,
+            source: source), (day, event.startTime)
+        )
       }
+      .sorted { $0.1 > $1.1 }
+      .map(\.0)
     return (tasks + habits + events).filter { !liveIDs.contains($0.id) }
   }
 
@@ -108,7 +121,7 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
         payload.habits?.first { $0.id == request.itemID }
           .map { habitRecoveryWrite($0, copyID: request.copyID) }
       case .event:
-        BackupEventCopy(of: request.itemID, copyID: request.copyID, in: payload).map(eventRecoveryWrite)
+        eventRecoveryWrite(request, from: payload)
       }
     guard let write else {
       throw LorvexCoreError.validation(
@@ -158,7 +171,8 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
   }
 
   /// The habit with its check-ins, skipped days and reminders. It is active,
-  /// so that it is found where habits are.
+  /// so that it is found where habits are. Active habits have different names,
+  /// so the copy gets a number when its name has been used again.
   private func habitRecoveryWrite(_ backup: ExportHabit, copyID: String) -> RecoveryWrite {
     var habit = backup
     habit.id = copyID
@@ -167,13 +181,39 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
       habit.reminderPolicies[index].id = EntityID.newEntityIDString()
     }
     return { [habit] db, hlc, deviceID in
-      try self.importHabitRecordInTx(db, hlc: hlc, deviceId: deviceID, habit: habit)
+      var copy = habit
+      var number = 1
+      while try Self.isActiveHabitName(copy.name, in: db) {
+        number += 1
+        copy.name = "\(habit.name) \(number)"
+      }
+      return try self.importHabitRecordInTx(db, hlc: hlc, deviceId: deviceID, habit: copy)
     }
   }
 
-  private func eventRecoveryWrite(_ copy: BackupEventCopy) -> RecoveryWrite {
-    { db, hlc, deviceID in
-      try self.importCalendarBundleInTx(
+  private static func isActiveHabitName(_ name: String, in db: Database) throws -> Bool {
+    try Int.fetchOne(
+      db, sql: "SELECT 1 FROM habits WHERE lookup_key = ? AND archived = 0",
+      arguments: [normalizeLookupKey(name)]) != nil
+  }
+
+  private func eventRecoveryWrite(
+    _ request: LorvexBackupItemRecoveryRequest, from payload: LorvexDataExportPayload
+  ) -> RecoveryWrite {
+    let place = BackupEventCopy.place(of: request.itemID, in: payload)
+    return { db, hlc, deviceID in
+      let livePart = try String.fetchOne(
+        db,
+        sql: """
+          SELECT MIN(cutover_date) FROM calendar_series_cutovers
+          WHERE lineage_root_id = ? AND state = 'active' AND cutover_date > ?
+          """,
+        arguments: [place.rootID, place.boundaryDay ?? ""])
+      guard
+        let copy = BackupEventCopy(
+          of: request.itemID, rootID: request.rootID, in: payload, endingBy: livePart)
+      else { return false }
+      return try self.importCalendarBundleInTx(
         db, hlc: hlc, deviceId: deviceID, cutovers: copy.cutovers, events: copy.events
       ).importedEvents > 0
     }

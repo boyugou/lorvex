@@ -306,6 +306,6 @@ extension SwiftLorvexCoreService {
       recurrenceInstanceDate: event.recurrenceInstanceDate,
       occurrenceState: event.occurrenceState,
       recurrenceGeneration: event.recurrenceGeneration,
-      seriesCutoverId: event.seriesCutoverId)
+      seriesCutoverId: event.seriesCutoverId, keepingStart: true)
   }
 }

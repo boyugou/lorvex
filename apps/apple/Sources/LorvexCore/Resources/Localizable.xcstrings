@@ -74529,181 +74529,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا ينقص Lorvex أي عنصر من هذه النسخة الاحتياطية."
+            "value": "لم يُعثر على مهام أو عادات أو أحداث محذوفة في هذه النسخة الاحتياطية."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ব্যাকআপের সবকিছুই Lorvex-এ আছে।"
+            "value": "এই ব্যাকআপে মুছে ফেলা কোনো টাস্ক, অভ্যাস বা ইভেন্ট পাওয়া যায়নি।"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus diesem Backup fehlt in Lorvex nichts."
+            "value": "In diesem Backup wurden keine gelöschten Aufgaben, Gewohnheiten oder Ereignisse gefunden."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Δεν λείπει τίποτα από το Lorvex σε σχέση με αυτό το αντίγραφο ασφαλείας."
+            "value": "Δεν βρέθηκαν διαγραμμένες εργασίες, συνήθειες ή γεγονότα σε αυτό το αντίγραφο ασφαλείας."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nothing in this backup is missing from Lorvex."
+            "value": "No deleted tasks, habits, or events found in this backup."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En Lorvex no falta nada de esta copia de seguridad."
+            "value": "No se encontraron tareas, hábitos ni eventos eliminados en esta copia de seguridad."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "همهٔ موارد این پشتیبان در Lorvex موجود است."
+            "value": "کار، عادت یا رویداد حذف‌شده‌ای در این پشتیبان پیدا نشد."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rien de cette sauvegarde ne manque dans Lorvex."
+            "value": "Aucune tâche, habitude ou événement supprimé dans cette sauvegarde."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "שום דבר מהגיבוי הזה לא חסר ב-Lorvex."
+            "value": "לא נמצאו בגיבוי הזה משימות, הרגלים או אירועים שנמחקו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस बैकअप की हर चीज़ Lorvex में मौजूद है।"
+            "value": "इस बैकअप में हटाया गया कोई कार्य, आदत या इवेंट नहीं मिला।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Semua isi cadangan ini masih ada di Lorvex."
+            "value": "Tidak ada tugas, kebiasaan, atau acara terhapus yang ditemukan di cadangan ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "In Lorvex non manca nulla di questo backup."
+            "value": "Nessuna attività, abitudine o evento eliminato trovato in questo backup."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このバックアップの項目はすべてLorvexにあります。"
+            "value": "このバックアップに、削除されたタスク、習慣、イベントは見つかりませんでした。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 백업의 모든 항목이 Lorvex에 있습니다."
+            "value": "이 백업에서 삭제된 할 일, 습관 또는 이벤트를 찾지 못했습니다."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "या बॅकअपमधील सर्व काही Lorvex मध्ये आहे."
+            "value": "या बॅकअपमध्ये हटवलेली कोणतीही कार्ये, सवयी किंवा इव्हेंट सापडले नाहीत."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Semua kandungan sandaran ini masih ada dalam Lorvex."
+            "value": "Tiada tugasan, tabiat atau peristiwa yang dipadam ditemui dalam sandaran ini."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Uit deze back-up ontbreekt niets in Lorvex."
+            "value": "Geen verwijderde taken, gewoonten of activiteiten gevonden in deze back-up."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "W Lorvex nie brakuje niczego z tej kopii zapasowej."
+            "value": "W tej kopii zapasowej nie znaleziono usuniętych zadań, nawyków ani wydarzeń."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nada deste backup está faltando no Lorvex."
+            "value": "Nenhuma tarefa, hábito ou evento excluído foi encontrado neste backup."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Din această copie de rezervă nu lipsește nimic în Lorvex."
+            "value": "Nu s-au găsit sarcini, obiceiuri sau evenimente șterse în această copie de rezervă."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Всё из этой резервной копии есть в Lorvex."
+            "value": "В этой резервной копии не найдено удалённых задач, привычек или событий."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தப் பேக்-அப்பில் உள்ள அனைத்தும் Lorvex-இல் உள்ளன."
+            "value": "இந்தப் பேக்-அப்பில் நீக்கப்பட்ட பணிகள், பழக்கங்கள் அல்லது நிகழ்வுகள் எதுவும் இல்லை."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ బ్యాకప్‌లోని అన్నీ Lorvexలో ఉన్నాయి."
+            "value": "ఈ బ్యాకప్‌లో తొలగించిన టాస్క్‌లు, అలవాట్లు లేదా ఈవెంట్‌లు ఏవీ కనుగొనబడలేదు."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ทุกอย่างในข้อมูลสำรองนี้ยังอยู่ใน Lorvex"
+            "value": "ไม่พบงาน นิสัย หรือกิจกรรมที่ลบไปในข้อมูลสำรองนี้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu yedekteki her şey Lorvex’te var."
+            "value": "Bu yedekte silinmiş görev, alışkanlık veya etkinlik bulunamadı."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Усе з цієї резервної копії є в Lorvex."
+            "value": "У цій резервній копії не знайдено видалених завдань, звичок або подій."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس بیک اپ کی ہر چیز Lorvex میں موجود ہے۔"
+            "value": "اس بیک اپ میں حذف کیا گیا کوئی کام، عادت یا ایونٹ نہیں ملا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mọi thứ trong bản sao lưu này đều còn trong Lorvex."
+            "value": "Không tìm thấy nhiệm vụ, thói quen hoặc sự kiện nào đã xóa trong bản sao lưu này."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这份备份中的内容都还在 Lorvex 中。"
+            "value": "这份备份中没有已删除的任务、习惯或日程。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這份備份中的內容都還在 Lorvex 中。"
+            "value": "這份備份中沒有已刪除的任務、習慣或行事曆事件。"
           }
         }
       }

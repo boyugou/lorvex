@@ -106,6 +106,21 @@ final class BackupItemRecoveryTests: XCTestCase {
     XCTAssertEqual(habits.map(\.id), [copyID])
   }
 
+  func testAHabitWhoseNameIsUsedAgainComesBackBesideTheNewOne() async throws {
+    let old = try await core.createHabit(name: "Read", cue: nil, targetCount: 1)
+    _ = try await core.adjustHabitCompletion(id: old.id, date: "2026-11-20", delta: 1)
+    try await backUp()
+    _ = try await core.deleteHabit(id: old.id)
+    let new = try await core.createHabit(name: "read", cue: nil, targetCount: 1)
+
+    let copyID = try await recoverOnlyItem(.habit, old.id)
+    let habits = try await core.loadHabits(date: "2026-11-23").habits
+    XCTAssertEqual(Set(habits.map(\.id)), [new.id, copyID])
+    XCTAssertEqual(habits.first { $0.id == copyID }?.name, "Read 2")
+    let history = try await core.getHabitCompletions(id: copyID, from: nil, to: nil, limit: 10)
+    XCTAssertEqual(history.completions.map(\.completedDate), ["2026-11-20"])
+  }
+
   func testARepeatingEventComesBackWithItsChangedAndCancelledDays() async throws {
     let event = try await series("Standup")
     _ = try await core.deleteScopedCalendarEvent(
@@ -161,5 +176,87 @@ final class BackupItemRecoveryTests: XCTestCase {
     XCTAssertEqual(restoredBoth, before)
     let first = try await core.getCalendarEvent(id: firstCopyID)
     XCTAssertEqual(first?.title, "Standup")
+  }
+
+  /// The copy ends where a part that is still there begins, also when the backup is older than the split.
+  func testAnEventSplitAfterTheBackupComesBackBesideItsLaterPart() async throws {
+    let event = try await series("Standup")
+    try await backUp()
+    _ = try await core.editScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2026-06-04", scope: "this_and_following",
+      updates: ScopedCalendarEventUpdates(title: "Retro"))
+    let before = try await week()
+    _ = try await core.deleteScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2026-06-01", scope: "all_in_series")
+
+    _ = try await recoverOnlyItem(.event, event.id)
+    let after = try await week()
+    XCTAssertEqual(after, before)
+  }
+
+  /// A later part can begin before the day it took over, where it does not show.
+  func testALaterPartMovedToAnEarlierDayShowsOnlyItsOwnDays() async throws {
+    let event = try await series("Standup")
+    let split = try await core.editScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2026-06-04", scope: "this_and_following",
+      updates: ScopedCalendarEventUpdates(title: "Retro", startDate: "2026-06-02"))
+    let later = try XCTUnwrap(split.replacementEvent)
+    let before = try await week()
+    XCTAssertEqual(before.count, 7)
+    try await backUp()
+    _ = try await core.deleteScopedCalendarEvent(
+      eventID: later.id, occurrenceDate: "2026-06-04", scope: "all_in_series")
+
+    let missing = try await core.recoverableBackupItems(day: day)
+    XCTAssertEqual(missing.map(\.day), ["2026-06-04"])
+    _ = try await recoverOnlyItem(.event, later.id)
+    let after = try await week()
+    XCTAssertEqual(after, before)
+  }
+
+  /// A later part that stopped repeating holds the day it took over, wherever it moved.
+  func testALaterPartThatStoppedRepeatingComesBackOnTheDayItMovedTo() async throws {
+    let event = try await series("Standup")
+    let split = try await core.editScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2026-06-03", scope: "this_and_following",
+      updates: ScopedCalendarEventUpdates(title: "Offsite"))
+    let later = try XCTUnwrap(split.replacementEvent)
+    _ = try await core.editScopedCalendarEvent(
+      eventID: later.id, occurrenceDate: "2026-06-05", scope: "this_and_following",
+      updates: ScopedCalendarEventUpdates(title: "Retro"))
+    _ = try await core.editScopedCalendarEvent(
+      eventID: later.id, occurrenceDate: "2026-06-03", scope: "all_in_series",
+      updates: ScopedCalendarEventUpdates(startDate: "2026-06-06", recurrence: .clear))
+    let before = try await week()
+    XCTAssertEqual(before.filter { $0.hasSuffix("Offsite") }, ["2026-06-06 Offsite"])
+    try await backUp()
+    _ = try await core.deleteScopedCalendarEvent(
+      eventID: later.id, occurrenceDate: "2026-06-03", scope: "all_in_series")
+
+    let missing = try await core.recoverableBackupItems(day: day)
+    XCTAssertEqual(missing.map(\.day), ["2026-06-06"])
+    _ = try await recoverOnlyItem(.event, later.id)
+    let after = try await week()
+    XCTAssertEqual(after, before)
+  }
+
+  /// Los Angeles skips 02:30 on 14 March 2027. The day keeps the time of its series.
+  func testAChangedDayAtATimeTheClockSkipsComesBack() async throws {
+    let event = try await core.createCalendarEvent(
+      title: "Night shift", startDate: "2027-03-12", endDate: nil, startTime: "02:30", endTime: "04:00",
+      allDay: false, location: nil, notes: nil, recurrence: TaskRecurrenceRule(freq: .daily),
+      timezone: "America/Los_Angeles", url: nil, color: nil, eventType: nil, personName: nil,
+      attendees: nil)
+    _ = try await core.editScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2027-03-14", scope: "this_only",
+      updates: ScopedCalendarEventUpdates(title: "Short night"))
+    try await backUp()
+    _ = try await core.deleteScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2027-03-12", scope: "all_in_series")
+
+    _ = try await recoverOnlyItem(.event, event.id)
+    let titles = try await core.loadCalendarTimeline(from: "2027-03-13", to: "2027-03-15").events
+      .sorted { $0.startDate < $1.startDate }.map(\.title)
+    XCTAssertEqual(titles, ["Night shift", "Short night", "Night shift"])
   }
 }

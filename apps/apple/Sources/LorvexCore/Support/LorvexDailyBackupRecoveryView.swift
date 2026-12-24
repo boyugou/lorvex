@@ -266,7 +266,7 @@
     static var empty: String {
       String(
         localized: "settings.daily_backups.recovery.empty",
-        defaultValue: "Nothing in this backup is missing from Lorvex.",
+        defaultValue: "No deleted tasks, habits, or events found in this backup.",
         bundle: CoreL10n.bundle)
     }
 

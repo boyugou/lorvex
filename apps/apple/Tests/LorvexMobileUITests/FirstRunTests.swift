@@ -29,6 +29,28 @@ final class FirstRunTests: XCTestCase {
     XCTAssertTrue(decline.waitForNonExistence(timeout: 5))
   }
 
+  /// The words alone are taller than the phone at this size.
+  @MainActor
+  func testTheCalendarOfferCanBeAnsweredAtTheLargestTextSize() {
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexCalendarOffer",
+      "-lorvexOpenURL", "lorvex://tab/calendar/week", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+    ]
+    app.launch()
+    let decline = app.buttons["calendar.offer.notNow"]
+    XCTAssertTrue(decline.waitForExistence(timeout: 15), app.debugDescription)
+    let image = XCTAttachment(screenshot: app.screenshot())
+    image.name = "Calendar offer"
+    image.lifetime = .keepAlways
+    add(image)
+    XCTAssertTrue(app.buttons["calendar.offer.turnOn"].isHittable)
+    XCTAssertTrue(decline.isHittable)
+    decline.tap()
+    XCTAssertTrue(decline.waitForNonExistence(timeout: 5))
+  }
+
   @MainActor
   func testFirstTaskSurvivesCheckingSyncOptions() {
     continueAfterFailure = false

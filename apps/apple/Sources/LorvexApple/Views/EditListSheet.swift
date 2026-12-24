@@ -34,5 +34,6 @@ struct EditListSheet: View {
     // A sheet whose draft is saving or saved takes no more input, so it stays
     // as it was while it slides away.
     .disabled(draft.saveState.isSubmitted)
+    .lorvexSheetErrorAlert(store)
   }
 }

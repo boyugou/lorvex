@@ -379,6 +379,10 @@ final class AppStore {
   /// clears it, so an alert is not dismissed before it is read.
   var errorMessage: String?
 
+  /// How many open sheets show ``errorMessage`` themselves
+  /// (``SwiftUICore/View/lorvexSheetErrorAlert(_:)``) in place of their window.
+  var sheetsShowingErrors = 0
+
   /// The message of the refresh failure already shown in the blocking alert. A
   /// refresh runs on its own (activation, sync, database change), so the same
   /// failure is shown once and then only logged until a refresh succeeds; see

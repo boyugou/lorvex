@@ -52,6 +52,9 @@ extension SwiftLorvexCoreService {
   /// a decision remains whole-row LWW. The row high-water version strictly
   /// dominates the imported generation, every prior register on the same id,
   /// and every register minted by this restore.
+  ///
+  /// `keepingStart` accepts a start time its time zone skips on that day, as a
+  /// day of a repeating event may have. A new event is refused such a time.
   func writeImportedCalendarEventInTx(
     _ db: Database,
     hlc: HlcSession,
@@ -76,15 +79,18 @@ extension SwiftLorvexCoreService {
     recurrenceInstanceDate: String?,
     occurrenceState: String?,
     recurrenceGeneration: String?,
-    seriesCutoverId: String?
+    seriesCutoverId: String?,
+    keepingStart: Bool = false
   ) throws -> CalendarTimelineEvent {
+    let resolvedTimezone = try timezone.trimmedNilIfEmpty ?? WorkflowTimezone.anchoredTimezoneName(db)
+    let resolvedStartTime = allDay ? nil : startTime.trimmedNilIfEmpty
     let normalized = try CalendarNormalization.normalizeCalendarCreate(
       CalendarCreateInput(
         title: title,
         recurrence: recurrence.trimmedNilIfEmpty,
-        timezone: timezone.trimmedNilIfEmpty ?? WorkflowTimezone.anchoredTimezoneName(db),
+        timezone: resolvedTimezone,
         startDate: startDate,
-        startTime: allDay ? nil : startTime.trimmedNilIfEmpty,
+        startTime: resolvedStartTime,
         endDate: endDate.trimmedNilIfEmpty,
         endTime: allDay ? nil : endTime.trimmedNilIfEmpty,
         allDay: allDay,
@@ -93,7 +99,10 @@ extension SwiftLorvexCoreService {
         url: url.trimmedNilIfEmpty,
         color: color.trimmedNilIfEmpty,
         eventType: try Self.calendarEventType(eventType),
-        personName: personName.trimmedNilIfEmpty))
+        personName: personName.trimmedNilIfEmpty),
+      inheritedStart: keepingStart
+        ? CalendarInheritedStart(
+          date: startDate, time: resolvedStartTime, timezone: resolvedTimezone, allDay: allDay) : nil)
     let resolvedSeriesId = seriesId.trimmedNilIfEmpty
     let resolvedSeriesCutoverId = seriesCutoverId.trimmedNilIfEmpty
     let resolvedInstanceDate = recurrenceInstanceDate.trimmedNilIfEmpty

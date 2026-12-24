@@ -275,6 +275,35 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testSearchBeyondAnOpenMatchWithoutRetyping() {
+    let app = launchTasksHome()
+    app.buttons["mobileTasks.collection.All"].tap()
+    XCTAssertTrue(app.buttons["mobileTasks.batch.toggle"].waitForExistence(timeout: 8))
+    startTaskSearch(app).typeText("book")
+    func match(_ title: String) -> XCUIElement {
+      app.descendants(matching: .any).matching(
+        NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS %@", title)
+      ).firstMatch
+    }
+    let open = match("Book the offsite venue")
+    let done = match("Book the dentist appointment")
+    XCTAssertTrue(open.waitForExistence(timeout: 8))
+    XCTAssertFalse(done.exists)
+    attach(app, "Within collection")
+    let broaden = app.buttons["mobileTasks.search.broaden"]
+    XCTAssertTrue(broaden.waitForExistence(timeout: 4))
+    XCTAssertTrue(broaden.isHittable)
+    broaden.tap()
+    XCTAssertTrue(done.waitForExistence(timeout: 8))
+    XCTAssertTrue(open.exists)
+    XCTAssertEqual(app.searchFields.firstMatch.value as? String, "book")
+    XCTAssertFalse(broaden.exists)
+    attach(app, "Including history")
+    done.tap()
+    XCTAssertTrue(app.showsTask("Book the dentist appointment", timeout: 8))
+  }
+
+  @MainActor
   func testBroadenSearchFindsACompletedTaskWithoutRetyping() {
     let app = launchTasksHome()
     app.buttons["mobileTasks.collection.All"].tap()
@@ -999,7 +1028,9 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertEqual(minutes.value as? String, "25")
     let hour = app.buttons["task.estimate.preset.60"]
     for _ in 0..<4 where !hour.isHittable { app.swipeUp() }
+    XCTAssertFalse(hour.isSelected)
     hour.tap()
+    XCTAssertTrue(hour.isSelected)
     XCTAssertEqual(minutes.value as? String, "60")
     done.tap()
     XCTAssertTrue(done.waitForNonExistence(timeout: 8))

@@ -94,6 +94,11 @@ extension AssistantActivity {
     case .tag, .setting: return nil
     }
   }
+
+  /// True for an item a daily backup can bring back.
+  public func isRecoverable(_ item: Item) -> Bool {
+    action == .deleted && item.isGone && [.task, .habit, .event].contains(subject)
+  }
 }
 
 extension AssistantActivity.Subject {

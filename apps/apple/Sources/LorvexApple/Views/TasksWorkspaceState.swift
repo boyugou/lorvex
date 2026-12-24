@@ -102,24 +102,27 @@ extension TasksView {
     guard store.hasActiveSearch, store.taskWorkspaceResultQuery == store.trimmedSearchText,
       store.taskWorkspaceLoadFailureMessage == nil, allSectionsEmpty
     else { return nil }
-    let filter = store.taskWorkspaceLoadSignature
-    let broaden: LorvexEmptyStateAction?
-    if store.taskWorkspacePriorityFilter != nil {
-      broaden = showAllPriorities
-    } else if store.taskWorkspaceListScopeID != nil {
-      broaden = LorvexEmptyStateAction(
-        title: String(
-          localized: "tasks.search.prompt", defaultValue: "Search All Tasks", table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        systemImage: "magnifyingglass"
-      ) {
-        guard store.taskWorkspaceLoadSignature == filter else { return }
-        store.setTaskWorkspaceListScope(nil, preservingSearch: true)
-      }
-    } else {
-      broaden = nil
-    }
+    let broaden = store.taskWorkspacePriorityFilter != nil ? showAllPriorities : searchAllTasks
     return WorkspaceSearchMiss(query: store.trimmedSearchText, broaden: broaden) { store.searchText = "" }
+  }
+
+  /// A match in this list may not be the one the person was looking for.
+  /// Offer the same action beside results and in the empty state, never both.
+  var searchAllTasks: LorvexEmptyStateAction? {
+    guard store.taskWorkspaceListScopeID != nil, store.taskWorkspacePriorityFilter == nil,
+      store.hasActiveSearch, store.taskWorkspaceResultQuery == store.trimmedSearchText,
+      store.taskWorkspaceLoadFailureMessage == nil, store.taskWorkspaceSelectionCount <= 1
+    else { return nil }
+    let filter = store.taskWorkspaceLoadSignature
+    return LorvexEmptyStateAction(
+      title: String(
+        localized: "tasks.search.prompt", defaultValue: "Search All Tasks", table: "Localizable",
+        bundle: LorvexL10n.bundle),
+      systemImage: "magnifyingglass"
+    ) {
+      guard store.taskWorkspaceLoadSignature == filter, store.taskWorkspaceSelectionCount <= 1 else { return }
+      store.setTaskWorkspaceListScope(nil, preservingSearch: true)
+    }
   }
 
   private var showAllPriorities: LorvexEmptyStateAction {

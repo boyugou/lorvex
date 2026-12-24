@@ -109,23 +109,36 @@
     func opening() throws {
       try #require(!(try store()).isTodayDoneCollapsed)
       try expectOnlyVisibleRows("Done in Today", { self.today(try self.store(done: $0)) })
-      try expectOnlyVisibleRows("Menu bar panel", { MenuBarStatusView(store: try self.store(open: $0)) })
+      try expectOnlyVisibleRows("Menu bar panel", { self.menu(try self.store(open: $0)) })
       try expectOnlyVisibleRows("All-day strip", { self.strip($0) })
       try expectOnlyVisibleRows("All-day popover", { self.allDayOverflow($0) })
       try expectOnlyVisibleRows("Day popover", { self.dayAgenda($0) })
     }
 
+    // Measure final sizes, even when offscreen panels receive no animation frames.
+    private func menu(_ store: AppStore) -> some View {
+      MenuBarStatusView(store: store)
+        .defaultAppStorage(defaults)
+        .transaction { $0.disablesAnimations = true }
+    }
+
     @Test("The menu bar panel's height follows its rows")
     func panelHeight() async throws {
       let live = try store(open: 11)
-      let shown = host(MenuBarStatusView(store: live))
+      let shown = host(menu(live))
       defer { shown.panel.close() }
       for count in [11, 4, 9, 40, 2] {
         show(count, in: live)
-        let fresh = host(MenuBarStatusView(store: try store(open: count)))
+        let fresh = host(menu(try store(open: count)))
         defer { fresh.panel.close() }
-        let follows = try await waitUntil { shown.view.fittingSize.height == fresh.view.fittingSize.height }
-        #expect(follows, "\(count) tasks")
+        let follows = try await waitUntil {
+          shown.view.layoutSubtreeIfNeeded()
+          fresh.view.layoutSubtreeIfNeeded()
+          return shown.view.fittingSize.height == fresh.view.fittingSize.height
+        }
+        let actual = shown.view.fittingSize.height
+        let expected = fresh.view.fittingSize.height
+        #expect(follows, "\(count) tasks, live height \(actual), fresh height \(expected)")
       }
     }
 

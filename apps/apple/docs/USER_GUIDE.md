@@ -3460,7 +3460,9 @@ follows it.
 
 An assistant can archive a task, which takes it out of every list without
 deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
-put the task back as it was.
+put the task back as it was. The row of a task, habit, or event an assistant
+deleted has a button for **Recover Deleted Items**, which brings back a copy
+from a daily backup.
 
 When you return to **Today** on Mac after a meeting, look under the briefing.
 A task scheduled for the current time offers **Start**. An already-started
@@ -3913,14 +3915,17 @@ checked off by mistake is at the top. A completed task says the day it was
 completed, and its page the time too.
 
 Searching inside a list or collection checks only that view. For example,
-**All** shows open tasks. If nothing matches, tap **Search All Lists and
-History** to keep your words and look across lists and statuses. Finish
+**All** shows open tasks and labels its search results **Open**.
+Tap **Search All Lists and History** beside
+the match count or below an empty search to keep your words and look
+across lists and statuses. For example, a search for “book” can find an
+open hotel booking here and a completed appointment in History. Finish
 selecting tasks first if you're making a batch edit.
 
-On Mac, press **⌘F** in a list to search its tasks. If nothing matches,
-choose **Search All Tasks** to keep the same words and look across lists.
-With a priority filter on, choose **Show All Priorities** to try the current
-list first. **Clear Search** removes just the words. If you started writing a
+On Mac, press **⌘F** in a list to search its tasks. Choose **Search All
+Tasks** in the results header or below an empty search to look across
+lists with the same words. Finish any batch selection and clear the
+priority filter first. **Clear Search** removes just the words. If you started writing a
 task in the list, its draft stays there when you widen the search.
 
 The search field in All Tasks (⌘F on the Mac), the command palette, and the
@@ -4719,7 +4724,7 @@ older ones, the first copy of each of the 4 weeks before. Nothing is saved
 while the device holds no tasks, habits, events, reviews, briefings, or
 memory, so an emptied device never pushes the good copies out.
 The daily backup also keeps the portable task records when this recurrence
-conflict prevents an exact backup. **Recover Tasks** works with that copy.
+conflict prevents an exact backup. **Recover Deleted Items** works with that copy.
 
 The copies stay on the device that made them. They are not synced, and they
 are left out of iCloud Backup and Time Machine. Items you delete stay in them
@@ -4734,12 +4739,22 @@ Daily Backups** off asks first and then deletes every copy on that device. The
 switch belongs to that device alone: it is not synced, and erasing the device
 returns it to on with every other setting.
 
-To recover a task, choose **Recover Tasks**, select a backup date, then select
-the task and confirm **Recover a Copy**. The list shows tasks missing from the
-current workspace. A recovered copy is a new open task with its notes, checklist,
-tags, priority, estimate, and due date. It goes back to its original list if that
-list is still active. Set up any planned date or time, reminders, repeating
-schedule, or dependencies again.
+To get back a task, habit, or event you deleted, choose **Recover Deleted
+Items**, select a backup date, then select the item and confirm **Recover a
+Copy**. The list shows what the backup holds and Lorvex no longer does.
+
+- A task comes back as a new open task with its notes, checklist, tags,
+  priority, estimate, and due date. It goes back to its original list if that
+  list is still active. Set up any planned date or time, reminders, repeating
+  schedule, or dependencies again.
+- A habit comes back with its check-ins, skipped days, and reminders. A habit
+  that was archived comes back as an active one. If another active habit has its
+  name by now, a number follows the name.
+- An event comes back with its time, place, notes, and repeat, and with the days
+  of a repeating event that you had changed or cancelled. Link its tasks again.
+  If you had changed the event from one day on, the parts before and after that
+  day are two items in the list, as you deleted them. Days you removed from an
+  event that is still there are not in the list.
 
 On the Mac, the `list_daily_backups` and `compare_with_daily_backup` MCP tools
 let an assistant find other missing items or see what changed. A backup can

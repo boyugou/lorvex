@@ -78,12 +78,14 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertEqual(entry.action, .deleted)
     XCTAssertEqual(entry.items.map(\.name), ["Garden"])
     XCTAssertNil(entry.route(to: entry.items[0]))
+    XCTAssertFalse(entry.isRecoverable(entry.items[0]), "a backup brings back tasks, habits and events")
 
     let habit = try await service.createHabit(name: "Stretch", cue: nil, targetCount: 1)
     _ = try await assist("delete_habit") { try await service.deleteHabit(id: habit.id) }
     entry = try await newest(service)
     XCTAssertEqual(entry.subject, .habit)
     XCTAssertEqual(entry.items.map(\.name), ["Stretch"])
+    XCTAssertTrue(entry.isRecoverable(entry.items[0]))
   }
 
   func testAnArchivedTaskSaysSoUntilItIsRestored() async throws {
@@ -145,6 +147,7 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertEqual(entry.items, [.init(id: task.id, name: "Older idea", isGone: true)])
     XCTAssertNil(entry.route(to: entry.items[0]))
     XCTAssertNil(entry.items[0].changeID, "there is nothing left to compare or put back")
+    XCTAssertFalse(entry.isRecoverable(entry.items[0]), "the person deleted it")
   }
 
   func testAHabitWithoutItsReminderIsStillThere() async throws {

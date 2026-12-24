@@ -25,7 +25,7 @@ enum MobileTaskDeleteCopy {
     String(
       localized: "task.permanent_delete.message",
       defaultValue:
-        "The task and its checklist items, reminders, and links are deleted and can’t be restored. A copy of its last state stays in the activity log until retention removes it, and iCloud keeps an encrypted copy until you delete Lorvex’s iCloud data.",
+        "The task and its checklist items, reminders, and links are deleted. A copy can stay in the daily backups and the activity log until it expires there. iCloud keeps an encrypted copy until you delete Lorvex’s iCloud data.",
       table: "Localizable", bundle: MobileL10n.bundle)
   }
 

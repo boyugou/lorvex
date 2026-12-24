@@ -154,7 +154,7 @@ extension ListHabitToolCatalog {
     name: "delete_habit",
     title: "Delete Habit",
     description:
-      "Permanently delete a habit and all its completion history. This is irreversible. Use when the user abandons a habit entirely, as opposed to archiving it. Returns {deleted, id, previous} where previous is the removed habit object.",
+      "Permanently delete a habit and all its completion history. There is no undo: the user can only bring back a copy from an earlier daily backup, under Settings > Daily Backups > Recover Deleted Items in Lorvex. Use when the user abandons a habit entirely, as opposed to archiving it. Returns {deleted, id, previous} where previous is the removed habit object.",
     inputSchema: .object([
       "type": .string("object"),
       "properties": .object([

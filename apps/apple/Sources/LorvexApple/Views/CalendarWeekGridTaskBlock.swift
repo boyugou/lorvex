@@ -79,6 +79,7 @@ extension CalendarWeekGridView {
       .trailing,
       isCompact ? CalendarEventBlockMetrics.compactTrailingPadding : CalendarEventBlockMetrics.horizontalPadding
     )
+    .lorvexCalendarScrollingLabel(blockHeight: renderedHeight)
     .frame(
       width: blockWidth,
       height: renderedHeight,

@@ -45,6 +45,7 @@ struct MobileCalendarWeekOverlapButton: View {
             .padding(.horizontal, inset)
         }
       }
+      .lorvexCalendarScrollingLabel(blockHeight: height)
       .frame(width: max(1, width - 2), height: height, alignment: .topLeading)
       .clipShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
       .lorvexOpaqueTintBackground(tint.opacity(0.13), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))

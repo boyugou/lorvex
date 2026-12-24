@@ -21,6 +21,15 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Reading an appointment already underway
+
+- December 24, 2026. Open the Mac Week tour with stress data at 1200 × 800.
+  The morning flight used to be an empty rectangle when its start scrolled
+  out of view. Keep the label and any completion circle together at the
+  top of the visible interval. Stop at the end of the block. The block,
+  its grips and the underlying times stay on the grid.
+  See [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views.md).
+
 ### Reading assistant context on Mac
 
 - December 24, 2026. The only action beside the assistant’s text in

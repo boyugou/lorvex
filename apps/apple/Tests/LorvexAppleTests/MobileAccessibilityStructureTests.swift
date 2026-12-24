@@ -210,7 +210,12 @@ struct MobileAccessibilityStructureTests {
     #expect(editor.contains(".accessibilityLabel(accessibilityLabel ?? placeholder)"))
     #expect(Self.follows(".accessibilityHidden(true)", "Text(placeholder)", in: editor, within: 400))
     let capture = try Self.source("Sources/LorvexMobile/MobileCaptureView.swift")
-    #expect(capture.contains("accessibilityLabel: String("))
+    #expect(Self.follows("accessibilityLabel: notesScope", "MobilePlainTextEditor(", in: capture, within: 200))
+    #expect(
+      Self.follows("localized: \"capture.notes.a11y\"", "accessibilityLabel: notesScope", in: capture, within: 120))
+    #expect(Self.follows("localized: \"capture.lines.more\"", "if plan.body != nil", in: capture, within: 130))
+    #expect(Self.follows("localized: \"capture.lines.shared\"", "private var notesScope:", in: capture))
+    #expect(Self.follows(".accessibilityHidden(true)", "Text(notesScope)", in: capture, within: 220))
     #expect(!capture.contains(".accessibilityLabel(\n        String(\n          localized: \"capture.notes.a11y\""))
   }
 

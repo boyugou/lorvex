@@ -61,13 +61,18 @@ struct AssistantEditFields {
     }
   }
 
+  /// What the edit changed in `text`, which can be long.
+  private func excerpt(_ text: String, _ version: (UndoAIChangeResult.Subject) -> String?) -> String {
+    AssistantEditExcerpt.excerpt(text, among: [edit.before, edit.after, edit.current].compactMap(version))
+  }
+
   private func text(_ field: String, of task: LorvexTask) -> String {
     func day(_ value: Date?) -> String {
       value.map { LorvexDateFormatters.string($0, template: "yMMMd", timeZone: .gmt) } ?? ""
     }
     switch field {
     case "title": return task.title
-    case "notes": return task.notes
+    case "notes": return excerpt(task.notes) { $0.task?.notes }
     case "status": return task.status.localizedName
     case "list_id": return task.listID.flatMap { edit.listNames[$0] } ?? AssistantEditCopy.unavailable
     case "priority": return task.priority.localizedName
@@ -91,7 +96,7 @@ struct AssistantEditFields {
   private func text(_ field: String, of event: CalendarTimelineEvent) -> String {
     switch field {
     case "title": return event.title
-    case "description": return event.notes ?? ""
+    case "description": return excerpt(event.notes ?? "") { $0.event?.notes ?? "" }
     case "schedule": return schedule(event)
     case "location": return event.location ?? ""
     case "url": return event.url ?? ""

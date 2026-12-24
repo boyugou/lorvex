@@ -3434,7 +3434,7 @@ A changed task opens in its row to show the edit, and so does a changed
 event that does not repeat. To see only one task’s
 edits, open its **More** menu and choose **Assistant Task Edits**. The latest
 recorded edit opens first.
-Compare **Before** with **Assistant**. When several fields can
+Compare **Before** with **Assistant**. Of long notes you see the part that changed. When several fields can
 be restored, clear the checkboxes for changes you want to keep. The
 number on **Undo** counts the fields you’ll restore. A planned day and
 its times count as one field, and so do an event’s days and times. A

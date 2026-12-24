@@ -16,6 +16,9 @@ final class FakeEKEventStore: EventKitEventStoring, @unchecked Sendable {
   var savedEvents: [(EKEvent, EKSpan)] = []
   var savedEventCommitFlags: [Bool] = []
   var removedEvents: [(EKEvent, EKSpan)] = []
+  var removedEventCommitFlags: [Bool] = []
+  private(set) var commitCount = 0
+  var commitError: EventKitAccessError?
   var savedCalendars: [EKCalendar] = []
   var existingCalendars: [EKCalendar] = []
   var sourceList: [EKSource] = []
@@ -42,6 +45,11 @@ final class FakeEKEventStore: EventKitEventStoring, @unchecked Sendable {
   }
   func remove(_ event: EKEvent, span: EKSpan, commit: Bool) throws {
     removedEvents.append((event, span))
+    removedEventCommitFlags.append(commit)
+  }
+  func commit() throws {
+    if let commitError { throw commitError }
+    commitCount += 1
   }
   func events(matching predicate: NSPredicate) -> [EKEvent] {
     guard filterEventsToPredicateWindow, let predicateWindow else { return fakeEvents }

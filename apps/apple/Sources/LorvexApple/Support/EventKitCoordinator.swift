@@ -28,8 +28,11 @@ actor EventKitCoordinator {
   private let loadCalendarFilter: @Sendable () async -> EventKitCalendarFilter
   /// Whether the user has enabled the EventKit integration.
   let isEnabled: @Sendable () async -> Bool
-  /// When a part split off on another device was first found without a copy.
-  var splitsFirstSeen: [String: Date] = [:]
+  /// When a change that waits for this device's turn was first found.
+  var turnsFirstSeen: [String: Date] = [:]
+  /// The copies written on this device's turn, which another device with the
+  /// same turn may have written too.
+  var writtenInTurn: [String: EventCopyWrite] = [:]
 
   init(
     access: any EventKitAccessing,
@@ -313,7 +316,7 @@ actor EventKitCoordinator {
     }
     try await access.removeLorvexEventOccurrence(
       lorvexEventID: lorvexEventID, occurrenceDate: occurrenceDate, occurrenceDay: occurrenceDay)
-    settleEventCopies([lorvexEventID])
+    settleEventCopies([lorvexEventID], skipping: occurrenceDay)
   }
 
   /// Mirror a durable Lorvex cutover by removing the corresponding EventKit

@@ -4832,6 +4832,7 @@ need a new task before it appears on the Home Screen, search in **Tasks**.
 
 To exclude Lorvex from system search, turn it off in the system settings for
 Siri and search. Erasing this device's data in Lorvex clears the app's index.
+While the system is busy that can take a while, and Lorvex tells you so.
 
 ---
 

@@ -196,7 +196,7 @@ struct MobileStoreLocalDataResetTests {
   }
 
   @Test(
-    "A failed or cancelled Spotlight cleanup leaves the local workspace available for a retry",
+    "A search that refuses to be emptied does not stop an erase, and cancelling during it does",
     .timeLimit(.minutes(1)), arguments: [false, true])
   func failedSearchCleanup(cancelDuringCleanup: Bool) async throws {
     let suite = "test.mobile.reset.\(UUID().uuidString)"
@@ -220,8 +220,17 @@ struct MobileStoreLocalDataResetTests {
       reset.cancel()
       await gate.release()
     }
-    #expect(await reset.value != nil)
+    let failure = await reset.value
     #expect(!store.isLocalDataResetRunning)
+    guard cancelDuringCleanup else {
+      #expect(failure == nil)
+      #expect(try await store.core.loadSearchIndexTasks().isEmpty)
+      #expect(store.cloudSyncMode == .off)
+      #expect(!store.isSetupCompleted)
+      #expect(store.errorMessage?.contains("system search") == true, "the person learns what is not done yet")
+      return
+    }
+    #expect(failure != nil)
     #expect(try await store.core.loadSearchIndexTasks().map(\.title) == ["Return a book"])
     #expect(store.cloudSyncMode == .live)
     #expect(MobileSetupPreferences(defaults: defaults).setupCompleted)

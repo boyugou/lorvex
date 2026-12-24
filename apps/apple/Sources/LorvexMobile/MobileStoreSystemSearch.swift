@@ -70,15 +70,14 @@ extension MobileStore {
     try? await contentSearchIndexer.replaceIndexedCalendarEvents(events)
   }
 
-  /// Empties the system's search before an erase. The wait for old work counts
-  /// toward the deadline too.
-  func clearSystemSearch(deadline: Duration = .seconds(90)) async throws {
-    try await SystemSearchCleanup.run(deadline: deadline) { [self] in
+  /// Empties the system's search before an erase, and says whether nothing of it can be found any
+  /// more. The wait for old work counts toward the deadline too.
+  func clearSystemSearch(deadline: Duration = .seconds(20)) async -> Bool {
+    await SystemSearchCleanup.run(deadline: deadline) { [self] in
       await searchUpdates.waitForCurrentUpdates()
       try Task.checkCancellation()
       // The four domains have independent system indexes. Once prior work
       // has drained, one slow response needn't postpone the other requests.
-      // The wipe waits until nothing of the four can be found.
       async let tasks: Void = taskSearchIndexer.replaceIndexedTasks([])
       async let lists: Void = contentSearchIndexer.replaceIndexedLists([])
       async let habits: Void = contentSearchIndexer.replaceIndexedHabits([])

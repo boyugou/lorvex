@@ -113698,6 +113698,191 @@
         }
       }
     },
+    "settings.reset.search_warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم مسح البيانات المحلية. قد تظل بعض العناوين ظاهرة في بحث النظام لبعض الوقت."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লোকাল ডেটা মুছে ফেলা হয়েছে। সিস্টেম সার্চে কিছু শিরোনাম আরও কিছুক্ষণ দেখা যেতে পারে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die lokalen Daten wurden gelöscht. Einige Titel können in der Systemsuche noch eine Weile erscheinen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα τοπικά δεδομένα διαγράφηκαν. Ορισμένοι τίτλοι μπορεί να εμφανίζονται για λίγο ακόμη στην αναζήτηση συστήματος."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local data was erased. Some titles may still appear in system search for a while."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borraron los datos locales. Algunos títulos pueden seguir apareciendo un tiempo en la búsqueda del sistema."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "داده‌های محلی پاک شد. ممکن است برخی عنوان‌ها تا مدتی در جستجوی سیستم دیده شوند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données locales ont été effacées. Certains titres peuvent encore apparaître quelque temps dans la recherche du système."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנתונים המקומיים נמחקו. ייתכן שחלק מהכותרות עוד יופיעו זמן מה בחיפוש של המערכת."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थानीय डेटा मिटा दिया गया। कुछ शीर्षक सिस्टम खोज में थोड़ी देर और दिख सकते हैं।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data lokal telah dihapus. Beberapa judul mungkin masih muncul di pencarian sistem untuk sementara waktu."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dati locali sono stati cancellati. Alcuni titoli potrebbero comparire ancora per un po’ nella ricerca di sistema."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルデータは消去されました。一部のタイトルがしばらくシステムの検索に表示されることがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 데이터가 지워졌습니다. 일부 제목이 한동안 시스템 검색에 계속 나타날 수 있습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थानिक डेटा इरेझ केला गेला. काही शीर्षके सिस्टिम शोधात आणखी काही वेळ दिसू शकतात."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data setempat telah dipadam. Sesetengah tajuk mungkin masih muncul dalam carian sistem untuk seketika."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De lokale gegevens zijn gewist. Sommige titels kunnen nog een tijdje in de systeemzoekfunctie verschijnen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dane lokalne zostały usunięte. Niektóre tytuły mogą jeszcze przez jakiś czas pojawiać się w wyszukiwaniu systemowym."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os dados locais foram apagados. Alguns títulos ainda podem aparecer na busca do sistema por algum tempo."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele locale au fost șterse. Unele titluri pot apărea încă o vreme în căutarea sistemului."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Локальные данные стёрты. Некоторые названия могут ещё какое-то время появляться в системном поиске."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உள்ளகத் தரவு அழிக்கப்பட்டது. சில தலைப்புகள் இன்னும் சிறிது நேரம் கணினித் தேடலில் தோன்றலாம்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "లోకల్ డేటా ఎరేజ్ చేయబడింది. కొన్ని శీర్షికలు సిస్టమ్ శోధనలో ఇంకొంత సమయం కనిపించవచ్చు."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลบข้อมูลในเครื่องแล้ว บางชื่ออาจยังปรากฏในการค้นหาของระบบอีกสักพัก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerel veriler silindi. Bazı başlıklar bir süre daha sistem aramasında görünebilir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Локальні дані стерто. Деякі назви можуть ще певний час з’являтися в системному пошуку."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقامی ڈیٹا مٹا دیا گیا۔ کچھ عنوانات کچھ دیر مزید سسٹم کی تلاش میں نظر آ سکتے ہیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu cục bộ đã bị xóa. Một số tiêu đề có thể vẫn xuất hiện trong tìm kiếm của hệ thống một thời gian."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地数据已清除。部分标题可能还会在系统搜索中出现一段时间。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機資料已清除。部分標題可能還會在系統搜尋中出現一段時間。"
+          }
+        }
+      }
+    },
     "settings.reset.widget_cache_warning": {
       "extractionState": "manual",
       "localizations": {

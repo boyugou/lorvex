@@ -123,13 +123,11 @@ struct MobileSystemSearchTests {
     await gate.waitUntilHeld()
     try #require(await index.sawTasks(["Book the ferry"]))
     store.isLocalDataResetRunning = true
-    await #expect(throws: SystemSearchCleanup.Failure.unresponsive) {
-      try await store.clearSystemSearch(deadline: .milliseconds(50))
-    }
+    #expect(await !store.clearSystemSearch(deadline: .milliseconds(50)))
     #expect(await index.tasks == ["Book the ferry"])
     await gate.release()
     await launch.value
-    try await store.clearSystemSearch()
+    #expect(await store.clearSystemSearch())
     #expect(await index.tasks.isEmpty)
     #expect(await index.events.isEmpty)
   }
@@ -158,8 +156,9 @@ struct MobileSystemSearchTests {
     store.isLocalDataResetRunning = true
     var finished = false
     let cleanup = Task {
-      try await store.clearSystemSearch()
+      let isEmpty = await store.clearSystemSearch()
       finished = true
+      return isEmpty
     }
     await gate.waitUntilHeld()
     let deadline = ContinuousClock.now + .seconds(3)
@@ -170,7 +169,7 @@ struct MobileSystemSearchTests {
     #expect(await index.tasks == ["Return a book"])
     #expect(!finished)
     await gate.release()
-    try await cleanup.value
+    #expect(await cleanup.value)
     #expect(await index.tasks.isEmpty)
     #expect(finished)
   }
@@ -181,19 +180,17 @@ struct MobileSystemSearchTests {
     _ = try await store.core.createTask(TaskCreateDraft(title: "Book the ferry"))
     _ = try await addDentist(store)
     await store.updateSystemSearch()
-    try await store.clearSystemSearch()
+    #expect(await store.clearSystemSearch())
     #expect(await recorder.tasks.isEmpty)
     #expect(await recorder.lists.isEmpty)
     #expect(await recorder.habits.isEmpty)
     #expect(await recorder.events.isEmpty)
   }
 
-  @Test("An unresponsive search service aborts cleanup instead of trapping Settings", .timeLimit(.minutes(1)))
+  @Test("An unresponsive search service ends the wait at the deadline", .timeLimit(.minutes(1)))
   func cleanupTimesOut() async throws {
     let store = MobileStore(core: try SwiftLorvexCoreService.inMemory(), taskSearchIndexer: SilentSearch())
-    await #expect(throws: SystemSearchCleanup.Failure.unresponsive) {
-      try await store.clearSystemSearch(deadline: .milliseconds(50))
-    }
+    #expect(await !store.clearSystemSearch(deadline: .milliseconds(50)))
   }
 
   @Test("A background trigger during an erase cannot republish the old workspace")

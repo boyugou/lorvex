@@ -159,10 +159,17 @@ final class FirstRunTests: XCTestCase {
         working.name = "Clearing local data"
         working.lifetime = .keepAlways
         add(working)
-        XCTAssertTrue(progress.waitForNonExistence(timeout: 100))
+        XCTAssertTrue(progress.waitForNonExistence(timeout: 60))
       }
       XCTAssertFalse(failure.exists, failure.exists ? failure.label : "")
       XCTAssertTrue(welcome.waitForExistence(timeout: 20))
+      // The erase goes on without a search that does not answer, and says so.
+      let notice = app.alerts.firstMatch
+      if notice.waitForExistence(timeout: 2) {
+        XCTAssertTrue(
+          notice.staticTexts.matching(NSPredicate(format: "label CONTAINS 'system search'")).firstMatch.exists)
+        notice.buttons.firstMatch.tap()
+      }
       let reset = XCTAttachment(screenshot: app.screenshot())
       reset.name = "Welcome after local reset"
       reset.lifetime = .keepAlways

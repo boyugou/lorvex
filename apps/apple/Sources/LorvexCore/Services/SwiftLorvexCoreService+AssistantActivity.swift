@@ -37,5 +37,8 @@ extension SwiftLorvexCoreService {
   private static let comparedChanges: [EntityKind: AiChangelogComparison] = [
     .task: .init(keys: undoableTaskFields.flatMap(\.keys)),
     .calendarEvent: .init(keys: reviewedEventFields.flatMap(\.keys), empty: seriesKeys),
+    .list: .init(keys: undoableListFields.flatMap(\.keys)),
+    .habit: .init(keys: undoableHabitFields.flatMap(\.keys)),
+    .memory: .init(keys: undoableMemoryFields.flatMap(\.keys)),
   ]
 }

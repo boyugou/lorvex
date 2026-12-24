@@ -80,7 +80,7 @@ extension AiChangelogQueryRepo {
                ac.before_json IS NOT NULL AND ac.after_json IS NOT NULL
                  AND json_extract(ac.before_json, '$._lorvex_truncated') IS NULL
                  AND json_extract(ac.after_json, '$._lorvex_truncated') IS NULL AND (
-                 ac.operation <> 'update' OR (
+                 ac.operation NOT IN ('update', 'upsert') OR (
                    EXISTS (
                      SELECT 1 FROM json_each(ac_rules.value, '$.keys') k
                      WHERE json_extract(ac.before_json, '$.' || k.value)

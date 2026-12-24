@@ -80,8 +80,22 @@ public enum AuditRetention {
         """,
       arguments: [Int(SyncNaming.auditMaxEntriesSafeguard)])
     removed += db.changesCount
+    try forgetDeletedMemories(db)
     try cutOldLongRecords(db, keeping: maxLongRecordBytes)
     return UInt64(removed)
+  }
+
+  /// Takes the recorded text of memories that no longer exist out of the log. A memory is deleted to
+  /// be forgotten, and nothing can be put back into one that is gone.
+  public static func forgetDeletedMemories(_ db: Database) throws {
+    try db.execute(
+      sql: """
+        UPDATE ai_changelog SET before_json = NULL, after_json = NULL
+        WHERE entity_type = ? AND (before_json IS NOT NULL OR after_json IS NOT NULL)
+          AND NOT EXISTS (
+            SELECT 1 FROM memories m WHERE m.id = json_extract(COALESCE(after_json, before_json), '$.id'))
+        """,
+      arguments: [EntityName.memory])
   }
 
   /// Cuts the snapshots of long records to the sentinel ``ChangelogWrite`` writes, except those of the

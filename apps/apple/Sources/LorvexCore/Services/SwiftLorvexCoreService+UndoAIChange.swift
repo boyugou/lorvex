@@ -26,6 +26,9 @@ extension SwiftLorvexCoreService {
     case .calendarEvent:
       return try self.undoCalendarEventUpdate(
         db, hlc: hlc, deviceId: deviceId, change: change, selecting: selection)
+    case .list, .habit, .memory:
+      return try self.undoCatalogUpdate(
+        db, hlc: hlc, deviceId: deviceId, change: change, selecting: selection)
     }
   }
 
@@ -117,13 +120,16 @@ extension SwiftLorvexCoreService {
 
   struct RecordedUpdate {
     enum Kind {
-      case task, taskDeferral, calendarEvent
+      case task, taskDeferral, calendarEvent, list, habit, memory
 
       init?(operation: String, entityType: String) {
         switch (operation, entityType) {
         case ("update", EntityName.task), ("move", EntityName.task): self = .task
         case ("defer", EntityName.task): self = .taskDeferral
         case ("update", EntityName.calendarEvent): self = .calendarEvent
+        case ("update", EntityName.list): self = .list
+        case ("update", EntityName.habit): self = .habit
+        case (SyncNaming.opUpsert, EntityName.memory), ("rename", EntityName.memory): self = .memory
         default: return nil
         }
       }
@@ -161,8 +167,8 @@ extension SwiftLorvexCoreService {
       let entityID: String = row["entity_id"]
     else {
       throw undoRefusal(
-        "Only an update to a task or a calendar event, a move of a task to another list, or a task "
-          + "deferral can be undone.")
+        "Only an update to a task, calendar event, list, habit or memory, a move of a task to another "
+          + "list, or a task deferral can be undone.")
     }
     // What a person did stays theirs: an assistant never undoes it.
     let initiator: String? = row["initiated_by"]
@@ -183,7 +189,7 @@ extension SwiftLorvexCoreService {
     return RecordedUpdate(kind: kind, entityID: entityID, before: before, after: after)
   }
 
-  private static func undoRefusal(_ message: String) -> LorvexCoreError {
+  static func undoRefusal(_ message: String) -> LorvexCoreError {
     LorvexCoreError.validation(field: "changelog_id", message: message)
   }
 
@@ -224,7 +230,7 @@ extension SwiftLorvexCoreService {
   /// Writes the earlier value of every field the change moved and `now` still holds as the change
   /// set it into `input`. A field edited since is not touched, nor is one of `blocked`, whose earlier
   /// value can no longer be stored; both lists carry wire names.
-  private static func putBack<Input>(
+  static func putBack<Input>(
     _ fields: [UndoableField<Input>], _ change: RecordedUpdate, now: [String: JSONValue],
     selecting selection: Set<String>? = nil, except blocked: Set<String> = [], into input: inout Input
   ) -> (reverted: [String], kept: [String]) {
@@ -245,12 +251,12 @@ extension SwiftLorvexCoreService {
     return (reverted, kept)
   }
 
-  private static func text(_ value: JSONValue?) -> String? {
+  static func text(_ value: JSONValue?) -> String? {
     if case .string(let text)? = value { return text }
     return nil
   }
 
-  private static func integer(_ value: JSONValue?) -> Int64? {
+  static func integer(_ value: JSONValue?) -> Int64? {
     switch value {
     case .int(let number)?: return number
     case .uint(let number)?: return Int64(exactly: number)
@@ -264,7 +270,7 @@ extension SwiftLorvexCoreService {
     return names.count == items.count ? names : nil
   }
 
-  private static func textPatch(_ before: [String: JSONValue], _ key: String) -> Patch<String> {
+  static func textPatch(_ before: [String: JSONValue], _ key: String) -> Patch<String> {
     if let value = text(before[key]) { return .set(value) }
     return .clear
   }

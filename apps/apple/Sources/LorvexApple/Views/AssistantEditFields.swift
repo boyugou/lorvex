@@ -2,7 +2,7 @@ import LorvexCore
 import SwiftUI
 
 /// Names the fields of a reviewed edit and writes their values, as the inspector of a task or an
-/// event does.
+/// event does. A list, a habit and a memory are named by the words of their editors.
 struct AssistantEditFields {
   let edit: AssistantEdit
   /// The time zone the calendar shows.
@@ -14,6 +14,26 @@ struct AssistantEditFields {
       String(
         localized: "tasks.column.title", defaultValue: "Title",
         table: "Localizable", bundle: LorvexL10n.bundle)
+    case "name":
+      String(
+        localized: "assistant.edit.field.name", defaultValue: "Name", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "key":
+      String(
+        localized: "memory.field.key", defaultValue: "Title", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "content":
+      String(
+        localized: "memory.composer.content_label", defaultValue: "Content", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+    case "cue":
+      String(
+        localized: "assistant.edit.field.cue", defaultValue: "Encouragement", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+    case "rhythm": HabitDetailFieldCopy.repeatLabel
+    case "milestone_target": HabitDetailFieldCopy.goal
+    case "icon":
+      String(
+        localized: "assistant.edit.field.icon", defaultValue: "Icon", table: "Localizable", bundle: LorvexL10n.bundle)
+    case "archived": archived
     case "notes", "description":
       String(
         localized: "task_detail.notes.title", defaultValue: "Notes",
@@ -54,10 +74,53 @@ struct AssistantEditFields {
     }
   }
 
+  private static var archived: String {
+    String(
+      localized: "habits.archived.section", defaultValue: "Archived", table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
   func text(_ field: String, of item: UndoAIChangeResult.Subject) -> String {
     switch item {
     case .task(let task): text(field, of: task)
     case .calendarEvent(let event): text(field, of: event)
+    case .list(let list): text(field, of: list)
+    case .habit(let habit): text(field, of: habit)
+    case .memory(let memory):
+      field == "key" ? memory.key : excerpt(memory.content) { $0.memory?.content }
+    }
+  }
+
+  /// The icon a list or a habit had, for a field that shows one.
+  static func icon(_ field: String, of item: UndoAIChangeResult.Subject) -> String? {
+    guard field == "icon" else { return nil }
+    return LorvexListIconView.symbolName(for: item.list?.icon ?? item.habit?.icon)
+  }
+
+  private static func iconName(_ icon: String?) -> String {
+    icon.map { LorvexIconCatalog.name(for: $0) ?? $0 }
+      ?? String(
+        localized: "appearance.icon.default", defaultValue: "Default icon", table: "Localizable",
+        bundle: LorvexL10n.bundle)
+  }
+
+  private func text(_ field: String, of list: LorvexList) -> String {
+    switch field {
+    case "name": list.displayName
+    case "description": excerpt(list.description ?? "") { $0.list?.description ?? "" }
+    case "color": LorvexColorField.swatchName(list.color)
+    default: Self.iconName(list.icon)
+    }
+  }
+
+  private func text(_ field: String, of habit: LorvexHabit) -> String {
+    switch field {
+    case "name": habit.name
+    case "cue": habit.cue ?? ""
+    case "rhythm": HabitDisplayText.repeatSummary(habit)
+    case "milestone_target": habit.milestoneTarget.map { HabitDetailFieldCopy.goalValue($0, habit: habit) } ?? ""
+    case "color": LorvexColorField.swatchName(habit.color)
+    case "archived": habit.archived ? Self.archived : ""
+    default: Self.iconName(habit.icon)
     }
   }
 

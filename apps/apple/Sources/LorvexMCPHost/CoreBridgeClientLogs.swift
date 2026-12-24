@@ -62,6 +62,15 @@ extension CoreBridgeClient {
     case .calendarEvent(let event):
       value["entity_type"] = .string("calendar_event")
       value["event"] = Self.calendarEventValue(from: event)
+    case .list(let list):
+      value["entity_type"] = .string(EntityName.list)
+      value["list"] = Self.listValue(from: list)
+    case .habit(let habit):
+      value["entity_type"] = .string(EntityName.habit)
+      value["habit"] = Self.habitValue(from: habit)
+    case .memory(let memory):
+      value["entity_type"] = .string(EntityName.memory)
+      value["memory"] = SecurityFencing.fenceMemoryKey(Self.memoryValue(from: memory))
     }
     return .object(value)
   }

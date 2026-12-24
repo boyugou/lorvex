@@ -88,8 +88,8 @@ struct MobileCalendarToolbar: ToolbarContent {
 
 /// The row over a calendar grid: what the grid shows (a month, or a week's
 /// range), then Today. Today keeps its slot while it has nothing to do, only
-/// hidden, so the title never shifts when the user pages away and the button
-/// appears.
+/// hidden, so nothing shifts when the user pages away and the button appears.
+/// The slot is inside the row, where it reads as the space beside the title.
 struct MobileCalendarHeaderRow: View {
   let title: String
   let selectedDay: Date
@@ -112,7 +112,6 @@ struct MobileCalendarHeaderRow: View {
       MobileCalendarDateButton(title: title, selectedDay: selectedDay, today: today, choose: choose)
         .accessibilityIdentifier("mobileCalendar.header")
       Spacer(minLength: 0)
-      modePicker?.fixedSize()
       Group {
         if typeSize.isAccessibilitySize {
           Button(action: goToToday) {
@@ -139,6 +138,7 @@ struct MobileCalendarHeaderRow: View {
       .disabled(isOnToday)
       .accessibilityHidden(isOnToday)
       .accessibilityIdentifier("mobileCalendar.today")
+      modePicker?.fixedSize().padding(.leading, LorvexDesign.Spacing.xs)
       if let showsFullMonth {
         let expanded = showsFullMonth.wrappedValue
         Button {

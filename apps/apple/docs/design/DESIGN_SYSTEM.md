@@ -21,6 +21,26 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Reading an iPad page from its top edge
+
+- December 24, 2026. From the first accessibility audit on iPad (18 screens,
+  portrait). Today opened with 80 points of nothing under the bar: an empty
+  text kept the title away, and an iPad gives anything in the bar's center a
+  row of its own. Remove the title there instead.
+- A pinned header takes its ground only when rows are under it. The
+  Schedule label carried its material at rest and drew an edge across the
+  morning wash. The two panes of a split share one ground, so the bar shows
+  no white line between them.
+- Space kept for a hidden control belongs inside a row. The calendar's
+  hidden Today button left a hole at the trailing edge; it stands before the
+  mode picker now.
+- Fade the marks of a day in another month and keep its words at
+  `Palette.quietText`. A line at 55 percent left its time at 1.8:1. The time
+  on an event's own fill uses `Palette.taskMetadata`.
+
+Checked [Layout](https://developer.apple.com/design/human-interface-guidelines/layout.md)
+and [Color](https://developer.apple.com/design/human-interface-guidelines/color.md).
+
 ### Checking in from a day review
 
 On iPhone and iPad the journal date can scroll away. Repeat a past date at

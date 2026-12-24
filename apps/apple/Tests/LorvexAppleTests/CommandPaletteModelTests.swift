@@ -84,9 +84,10 @@
       var closed = 0
       model.close = { closed += 1 }
       model.query = "offsite venue"
+      let pending = try #require(model.searching)
       model.runHighlighted()
       model.cancel()
-      try await Task.sleep(for: .milliseconds(400))
+      await pending.value
       #expect(closed == 1)
       #expect(store.selectedTaskID == nil)
     }
@@ -94,8 +95,9 @@
     @Test("While a search is late, only the earlier rows that still match stay up")
     func aLateSearchKeepsTheRowsThatMatch() async throws {
       let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+      let gate = ReviewGate()
       core.searchTasksGate = { query in
-        if query == "offsite ven" { try await Task.sleep(for: .milliseconds(700)) }
+        if query == "offsite ven" { await gate.hold() }
       }
       let (_, model) = try await palette(core)
       model.query = "offsite"
@@ -104,28 +106,100 @@
       #expect(matches > 1)
       model.query = "offsite ven"
       #expect(model.shown.line == "offsite")
-      for _ in 0..<60 where model.shown.line == "offsite" { try await Task.sleep(for: .milliseconds(10)) }
+      #expect(try await waitForUIState { model.showsProgress })
       #expect(model.shown.line == "offsite ven")
       #expect(!model.isSettled)
+      #expect(model.showsProgress)
       #expect(model.shown.groups.first?.results.map(\.localizedTitle) == ["Book the offsite venue"])
+      await gate.release()
       try await settle(model, on: "offsite ven")
+      #expect(!model.showsProgress)
       #expect(model.shown.groups.first?.results.map(\.localizedTitle) == ["Book the offsite venue"])
     }
 
     @Test("A late search for a line typed over never brings its rows back")
     func aSearchTypedOverStaysAway() async throws {
       let core = StubCoreService(preview: try await makeSeededInMemoryCore())
-      // Like the store's own reads, this one finishes whatever is cancelled.
-      core.searchTasksGate = { _ in await Task.detached { try? await Task.sleep(for: .milliseconds(500)) }.value }
+      let gate = ReviewGate()
+      core.searchTasksGate = { _ in await gate.hold() }
       let (_, model) = try await palette(core)
       model.query = "offsite"
-      try await Task.sleep(for: .milliseconds(20))
+      let pending = try #require(model.searching)
+      await gate.waitUntilHeld()
       model.query = ""
+      await gate.release()
+      await pending.value
       #expect(model.shown.line.isEmpty)
-      for _ in 0..<30 {
-        try await Task.sleep(for: .milliseconds(10))
-        #expect(model.shown.line.isEmpty)
+      #expect(!model.showsProgress)
+    }
+
+    @Test("Choosing capture while Return waits cannot also open the search match")
+    func onePaletteChoiceWhileSearching() async throws {
+      let core = try await makeSeededInMemoryCore()
+      let (store, model) = try await palette(core)
+      var closed = 0
+      model.close = { closed += 1 }
+      model.query = "offsite venue"
+      let pending = try #require(model.searching)
+      model.runHighlighted()
+      model.createTask()
+      await pending.value
+      #expect(closed == 1)
+      #expect(store.selectedTaskID == nil)
+      try await expectCapture(core, title: "offsite venue")
+    }
+
+    @Test("Keep title as typed uses the final words even before rows catch up")
+    func literalCaptureDuringTyping() async throws {
+      let core = try await makeSeededInMemoryCore()
+      let (_, model) = try await palette(core)
+      model.query = "Prepare labels tomorrow"
+      try await settle(model, on: model.query)
+      let literal = try #require(model.shown.rows.first { $0.id == "createOriginalTitle" })
+      model.query = "Prepare labels tomorrow for printing"
+      model.run(literal)
+      try await expectCapture(core, title: model.query)
+    }
+
+    private func expectCapture(_ core: any LorvexCoreServicing, title: String) async throws {
+      let saved = try await waitForUIState {
+        let found = try await core.searchTasks(query: title, status: "all", limit: 20, offset: 0).tasks
+        return found.contains { $0.title == title }
       }
+      #expect(saved)
+    }
+
+    @Test("Closing the sheet with Command-K retires Return while a search is still running")
+    func externalDismissalCancelsReturn() async throws {
+      let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+      let gate = ReviewGate()
+      core.searchTasksGate = { _ in await gate.hold() }
+      let (store, model) = try await palette(core)
+      var closed = 0
+      model.close = { closed += 1 }
+      store.showCommandPalette = true
+      model.query = "offsite venue"
+      let pending = try #require(model.searching)
+      model.runHighlighted()
+      await gate.waitUntilHeld()
+      store.showCommandPalette = false
+      await gate.release()
+      await pending.value
+      #expect(closed == 0)
+      #expect(store.selectedTaskID == nil)
+      #expect(!model.showsProgress)
+    }
+
+    @Test("A second Return during dismissal cannot send a second action")
+    func repeatedReturnAfterChoice() async throws {
+      let (_, model) = try await palette()
+      var opened: [LorvexWindowID] = []
+      model.openWindow = { opened.append($0) }
+      model.query = "assistant activity"
+      try await settle(model, on: model.query)
+      model.runHighlighted()
+      model.runHighlighted()
+      #expect(opened == [.assistantActivity])
     }
 
     @Test("Command-Return writes the line down whichever row is highlighted")
@@ -136,12 +210,7 @@
       try await settle(model, on: "offsite")
       #expect(model.shown.pinned?.isNewTask == true)
       model.createTask()
-      for _ in 0..<200 {
-        let found = try await core.searchTasks(query: "offsite", status: "all", limit: 20, offset: 0).tasks
-        if found.contains(where: { $0.title == "offsite" }) { return }
-        try await Task.sleep(for: .milliseconds(20))
-      }
-      Issue.record("the line was never written")
+      try await expectCapture(core, title: "offsite")
     }
 
     @Test("A row that slides under a resting pointer leaves the highlight on the first match")
@@ -179,7 +248,7 @@
         id: "e1", title: "Dentist", source: "test", editable: true, startDate: "2026-06-12", startTime: "09:00",
         endDate: "2026-06-12", endTime: "09:30", allDay: false, location: nil, color: nil, eventType: "event",
         timezone: nil, isRecurring: false)
-      model.run(.openEvent(event: event, subtitle: ""))
+      CommandPaletteModel(store: store).run(.openEvent(event: event, subtitle: ""))
       #expect(store.selection == .calendar)
       #expect(store.calendarPendingDayKey == "2026-06-12")
     }

@@ -139,9 +139,13 @@ struct CalendarMonthGridDayCell: View {
 
   private var dayNumberStyle: AnyShapeStyle {
     if isToday { return AnyShapeStyle(.tint) }
-    if !day.isCurrentMonth { return AnyShapeStyle(.tertiary) }
+    if !day.isCurrentMonth { return AnyShapeStyle(LorvexDesign.Palette.quietText) }
     return AnyShapeStyle(.primary)
   }
+
+  /// On a day of another month the fills and circles fade, and the words are
+  /// only quieter, so they can still be read.
+  private var markOpacity: Double { day.isCurrentMonth ? 1 : 0.55 }
 
   @ViewBuilder
   private func chipRow(_ entry: CalendarMonthGridEntry) -> some View {
@@ -154,7 +158,6 @@ struct CalendarMonthGridDayCell: View {
       }
       .buttonStyle(.plain)
       .calendarPointingHandCursor()
-      .opacity(day.isCurrentMonth ? 1 : 0.55)
       .accessibilityLabel(calendarPillAccessibilityLabel(event))
       .lorvexDeleteKey { onDeleteEvent(event) }
       .contextMenu {
@@ -190,7 +193,6 @@ struct CalendarMonthGridDayCell: View {
       .onTapGesture { onOpenTask(task) }
       .calendarPointingHandCursor()
       .contextMenu { WorkspaceTaskContextMenu(store: store, task: task) }
-      .opacity(day.isCurrentMonth ? 1 : 0.55)
       .accessibilityElement(children: .ignore)
       .accessibilityAddTraits(.isButton)
       .accessibilityLabel(label)
@@ -223,15 +225,16 @@ struct CalendarMonthGridDayCell: View {
     let isDone = task.status == .completed
     return HStack(spacing: LorvexDesign.Spacing.xxs) {
       CalendarTaskCompletionCircle(store: store, task: task)
-      LorvexCalendarStripLabel(title: task.title, time: time)
+        .opacity(markOpacity)
+      LorvexCalendarStripLabel(title: task.title, time: time, isQuiet: isDone || !day.isCurrentMonth)
         .font(LorvexDesign.Typography.tertiaryText)
         .strikethrough(isDone)
-        .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
         .frame(maxWidth: .infinity, alignment: .leading)
       if isOverdue {
         Image(systemName: "flag.fill")
           .font(LorvexDesign.Typography.tertiaryText)
           .foregroundStyle(LorvexDesign.Palette.overdue)
+          .opacity(markOpacity)
       }
     }
     .padding(.trailing, LorvexDesign.Spacing.xs)
@@ -240,18 +243,19 @@ struct CalendarMonthGridDayCell: View {
   /// An event's chip: its title and `time` (``LorvexCalendarStripLabel``) on
   /// the event's color, with a rail at its leading edge.
   private func chip(title: String, time: String?, color: Color) -> some View {
-    LorvexCalendarStripLabel(title: title, time: time)
+    LorvexCalendarStripLabel(title: title, time: time, isQuiet: !day.isCurrentMonth)
       .font(LorvexDesign.Typography.tertiaryText)
       .padding(.leading, LorvexDesign.Spacing.sm)
       .padding(.trailing, LorvexDesign.Spacing.xs)
       .padding(.vertical, LorvexDesign.Spacing.hairline)
       .frame(maxWidth: .infinity, alignment: .leading)
       .background(
-        color.opacity(0.18), in: RoundedRectangle(cornerRadius: CalendarMonthGridDayCellMetrics.chipCornerRadius)
+        color.opacity(0.18 * markOpacity),
+        in: RoundedRectangle(cornerRadius: CalendarMonthGridDayCellMetrics.chipCornerRadius)
       )
       .overlay(alignment: .leading) {
         Rectangle()
-          .fill(color)
+          .fill(color.opacity(markOpacity))
           .frame(width: CalendarMonthGridDayCellMetrics.chipAccentRailWidth)
           .clipShape(RoundedRectangle(cornerRadius: CalendarMonthGridDayCellMetrics.chipAccentRailWidth / 2))
       }
@@ -262,7 +266,6 @@ struct CalendarMonthGridDayCell: View {
       CalendarOverflowLabel(count: count)
     }
     .buttonStyle(.plain)
-    .opacity(day.isCurrentMonth ? 1 : 0.55)
     .accessibilityLabel(
       String(
         localized: "calendar.overflow.more_events.a11y",

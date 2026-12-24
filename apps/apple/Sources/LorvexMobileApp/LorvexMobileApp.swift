@@ -83,7 +83,17 @@ struct LorvexMobileApp: App {
       habitReminderSchedulerFactory: {
         UserNotificationHabitReminderScheduler(body: MobileHabitReminderStrings.body)
       },
-      searchIndexerFactory: { (SpotlightTaskSearchIndexer(), SpotlightContentSearchIndexer()) },
+      searchIndexerFactory: {
+        #if DEBUG && targetEnvironment(simulator)
+          // The simulator's search index outlives a test's disposable store.
+          if CommandLine.arguments.contains("-lorvexFreshStore"),
+            CommandLine.arguments.contains("-lorvexIsolateSearch")
+          {
+            return (NoopTaskSearchIndexer(), NoopContentSearchIndexer())
+          }
+        #endif
+        return (SpotlightTaskSearchIndexer(), SpotlightContentSearchIndexer())
+      },
       clearDeliveredNotifications: {
         UNUserNotificationCenter.current().removeAllDeliveredNotifications()
       },

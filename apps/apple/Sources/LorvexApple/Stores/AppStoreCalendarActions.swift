@@ -332,15 +332,13 @@ extension AppStore {
       requestCalendarAccess: requestCalendarAccess, ingestingEventKit: ingestingEventKit)
   }
 
-  private func refreshCalendarTimeline(
-    window: CalendarTimelineWindow, requestCalendarAccess: Bool = false,
-    ingestingEventKit: Bool
-  ) async throws {
+  /// Refresh the local mirror without moving Calendar or taking ownership of
+  /// an in-flight navigation. A failed import can still leave useful local rows.
+  @discardableResult
+  func ingestCalendarWindow(_ window: CalendarTimelineWindow, requestCalendarAccess: Bool = false) async -> Bool {
     let (from, to) = (window.from, window.to)
-    calendarStorage.requestedWindow = window
-    calendarStorage.timelineLoadToken &+= 1
-    let loadToken = calendarStorage.timelineLoadToken
-    if ingestingEventKit, let coordinator = eventKitCoordinator,
+    var succeeded = true
+    if let coordinator = eventKitCoordinator,
       let instantRange = PlannedDayBridge.instantRange(
         fromLogicalDay: from,
         throughLogicalDay: to,
@@ -357,6 +355,7 @@ extension AppStore {
         lastCalendarImportReport = .succeeded(
           operation: "eventkit-import", eventCount: report.ingestedCount)
       } catch {
+        succeeded = false
         lastImportedCalendarEventCount = 0
         lastCalendarImportReport = .failed(operation: "eventkit-import", error: error)
       }
@@ -367,6 +366,20 @@ extension AppStore {
       if from <= logicalTodayDateString, logicalTodayDateString <= to {
         try? await publishWidgetSnapshot()
       }
+    }
+    return succeeded
+  }
+
+  private func refreshCalendarTimeline(
+    window: CalendarTimelineWindow, requestCalendarAccess: Bool = false,
+    ingestingEventKit: Bool
+  ) async throws {
+    let (from, to) = (window.from, window.to)
+    calendarStorage.requestedWindow = window
+    calendarStorage.timelineLoadToken &+= 1
+    let loadToken = calendarStorage.timelineLoadToken
+    if ingestingEventKit {
+      await ingestCalendarWindow(window, requestCalendarAccess: requestCalendarAccess)
     }
     async let loadedTimeline = core.loadCalendarTimeline(from: from, to: to)
     async let loadedTasks = core.getScheduledTasks(

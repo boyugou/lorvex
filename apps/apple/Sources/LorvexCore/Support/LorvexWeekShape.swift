@@ -128,7 +128,7 @@ public struct LorvexWeekShapeStrip: View {
   private var legend: some View {
     HStack(spacing: LorvexDesign.Spacing.sm) {
       dot
-      Text(entry).font(LorvexDesign.Typography.tertiaryText).foregroundStyle(.secondary)
+      Text(entry).font(LorvexDesign.Typography.tertiaryText).foregroundStyle(LorvexDesign.Palette.taskMetadata)
         .fixedSize(horizontal: false, vertical: true)
     }
     .accessibilityHidden(true)
@@ -265,7 +265,7 @@ public struct LorvexWeekShapeStrip: View {
         VStack(spacing: LorvexDesign.Spacing.xxs) {
           Text(day.finished, format: .number)
             .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
             .monospacedDigit()
             .lineLimit(1)
             .opacity(day.finished > 0 ? 1 : 0)
@@ -282,12 +282,12 @@ public struct LorvexWeekShapeStrip: View {
         Text(Self.weekday(day.key, style: .narrow)).fixedSize()
       }
       .font(LorvexDesign.Typography.tertiaryText)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
       Text(Self.dayNumber(day.key))
         .font(LorvexDesign.Typography.primaryEmphasis)
         .monospacedDigit()
         .frame(height: dateDiameter)
-        .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+        .foregroundStyle(isToday ? LorvexDesign.Palette.textTint(LorvexDesign.Palette.accent) : .primary)
         .background {
           if isToday {
             Circle().fill(LorvexDesign.Palette.accent.opacity(0.14))

@@ -286,7 +286,7 @@ public struct LorvexWeekReviewPage: View {
       if days.isEmpty || LorvexWeekReviewSentence.parts(review) != [.quiet] {
         Text(lorvexNumbersTied(words.sentence))
           .font(LorvexDesign.Typography.primaryText)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityIdentifier("review.week.activity")
       }
@@ -297,7 +297,7 @@ public struct LorvexWeekReviewPage: View {
         if let dateLine {
           Text(dateLine)
             .font(LorvexDesign.Typography.pageLabel)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
             .accessibilityIdentifier("review.week.date")
         }
         let headingLayout =
@@ -323,7 +323,7 @@ public struct LorvexWeekReviewPage: View {
         if !days.isEmpty, LorvexWeekReviewSentence.parts(review) != [.quiet] {
           Text(lorvexNumbersTied(words.sentence))
             .font(LorvexDesign.Typography.primaryText)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityIdentifier("review.week.activity")
         }
@@ -414,7 +414,7 @@ public struct LorvexWeekReviewPage: View {
     if let somedayLine = words.somedayLine {
       Text(somedayLine)
         .font(LorvexDesign.Typography.secondaryText)
-        .foregroundStyle(.secondary)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
         .accessibilityIdentifier("review.week.someday")
     }
   }
@@ -463,6 +463,7 @@ public struct LorvexWeekReviewPage: View {
       #endif
       .padding(.vertical, -Self.scopeMenuTouchOutset)
       .fixedSize(horizontal: false, vertical: true)
+      .tint(LorvexDesign.Palette.textTint(LorvexDesign.Palette.accent))
       .accessibilityIdentifier("review.week.filter")
     }
   #endif
@@ -493,28 +494,15 @@ public struct LorvexWeekReviewPage: View {
       energy.map { spokenRating(word: words.energyWord($0), score: WeekJournalCopy.energy($0)) },
     ]
     .compactMap { $0 }.joined(separator: ". ")
-    return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+    return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       Button {
         openDay(entry.date)
       } label: {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-            Text(words.dayLabel(entry.date)).font(.headline)
+            dayHeading(words.dayLabel(entry.date), mood: mood, energy: energy)
             if let summary {
               Text(userContent: summary).font(.body).lineLimitUnlessAccessibilitySize(3)
-            }
-            if mood != nil || energy != nil {
-              ViewThatFits(in: .horizontal) {
-                HStack(spacing: LorvexDesign.Spacing.m) {
-                  ratingLabels(mood: mood, energy: energy)
-                }
-                .fixedSize(horizontal: true, vertical: false)
-                VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-                  ratingLabels(mood: mood, energy: energy)
-                }
-              }
-              .font(.subheadline)
-              .foregroundStyle(.secondary)
             }
           }
           .frame(maxWidth: .infinity, alignment: .leading)
@@ -538,7 +526,9 @@ public struct LorvexWeekReviewPage: View {
           excerpt(blocker.text, label: WeekJournalCopy.blockers)
           JournalTaskActions(
             links: $links, read: followUpRead, blockers: [blocker],
-            dayLabel: words.dayLabel, openTask: openTask)
+            dayLabel: words.dayLabel, openTask: openTask
+          )
+          .tint(LorvexDesign.Palette.textTint(LorvexDesign.Palette.accent))
         }
         .buttonStyle(.borderless)
         .font(.subheadline.weight(.medium))
@@ -557,11 +547,41 @@ public struct LorvexWeekReviewPage: View {
   private func excerpt(_ text: String, label: String) -> some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
       if activeScope == .all {
-        Text(label).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+        Text(label).font(.footnote.weight(.semibold)).foregroundStyle(LorvexDesign.Palette.taskMetadata)
       }
       Text(userContent: text).font(.body).lineLimitUnlessAccessibilitySize(3)
     }
     .accessibilityElement(children: .combine)
+  }
+
+  /// Keep the entry itself on an uninterrupted line below its date. When
+  /// space is tight the ratings wrap together, then individually.
+  @ViewBuilder
+  private func dayHeading(_ day: String, mood: Int?, energy: Int?) -> some View {
+    let date = Text(day).font(.headline)
+    if mood == nil && energy == nil {
+      date
+    } else {
+      let ratings = HStack(spacing: LorvexDesign.Spacing.m) {
+        ratingLabels(mood: mood, energy: energy)
+      }
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: LorvexDesign.Spacing.m) {
+          date.fixedSize()
+          Spacer(minLength: 0)
+          ratings.fixedSize()
+        }
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          date
+          ViewThatFits(in: .horizontal) {
+            ratings.fixedSize()
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+              ratingLabels(mood: mood, energy: energy)
+            }
+          }
+        }
+      }
+    }
   }
 
   private func spokenRating(word: String, score: String) -> String {
@@ -574,6 +594,8 @@ public struct LorvexWeekReviewPage: View {
       LorvexRatingMark(kind: kind, level: level, selected: true, size: ratingMarkSize)
       Text(word)
     }
+    .font(.subheadline)
+    .foregroundStyle(LorvexDesign.Palette.taskMetadata)
   }
 
   @ViewBuilder

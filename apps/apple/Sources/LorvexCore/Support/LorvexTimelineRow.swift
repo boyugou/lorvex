@@ -169,16 +169,14 @@ public struct LorvexTimelineRow<Marker: View>: View {
     }
   }
 
-  private var secondaryInk: Color {
-    expandedPreview ? LorvexDesign.Palette.taskMetadata : .secondary
-  }
+  private var secondaryInk: Color { LorvexDesign.Palette.taskMetadata }
 
   private var timeText: some View {
     Text(time)
       .font(LorvexDesign.Typography.secondaryText.monospacedDigit())
       .fontWeight(isSuggested ? .semibold : nil)
       .foregroundStyle(
-        isCurrent || isSuggested ? AnyShapeStyle(LorvexDesign.Palette.accent) : AnyShapeStyle(secondaryInk))
+        isCurrent || isSuggested ? LorvexDesign.Palette.textTint(LorvexDesign.Palette.accent) : secondaryInk)
   }
 
   private var markerView: some View {
@@ -271,7 +269,7 @@ public struct LorvexTimelineNowMarker: View {
   private var timeText: some View {
     Text(lorvexClockTimeLabel(minutes: minutes))
       .font(LorvexDesign.Typography.tertiaryText.monospacedDigit().weight(.semibold))
-      .foregroundStyle(LorvexDesign.Palette.nowIndicator)
+      .foregroundStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.nowIndicator))
       .lineLimit(1)
   }
 

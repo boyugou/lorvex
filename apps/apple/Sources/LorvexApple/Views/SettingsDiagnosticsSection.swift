@@ -276,7 +276,7 @@ extension SettingsView {
             diagnosticsCopied = false
           }
         } label: {
-          SettingsCopyButtonTitle(copied: diagnosticsCopied)
+          CopyButtonTitle(copied: diagnosticsCopied)
         }
         .accessibilityLabel(
           String(

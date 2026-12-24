@@ -404,6 +404,7 @@ extension MobileStore {
   @discardableResult
   func mutateTaskReturningTask(
     id taskID: LorvexTask.ID? = nil,
+    onFailure: ((any Error) -> Void)? = nil,
     _ operation: () async throws -> LorvexTask?
   ) async -> Bool {
     guard beginTaskMutation(id: taskID) else { return false }
@@ -434,7 +435,12 @@ extension MobileStore {
       await updateBadge()
       return true
     } catch {
-      await presentUserFacingError(error)
+      if let onFailure {
+        onFailure(error)
+        await recordActionFailure(error)
+      } else {
+        await presentUserFacingError(error)
+      }
       return false
     }
   }

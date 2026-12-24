@@ -7,6 +7,16 @@ import Testing
 
 @MainActor
 struct TaskInspectorReadingTests {
+  @Test("Copy assistant context preserves the source, including Markdown and line breaks")
+  func copyAssistantContext() throws {
+    let board = NSPasteboard(name: .init("lorvex.test.context.\(UUID().uuidString)"))
+    defer { board.releaseGlobally() }
+    let markdown = "**Draft**\n\n- [ ] 确认时间\n- [x] Check the [route](https://example.org)"
+    let panel = TaskDetailAINotesPanel(aiNotes: markdown)
+    #expect(panel.copySource(to: board))
+    #expect(board.string(forType: .string) == markdown)
+  }
+
   @Test("Today restores the title when switching long tasks and keeps the reading position on refresh")
   func switchLongTasks() async throws {
     let core = try makeInMemoryCore()

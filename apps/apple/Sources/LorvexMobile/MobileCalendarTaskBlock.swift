@@ -60,6 +60,7 @@ extension MobileCalendarDayColumn {
     }
     .padding(.leading, LorvexDesign.Spacing.xxs)
     .padding(.trailing, isCompact ? LorvexDesign.Spacing.xxs : LorvexDesign.Spacing.xs)
+    .lorvexCalendarScrollingLabel(blockHeight: height)
     .frame(width: blockWidth, height: height, alignment: .topLeading)
     .clipped()
     .lorvexCalendarTaskSurface(

@@ -3327,6 +3327,12 @@ An assistant can return a task without changing these notes, so older
 context may still be there. If another device changed the handoff while
 the menu was open, reopen the task to check the latest reply.
 
+On Mac, **Copy** beside **Assistant Context** copies just that text,
+including its Markdown. It leaves the reply unread. To remove the
+context, choose **More → Clear Context…** under the task title and
+confirm. This keeps your own notes and the handoff. If the context or
+handoff changed in the meantime, Lorvex keeps the new version.
+
 ### Schedule and tasks
 
 On iPhone or in a narrow iPad window, Today shows the current meeting or the
@@ -3713,12 +3719,19 @@ than normal after the task's title.
   sidebar returns when you close it. Showing the sidebar (**⌃⌘S**) while Task
   Detail is open closes Task Detail instead. Habit and event details work the
   same way.
+- **Estimate.** Open a task and choose **Estimate**. Choose a preset,
+  use the minus and plus buttons for 15-minute steps, or enter the exact
+  number of minutes from 1 to 1440. On Mac, press Return or choose **Done**
+  after typing. On iPhone and iPad, tap **Done** to save. Choose **No Estimate**
+  to remove it. If you have already set a time, **On calendar** shows the
+  length of that reservation. You can estimate 25 minutes of work and still
+  keep an hour free for it. Change the reservation separately under **When**.
 - **Mobile Task Detail.** On iPhone and iPad, open a task and look under its
   title to start or pause it, defer it, or move it to Someday. The actions
   depend on the task's status. If **Start** is unavailable, check **Waits On**
   below the actions. You can finish a prerequisite right there.
   A task's set fields are rows —
-  When, How long, Due, List, Priority, Repeat, Tags, Hide until — each with its
+  When, Estimate, Due, List, Priority, Repeat, Tags, Hide until — each with its
   value; tap a row to change only that field. For an open task, choose **When → Set Date** to pick a work day. The deadline stays on its own **Due** row. **Add Detail** lists the other fields
   the task does not have yet, plus a checklist and a reminder when it has
   none. Tap a reminder preset to save it immediately. For a different date
@@ -4045,6 +4058,10 @@ On an upright iPhone, tap the month name to make more room for the agenda.
 The selected week stays visible. Swipe across the dates to change weeks or
 tap the month name again to see the full month. With accessibility text
 sizes, the calendar starts with a single week visible.
+
+In Day and Week, scroll partway through a long meeting or task and its
+title stays in view while there's room in the block. The meeting keeps
+its original start and end times.
 
 On Mac, click a date with a chevron in Week or Day to read the whole day's
 schedule without leaving the grid. Timed tasks and meetings appear together in
@@ -4735,14 +4752,27 @@ ZIP is a raw archive for examining the set-aside files outside Lorvex.
 Resetting this device removes its local recovery archives and any prepared
 ZIP files. Copies already saved to Files stay at the location you chose.
 
+### Erasing data on an iPhone or iPad
+
+In **Settings → Reset**, choose **Erase Local Lorvex Data** to clear only
+this device. The row names what is being erased while you wait. Lorvex waits
+for system search to clear its entries before removing your local database.
+If search fails or times out, the database stays on this device. Reopen
+Lorvex and retry. A successful reset takes you back to the welcome screen.
+
+Synced records stay in iCloud and can return when you turn sync back on.
+**Delete iCloud Data** is a separate action that removes the cloud copy for
+all your devices and keeps the data on this device.
+
 ### Spotlight Indexing
 
 Lorvex adds your tasks, lists, habits, and events to the system's search:
 Spotlight on the Mac, and Search on iPhone and iPad. Search for a title, and the
 result opens it in Lorvex. An event opens on its next day, or on its last one
 when it is over. Events of the system's calendars are left to the Calendar app,
-which adds them itself. On the Mac, the day's review can be found too. Only titles, names, dates, and a task's due day are added — never notes,
-checklist text, or other private free text. The index stays on the device.
+which adds them itself. On the Mac, the day's review can be found too. Only
+titles, names, dates, and a task's due day are added, never notes, checklist
+text, or other private free text. The index stays on the device.
 
 The Mac app updates the index after every change. On iPhone and iPad, Lorvex
 updates Search shortly after launch, when you leave the app and after a

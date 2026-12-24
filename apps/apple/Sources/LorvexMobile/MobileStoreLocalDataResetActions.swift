@@ -102,13 +102,8 @@ extension MobileStore {
       cloudSyncMode = previousCloudSyncMode
       isLocalDataResetRunning = false
       _ = await refresh()
-      // The system may still be unavailable. Never block the retry UI on
-      // the same service that just timed out.
-      if error is SearchCleanupFailure {
-        Task { await self.updateSystemSearch() }
-      } else {
-        await updateSystemSearch()
-      }
+      // The index may be what failed, so the message does not wait for it.
+      Task { await self.updateSystemSearch() }
       return String(
         localized: "settings.reset_device.error.failed",
         defaultValue: "Couldn’t finish erasing this device’s data. Reopen Lorvex and try again.",

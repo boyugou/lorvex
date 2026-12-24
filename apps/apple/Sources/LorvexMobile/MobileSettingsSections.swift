@@ -322,48 +322,50 @@ struct MobileStoreSettingsCloudSyncSection: View {
   /// copy gone without re-enabling sync (which would move data) first.
   private var deleteCloudDataSection: some View {
     Section {
-      // The in-flight spinner rides the trailing edge rather than replacing
-      // the label, so the row keeps its title and its width while it works.
-      Button(role: .destructive) {
-        showDeleteCloudConfirmation = true
-      } label: {
-        Label(
-          String(
-            localized: "settings.sync.delete_cloud.title", defaultValue: "Delete iCloud Data…",
-            table: "Localizable", bundle: MobileL10n.bundle),
-          systemImage: "icloud.slash")
-      }
-      .mobileDestructiveRowStyle()
-      .disabled(
-        deleteCloudInProgress || store.isSettingCloudSyncMode || store.isDataImportRunning
-      )
-      .overlay(alignment: .trailing) {
-        if deleteCloudInProgress { ProgressView() }
-      }
-      .accessibilityIdentifier("mobileSettings.sync.deleteCloudData")
-      .sheet(isPresented: $showDeleteCloudConfirmation) {
-        MobileDestructiveConfirmationSheet(
-          systemImage: "icloud.slash",
-          title: String(
-            localized: "settings.sync.delete_cloud.confirm.action",
-            defaultValue: "Delete iCloud Data", table: "Localizable", bundle: MobileL10n.bundle),
+      if deleteCloudInProgress || store.isCloudDataDeletionRunning {
+        MobileErasureProgress(
           message: String(
-            localized: "settings.sync.delete_cloud.confirm.message",
-            defaultValue:
-              "This permanently removes all Lorvex data from your iCloud account, for every device that syncs with it. Data stored on this device stays intact. Sync stays off until you turn it back on.",
-            table: "Localizable", bundle: MobileL10n.bundle),
-          confirmTitle: String(
-            localized: "settings.sync.delete_cloud.confirm.action",
-            defaultValue: "Delete iCloud Data", table: "Localizable", bundle: MobileL10n.bundle),
-          accessibilityIdentifierPrefix: "mobileSettings.sync.deleteCloudData.confirm"
-        ) {
-          deleteCloudInProgress = true
-          deleteCloudErrorMessage = nil
-          deleteCloudSucceeded = false
-          Task {
-            deleteCloudErrorMessage = await store.deleteCloudDataEverywhere()
-            deleteCloudSucceeded = deleteCloudErrorMessage == nil
-            deleteCloudInProgress = false
+            localized: "settings.sync.delete_cloud.progress", defaultValue: "Deleting Lorvex data from iCloud…",
+            table: "Localizable", bundle: MobileL10n.bundle)
+        )
+        .accessibilityIdentifier("mobileSettings.sync.deleteCloudData.progress")
+      } else {
+        Button(role: .destructive) {
+          showDeleteCloudConfirmation = true
+        } label: {
+          Label(
+            String(
+              localized: "settings.sync.delete_cloud.title", defaultValue: "Delete iCloud Data…",
+              table: "Localizable", bundle: MobileL10n.bundle),
+            systemImage: "icloud.slash")
+        }
+        .mobileDestructiveRowStyle()
+        .disabled(store.isSettingCloudSyncMode || store.isDataImportRunning)
+        .accessibilityIdentifier("mobileSettings.sync.deleteCloudData")
+        .sheet(isPresented: $showDeleteCloudConfirmation) {
+          MobileDestructiveConfirmationSheet(
+            systemImage: "icloud.slash",
+            title: String(
+              localized: "settings.sync.delete_cloud.confirm.action",
+              defaultValue: "Delete iCloud Data", table: "Localizable", bundle: MobileL10n.bundle),
+            message: String(
+              localized: "settings.sync.delete_cloud.confirm.message",
+              defaultValue:
+                "This permanently removes all Lorvex data from your iCloud account, for every device that syncs with it. Data stored on this device stays intact. Sync stays off until you turn it back on.",
+              table: "Localizable", bundle: MobileL10n.bundle),
+            confirmTitle: String(
+              localized: "settings.sync.delete_cloud.confirm.action",
+              defaultValue: "Delete iCloud Data", table: "Localizable", bundle: MobileL10n.bundle),
+            accessibilityIdentifierPrefix: "mobileSettings.sync.deleteCloudData.confirm"
+          ) {
+            deleteCloudInProgress = true
+            deleteCloudErrorMessage = nil
+            deleteCloudSucceeded = false
+            Task {
+              deleteCloudErrorMessage = await store.deleteCloudDataEverywhere()
+              deleteCloudSucceeded = deleteCloudErrorMessage == nil
+              deleteCloudInProgress = false
+            }
           }
         }
       }

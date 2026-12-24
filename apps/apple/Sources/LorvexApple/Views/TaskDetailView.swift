@@ -10,6 +10,7 @@ struct TaskDetailView: View {
   @FocusState var newStepFocused: Bool
   @State var handoffTask: LorvexTask?
   @State var editHistoryTask: LorvexTask?
+  @State var contextToClear: LorvexTask?
 
   var body: some View {
     Group {
@@ -66,6 +67,7 @@ struct TaskDetailView: View {
     }
     .modifier(TaskDraftAutosave(store: store))
     .onChange(of: store.selectedTaskID) { oldValue, newValue in
+      contextToClear = nil
       Task {
         if let oldValue,
           oldValue != newValue,
@@ -164,7 +166,7 @@ struct TaskDetailView: View {
   @ViewBuilder
   func assistantContextSection(task: LorvexTask) -> some View {
     if let notes = task.aiNotes, !notes.isEmpty {
-      aiNotesContent(notes)
+      TaskDetailAINotesPanel(aiNotes: notes)
     }
   }
 
@@ -325,7 +327,8 @@ struct TaskDetailView: View {
         },
         onClear: { store.setTaskDetailHasAvailableFrom(false) })
     case "estimate":
-      TaskDetailLengthPicker(minutesText: $store.taskDetailEstimatedMinutesText)
+      TaskDetailLengthPicker(
+        minutesText: $store.taskDetailEstimatedMinutesText, scheduledMinutes: store.taskDetailPlannedTime?.count)
     case "repeat": titledEditor(TaskDetailSentenceCopy.addRepeat) { recurrenceContent }
     case "reminders": titledEditor(TaskDetailSentenceCopy.addReminder) { remindersContent(task: task) }
     case "dependencies": titledEditor(TaskDetailSentenceCopy.addWaitsOn) { dependenciesContent(task: task) }

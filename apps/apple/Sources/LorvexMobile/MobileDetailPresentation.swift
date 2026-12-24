@@ -86,10 +86,25 @@ struct MobileDetailPaneActions<Actions: View>: View {
 
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.s, content: actions)
-      .labelStyle(.iconOnly)
+      .labelStyle(PaneActionLabelStyle())
       .buttonStyle(.bordered)
       .buttonBorderShape(.capsule)
       // The regular size is 34 pt tall, too small for a thumb.
       .controlSize(.large)
+      // The accent alone is 2.6:1 on the button's gray.
+      .tint(LorvexDesign.Palette.accent.mix(with: .primary, by: 0.32))
+  }
+}
+
+/// A symbol as tall as the word in the button beside it. An ellipsis alone is
+/// a few points tall, and its button was 15 pt lower than Edit.
+private struct PaneActionLabelStyle: LabelStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    Text(verbatim: "M")
+      .hidden()
+      .overlay { configuration.icon.fixedSize() }
+      .frame(minWidth: 20)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel { _ in configuration.title }
   }
 }

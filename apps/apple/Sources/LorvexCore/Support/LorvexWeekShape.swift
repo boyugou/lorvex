@@ -287,7 +287,7 @@ public struct LorvexWeekShapeStrip: View {
         .font(LorvexDesign.Typography.primaryEmphasis)
         .monospacedDigit()
         .frame(height: dateDiameter)
-        .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+        .foregroundStyle(isToday ? LorvexDesign.Palette.textTint(LorvexDesign.Palette.accent) : .primary)
         .background {
           if isToday {
             Circle().fill(LorvexDesign.Palette.accent.opacity(0.14))

@@ -890,6 +890,7 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(editor.waitForExistence(timeout: 5))
     XCTAssertTrue(done.waitForExistence(timeout: 5))
     app.typeText("Bring the blue folder")
+    XCTAssertEqual(editor.value as? String, "Bring the blue folder", "Notes must be complete before leaving")
     attach(app, "Writing notes on the page")
     // Leaving the page saves what was written, without pressing Done.
     app.backButton.tap()

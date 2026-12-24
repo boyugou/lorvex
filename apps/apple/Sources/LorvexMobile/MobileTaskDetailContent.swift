@@ -56,10 +56,10 @@ struct MobileTaskDetailContent<Actions: View>: View {
   @State private var isComposingChecklistItem = false
   @State private var isComposingReminder = false
   @State private var isWritingNotes = false
-  @FocusState private var writing: MobileTaskWriting?
-  /// Whether the title or the notes hold the keyboard. `body` follows `writing`
-  /// for it: on iOS 26 a focus that only the scroll reader's closure reads
-  /// changes without redrawing anything, and More stayed in Done's place.
+  @FocusState private var writingTitle: Bool
+  @State private var writingNotes = false
+  /// Observe the keyboard outside the scroll reader. On iOS 26 a focus
+  /// read only inside the closure can leave More in place of Done.
   @State private var isWriting = false
   @State private var isConfirmingDelete = false
   @State private var isChoosingCancelScope = false
@@ -139,7 +139,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
           if open { reveal(.reminder, in: scroll) }
         }
     }
-    .onChange(of: writing) { _, field in isWriting = field != nil }
+    .onChange(of: writingTitle || writingNotes) { _, active in isWriting = active }
     // Start is visible even when the dependency rows are far below the fold.
     // Read from the detail itself, and discard late results after a change.
     .task(id: dependencyKey) {
@@ -178,7 +178,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
       if checklistLeads { checklistSection }
       if !task.notes.isEmpty || isWritingNotes {
         MobileTaskNotesSection(
-          notes: task.notes, isWriting: $isWritingNotes, focus: $writing, save: saveNotes)
+          notes: task.notes, isWriting: $isWritingNotes, focus: $writingNotes, save: saveNotes)
       }
       MobileTaskPropertiesSection(
         properties: properties,
@@ -282,7 +282,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
       )
       .accessibilityIdentifier(task.status.isResolved ? "task.detail.reopen" : "task.detail.complete")
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        MobileTaskTitleField(task: task, focus: $writing, save: saveTitle)
+        MobileTaskTitleField(task: task, focus: $writingTitle, save: saveTitle)
         if let statusChip {
           detailChip(statusChip.text, systemImage: statusChip.icon, tint: statusChip.tint)
         }
@@ -296,9 +296,12 @@ struct MobileTaskDetailContent<Actions: View>: View {
   /// More, or Done while the title or the notes hold the keyboard.
   @ViewBuilder private var barAction: some View {
     if isWriting {
-      Button(MobileTaskFieldCopy.done) { writing = nil }
-        .mobileProminentToolbarButtonStyle()
-        .accessibilityIdentifier("task.detail.writing.done")
+      Button(MobileTaskFieldCopy.done) {
+        writingTitle = false
+        writingNotes = false
+      }
+      .mobileProminentToolbarButtonStyle()
+      .accessibilityIdentifier("task.detail.writing.done")
     } else {
       moreMenu
     }

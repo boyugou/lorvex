@@ -1,20 +1,15 @@
 import LorvexCore
 import SwiftUI
 
-/// The words of a task that its detail edits in place.
-enum MobileTaskWriting: Hashable {
-  case title, notes
-}
-
 /// The task's title as the page's headline, which a tap edits. Return or
 /// leaving the field saves it.
 struct MobileTaskTitleField: View {
   let task: LorvexTask
-  let focus: FocusState<MobileTaskWriting?>.Binding
+  let focus: FocusState<Bool>.Binding
   let save: (String) async -> Bool
   @State private var draft: MobileInlineText
 
-  init(task: LorvexTask, focus: FocusState<MobileTaskWriting?>.Binding, save: @escaping (String) async -> Bool) {
+  init(task: LorvexTask, focus: FocusState<Bool>.Binding, save: @escaping (String) async -> Bool) {
     self.task = task
     self.focus = focus
     self.save = save
@@ -29,16 +24,16 @@ struct MobileTaskTitleField: View {
       .font(LorvexDesign.Typography.detailTitle)
       .foregroundStyle(task.status.isResolved ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
       .submitLabel(.done)
-      .focused(focus, equals: .title)
-      .onSubmit { focus.wrappedValue = nil }
+      .focused(focus)
+      .onSubmit { focus.wrappedValue = false }
       .onChange(of: draft.text) { old, new in
         let paragraph = MobileInlineText.paragraph(from: old, to: new)
         if paragraph.text != new { draft.text = paragraph.text }
-        if paragraph.returned { focus.wrappedValue = nil }
+        if paragraph.returned { focus.wrappedValue = false }
       }
       .onChange(of: task.title) { _, title in draft.follow(title) }
       .onChange(of: focus.wrappedValue) { old, _ in
-        if old == .title { finish() }
+        if old { finish() }
       }
       .onDisappear(perform: finish)
       .mobileDetailHeadline()
@@ -62,12 +57,12 @@ struct MobileTaskTitleField: View {
 struct MobileTaskNotesSection: View {
   let notes: String
   @Binding var isWriting: Bool
-  let focus: FocusState<MobileTaskWriting?>.Binding
+  let focus: Binding<Bool>
   let save: (String) async -> Bool
   @State private var draft: MobileInlineText
 
   init(
-    notes: String, isWriting: Binding<Bool>, focus: FocusState<MobileTaskWriting?>.Binding,
+    notes: String, isWriting: Binding<Bool>, focus: Binding<Bool>,
     save: @escaping (String) async -> Bool
   ) {
     self.notes = notes
@@ -85,9 +80,8 @@ struct MobileTaskNotesSection: View {
   var body: some View {
     Section {
       if isWriting {
-        MobilePlainTextEditor(text: $draft.text, placeholder: Self.title, minHeight: 120)
-          .focused(focus, equals: .notes)
-          .onAppear { focus.wrappedValue = .notes }
+        MobilePlainTextEditor(text: $draft.text, placeholder: Self.title, minHeight: 120, editing: focus)
+          .onAppear { focus.wrappedValue = true }
           .accessibilityIdentifier("task.detail.notes.editor")
       } else {
         Text(userContent: LorvexLinkedText.webAttributed(draft.text))
@@ -104,9 +98,9 @@ struct MobileTaskNotesSection: View {
     }
     .onChange(of: notes) { _, notes in draft.follow(notes) }
     .onChange(of: focus.wrappedValue) { old, _ in
-      if old == .notes { finish() }
+      if old { finish() }
     }
-    .onChange(of: draft.hasEdit || focus.wrappedValue == .notes) { _, needsEditor in
+    .onChange(of: draft.hasEdit || focus.wrappedValue) { _, needsEditor in
       if !needsEditor { isWriting = false }
     }
     .onDisappear(perform: finish)

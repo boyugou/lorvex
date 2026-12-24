@@ -76,19 +76,35 @@ final class AssistantEventEditTests: XCTestCase {
     XCTAssertNil(rest?.event?.color)
   }
 
-  func testOffersNoReviewOfARepeatingEventOrOfWhatItDoesNotShow() async throws {
+  func testComparesARepeatingEventThatKeptItsDays() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let series = try await create(service, recurrence: TaskRecurrenceRule(freq: .weekly))
     try await assist { try await Self.update(service, series.id, title: "Weekly check-up") }
     var entry = try await newest(service)
     XCTAssertEqual(entry.action, .changed)
-    XCTAssertFalse(entry.items.first?.changeID != nil)
     XCTAssertEqual(
       entry.route(to: entry.items[0]), .event(series.id), "it opens on the next occurrence, not on its first day")
+    let edit = try await service.previewAssistantEdit(id: XCTUnwrap(entry.items.first?.changeID))
+    XCTAssertEqual(edit.restorable, ["title"])
+    let result = try await service.undoAssistantEdit(edit)
+    XCTAssertEqual(result?.event?.title, "Dentist")
+
+    _ = try await assist {
+      try await service.editScopedCalendarEvent(
+        eventID: series.id, occurrenceDate: series.startDate, scope: CalendarEventEditScope.allEvents.rawValue,
+        updates: ScopedCalendarEventUpdates(recurrence: .set(TaskRecurrenceRule(freq: .monthly))))
+    }
+    entry = try await newest(service)
+    XCTAssertEqual(entry.action, .changed)
+    XCTAssertNil(entry.items.first?.changeID, "other days make it another series")
+  }
+
+  func testOffersNoReviewOfWhatItDoesNotShow() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
 
     let event = try await create(service)
     try await assist { try await Self.update(service, event.id, eventType: "birthday") }
-    entry = try await newest(service)
+    var entry = try await newest(service)
     XCTAssertEqual(entry.items.map(\.id), [event.id])
     XCTAssertFalse(entry.items.first?.changeID != nil, "the app does not show an event's type")
 

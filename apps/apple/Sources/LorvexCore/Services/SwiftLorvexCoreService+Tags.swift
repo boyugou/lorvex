@@ -192,59 +192,62 @@ extension SwiftLorvexCoreService {
     let iconPatch: Patch<String> =
       try icon.map { try ListValidation.normalizeIcon($0).map(Patch.set) ?? .clear } ?? .unset
     return try withWrite { db, hlc, deviceId in
-      guard let current = try ListRepo.getList(db, id: ListId(trusted: id)) else {
-        throw LorvexCoreError.notFound(entity: .list, id: id)
-      }
-      // A patch whose values equal the current row (rename to the same name,
-      // re-set the same color/icon/description/ai_notes, or clear an already-empty
-      // description) is a value-level no-op: skip the sync enqueue AND the
-      // changelog row. Compare only the participating fields; an unchanged write
-      // would still bump the version and could LWW-win over a concurrent
-      // legitimate remote edit.
-      let nameUnchanged = normName == nil || normName == current.name
-      func keeps(_ patch: Patch<String>, _ stored: String?) -> Bool {
-        switch patch {
-        case .unset: true
-        case .clear: stored == nil
-        case .set(let value): value == stored
-        }
-      }
-      let aiNotesUnchanged = normAiNotes == nil || normAiNotes == current.aiNotes
-      let unchanged =
-        nameUnchanged && keeps(colorPatch, current.color) && keeps(iconPatch, current.icon)
-        && keeps(descriptionPatch, current.description) && aiNotesUnchanged
-      guard !unchanged else {
-        let counts = try Self.listCounts(db, id: id)
-        return SwiftLorvexListDeserializers.list(
-          current, openCount: counts.open, totalCount: counts.total)
-      }
-      let version = hlc.nextVersionString()
-      let now = SyncTimestampFormat.syncTimestampNow()
-      try ListRepo.updateListPatched(
-        db,
-        id: ListId(trusted: id),
+      try self.performListUpdate(
+        db, hlc: hlc, deviceId: deviceId, id: id,
         patch: ListUpdatePatch(
-          name: normName,
-          color: colorPatch,
-          icon: iconPatch,
-          description: descriptionPatch,
+          name: normName, color: colorPatch, icon: iconPatch, description: descriptionPatch,
           aiNotes: normAiNotes.map(Patch.set) ?? .unset),
-        version: version,
-        now: now)
-      guard let row = try ListRepo.getList(db, id: ListId(trusted: id)) else {
-        throw LorvexCoreError.notFound(entity: .list, id: id)
-      }
-      try self.enqueueUpsert(db, hlc: hlc, deviceId: deviceId, kind: .list, entityId: id)
-      let counts = try Self.listCounts(db, id: id)
-      try self.writeChangelogRow(
-        db,
-        ChangelogEntry(
-          operation: "update", entityType: EntityName.list, entityId: id,
-          summary: "Updated list '\(row.name)'"),
-        deviceId: deviceId)
-      return SwiftLorvexListDeserializers.list(
-        row, openCount: counts.open, totalCount: counts.total)
+        summary: { "Updated list '\($0)'" })
     }
+  }
+
+  /// Writes a validated change to a list and records it, with the list as it was before and after.
+  func performListUpdate(
+    _ db: Database, hlc: HlcSession, deviceId: String, id: LorvexList.ID, patch: ListUpdatePatch,
+    summary: (String) -> String
+  ) throws -> LorvexList {
+    guard let current = try ListRepo.getList(db, id: ListId(trusted: id)) else {
+      throw LorvexCoreError.notFound(entity: .list, id: id)
+    }
+    // A patch whose values equal the current row (rename to the same name,
+    // re-set the same color/icon/description/ai_notes, or clear an already-empty
+    // description) is a value-level no-op: skip the sync enqueue AND the
+    // changelog row. Compare only the participating fields; an unchanged write
+    // would still bump the version and could LWW-win over a concurrent
+    // legitimate remote edit.
+    func keeps(_ patch: Patch<String>, _ stored: String?) -> Bool {
+      switch patch {
+      case .unset: true
+      case .clear: stored == nil
+      case .set(let value): value == stored
+      }
+    }
+    let unchanged =
+      (patch.name == nil || patch.name == current.name) && keeps(patch.color, current.color)
+      && keeps(patch.icon, current.icon) && keeps(patch.description, current.description)
+      && keeps(patch.aiNotes, current.aiNotes)
+    guard !unchanged else {
+      let counts = try Self.listCounts(db, id: id)
+      return SwiftLorvexListDeserializers.list(
+        current, openCount: counts.open, totalCount: counts.total)
+    }
+    let version = hlc.nextVersionString()
+    let now = SyncTimestampFormat.syncTimestampNow()
+    try ListRepo.updateListPatched(
+      db, id: ListId(trusted: id), patch: patch, version: version, now: now)
+    guard let row = try ListRepo.getList(db, id: ListId(trusted: id)) else {
+      throw LorvexCoreError.notFound(entity: .list, id: id)
+    }
+    try self.enqueueUpsert(db, hlc: hlc, deviceId: deviceId, kind: .list, entityId: id)
+    let counts = try Self.listCounts(db, id: id)
+    try self.writeChangelogRow(
+      db,
+      ChangelogEntry(
+        operation: "update", entityType: EntityName.list, entityId: id, summary: summary(row.name),
+        before: Self.recordedList(current), after: Self.recordedList(row)),
+      deviceId: deviceId)
+    return SwiftLorvexListDeserializers.list(
+      row, openCount: counts.open, totalCount: counts.total)
   }
 
   public func setListAINotes(id: LorvexList.ID, notes: String) async throws -> LorvexList {

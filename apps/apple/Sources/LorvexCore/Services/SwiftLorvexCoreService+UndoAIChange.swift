@@ -26,6 +26,9 @@ extension SwiftLorvexCoreService {
     case .calendarEvent:
       return try self.undoCalendarEventUpdate(
         db, hlc: hlc, deviceId: deviceId, change: change, selecting: selection)
+    case .list, .habit, .memory:
+      return try self.undoCatalogUpdate(
+        db, hlc: hlc, deviceId: deviceId, change: change, selecting: selection)
     }
   }
 
@@ -45,7 +48,7 @@ extension SwiftLorvexCoreService {
     }
 
     var input = TaskUpdateInput(id: change.entityID)
-    let blocked: Set<String> = try Self.earlierListIsGone(db, change) ? ["list_id"] : []
+    let blocked: Set<String> = try Self.earlierListIsAway(db, change) ? ["list_id"] : []
     let (reverted, kept) = Self.putBack(
       Self.undoableTaskFields, change, now: now, selecting: selection, except: blocked, into: &input)
     guard !reverted.isEmpty else {
@@ -58,18 +61,19 @@ extension SwiftLorvexCoreService {
     return UndoAIChangeResult(task: restored, reverted: reverted, kept: kept)
   }
 
-  /// True when the change moved the task out of a list that has been deleted since, so there is
-  /// nowhere to move it back to.
-  static func earlierListIsGone(_ db: Database, _ change: RecordedUpdate) throws -> Bool {
-    guard let earlier = text(change.before["list_id"]) else { return true }
-    return try ListRepo.getList(db, id: ListId(trusted: earlier)) == nil
+  /// True when the change moved the task out of a list that has been deleted or archived since. A task
+  /// moved back to an archived list would be in none of the lists a person sees.
+  static func earlierListIsAway(_ db: Database, _ change: RecordedUpdate) throws -> Bool {
+    guard let earlier = text(change.before["list_id"]),
+      let list = try ListRepo.getList(db, id: ListId(trusted: earlier))
+    else { return true }
+    return list.archivedAt != nil
   }
 
   // MARK: - A calendar event
 
-  /// A one-off event only. Undoing a change to a repeating event or to one occurrence of a series
-  /// would have to put back the series' bookkeeping with it (its occurrence grid, its decisions),
-  /// which is not a field restore, so those stay refused.
+  /// An event ``canPutBack(_:now:)`` accepts. An edit of a whole series can also have discarded
+  /// occurrences that differed from it; those stay as the edit left them.
   private func undoCalendarEventUpdate(
     _ db: Database, hlc: HlcSession, deviceId: String, change: RecordedUpdate,
     selecting selection: Set<String>?
@@ -80,10 +84,10 @@ extension SwiftLorvexCoreService {
     else {
       throw Self.undoRefusal("The calendar event that change belongs to no longer exists.")
     }
-    guard [change.before, change.after, now].allSatisfy(Self.isOneOffEvent) else {
+    guard Self.canPutBack(change, now: now) else {
       throw Self.undoRefusal(
-        "Only an update to a one-off calendar event can be undone; this event repeats or belongs "
-          + "to a series.")
+        "That change, or a later one, gave the event another first day or pattern to repeat by, or it "
+          + "covers only part of a series, so it cannot be undone.")
     }
 
     var input = CalendarEventUpdateInput(id: change.entityID)
@@ -99,17 +103,30 @@ extension SwiftLorvexCoreService {
     return UndoAIChangeResult(event: restored, reverted: reverted, kept: kept)
   }
 
-  /// Series bookkeeping that makes an event more than a one-off: all of it absent.
-  static let seriesKeys = [
-    "recurrence", "series_id", "series_cutover_id", "recurrence_instance_date", "occurrence_state",
+  /// Whether the earlier values are plain fields: the event is a one-off, or a whole series that kept
+  /// its first day and its pattern. Another first day or pattern gives a series new occurrences and
+  /// drops what was decided for the old ones, and one occurrence or a later part of a series depends on
+  /// the rest of it, so taking those back takes more than its fields.
+  static func canPutBack(_ change: RecordedUpdate, now: [String: JSONValue]) -> Bool {
+    let states = [change.before, change.after, now]
+    guard states.allSatisfy({ event in partOfSeriesKeys.allSatisfy { isAbsent(event[$0]) } }) else { return false }
+    if states.allSatisfy({ isAbsent($0["recurrence"]) }) { return true }
+    return states.allSatisfy { !isAbsent($0["recurrence"]) }
+      && seriesGridKeys.allSatisfy { change.before[$0] == change.after[$0] }
+  }
+
+  /// What only one occurrence or a later part of a series has.
+  static let partOfSeriesKeys = [
+    "series_id", "series_cutover_id", "recurrence_instance_date", "occurrence_state",
   ]
 
-  static func isOneOffEvent(_ event: [String: JSONValue]) -> Bool {
-    seriesKeys.allSatisfy { key in
-      switch event[key] {
-      case nil, .null?: return true
-      default: return false
-      }
+  /// What decides on which days a whole series has occurrences.
+  static let seriesGridKeys = ["recurrence", "start_date"]
+
+  private static func isAbsent(_ value: JSONValue?) -> Bool {
+    switch value {
+    case nil, .null?: return true
+    default: return false
     }
   }
 
@@ -117,13 +134,16 @@ extension SwiftLorvexCoreService {
 
   struct RecordedUpdate {
     enum Kind {
-      case task, taskDeferral, calendarEvent
+      case task, taskDeferral, calendarEvent, list, habit, memory
 
       init?(operation: String, entityType: String) {
         switch (operation, entityType) {
         case ("update", EntityName.task), ("move", EntityName.task): self = .task
         case ("defer", EntityName.task): self = .taskDeferral
         case ("update", EntityName.calendarEvent): self = .calendarEvent
+        case ("update", EntityName.list): self = .list
+        case ("update", EntityName.habit): self = .habit
+        case (SyncNaming.opUpsert, EntityName.memory), ("rename", EntityName.memory): self = .memory
         default: return nil
         }
       }
@@ -161,8 +181,8 @@ extension SwiftLorvexCoreService {
       let entityID: String = row["entity_id"]
     else {
       throw undoRefusal(
-        "Only an update to a task or a calendar event, a move of a task to another list, or a task "
-          + "deferral can be undone.")
+        "Only an update to a task, calendar event, list, habit or memory, a move of a task to another "
+          + "list, or a task deferral can be undone.")
     }
     // What a person did stays theirs: an assistant never undoes it.
     let initiator: String? = row["initiated_by"]
@@ -183,7 +203,7 @@ extension SwiftLorvexCoreService {
     return RecordedUpdate(kind: kind, entityID: entityID, before: before, after: after)
   }
 
-  private static func undoRefusal(_ message: String) -> LorvexCoreError {
+  static func undoRefusal(_ message: String) -> LorvexCoreError {
     LorvexCoreError.validation(field: "changelog_id", message: message)
   }
 
@@ -224,7 +244,7 @@ extension SwiftLorvexCoreService {
   /// Writes the earlier value of every field the change moved and `now` still holds as the change
   /// set it into `input`. A field edited since is not touched, nor is one of `blocked`, whose earlier
   /// value can no longer be stored; both lists carry wire names.
-  private static func putBack<Input>(
+  static func putBack<Input>(
     _ fields: [UndoableField<Input>], _ change: RecordedUpdate, now: [String: JSONValue],
     selecting selection: Set<String>? = nil, except blocked: Set<String> = [], into input: inout Input
   ) -> (reverted: [String], kept: [String]) {
@@ -245,12 +265,12 @@ extension SwiftLorvexCoreService {
     return (reverted, kept)
   }
 
-  private static func text(_ value: JSONValue?) -> String? {
+  static func text(_ value: JSONValue?) -> String? {
     if case .string(let text)? = value { return text }
     return nil
   }
 
-  private static func integer(_ value: JSONValue?) -> Int64? {
+  static func integer(_ value: JSONValue?) -> Int64? {
     switch value {
     case .int(let number)?: return number
     case .uint(let number)?: return Int64(exactly: number)
@@ -264,7 +284,7 @@ extension SwiftLorvexCoreService {
     return names.count == items.count ? names : nil
   }
 
-  private static func textPatch(_ before: [String: JSONValue], _ key: String) -> Patch<String> {
+  static func textPatch(_ before: [String: JSONValue], _ key: String) -> Patch<String> {
     if let value = text(before[key]) { return .set(value) }
     return .clear
   }

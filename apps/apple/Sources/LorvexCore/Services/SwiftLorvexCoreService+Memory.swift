@@ -46,6 +46,7 @@ extension SwiftLorvexCoreService {
   ) throws -> MemoryEntry {
     let key = try Self.normalizedMemoryKey(key)
     return try withWrite { db, hlc, deviceId in
+      let before = try self.undoableMemory(db, key: key)
       let existing = try Row.fetchOne(
         db, sql: "SELECT id, version FROM memories WHERE key = ?", arguments: [key])
       if refusingExistingKey, existing != nil {
@@ -84,7 +85,8 @@ extension SwiftLorvexCoreService {
         db,
         ChangelogEntry(
           operation: SyncNaming.opUpsert, entityType: EntityName.memory, entityId: key,
-          summary: "Upserted memory '\(key)'"),
+          summary: "Upserted memory '\(key)'", before: before,
+          after: before == nil ? nil : try self.undoableMemory(db, key: key)),
         deviceId: deviceId)
       return SwiftLorvexMemoryDeserializers.memoryEntry(
         key: row.key, content: row.content, updatedAt: row.updatedAt.asString)
@@ -121,51 +123,62 @@ extension SwiftLorvexCoreService {
       guard current != nil else {
         throw LorvexCoreError.notFound(entity: .memory, id: old)
       }
-      // Reject a rename onto a DIFFERENT existing memory: memory keys are distinct
-      // semantic sections, so silently merging one under the other would LWW-clobber
-      // its content with no explicit intent. (A same-key save is a content edit, not
-      // a collision — the conflict is the same row.) Cross-device collisions still
-      // converge via the ApplyMemoryMerge min-id path.
-      let oldId = try String.fetchOne(
-        db, sql: "SELECT id FROM memories WHERE key = ?", arguments: [old])
-      if new != old,
-        let conflictId = try String.fetchOne(
-          db, sql: "SELECT id FROM memories WHERE key = ?", arguments: [new]),
-        conflictId != oldId
-      {
-        throw LorvexCoreError.conflict(
-          message: "A memory named '\(new)' already exists. Combine their content under one key "
-            + "instead of renaming '\(old)' onto it.",
-          entity: .memory)
-      }
-      let version = hlc.nextVersionString()
-      let now = SyncTimestampFormat.syncTimestampNow()
-      guard
-        let mutation = try MemoryOps.renameMemoryEntry(
-          db, oldKey: old, newKey: new, content: content, version: version, now: now)
-      else {
-        throw LorvexCoreError.notFound(entity: .memory, id: old)
-      }
-      guard let row = try MemoryRepo.getMemoryEntry(db, key: new) else {
-        throw LorvexCoreError.unsupportedOperation("Memory '\(new)' missing after rename.")
-      }
-      // Route the outbound envelope on the row's opaque `id` (unchanged by the
-      // rename), never the human key, so the CloudKit entity_id is stable and the
-      // rename is one in-place record edit, not a create + tombstone.
-      try self.enqueueUpsert(
-        db, hlc: hlc, deviceId: deviceId, kind: .memory, entityId: mutation.memoryId)
-      let renamed = new != old
-      try self.writeChangelogRow(
-        db,
-        ChangelogEntry(
-          operation: renamed ? "rename" : SyncNaming.opUpsert,
-          entityType: EntityName.memory, entityId: new,
-          summary: renamed ? "Renamed memory '\(old)' to '\(new)'" : "Updated memory '\(new)'"),
-        deviceId: deviceId)
       return .saved(
-        SwiftLorvexMemoryDeserializers.memoryEntry(
-          key: row.key, content: row.content, updatedAt: row.updatedAt.asString))
+        try self.performMemoryReplacement(
+          db, hlc: hlc, deviceId: deviceId, old: old, new: new, content: content,
+          summary: { $0 == $1 ? "Updated memory '\($1)'" : "Renamed memory '\($0)' to '\($1)'" }))
     }
+  }
+
+  /// Writes a new key and text for a memory and records it, with the memory as it was before and
+  /// after. `summary` takes the key it had and the one it has now.
+  func performMemoryReplacement(
+    _ db: Database, hlc: HlcSession, deviceId: String, old: String, new: String, content: String?,
+    summary: (String, String) -> String
+  ) throws -> MemoryEntry {
+    // Reject a rename onto a DIFFERENT existing memory: memory keys are distinct
+    // semantic sections, so silently merging one under the other would LWW-clobber
+    // its content with no explicit intent. (A same-key save is a content edit, not
+    // a collision — the conflict is the same row.) Cross-device collisions still
+    // converge via the ApplyMemoryMerge min-id path.
+    let oldId = try String.fetchOne(
+      db, sql: "SELECT id FROM memories WHERE key = ?", arguments: [old])
+    if new != old,
+      let conflictId = try String.fetchOne(
+        db, sql: "SELECT id FROM memories WHERE key = ?", arguments: [new]),
+      conflictId != oldId
+    {
+      throw LorvexCoreError.conflict(
+        message: "A memory named '\(new)' already exists. Combine their content under one key "
+          + "instead of renaming '\(old)' onto it.",
+        entity: .memory)
+    }
+    let before = try self.undoableMemory(db, key: old)
+    let version = hlc.nextVersionString()
+    let now = SyncTimestampFormat.syncTimestampNow()
+    guard
+      let mutation = try MemoryOps.renameMemoryEntry(
+        db, oldKey: old, newKey: new, content: content, version: version, now: now)
+    else {
+      throw LorvexCoreError.notFound(entity: .memory, id: old)
+    }
+    guard let row = try MemoryRepo.getMemoryEntry(db, key: new) else {
+      throw LorvexCoreError.unsupportedOperation("Memory '\(new)' missing after rename.")
+    }
+    // Route the outbound envelope on the row's opaque `id` (unchanged by the
+    // rename), never the human key, so the CloudKit entity_id is stable and the
+    // rename is one in-place record edit, not a create + tombstone.
+    try self.enqueueUpsert(
+      db, hlc: hlc, deviceId: deviceId, kind: .memory, entityId: mutation.memoryId)
+    try self.writeChangelogRow(
+      db,
+      ChangelogEntry(
+        operation: new == old ? SyncNaming.opUpsert : "rename",
+        entityType: EntityName.memory, entityId: new, summary: summary(old, new),
+        before: before, after: try self.undoableMemory(db, key: new)),
+      deviceId: deviceId)
+    return SwiftLorvexMemoryDeserializers.memoryEntry(
+      key: row.key, content: row.content, updatedAt: row.updatedAt.asString)
   }
 
   public func importMemoryEntry(
@@ -375,6 +388,7 @@ extension SwiftLorvexCoreService {
         try self.enqueueDelete(
           db, hlc: hlc, deviceId: deviceId, kind: .memory, entityId: result.memoryId,
           payload: result.preDeletePayload ?? .object([:]))
+        try AuditRetention.forgetDeletedMemories(db)
         try self.writeChangelogRow(
           db,
           ChangelogEntry(

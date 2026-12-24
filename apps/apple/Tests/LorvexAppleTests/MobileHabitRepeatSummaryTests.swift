@@ -1,6 +1,7 @@
 import LorvexCore
 import Testing
 
+@testable import LorvexApple
 @testable import LorvexMobile
 
 private func habit(
@@ -39,6 +40,19 @@ struct MobileHabitRepeatSummaryTests {
       MobileHabitDisplayText.repeatSummary(
         habit(frequencyType: "weekly", targetCount: 2, weekdays: [0, 2, 4]))
         == "\(monWedFri) · 2 times a day")
+  }
+
+  @Test("A daily count follows a rhythm by the week or the month, as on the Mac")
+  func repeatSummaryNamesTheDailyCount() {
+    let timesPerWeek = habit(frequencyType: "times_per_week", targetCount: 2, perPeriodTarget: 3)
+    let monthly = habit(frequencyType: "monthly", targetCount: 2, dayOfMonth: 15)
+    for summary in [MobileHabitDisplayText.repeatSummary, HabitDisplayText.repeatSummary] {
+      #expect(summary(timesPerWeek) == "3 times a week · 2 times a day")
+      #expect(summary(monthly) == "Monthly on day 15 · 2 times a day")
+    }
+    // Without a count for the week, the count is the week's.
+    let onlyCount = habit(frequencyType: "times_per_week", targetCount: 2)
+    #expect(MobileHabitDisplayText.repeatSummary(onlyCount) == "2 times a week")
   }
 
   @Test("Every day, or no day, of a weekly habit reads as daily")

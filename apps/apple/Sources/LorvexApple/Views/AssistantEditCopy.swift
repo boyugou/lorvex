@@ -47,6 +47,10 @@ enum AssistantEditCopy {
       String(
         localized: "assistant.event_edits.stale", defaultValue: "The event changed. Review it again.",
         table: "Localizable", bundle: LorvexL10n.bundle)
+    case .list, .habit, .memory:
+      String(
+        localized: "assistant.item_edits.stale", defaultValue: "This has changed. Review it again.",
+        table: "Localizable", bundle: LorvexL10n.bundle)
     }
   }
 }

@@ -4,30 +4,27 @@ import LorvexCore
 enum HabitDisplayText {
   /// How a habit repeats, as the habit inspector's Repeat row reads it:
   /// "Daily", "6 times a day", "Mon, Wed, Fri", "Mon, Wed, Fri · 2 times a
-  /// day", "3 times a week", or "Monthly on day 15". A weekly habit on all
-  /// seven days, or on none, reads as daily. Weekdays are stored Monday-first
-  /// (0 = Mon … 6 = Sun) and listed from the first day of the user's week.
+  /// day", "3 times a week", "3 times a week · 2 times a day", or "Monthly on
+  /// day 15". A weekly habit on all seven days, or on none, reads as daily.
+  /// Weekdays are stored Monday-first (0 = Mon … 6 = Sun) and listed from the
+  /// first day of the user's week.
   static func repeatSummary(_ habit: LorvexHabit) -> String {
     let count = max(habit.targetCount, 1)
     switch habit.frequencyType {
     case "times_per_week":
-      return String(
+      let rhythm = String(
         localized: "habit_detail.repeat.times_per_week",
         defaultValue: "\(habit.perPeriodTarget ?? count) times a week",
         table: "Localizable", bundle: LorvexL10n.bundle)
+      return habit.perPeriodTarget == nil ? rhythm : summary(rhythm, count: count)
     case "monthly":
-      return String(
-        localized: "habit_detail.repeat.monthly",
-        defaultValue: "Monthly on day \(habit.dayOfMonth ?? 1)",
-        table: "Localizable", bundle: LorvexL10n.bundle)
+      return summary(
+        String(
+          localized: "habit_detail.repeat.monthly",
+          defaultValue: "Monthly on day \(habit.dayOfMonth ?? 1)",
+          table: "Localizable", bundle: LorvexL10n.bundle), count: count)
     case "weekly":
-      if let days = weekdaySummary(habit.weekdays) {
-        guard count > 1 else { return days }
-        return String(
-          localized: "habit_detail.repeat.days_count",
-          defaultValue: "\(days) · \(count) times a day",
-          table: "Localizable", bundle: LorvexL10n.bundle)
-      }
+      if let days = weekdaySummary(habit.weekdays) { return summary(days, count: count) }
       return dailySummary(count: count)
     default:
       return dailySummary(count: count)
@@ -212,6 +209,15 @@ enum HabitDisplayText {
   }
 
   // MARK: - Repeat summary helpers
+
+  /// A rhythm with the check-ins that complete one of its days, when it takes more than one.
+  private static func summary(_ rhythm: String, count: Int) -> String {
+    guard count > 1 else { return rhythm }
+    return String(
+      localized: "habit_detail.repeat.days_count",
+      defaultValue: "\(rhythm) · \(count) times a day",
+      table: "Localizable", bundle: LorvexL10n.bundle)
+  }
 
   private static func dailySummary(count: Int) -> String {
     guard count > 1 else {

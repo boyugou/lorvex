@@ -65,7 +65,11 @@ extension SwiftLorvexCoreService {
   private static func preview(
     _ db: Database, id: String, change: RecordedUpdate
   ) throws -> AssistantEdit {
-    if change.kind == .calendarEvent { return try eventEdit(db, id: id, change: change) }
+    switch change.kind {
+    case .calendarEvent: return try eventEdit(db, id: id, change: change)
+    case .list, .habit, .memory: return try catalogEdit(db, id: id, change: change)
+    case .task, .taskDeferral: break
+    }
     let taskID = TaskId(trusted: change.entityID)
     guard let row = try TaskRepo.Read.getTask(db, taskId: taskID),
       case .object(let now) = try TaskResponse.loadEnrichedTaskJSON(db, taskId: taskID)
@@ -123,7 +127,7 @@ extension SwiftLorvexCoreService {
     }
     var lists = [String: String]()
     if fields.contains("list_id") {
-      if try earlierListIsGone(db, change) { protected.insert("list_id") }
+      if try earlierListIsAway(db, change) { protected.insert("list_id") }
       for id in Set([before.listID, after.listID, current.listID].compactMap({ $0 })) {
         if let list = try ListRepo.getList(db, id: ListId(trusted: id)) {
           lists[id] = SwiftLorvexListDeserializers.list(list).displayName

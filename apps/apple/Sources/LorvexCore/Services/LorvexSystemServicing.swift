@@ -39,7 +39,7 @@ public protocol LorvexSystemServicing: Sendable {
     since: String?
   ) async throws -> AIChangelogSnapshot
 
-  /// Undoes a logged assistant update to a task or one-off event, or a task
+  /// Undoes a logged assistant update to a task or calendar event, or a task
   /// deferral. Restores only fields still carrying the recorded state. A
   /// deferral treats its plan and history as a unit and checks shifted
   /// reminders individually. The restore is attributed, synced and logged.

@@ -3438,14 +3438,15 @@ all of them back. **Settings → Assistant** has the same
 window, and **Keep assistant activity** there controls how long the log is
 kept. The log stays on this Mac.
 
-A changed task opens in its row to show the edit, and so does a changed
-event that does not repeat. To see only one task’s
+A changed task opens in its row to show the edit, and so does a changed list,
+habit, memory or event. To see only one task’s
 edits, open its **More** menu and choose **Assistant Task Edits**. The latest
 recorded edit opens first.
 Compare **Before** with **Assistant**. Of long notes you see the part that changed. When several fields can
 be restored, clear the checkboxes for changes you want to keep. The
 number on **Undo** counts the fields you’ll restore. A planned day and
-its times count as one field, and so do an event’s days and times. A
+its times count as one field, and so do an event’s days and times, and how often
+a habit repeats and how many times a day. A
 deferral, including its history, is a single action.
 
 For example, an assistant moved Wednesday’s work to Thursday and changed
@@ -3456,19 +3457,29 @@ again with the current values. What you cleared stays cleared.
 A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 
-Updates of tasks and events, moves to another list and deferrals with recorded snapshots can
-be undone here. The number on **Undo All** counts the tasks that can still be
-put back. Afterwards **Undone** marks each task that has its earlier values
-again, and **Keep Current** each one left as it is, in whole or in part: it changed
-since, or the list it came from was deleted.
+Updates of tasks, events, lists, habits and memories, moves of a task to
+another list and deferrals with recorded snapshots can be undone here. A
+memory an assistant wrote over gets its earlier text back, and its earlier
+title unless another memory has that title by now. Two active habits cannot
+have the same name either: a habit keeps its new name, or stays archived,
+while another one has its earlier name. This log keeps the text an assistant's
+edit replaced, also after you cut it from the memory. Deleting the memory
+takes its text out of the log. The number on **Undo All** counts the tasks
+that can still be put back. Afterwards **Undone** marks each task that has its
+earlier values again, and **Keep Current** each one left as it is, in whole or
+in part: it changed since, or the list it came from was deleted or archived.
 
 A task the assistant completed or cancelled opens in its row to **Reopen**. That
 puts back its planned day, the reminders still ahead and the tasks it waited on.
 For several finished at once, reopen one beside its name, or all of them with the
 button below. The row then adds **Reopened**. A repeating task whose next
-occurrence is finished too stays as it is, and the row says why. Other actions, including creating a
-task or changing a repeating event, appear in Assistant Activity without
-**Undo**. Incomplete records can appear as unavailable. Restored data follows
+occurrence is finished too stays as it is, and the row says why.
+
+A change to every occurrence of a repeating event can be undone while the event
+keeps its first day and its pattern. Occurrences that differed from the others
+before the change do not get their differences back. A change to its days, or to
+only some occurrences, appears without **Undo**, and so do other actions, such as
+creating a task. Incomplete records can appear as unavailable. Restored data follows
 your normal sync settings, and a restored event’s copy in Apple Calendar
 follows it.
 

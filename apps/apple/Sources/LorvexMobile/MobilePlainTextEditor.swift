@@ -1,6 +1,10 @@
 import LorvexCore
 import SwiftUI
 
+#if os(iOS)
+  import UIKit
+#endif
+
 /// Mobile multi-line plain-text editor for human-authored notes. Its text
 /// starts on the row's own leading edge, in line with a neighboring
 /// `TextField`'s, and the placeholder stands where the first typed character
@@ -14,6 +18,10 @@ public struct MobilePlainTextEditor: View {
   private let placeholder: String
   private let accessibilityLabel: String?
   private let minHeight: CGFloat
+  private let editing: Binding<Bool>?
+  #if !os(iOS)
+    @FocusState private var focused: Bool
+  #endif
 
   /// How far the editor's text container sits in from the view's edge on each
   /// side (UIKit's default line-fragment padding). The editor reaches this far
@@ -26,23 +34,37 @@ public struct MobilePlainTextEditor: View {
     text: Binding<String>,
     placeholder: String = "",
     accessibilityLabel: String? = nil,
-    minHeight: CGFloat = 80
+    minHeight: CGFloat = 80,
+    editing: Binding<Bool>? = nil
   ) {
     self._text = text
     self.placeholder = placeholder
     self.accessibilityLabel = accessibilityLabel
     self.minHeight = minHeight
+    self.editing = editing
   }
 
   public var body: some View {
     ZStack(alignment: .topLeading) {
       MobileTextViewShield {
-        TextEditor(text: $text)
-          .font(LorvexDesign.Typography.primaryText)
+        #if os(iOS)
+          GrowingNotesEditor(
+            text: $text, label: accessibilityLabel ?? placeholder, editing: editing, minHeight: minHeight
+          )
           .frame(minHeight: minHeight)
-          .scrollContentBackground(.hidden)
-          .padding(.horizontal, -Self.textInset)
-          .accessibilityLabel(accessibilityLabel ?? placeholder)
+        #else
+          TextEditor(text: $text)
+            .font(LorvexDesign.Typography.primaryText)
+            .frame(minHeight: minHeight)
+            .scrollContentBackground(.hidden)
+            .focused($focused)
+            .onChange(of: focused) { _, active in editing?.wrappedValue = active }
+            .onChange(of: editing?.wrappedValue) { _, active in
+              if let active { focused = active }
+            }
+            .padding(.horizontal, -Self.textInset)
+            .accessibilityLabel(accessibilityLabel ?? placeholder)
+        #endif
       }
       if text.isEmpty && !placeholder.isEmpty {
         Text(placeholder)
@@ -80,3 +102,77 @@ struct MobileTextViewShield: Layout {
     of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) -> CGFloat? { nil }
 }
+
+#if os(iOS)
+  /// UIKit owns the live text and selection during a typing session. On iOS 18 a
+  /// SwiftUI TextEditor could reapply an older draft between successive keystrokes.
+  /// Keep publishing on each change so navigating back saves the last character.
+  private struct GrowingNotesEditor: UIViewRepresentable {
+    @Binding var text: String
+    let label: String
+    let editing: Binding<Bool>?
+    let minHeight: CGFloat
+    @Environment(\.isEnabled) private var isEnabled
+
+    @MainActor
+    final class Coordinator: NSObject, UITextViewDelegate {
+      var parent: GrowingNotesEditor
+      private var focusRequest: Task<Void, Never>?
+
+      init(_ parent: GrowingNotesEditor) { self.parent = parent }
+
+      func textViewDidChange(_ view: UITextView) {
+        parent.text = view.text
+        view.invalidateIntrinsicContentSize()
+      }
+
+      func textViewDidBeginEditing(_ view: UITextView) {
+        parent.editing?.wrappedValue = true
+      }
+
+      func textViewDidEndEditing(_ view: UITextView) {
+        if parent.editing?.wrappedValue == true { parent.editing?.wrappedValue = false }
+      }
+
+      func followFocus(_ view: UITextView) {
+        guard let requested = parent.editing?.wrappedValue else { return }
+        focusRequest?.cancel()
+        guard view.isFirstResponder != requested else { return }
+        focusRequest = Task { @MainActor [weak view, weak self] in
+          guard !Task.isCancelled, let view, view.window != nil,
+            self?.parent.editing?.wrappedValue == requested
+          else { return }
+          if requested { view.becomeFirstResponder() } else { view.resignFirstResponder() }
+        }
+      }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeUIView(context: Context) -> UITextView {
+      let view = UITextView()
+      view.font = .preferredFont(forTextStyle: .body)
+      view.adjustsFontForContentSizeCategory = true
+      view.textContainer.lineFragmentPadding = 0
+      view.isScrollEnabled = false
+      view.backgroundColor = .clear
+      view.textColor = .label
+      view.delegate = context.coordinator
+      return view
+    }
+
+    func updateUIView(_ view: UITextView, context: Context) {
+      context.coordinator.parent = self
+      view.accessibilityLabel = label
+      if view.isEditable != isEnabled { view.isEditable = isEnabled }
+      if !view.isFirstResponder, view.markedTextRange == nil, view.text != text { view.text = text }
+      context.coordinator.followFocus(view)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView view: UITextView, context: Context) -> CGSize? {
+      guard let width = proposal.width, width.isFinite, width > 0 else { return nil }
+      let height = view.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude)).height
+      return CGSize(width: width, height: max(minHeight, ceil(height)))
+    }
+  }
+#endif

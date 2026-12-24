@@ -4770,8 +4770,9 @@ Lorvex adds your tasks, lists, habits, and events to the system's search:
 Spotlight on the Mac, and Search on iPhone and iPad. Search for a title, and the
 result opens it in Lorvex. An event opens on its next day, or on its last one
 when it is over. Events of the system's calendars are left to the Calendar app,
-which adds them itself. On the Mac, the day's review can be found too. Only titles, names, dates, and a task's due day are added — never notes,
-checklist text, or other private free text. The index stays on the device.
+which adds them itself. On the Mac, the day's review can be found too. Only
+titles, names, dates, and a task's due day are added, never notes, checklist
+text, or other private free text. The index stays on the device.
 
 The Mac app updates the index after every change. On iPhone and iPad, Lorvex
 updates Search shortly after launch, when you leave the app and after a

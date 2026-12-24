@@ -86,12 +86,15 @@ extension MobileStore {
         try Task.checkCancellation()
         // The four domains have independent system indexes. Once prior work
         // has drained, one slow response needn't postpone the other requests.
-        // Keep the wipe behind all four acknowledgements.
+        // The wipe waits until nothing of the four can be found.
         async let tasks: Void = taskSearchIndexer.replaceIndexedTasks([])
         async let lists: Void = contentSearchIndexer.replaceIndexedLists([])
         async let habits: Void = contentSearchIndexer.replaceIndexedHabits([])
         async let events: Void = contentSearchIndexer.replaceIndexedCalendarEvents([])
         _ = try await (tasks, lists, habits, events)
+        try Task.checkCancellation()
+        try await taskSearchIndexer.waitUntilErased()
+        try await contentSearchIndexer.waitUntilErased()
         completion.finish()
       } catch {
         completion.finish(throwing: error)

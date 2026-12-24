@@ -10,8 +10,8 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
 [Layout](#layout) · [Lists, sheets, and dialogs](#lists-sheets-and-dialogs) ·
 [Gestures and hit targets](#gestures-and-hit-targets) ·
 [Text, type, and locale](#text-type-and-locale) · [Widgets](#widgets) ·
-[App Intents](#app-intents) · [MCP host](#mcp-host) ·
-[Data and time](#data-and-time) · [Data-flow facts](#data-flow-facts)
+[App Intents](#app-intents) · [System search](#system-search) ·
+[MCP host](#mcp-host) · [Data and time](#data-and-time) · [Data-flow facts](#data-flow-facts)
 
 ## Crashes and isolation
 
@@ -855,6 +855,23 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
   confirmation wording the system shows are in the toolchain's
   `usr/lib/AppIntentSchemas.framework/Resources/AppIntentSchemas.sqlite`;
   copy the file before opening it, since SQLite cannot open it in place.
+
+## System search
+
+- **The search of a simulator that has just started may not answer for
+  minutes.** In three rounds on GitHub's machines (iOS 26.5, December 2026) the first
+  `CSSearchQuery` was answered after 182, 695 and 755 seconds, and until then
+  the search page showed nothing either, not even items the test runner had
+  written itself. Once the service answered, items were found whichever way
+  they had been written: in the default or a named index, with or without a
+  protection class or a batch. So a task that is missing there says nothing about the app
+  unless an item from elsewhere is found.
+  `SystemSearchTests.requireAnsweringSystemSearch` looks for one first and
+  skips the test without it.
+- **A deletion can take minutes, and the system may carry it out after a later
+  write.** `SpotlightIndexer` therefore writes a whole domain to another group
+  than the last one and then deletes the other groups, and nothing waits for
+  that deletion except an erase, which must not leave titles behind.
 
 ## MCP host
 

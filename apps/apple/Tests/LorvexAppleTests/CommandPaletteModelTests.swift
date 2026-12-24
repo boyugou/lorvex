@@ -37,6 +37,20 @@
       #expect(store.selectedTaskID == LorvexPreviewSeedID.venueTask)
     }
 
+    @Test("Return on Assistant Activity opens its window and closes the palette")
+    func returnOpensAWindow() async throws {
+      let (_, model) = try await palette()
+      var opened: [LorvexWindowID] = []
+      var closed = 0
+      model.openWindow = { opened.append($0) }
+      model.close = { closed += 1 }
+      model.query = "assistant activity"
+      model.runHighlighted()
+      try await settle(model, on: "assistant activity")
+      #expect(opened == [.assistantActivity])
+      #expect(closed == 1)
+    }
+
     @Test("A key typed after an early Return takes the Return back")
     func typingOnCancelsAnEarlyReturn() async throws {
       let (_, model) = try await palette()

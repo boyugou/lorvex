@@ -9,6 +9,8 @@ import SwiftUI
 enum CommandPaletteResult: Identifiable, Equatable {
   /// Switch the sidebar to a workspace destination.
   case navigate(SidebarSelection)
+  /// Open a window of its own that no sidebar row leads to.
+  case openWindow(LorvexWindowID)
   /// Select an existing task and jump to it in the Tasks workspace.
   ///
   /// `facts` are the quiet line under the title
@@ -46,6 +48,7 @@ enum CommandPaletteResult: Identifiable, Equatable {
   var id: String {
     switch self {
     case .navigate(let selection): "navigate.\(selection.rawValue)"
+    case .openWindow(let window): "window.\(window.rawValue)"
     case .openTask(let task, _, _, _, _): "task.\(task.id)"
     case .openList(let id, _, _, _): "list.\(id)"
     case .openHabit(let id, _, _, _, _): "habit.\(id)"
@@ -70,6 +73,8 @@ enum CommandPaletteResult: Identifiable, Equatable {
           bundle: LorvexL10n.bundle
         ),
         String(localized: selection.macOSLocalizedTitle))
+    case .openWindow(let window):
+      return window.title
     case .openTask(let task, _, _, _, _):
       return task.title
     case .openList(_, let name, _, _):
@@ -102,7 +107,7 @@ enum CommandPaletteResult: Identifiable, Equatable {
     case .openHabit(_, _, _, _, let cue): cue != nil
     case .createTask(_, let preview): !preview.words.isEmpty
     case .openEvent, .createOriginalTitle: true
-    case .navigate, .openList, .action: false
+    case .navigate, .openWindow, .openList, .action: false
     }
   }
 
@@ -110,6 +115,7 @@ enum CommandPaletteResult: Identifiable, Equatable {
   var systemImage: String {
     switch self {
     case .navigate(let selection): selection.systemImage
+    case .openWindow(let window): window.systemImage
     case .openTask(let task, _, _, _, _): task.status.isResolved ? "checkmark.circle" : "circle"
     case .openList: "folder"
     case .openHabit: "repeat.circle"
@@ -201,7 +207,7 @@ enum CommandPaletteResults {
   /// An empty query shows every navigation destination and the global actions,
   /// so the palette doubles as a launcher with nothing typed.
   ///
-  /// A typed query lists, in this order, the places (destinations and lists)
+  /// A typed query lists, in this order, the places (destinations, `windows` and lists)
   /// whose name, or a word of it, the query begins, the tasks, habits, and
   /// events it finds, the places that hold it only inside a word, the actions,
   /// and a "New Task" group that captures the query as a task. The first row is
@@ -225,6 +231,7 @@ enum CommandPaletteResults {
     now: Date = Date(),
     timeZone: TimeZone = .current,
     destinations: [SidebarSelection] = SidebarSelection.mainNavigationItems,
+    windows: [LorvexWindowID] = [.assistantActivity],
     actions: [AppCommand] = AppCommand.allCases,
     capturePreview: (String) -> LorvexCapturePreview = { _ in .empty }
   ) -> [CommandPaletteGroup] {
@@ -236,12 +243,14 @@ enum CommandPaletteResults {
       ].compactMap { $0 }
     }
 
-    let namedDestinations = destinations.filter { names(of: $0).contains { $0.containsSearchTerm(query) } }
-    let begins = { (destination: SidebarSelection) in
-      names(of: destination).contains { beginsNameOrWord($0, query: query) }
+    let destinationPlaces = destinations.map { (row: CommandPaletteResult.navigate($0), names: names(of: $0)) }
+    let windowPlaces = windows.map { (row: CommandPaletteResult.openWindow($0), names: names(of: $0)) }
+    let namedPlaces = (destinationPlaces + windowPlaces).filter { place in
+      place.names.contains { $0.containsSearchTerm(query) }
     }
-    let begunDestinations = namedDestinations.filter(begins)
-    let foundDestinations = begunDestinations + namedDestinations.filter { !begins($0) }
+    let begins = { (names: [String]) in names.contains { beginsNameOrWord($0, query: query) } }
+    let begunPlaces = namedPlaces.filter { begins($0.names) }
+    let foundPlaces = begunPlaces + namedPlaces.filter { !begins($0.names) }
     let foundLists = lists.filter { !$0.isArchived && $0.displayName.containsSearchTerm(query) }
     let foundTasks = tasks.filter { $0.matchesSearch(query) }.prefix(taskResultLimit)
     let foundHabits = habits.filter {
@@ -252,16 +261,16 @@ enum CommandPaletteResults {
 
     let begunLists = foundLists.filter { beginsNameOrWord($0.displayName, query: query) }
     let otherLists = foundLists.filter { !beginsNameOrWord($0.displayName, query: query) }
-    let navigation = group("Navigation", foundDestinations.map { .navigate($0) })
+    let navigation = group("Navigation", foundPlaces.map(\.row))
     let listPlaces = group(
       "Lists",
       (begunLists + otherLists).prefix(listResultLimit).map {
         .openList(id: $0.id, name: $0.displayName, icon: $0.icon, colorHex: $0.color)
       })
     // A place whose name the line only occurs in never leads one it begins.
-    let listsLead = begunDestinations.isEmpty && !begunLists.isEmpty
+    let listsLead = begunPlaces.isEmpty && !begunLists.isEmpty
     let places = listsLead ? [listPlaces, navigation] : [navigation, listPlaces]
-    let placesLead = !begunLists.isEmpty || !begunDestinations.isEmpty
+    let placesLead = !begunLists.isEmpty || !begunPlaces.isEmpty
 
     let listNames = Dictionary(lists.map { ($0.id, $0.displayName) }, uniquingKeysWith: { first, _ in first })
     let labels = Dictionary(
@@ -295,7 +304,7 @@ enum CommandPaletteResults {
     let newTask = [group(CommandPaletteGroup.newTaskTitle, capture)]
 
     let typedTitle = SearchFold.fold(query)
-    var titles = foundDestinations.flatMap(names(of:)) + foundLists.map(\.displayName)
+    var titles = foundPlaces.flatMap(\.names) + foundLists.map(\.displayName)
     titles += foundTasks.filter { !($0.status.isResolved && SearchFold.fold($0.title) == typedTitle) }.map(\.title)
     titles += foundHabits.map(\.name) + foundEvents.map(\.title) + foundActions.map(\.title)
     let intent = CommandPaletteIntent(line: query, readsDetails: !preview.words.isEmpty, found: titles)
@@ -312,6 +321,11 @@ enum CommandPaletteResults {
   /// or "Calendar" and "日历").
   private static func names(of destination: SidebarSelection) -> [String] {
     [destination.macOSDisplayTitle, String(localized: destination.macOSLocalizedTitle)]
+  }
+
+  /// A window answers to its title and to its English name, as a destination does.
+  private static func names(of window: LorvexWindowID) -> [String] {
+    [window.title, window.rawValue.replacingOccurrences(of: "-", with: " ")]
   }
 
   /// Whether `query` begins `name` or one of its words, ignoring case and

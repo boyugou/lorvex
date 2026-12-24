@@ -99,6 +99,35 @@ struct HabitMomentumCardLayoutTests {
     }
   }
 
+  @Test("Partial weeks are distinct from each other, an empty week and a check in both Mac layouts")
+  func weeklyMarks() throws {
+    var habit = card(streak: 0, target: 1, skipped: false).habit
+    habit.frequencyType = "times_per_week"
+    habit.perPeriodTarget = 3
+    let days = ["2026-12-21", "2026-12-22", "2026-12-23"]
+    let today = try #require(LorvexDateFormatters.utcMidnight(ofDayKey: "2026-12-24"))
+    for scheme in [ColorScheme.light, .dark] {
+      var board = Set<Data>()
+      var compact = Set<Data>()
+      for count in 0...3 {
+        let cells = HabitRhythmStrip.cells(
+          completions: Set(days.prefix(count)), habit: habit, today: today, timeZone: .gmt)
+        let cell = try #require(cells.last)
+        let mark = HabitBoardMark(cell: cell, identity: .blue, loaded: true)
+        let small = HabitRhythmMark(cell: cell, label: nil, identity: .blue)
+        func render(_ view: some View) throws -> Data {
+          let renderer = ImageRenderer(content: view.frame(width: 28).environment(\.colorScheme, scheme))
+          renderer.scale = 2
+          return try #require(renderer.nsImage?.tiffRepresentation)
+        }
+        board.insert(try render(mark))
+        compact.insert(try render(small))
+      }
+      #expect(board.count == 4)
+      #expect(compact.count == 4)
+    }
+  }
+
   @Test("The board's columns follow the product day and ISO week through the new year")
   func boardPeriods() throws {
     var habit = card(streak: 2, target: 1, skipped: false).habit

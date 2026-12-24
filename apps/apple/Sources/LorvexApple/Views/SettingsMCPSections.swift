@@ -45,7 +45,7 @@ struct SettingsAssistantConnectSection: View {
         Button {
           copy(MCPClientSetup.current().setupPrompt)
         } label: {
-          SettingsCopyButtonTitle(copied: copied)
+          CopyButtonTitle(copied: copied)
         }
         .buttonStyle(.borderedProminent)
         .accessibilityLabel(
@@ -230,7 +230,7 @@ private struct SettingsMCPConnectionPanel: View {
             Button {
               copy(setup.commandPath, kind: "command")
             } label: {
-              SettingsCopyButtonTitle(
+              CopyButtonTitle(
                 title: String(
                   localized: "settings.mcp.copy_command", defaultValue: "Copy Command Path", table: "Localizable",
                   bundle: LorvexL10n.bundle),
@@ -241,7 +241,7 @@ private struct SettingsMCPConnectionPanel: View {
             Button {
               copy(setup.jsonSnippet, kind: "config")
             } label: {
-              SettingsCopyButtonTitle(
+              CopyButtonTitle(
                 title: String(
                   localized: "settings.mcp.copy_config", defaultValue: "Copy Config", table: "Localizable",
                   bundle: LorvexL10n.bundle),

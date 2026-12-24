@@ -184,13 +184,21 @@ struct MobileStoreLocalDataResetTests {
 
   private struct RefusingSearch: TaskSearchIndexing {
     struct Failure: Error {}
+    let lateReply: ReviewGate?
+
     func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
-      if tasks.isEmpty { throw Failure() }
+      guard tasks.isEmpty else { return }
+      guard let lateReply else { throw Failure() }
+      // Model a system operation that still acknowledges a deletion after
+      // its caller has gone away.
+      await lateReply.hold()
     }
   }
 
-  @Test("A failed Spotlight cleanup leaves the local workspace available for a retry")
-  func failedSearchCleanup() async throws {
+  @Test(
+    "A failed or cancelled Spotlight cleanup leaves the local workspace available for a retry",
+    .timeLimit(.minutes(1)), arguments: [false, true])
+  func failedSearchCleanup(cancelDuringCleanup: Bool) async throws {
     let suite = "test.mobile.reset.\(UUID().uuidString)"
     let defaults = try #require(UserDefaults(suiteName: suite))
     defer { defaults.removePersistentDomain(forName: suite) }
@@ -198,12 +206,22 @@ struct MobileStoreLocalDataResetTests {
     let url = temporaryDatabaseURL()
     try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
-    let store = try await makeStore(databaseURL: url, defaults: defaults, mode: .live, indexer: RefusingSearch())
+    let gate = cancelDuringCleanup ? ReviewGate() : nil
+    let store = try await makeStore(
+      databaseURL: url, defaults: defaults, mode: .live, indexer: RefusingSearch(lateReply: gate))
     _ = try await store.core.createTask(TaskCreateDraft(title: "Return a book"))
-    let failure = await MobileStore.$localDataResetDependencies.withValue(.init(databaseURL: url)) {
-      await store.performLocalDataReset()
+    let reset = Task {
+      await MobileStore.$localDataResetDependencies.withValue(.init(databaseURL: url)) {
+        await store.performLocalDataReset()
+      }
     }
-    #expect(failure != nil)
+    if let gate {
+      await gate.waitUntilHeld()
+      reset.cancel()
+      await gate.release()
+    }
+    #expect(await reset.value != nil)
+    #expect(!store.isLocalDataResetRunning)
     #expect(try await store.core.loadSearchIndexTasks().map(\.title) == ["Return a book"])
     #expect(store.cloudSyncMode == .live)
     #expect(MobileSetupPreferences(defaults: defaults).setupCompleted)

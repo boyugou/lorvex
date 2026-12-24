@@ -167,7 +167,7 @@ struct SettingsRemoteAccessSection: View {
       NSPasteboard.general.clearContents()
       if NSPasteboard.general.setString(text, forType: .string) { copied = name }
     } label: {
-      SettingsCopyButtonTitle(title: title, copied: copied == name)
+      CopyButtonTitle(title: title, copied: copied == name)
     }
     .disabled(text == nil)
     .accessibilityIdentifier("settings.mcp.remote.\(name)")

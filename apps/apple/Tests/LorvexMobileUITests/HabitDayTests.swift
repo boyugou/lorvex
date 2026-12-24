@@ -38,6 +38,57 @@ final class HabitDayTests: XCTestCase {
     button.tap()
   }
 
+  func testWeeklyHistoryNamesPartialAndCompleteWeeks() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
+      "-lorvexOpenURL", "lorvex://firsthabit?times_per_week", "-lorvexScrollHabitDetailToMiddle",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let marks = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "identifier BEGINSWITH 'mobileHabits.period.'"))
+    XCTAssertTrue(marks.firstMatch.waitForExistence(timeout: 30))
+    let weeks = marks.allElementsBoundByIndex
+    XCTAssertEqual(weeks.count, 8)
+    for (week, count) in zip(weeks, [0, 3, 2, 0, 1, 3, 2, 1]) {
+      XCTAssertTrue(week.label.contains("\(count) of 3"), week.label)
+    }
+    XCTAssertEqual(Set(weeks.map { $0.label.components(separatedBy: " · ").first }).count, 8)
+    attach(app, "Weekly history")
+  }
+
+  func testMonthlyHistoryKeepsSixNamedMonthsAtLargeType() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexSeedStressData",
+      "-lorvexOpenURL", "lorvex://firsthabit?monthly", "-lorvexScrollHabitDetailToMiddle",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+    ]
+    app.launch()
+    let marks = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "identifier BEGINSWITH 'mobileHabits.period.'"))
+    XCTAssertTrue(marks.firstMatch.waitForExistence(timeout: 30))
+    let months = marks.allElementsBoundByIndex
+    XCTAssertEqual(Set(months.map(\.label)).count, 6)
+    for month in months {
+      XCTAssertGreaterThanOrEqual(month.frame.minX, 0)
+      XCTAssertLessThanOrEqual(month.frame.maxX, app.frame.width)
+    }
+    // The six labels can exist below the fold. Prove the middle of the list
+    // can actually be brought into view when the text is this large.
+    let middle = months[3]
+    for _ in 0..<5 where middle.frame.midY > app.frame.height * 0.85 {
+      app.swipeUp()
+    }
+    XCTAssertGreaterThan(middle.frame.midY, app.frame.height * 0.1)
+    XCTAssertLessThan(middle.frame.midY, app.frame.height * 0.9)
+    attach(app, "Monthly history at large type")
+  }
+
   func testAccessibleDateMenuSelectsWithoutWriting() {
     let app = launch(largeText: true)
     let picker = app.buttons["mobileHabits.detail.chooseDate"]

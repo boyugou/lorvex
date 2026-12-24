@@ -55,11 +55,20 @@ extension TaskDetailView {
 
           statusPills(task: task)
           if let request = task.visibleHandoffRequest {
-            Text(userContent: request)
-              .font(LorvexDesign.Typography.secondaryText)
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+              Text(
+                String(
+                  localized: "task.delegation.your_request", defaultValue: "Your request",
+                  table: "Localizable", bundle: LorvexL10n.bundle)
+              )
+              .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
               .foregroundStyle(.secondary)
-              .fixedSize(horizontal: false, vertical: true)
-              .accessibilityIdentifier("task.detail.handoffRequest")
+              Text(userContent: request)
+                .font(LorvexDesign.Typography.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+                .accessibilityIdentifier("task.detail.handoffRequest")
+            }
           }
         }
 

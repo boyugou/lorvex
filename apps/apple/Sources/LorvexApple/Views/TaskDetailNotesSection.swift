@@ -12,19 +12,16 @@ extension TaskDetailView {
     return TaskDetailNotesPanel(
       notes: notes, taskID: task.id, characterCount: notes.wrappedValue.count)
   }
-
-  func aiNotesContent(_ notes: String) -> some View {
-    TaskDetailAINotesPanel(
-      aiNotes: notes,
-      clear: { Task { await store.clearSelectedTaskAINotes() } }
-    )
-  }
 }
 
-private struct TaskDetailAINotesPanel: View {
+struct TaskDetailAINotesPanel: View {
   let aiNotes: String
-  let clear: () -> Void
-  @State private var confirmClear = false
+  @State private var copyReceipt: UUID?
+
+  func copySource(to board: NSPasteboard) -> Bool {
+    board.clearContents()
+    return board.setString(aiNotes, forType: .string)
+  }
 
   var body: some View {
     InspectorPanel(accessibilityIdentifier: "task.detail.aiNotes.panel") {
@@ -40,17 +37,25 @@ private struct TaskDetailAINotesPanel: View {
           .font(LorvexDesign.Typography.primaryEmphasis)
           .accessibilityAddTraits(.isHeader)
           Spacer(minLength: LorvexDesign.Spacing.s)
-          Button(
-            String(
-              localized: "task_detail.ai_notes.clear", defaultValue: "Clear", table: "Localizable",
-              bundle: LorvexL10n.bundle)
-          ) {
-            confirmClear = true
+          Button {
+            copyReceipt = copySource(to: .general) ? UUID() : nil
+          } label: {
+            Label {
+              CopyButtonTitle(copied: copyReceipt != nil)
+            } icon: {
+              Image(systemName: copyReceipt == nil ? "doc.on.doc" : "checkmark")
+            }
           }
-          .buttonStyle(.plain)
+          .buttonStyle(.borderless)
           .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
-          .accessibilityIdentifier("task.detail.aiNotes.clear")
+          .fixedSize()
+          .accessibilityIdentifier("task.detail.aiNotes.copy")
+          .onChange(of: aiNotes) { copyReceipt = nil }
+          .task(id: copyReceipt) {
+            guard copyReceipt != nil else { return }
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { copyReceipt = nil }
+          }
         }
         MarkdownSourceView(
           aiNotes,
@@ -66,39 +71,6 @@ private struct TaskDetailAINotesPanel: View {
         )
         .accessibilityIdentifier("task.detail.aiNotes.content")
       }
-    }
-    .confirmationDialog(
-      String(
-        localized: "task_detail.ai_notes.clear_confirm.title",
-        defaultValue: "Clear assistant context?",
-        table: "Localizable",
-        bundle: LorvexL10n.bundle
-      ),
-      isPresented: $confirmClear
-    ) {
-      Button(
-        String(
-          localized: "task_detail.ai_notes.clear_confirm.button",
-          defaultValue: "Clear Context",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ),
-        role: .destructive,
-        action: clear
-      )
-      Button(
-        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
-        role: .cancel
-      ) {}
-    } message: {
-      Text(
-        LocalizedStringResource(
-          "task_detail.ai_notes.clear_confirm.message",
-          defaultValue:
-            "This removes the assistant-maintained context for this task. The task body and activity history are unchanged.",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle
-        ))
     }
   }
 }

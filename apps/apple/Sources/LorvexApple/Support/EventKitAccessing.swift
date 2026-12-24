@@ -175,6 +175,9 @@ protocol EventKitAccessing: Sendable {
     near days: [String: [String]], searchedEverywhere: Set<String>
   ) async -> [String: String]
 
+  /// Those of `lorvexEventIDs` whose copy has a day on or after `day`.
+  func lorvexEvents(_ lorvexEventIDs: Set<String>, copiedOnOrAfter day: String) async -> Set<String>
+
   /// Those of `days` on which the copy of a repeating Lorvex event has no
   /// occurrence.
   func missingOccurrences(of lorvexEventID: String, on days: [String]) async -> [String]

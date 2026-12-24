@@ -21,6 +21,49 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Showing the scope of an erase
+
+- December 24, 2026. Both recordings of the local erase in run 51569549739
+  showed a spinner over the final letters of the action. In Settings, use
+  the leading icon column for progress and let the status wrap. Name the
+  destination throughout the wait. On-device and iCloud erasure have
+  different consequences. See [Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators.md).
+
+### Reading an appointment already underway
+
+- December 24, 2026. Open the Mac Week tour with stress data at 1200 × 800.
+  The morning flight used to be an empty rectangle when its start scrolled
+  out of view. Keep the label and any completion circle together at the
+  top of the visible interval. Stop at the end of the block. The block,
+  its grips and the underlying times stay on the grid.
+  See [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views.md).
+
+### Reading assistant context on Mac
+
+- December 24, 2026. The only action beside the assistant’s text in
+  `tasks-inspector-assistant` was Clear. Put Copy there, with room for
+  the confirmation to keep the title still. Group Clear Context with
+  the assistant commands in More. A return can leave earlier context
+  unchanged, so label the person’s original request separately and
+  preserve the read state when copying or clearing text.
+  See [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md)
+  and [Menus](https://developer.apple.com/design/human-interface-guidelines/menus.md).
+
+### Reading a weekly habit at a glance
+
+- December 24, 2026. In the Mac Habits board a week with two days toward
+  three looked empty. Keep the check for a met goal, show the fraction for
+  a partial week and leave zero quiet. Compare the Swim laps row in
+  `habits-history` with stress data. The compact card uses the same count.
+- The iPhone and iPad showed eight unlabeled capsules. Use the same Monday
+  headings as the Mac, a ring around the current period and a spoken date
+  range with the count. Let the widest localized label decide how many
+  columns fit. At accessibility sizes read the periods as individual lines.
+  See “Weekly history” and “Monthly history at large type” in HabitDayTests.
+
+Checked [Charts](https://developer.apple.com/design/human-interface-guidelines/charts.md)
+and [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility.md).
+
 ### Choosing a task reminder on iPhone and iPad
 
 - December 24, 2026. In the task detail, Other Time repeated the morning

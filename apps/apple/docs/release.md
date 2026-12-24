@@ -579,6 +579,10 @@ Check these at the start of a maintenance session. Dates are absolute.
   database work while the process is suspended
   (`docs/development/ENGINEERING_TRAPS.md`).
 
+  `script/testflight_feedback.py <dir>` lists the feedback testers sent with a
+  screenshot and saves the pictures, with the same variables. Both hold private
+  content: keep `<dir>` outside the repository.
+
   A crash nobody shared is still in the device's own diagnostics (Settings, or
   `get_recent_logs` with `include_details` on the Mac). Its `details` name the
   build, the system and the stack of the thread that failed, each frame as

@@ -7,24 +7,34 @@ import Testing
 /// A saved shortcut keeps the id of one occurrence of a repeating task.
 @Suite("Shortcuts that act on a repeating task")
 struct AppIntentRepeatingTaskTests {
-  /// A daily task whose first occurrence is due `days` from today.
-  private func dailyTask(
-    dueIn days: Int, core: any LorvexCoreServicing
-  ) async throws -> LorvexTask {
+  /// The core's clock, which a test moves to the next day.
+  private final class Clock: @unchecked Sendable {
+    private let lock = NSLock()
+    private var instant = seedMorningWallClock()()
+    var now: Date { lock.withLock { instant } }
+    func sleepOneNight() { lock.withLock { instant.addTimeInterval(24 * 3600) } }
+  }
+
+  /// A daily task due on the core's today.
+  private func dailyTask(core: any LorvexCoreServicing) async throws -> LorvexTask {
     let today = try await core.getSessionContext().date
-    let due = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: days))
     return try await core.createTask(
       TaskCreateDraft(
-        title: "Water plants", dueDate: LorvexDateFormatters.ymdUTC.date(from: due),
+        title: "Water plants", dueDate: LorvexDateFormatters.ymdUTC.date(from: today),
         recurrence: TaskRecurrenceRule(freq: .daily, interval: 1)))
   }
 
   @Test("the id of yesterday's occurrence completes today's, and tomorrow's stays open")
   func completingFollowsTheSeries() async throws {
-    let core = try await makeSeededInMemoryCore()
-    let stored = try await dailyTask(dueIn: -1, core: core)
+    let clock = Clock()
+    let core = try await makeSeededInMemoryCore(wallClock: { clock.now })
+    let stored = try await dailyTask(core: core)
     _ = try await core.completeTask(id: stored.id)
+    let sameDay = try await LorvexTaskIntentRunner.currentOccurrence(
+      of: stored.id, dueOnly: true, core: core)
+    #expect(sameDay.id == stored.id, "a second run on the same day leaves tomorrow's alone")
 
+    clock.sleepOneNight()
     let today = try await LorvexTaskIntentRunner.currentOccurrence(
       of: stored.id, dueOnly: true, core: core)
     #expect(today.id != stored.id)
@@ -44,7 +54,7 @@ struct AppIntentRepeatingTaskTests {
   @Test("a plan or a reminder goes to the next occurrence, whatever its day")
   func planningReachesALaterOccurrence() async throws {
     let core = try await makeSeededInMemoryCore()
-    let stored = try await dailyTask(dueIn: 0, core: core)
+    let stored = try await dailyTask(core: core)
     _ = try await core.completeTask(id: stored.id)
 
     let next = try await LorvexTaskIntentRunner.currentOccurrence(
@@ -73,9 +83,11 @@ struct AppIntentRepeatingTaskTests {
 
   @Test("a saved selection completes what its tasks have become")
   func batchCompletionFollowsTheSeries() async throws {
-    let core = try await makeSeededInMemoryCore()
-    let repeating = try await dailyTask(dueIn: -1, core: core)
+    let clock = Clock()
+    let core = try await makeSeededInMemoryCore(wallClock: { clock.now })
+    let repeating = try await dailyTask(core: core)
     _ = try await core.completeTask(id: repeating.id)
+    clock.sleepOneNight()
     let today = try #require(try await core.openOccurrence(inSeriesOf: repeating.id))
     let once = try await core.createTask(title: "Post the letter", notes: "")
     let missing = "0192f3a1-7c4b-7def-9abc-1234567890ab"

@@ -42,3 +42,63 @@ func todayAndTheMenuBarPanelReadTheWholeDayWhileAllTasksSearches() async throws 
 
   #expect(Set(store.calmToday.items.map(\.id)) == Set(day.map(\.id)))
 }
+
+@MainActor
+@Test
+func menuBarOpeningPreservesTheMonthInTheMainWindow() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let store = AppStore(core: core)
+  await store.refresh()
+  store.selection = .calendar
+  let farMonth = Date.now.addingTimeInterval(80 * 86400)
+  try await store.refreshCalendarTimeline(anchorDate: farMonth, dayCount: 42)
+  let month = try #require(store.calendarTimeline)
+  let token = store.calendarTimelineLoadToken
+
+  let today = store.logicalTodayDateString
+  let seventh = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: 7))
+  let eighth = try #require(LorvexDateFormatters.ymdUTCAddingDays(today, days: 8))
+  let task = try await core.createTask(title: "Prepare the agenda", notes: "")
+  let later = try await core.createTask(title: "Share the minutes", notes: "")
+  let planned = try await planTask(core, task.id, on: seventh)
+  try await planTask(core, later.id, on: eighth)
+  let event = try await core.createCalendarEvent(
+    title: "Planning", startDate: today, endDate: nil, startTime: "09:00",
+    endTime: "09:30", allDay: false, location: nil, notes: nil, recurrence: nil,
+    timezone: nil, url: nil, color: nil, eventType: nil, personName: nil, attendees: nil)
+
+  let schedule = await MenuBarSchedule.read(.init(store), store: store)
+  #expect(!schedule.needsRetry)
+  #expect(schedule.today.contains { $0.eventID == event.id })
+  #expect(schedule.week.contains { $0.key == seventh && $0.tasks.contains { $0.id == task.id } })
+  #expect(!schedule.week.contains { $0.key == today || $0.key == eighth })
+
+  #expect(store.calendarTimeline?.from == month.from)
+  #expect(store.calendarTimeline?.to == month.to)
+  #expect(store.calendarTimelineLoadToken == token)
+
+  store.selection = .tasks
+  await store.toggleTaskCompletion(planned)
+  let next = MenuBarSchedule.Key(store)
+  #expect(next != schedule.key)
+  let refreshed = await MenuBarSchedule.read(next, store: store, previous: schedule)
+  #expect(!refreshed.needsRetry)
+  #expect(!refreshed.week.flatMap(\.tasks).contains { $0.id == task.id })
+}
+
+@MainActor
+@Test
+func menuBarFailedScheduleCanRetryWithoutClaimingAFreeWeek() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let store = AppStore(core: core)
+  core.loadCalendarTimelineError = .unsupportedOperation("Injected timeline failure")
+  let failed = await MenuBarSchedule.read(.init(store), store: store)
+  #expect(failed.needsRetry)
+  #expect(store.errorMessage == nil)
+  core.loadCalendarTimelineError = nil
+  let retry = MenuBarSchedule.Key(store, retry: 1)
+  #expect(!failed.covers(retry))
+  let loaded = await MenuBarSchedule.read(retry, store: store, previous: failed)
+  #expect(!loaded.needsRetry)
+  #expect(core.loadCalendarTimelineCallCount == 2)
+}

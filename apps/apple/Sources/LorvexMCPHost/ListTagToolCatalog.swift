@@ -25,11 +25,12 @@ extension ListHabitToolCatalog {
         ]),
         "color": .object([
           "type": .string("string"),
-          "description": .string("#RRGGBB hex accent (e.g. '#22C55E')"),
+          "description": .string("#RRGGBB hex accent (e.g. '#22C55E'); an empty string goes back to the default"),
         ]),
         "icon": .object([
           "type": .string("string"),
-          "description": .string("SF Symbol name (e.g. 'briefcase', 'house')"),
+          "description": .string(
+            "SF Symbol name (e.g. 'briefcase', 'house'); an empty string goes back to the default"),
         ]),
       ]),
       "required": .array([.string("id")]),

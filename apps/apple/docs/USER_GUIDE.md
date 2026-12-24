@@ -3184,7 +3184,9 @@ line is read like any capture field's: a day, a time, a length, a `#list`, or a
 priority you write in it becomes the task's own and shows under the field before
 you save, and a line that names no day stays undated. Under it, **Today** shows the task you are on, the rest of the day's schedule
 (events and timed tasks still ahead), then your other tasks and your habits;
-**Next 7 Days** shows the week ahead. Click a task or an event to open it in
+**Next 7 Days** shows events and open tasks from tomorrow through the seventh
+day ahead. Opening the menu leaves the main window on the dates you were
+browsing. Click a task or an event to open it in
 the main window: an event of today opens beside Today, one of a later day on
 its day in the Calendar.
 
@@ -4864,7 +4866,11 @@ another. When nothing matches, or the text names a day, a time, a list, or
 another detail that capture reads ("call the dentist tomorrow"), Return creates
 a new task instead, with any matches listed below it. A sentence of three or
 more words also becomes a new task unless one title has all of them. ⌘Return
-creates the task whatever matched. In Review, ⌘← and ⌘→ move the cursor instead while
+creates the task whatever matched. While the search indicator is spinning,
+Return waits for the results. Clicking a row or pressing ⌘Return replaces
+that pending choice. Esc or ⌘K closes the palette and cancels it.
+
+In Review, ⌘← and ⌘→ move the cursor instead while
 you type a note. Lists has no numeric shortcut and no sidebar row of its
 own — the sidebar's list rows scope the Tasks workspace. The Lists catalog is
 reached from the Navigate menu or the Command Palette (⌘K), and the Workspace

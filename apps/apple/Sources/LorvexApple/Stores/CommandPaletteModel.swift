@@ -47,6 +47,10 @@ final class CommandPaletteModel {
   /// A failed search surfaces inside the palette. The shared error alert lives
   /// on the main window behind this sheet and cannot present over it.
   private(set) var searchError: String?
+  /// Only show progress when the provisional rows appear. Normal searches
+  /// finish before this and leave the magnifying glass in place.
+  private(set) var showsProgress = false
+  @ObservationIgnored private var finished = false
 
   @ObservationIgnored var close: @MainActor () -> Void = {}
   @ObservationIgnored var openWindow: @MainActor (LorvexWindowID) -> Void = { _ in }
@@ -86,9 +90,8 @@ final class CommandPaletteModel {
   /// keystroke cancels this run without awaiting it, so a cancelled run drops
   /// its reply rather than replace the newer line's rows.
   private func search() {
-    searching?.cancel()
-    searching = nil
-    runsWhenFound = false
+    guard !finished else { return }
+    stopSearch()
     let line = line
     guard !line.isEmpty else {
       tasks = []
@@ -97,12 +100,15 @@ final class CommandPaletteModel {
       show(line)
       return
     }
+    // The app can toggle the sheet off before SwiftUI delivers onDisappear.
+    let wasPresented = store.showCommandPalette
     searching = Task {
       let late = Task {
         try? await Task.sleep(for: Self.lateSearch)
         // A read that is under way ignores its cancellation, so a line typed
         // over can still be waiting here.
-        guard !Task.isCancelled, line == self.line else { return }
+        guard !Task.isCancelled, !finished, line == self.line else { return }
+        showsProgress = true
         // The rows check the tasks against the line themselves.
         events = events.filter { LorvexCatalogSearch.matches(line, fields: [$0.title, $0.location, $0.notes]) }
         show(line)
@@ -130,8 +136,13 @@ final class CommandPaletteModel {
         runsWhenFound = false
       }
       searching = nil
+      showsProgress = false
       show(line)
-      if runsWhenFound { runHighlighted() }
+      if wasPresented && !store.showCommandPalette {
+        finish()
+      } else if runsWhenFound {
+        runHighlighted()
+      }
     }
   }
 
@@ -150,12 +161,23 @@ final class CommandPaletteModel {
     if shown != next { shown = next }
   }
 
-  /// Closes the palette without running anything, a Return still waiting for
-  /// its search included.
-  func cancel() {
+  private func stopSearch() {
     searching?.cancel()
     searching = nil
     runsWhenFound = false
+    showsProgress = false
+  }
+
+  /// A sheet can also disappear via the app's Command-K toggle. Retire
+  /// the pending Return even when the palette didn't initiate dismissal.
+  func finish() {
+    finished = true
+    stopSearch()
+  }
+
+  func cancel() {
+    guard !finished else { return }
+    finish()
     close()
   }
 
@@ -197,13 +219,25 @@ final class CommandPaletteModel {
     if let highlighted { run(highlighted) }
   }
 
-  /// Writes the typed line down, whatever the rows show.
+  /// Command-Return captures without awaiting task or event matches.
   func createTask() {
-    guard !line.isEmpty else { return }
     run(.createTask(line: line, preview: .empty))
   }
 
+  /// A row can still show the previous keystroke. Both capture actions
+  /// take their text from the field at the instant of the choice.
   func run(_ result: CommandPaletteResult) {
+    guard !finished else { return }
+    let line = line
+    switch result {
+    case .createTask, .createOriginalTitle:
+      guard !line.isEmpty else { return }
+    default: break
+    }
+
+    // A click or Command-Return supersedes a Return awaiting its search.
+    // Finish before dispatch, including before the sheet animates away.
+    finish()
     switch result {
     case .navigate(let selection):
       store.navigateToWorkspace(selection)
@@ -219,9 +253,9 @@ final class CommandPaletteModel {
       store.applyRouteNavigation(.habit(id))
     case .openEvent(let event, _):
       store.showEventInCalendar(event, onDayKey: event.startDate)
-    case .createOriginalTitle(let line):
+    case .createOriginalTitle:
       Task { await store.captureLine(line, keepOriginalTitle: true) }
-    case .createTask(let line, _):
+    case .createTask:
       Task { await store.captureLine(line) }
     case .action(let command):
       command.perform(in: store)

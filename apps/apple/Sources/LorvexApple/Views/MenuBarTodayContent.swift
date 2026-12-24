@@ -15,6 +15,7 @@ struct MenuBarTodayContent: View {
   let logicalDay: String
   let nowMinutes: Int?
   let now: Date
+  let scheduleReady: Bool
   /// The habits still open on `logicalDay` (``LorvexHabit/isListed(on:)``) and
   /// not archived, in the catalog's order.
   let habits: [LorvexHabit]
@@ -34,7 +35,7 @@ struct MenuBarTodayContent: View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       if let lead = sections.lead {
         leadBlock(lead)
-      } else if sections.isEmpty, habits.isEmpty, let nowMinutes {
+      } else if scheduleReady, sections.isEmpty, habits.isEmpty, let nowMinutes {
         LorvexSunArc(
           nowMinutes: nowMinutes, startLabel: TodayCalmCopy.sunStart, endLabel: TodayCalmCopy.sunEnd
         )

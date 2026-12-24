@@ -26,6 +26,8 @@ struct MenuBarStatusView: View {
   @State private var keepsOriginalTitle = false
   @State private var captureSubmission = 0
   @State private var quickAddText: String
+  @State private var schedule: MenuBarSchedule?
+  @State private var retry = 0
   /// The scope the panel last showed, kept across openings.
   @AppStorage("menubar.scope") private var scope: MenuBarScope = .today
 
@@ -35,7 +37,8 @@ struct MenuBarStatusView: View {
 
   /// `initialQuickAdd` opens the panel with a capture line already typed; the
   /// preview tour uses it to capture the recognized-details state.
-  init(store: AppStore, initialQuickAdd: String = "") {
+  init(store: AppStore, initialQuickAdd: String = "", initialSchedule: MenuBarSchedule? = nil) {
+    _schedule = State(initialValue: initialSchedule)
     self.store = store
     _quickAddText = State(initialValue: initialQuickAdd)
   }
@@ -44,7 +47,15 @@ struct MenuBarStatusView: View {
     TimelineView(.everyMinute) { _ in
       let nowMinutes = store.nowMinutesInProductDay
       let now = store.todayInstant()
-      panel(store.calmToday(nowMinutes: nowMinutes, now: now), nowMinutes: nowMinutes, now: now)
+      let key = MenuBarSchedule.Key(store, retry: retry)
+      let current = schedule?.covers(key) == true ? schedule : nil
+      let page = store.calmToday(nowMinutes: nowMinutes, events: current?.today ?? [], now: now)
+      panel(page, schedule: current, nowMinutes: nowMinutes, now: now)
+        .task(id: key) {
+          let updated = await MenuBarSchedule.read(key, store: store, previous: current)
+          guard !Task.isCancelled, key == MenuBarSchedule.Key(store, retry: retry) else { return }
+          schedule = updated
+        }
     }
     .frame(width: 340)
     .tint(.accentColor)
@@ -52,7 +63,9 @@ struct MenuBarStatusView: View {
       quickAddFocused = false
       await Task.yield()
       quickAddFocused = true
-      await load()
+      async let doneCount: Void = store.loadDoneTodayCount()
+      async let hours = store.loadWorkdayWindow()
+      _ = await (doneCount, hours)
     }
     .onChange(of: store.today) {
       Task { await store.loadDoneTodayCount() }
@@ -60,17 +73,11 @@ struct MenuBarStatusView: View {
     .onChange(of: store.taskDataGeneration) {
       Task { await store.loadDoneTodayCount() }
     }
-    .onChange(of: scope) { _, newScope in
-      guard newScope == .week else { return }
-      Task { await ensureWeekLoaded() }
-    }
+    .onDisappear { schedule = nil }
   }
 
-  private func panel(_ page: LorvexCalmToday, nowMinutes: Int?, now: Date) -> some View {
-    let weekDays = LorvexAgendaDay.build(
-      todayKey: store.logicalTodayDateString,
-      events: store.calendarTimeline?.events ?? [],
-      tasks: store.calendarScheduledTasks ?? [])
+  private func panel(_ page: LorvexCalmToday, schedule: MenuBarSchedule?, nowMinutes: Int?, now: Date) -> some View {
+    let weekDays = schedule?.week ?? []
     // A free week has nothing to list: the headline above already says so.
     // Nor does a day that has not been read, unless reading it failed.
     let showsBody =
@@ -79,7 +86,7 @@ struct MenuBarStatusView: View {
       case .week: !weekDays.isEmpty
       }
     return VStack(spacing: 0) {
-      header(page, weekDays: weekDays)
+      header(page, schedule: schedule)
         .padding(.horizontal, LorvexDesign.Spacing.m)
         .padding(.top, LorvexDesign.Spacing.m)
         .padding(.bottom, LorvexDesign.Spacing.s)
@@ -100,8 +107,8 @@ struct MenuBarStatusView: View {
               }
             case .today:
               MenuBarTodayContent(
-                page: page, events: store.todayScheduleEvents, logicalDay: store.logicalTodayDateString,
-                nowMinutes: nowMinutes, now: now,
+                page: page, events: schedule?.today ?? [], logicalDay: store.logicalTodayDateString,
+                nowMinutes: nowMinutes, now: now, scheduleReady: schedule?.needsRetry == false,
                 habits: store.habits?.habits.filter { !$0.archived }.listed(on: store.logicalTodayDateString) ?? [],
                 isOverdue: { store.isOverdue($0) },
                 complete: { task in
@@ -142,43 +149,38 @@ struct MenuBarStatusView: View {
     }
   }
 
-  /// The panel reads the same loads as the Today workspace, so it is complete
-  /// even before that workspace has been opened this launch.
-  private func load() async {
-    async let todaySchedule: Void = store.loadTodaySchedule()
-    async let doneCount: Void = store.loadDoneTodayCount()
-    async let hours = store.loadWorkdayWindow()
-    _ = await (todaySchedule, doneCount, hours)
-    if scope == .week { await ensureWeekLoaded() }
-  }
-
-  /// Next 7 Days reads the calendar window the Calendar workspace shares;
-  /// when that window ends before the seventh day ahead, a today-anchored
-  /// window replaces it.
-  private func ensureWeekLoaded() async {
-    let today = store.logicalTodayDateString
-    guard let lastDay = LorvexDateFormatters.ymdUTCAddingDays(today, days: 7) else { return }
-    if let timeline = store.calendarTimeline, timeline.from <= today, lastDay <= timeline.to { return }
-    do {
-      try await store.refreshCalendarTimeline()
-    } catch {
-      await store.presentUserFacingError(error)
-    }
-  }
-
   // MARK: - Header
 
   /// The date, the scope switch, and a sentence about what the scope shows:
   /// today's facts, or what the next seven days hold.
-  private func header(_ page: LorvexCalmToday, weekDays: [LorvexAgendaDay]) -> some View {
+  private func header(_ page: LorvexCalmToday, schedule: MenuBarSchedule?) -> some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       dateAndScope
       // Days that have not been read get no sentence: it would call them free.
-      if scope == .today ? store.todayStorage.holdsDay : store.calendarTimeline != nil {
-        Text(headline(page, weekDays: weekDays), serifVoice: .panelSentence)
+      if let schedule, schedule.needsRetry {
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+          Text(
+            String(
+              localized: "menubar.schedule.partial", defaultValue: "The schedule may be incomplete.",
+              table: "Localizable", bundle: LorvexL10n.bundle)
+          )
+          .fixedSize(horizontal: false, vertical: true)
+          Spacer(minLength: 0)
+          Button(
+            String(
+              localized: "common.try_again", defaultValue: "Try Again",
+              table: "Localizable", bundle: LorvexL10n.bundle)
+          ) { retry &+= 1 }
+          .buttonStyle(.link)
+          .fixedSize()
+        }
+      } else if let schedule, scope == .week || store.todayStorage.holdsDay {
+        Text(headline(page, weekDays: schedule.week), serifVoice: .panelSentence)
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityAddTraits(.isHeader)
           .accessibilityIdentifier("menubar.headline")
+      } else if schedule == nil {
+        ProgressView().controlSize(.small)
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)

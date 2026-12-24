@@ -86,7 +86,7 @@ struct AssistantEditFields {
     case .list(let list): text(field, of: list)
     case .habit(let habit): text(field, of: habit)
     case .memory(let memory):
-      field == "key" ? memory.key : excerpt(memory.content) { $0.memory?.content }
+      field == "key" ? title(ofMemory: memory.key) : excerpt(memory.content) { $0.memory?.content }
     }
   }
 
@@ -122,6 +122,13 @@ struct AssistantEditFields {
     case "archived": habit.archived ? Self.archived : ""
     default: Self.iconName(habit.icon)
     }
+  }
+
+  /// The title the app shows for a memory, or its key as it is stored where two of them would read alike.
+  private func title(ofMemory key: String) -> String {
+    let keys = Set([edit.before, edit.after, edit.current].compactMap { $0.memory?.key })
+    let titles = Set(keys.map { MemoryEntry.displayTitle(forKey: $0) })
+    return titles.count == keys.count ? MemoryEntry.displayTitle(forKey: key) : key
   }
 
   /// What the edit changed in `text`, which can be long.

@@ -449,7 +449,7 @@ final class UndoAIChangeTests: XCTestCase {
       "00000000-0000-4000-8000-000000000003", operation: "update",
       before: "{\"_lorvex_truncated\":true}", after: "{\"title\":\"x\"}")
     let other = await refusal("00000000-0000-4000-8000-000000000001")
-    XCTAssertEqual(other?.contains("Only an update to a task or a calendar event"), true)
+    XCTAssertEqual(other?.contains("Only an update to a task, calendar event, list, habit or memory"), true)
     let none = await refusal("00000000-0000-4000-8000-000000000002")
     XCTAssertEqual(none?.contains("no before-and-after"), true)
     let truncated = await refusal("00000000-0000-4000-8000-000000000003")

@@ -133,7 +133,7 @@ final class UndoAICatalogChangeTests: XCTestCase {
     var result = try await service.undoAIChange(changelogID: try XCTUnwrap(change))
     XCTAssertEqual(result.reverted, ["content"])
     var entries = try await service.loadMemory().entries
-    XCTAssertEqual(entries.map(\.content), [long.trimmingCharacters(in: .whitespaces)])
+    XCTAssertEqual(entries.map(\.content), [long])
 
     _ = try await assist("rename_memory") {
       try await service.renameMemory(oldKey: "routines", newKey: "work_hours", content: "Nine to five.")
@@ -143,7 +143,7 @@ final class UndoAICatalogChangeTests: XCTestCase {
     XCTAssertEqual(result.reverted, ["key", "content"])
     entries = try await service.loadMemory().entries
     XCTAssertEqual(entries.map(\.key), ["routines"])
-    XCTAssertEqual(entries.map(\.content), [long.trimmingCharacters(in: .whitespaces)])
+    XCTAssertEqual(entries.map(\.content), [long])
   }
 
   func testAnEarlierTitleThatIsTakenStaysUnused() async throws {

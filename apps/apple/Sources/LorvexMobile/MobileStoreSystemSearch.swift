@@ -10,22 +10,38 @@ extension MobileStore {
     await systemSearchFlight.run {
       let signpost = LorvexSignpost.begin(.spotlightReplace)
       defer { LorvexSignpost.end(signpost) }
-      if let tasks = try? await core.loadSearchIndexTasks() {
-        try? await taskSearchIndexer.replaceIndexedTasks(tasks)
-      }
-      // A launch in the background has loaded neither the lists nor the habits.
-      var catalog = lists
-      if catalog == nil { catalog = try? await core.loadLists() }
-      if let catalog { try? await contentSearchIndexer.replaceIndexedLists(catalog.lists) }
-      var tracked = habits
-      if tracked == nil { tracked = try? await core.loadHabits(date: logicalTodayString) }
-      if let tracked {
-        try? await contentSearchIndexer.replaceIndexedHabits(tracked.habits.filter { !$0.archived })
-      }
-      if let events = try? await core.findableEvents(today: logicalTodayString) {
-        try? await contentSearchIndexer.replaceIndexedCalendarEvents(events)
-      }
+      // At once: the system can be slow to take each of them in, and the time after leaving is short.
+      async let tasks: Void = indexTasks()
+      async let lists: Void = indexLists()
+      async let habits: Void = indexHabits()
+      async let events: Void = indexEvents()
+      _ = await (tasks, lists, habits, events)
     }
+  }
+
+  private func indexTasks() async {
+    guard let tasks = try? await core.loadSearchIndexTasks() else { return }
+    try? await taskSearchIndexer.replaceIndexedTasks(tasks)
+  }
+
+  private func indexLists() async {
+    // A launch in the background has loaded neither the lists nor the habits.
+    var catalog = lists
+    if catalog == nil { catalog = try? await core.loadLists() }
+    guard let catalog else { return }
+    try? await contentSearchIndexer.replaceIndexedLists(catalog.lists)
+  }
+
+  private func indexHabits() async {
+    var tracked = habits
+    if tracked == nil { tracked = try? await core.loadHabits(date: logicalTodayString) }
+    guard let tracked else { return }
+    try? await contentSearchIndexer.replaceIndexedHabits(tracked.habits.filter { !$0.archived })
+  }
+
+  private func indexEvents() async {
+    guard let events = try? await core.findableEvents(today: logicalTodayString) else { return }
+    try? await contentSearchIndexer.replaceIndexedCalendarEvents(events)
   }
 
   /// Removes everything the app wrote to the system's search, before its data is erased.

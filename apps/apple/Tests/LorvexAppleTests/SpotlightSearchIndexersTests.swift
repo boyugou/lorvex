@@ -15,26 +15,25 @@ private actor FakeSystemIndex {
 
   struct Refused: Error {}
 
-  func add(_ documents: [SpotlightDocument]) {
-    added.append(documents.map(\.identifier))
-    for document in documents {
+  func write(_ change: SpotlightIndexChange, to domain: SpotlightDomain) throws {
+    summaries[domain] = nil
+    if change.clearsDomain {
+      deletedDomains.append(domain)
+      titles = titles.filter { domains[$0.key] != domain }
+    }
+    for document in change.items {
       titles[document.identifier] = document.title
       domains[document.identifier] = document.domain
     }
+    if !change.items.isEmpty { added.append(change.items.map(\.identifier)) }
+    if !change.gone.isEmpty {
+      if refusesDeletes { throw Refused() }
+      deleted.append(change.gone)
+      for identifier in change.gone { titles[identifier] = nil }
+    }
+    summaries[domain] = change.summary
   }
 
-  func delete(_ identifiers: [String]) throws {
-    if refusesDeletes { throw Refused() }
-    deleted.append(identifiers)
-    for identifier in identifiers { titles[identifier] = nil }
-  }
-
-  func delete(_ domain: SpotlightDomain) {
-    deletedDomains.append(domain)
-    titles = titles.filter { domains[$0.key] != domain }
-  }
-
-  func save(_ summary: String, for domain: SpotlightDomain) { summaries[domain] = summary }
   func refuseDeletes(_ refuses: Bool) { refusesDeletes = refuses }
 
   /// The system lost the index, and the summaries in it.
@@ -45,11 +44,7 @@ private actor FakeSystemIndex {
 
   nonisolated var backend: SpotlightIndexBackend {
     SpotlightIndexBackend(
-      addItems: { await self.add($0) },
-      deleteIdentifiers: { try await self.delete($0) },
-      deleteDomain: { await self.delete($0) },
-      loadSummary: { await self.summaries[$0] },
-      saveSummary: { await self.save($1, for: $0) })
+      loadSummary: { await self.summaries[$0] }, write: { try await self.write($1, to: $0) })
   }
 }
 
@@ -154,6 +149,20 @@ struct SpotlightSearchIndexersTests {
     await system.refuseDeletes(false)
     try await indexer.replace(.tasks, with: [task("a", "One, edited")])
     #expect(await system.titles == ["lorvex-task:a": "One, edited"])
+  }
+
+  /// iPhone gives an app that was left about half a minute, and a busy system took as long to answer.
+  @Test("A system that does not say what it holds is still given everything")
+  func silentSystem() async throws {
+    let backend = SpotlightIndexBackend(
+      loadSummary: { _ in
+        try? await Task.sleep(for: .seconds(600))
+        return nil
+      }, write: system.backend.write)
+    try await newRun().replace(.tasks, with: [task("gone", "Gone")])
+    let indexer = SpotlightIndexer(backend: backend, answerLimit: .milliseconds(10))
+    try await indexer.replace(.tasks, with: [task("a", "One")])
+    #expect(await system.titles == ["lorvex-task:a": "One"])
   }
 
   @Test("Two replaces at once leave what the later one asked for")

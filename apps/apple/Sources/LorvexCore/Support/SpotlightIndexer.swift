@@ -2,63 +2,57 @@
   @preconcurrency import CoreSpotlight
   import Foundation
 
+  /// What one replace of a domain asks of the system's index.
+  struct SpotlightIndexChange: Sendable {
+    /// Whether everything the index holds for the domain goes first.
+    var clearsDomain = false
+    var gone: [String] = []
+    var items: [SpotlightDocument] = []
+    /// What the domain holds afterwards (``SpotlightIndexer/summary(of:)``).
+    let summary: String
+  }
+
   /// The calls the indexer makes on the system's index, so tests can stand in for it.
   struct SpotlightIndexBackend: Sendable {
-    let addItems: @Sendable ([SpotlightDocument]) async throws -> Void
-    let deleteIdentifiers: @Sendable ([String]) async throws -> Void
-    let deleteDomain: @Sendable (SpotlightDomain) async throws -> Void
-    /// The summary the index keeps for a domain (``SpotlightIndexer/summary(of:)``). It lives in the
-    /// index, so an index the system lost, or one that a restored device never had, has none.
+    /// The summary the index keeps for a domain. It lives in the index, so an index the system lost,
+    /// or one that a restored device never had, has none.
     let loadSummary: @Sendable (SpotlightDomain) async -> String?
-    let saveSummary: @Sendable (SpotlightDomain, String) async throws -> Void
+    /// Hands over the whole change at once and returns when the system has taken it in. The domain
+    /// has no summary until then, so a write that breaks off is not taken for a whole one.
+    let write: @Sendable (SpotlightDomain, SpotlightIndexChange) async throws -> Void
 
+    /// The system keeps one state for each index name, so every domain has a name of its own. The
+    /// items belong to the app under any name.
+    ///
     /// `.completeUntilFirstUserAuthentication` keeps the items unreadable until the device is first
     /// unlocked after it starts. `CSSearchableIndex.default()` gives no such protection.
-    private static func index(_ name: String) -> CSSearchableIndex {
-      CSSearchableIndex(name: name, protectionClass: .completeUntilFirstUserAuthentication)
-    }
-
-    private static func call(_ body: (@escaping @Sendable ((any Error)?) -> Void) -> Void) async throws {
-      try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
-        body { error in
-          if let error { continuation.resume(throwing: error) } else { continuation.resume() }
-        }
-      }
+    private static func index(_ domain: SpotlightDomain) -> CSSearchableIndex {
+      CSSearchableIndex(name: domain.rawValue, protectionClass: .completeUntilFirstUserAuthentication)
     }
 
     static let live = SpotlightIndexBackend(
-      addItems: { documents in
-        try await call { done in
-          index("lorvex-content").indexSearchableItems(documents.map(\.searchableItem), completionHandler: done)
-        }
-      },
-      deleteIdentifiers: { identifiers in
-        try await call { done in
-          index("lorvex-content").deleteSearchableItems(withIdentifiers: identifiers, completionHandler: done)
-        }
-      },
-      deleteDomain: { domain in
-        try await call { done in
-          index("lorvex-content").deleteSearchableItems(
-            withDomainIdentifiers: [domain.rawValue], completionHandler: done)
-        }
-        // The Mac app kept the identifiers of its items here up to version 1.0.8.
-        UserDefaults.standard.removeObject(forKey: "spotlight.indexedIdentifiers.\(domain.rawValue)")
-      },
-      // The system keeps one state for each index name, so every domain has a name of its own.
       loadSummary: { domain in
         await withCheckedContinuation { continuation in
-          index(domain.rawValue).fetchLastClientState { state, _ in
+          index(domain).fetchLastClientState { state, _ in
             continuation.resume(returning: state.flatMap { String(data: $0, encoding: .utf8) })
           }
         }
       },
-      saveSummary: { domain, summary in
-        try await call { done in
-          let index = index(domain.rawValue)
+      write: { domain, change in
+        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, any Error>) in
+          let index = index(domain)
           index.beginBatch()
-          index.endBatch(withClientState: Data(summary.utf8), completionHandler: done)
+          index.endBatch(withClientState: Data())
+          index.beginBatch()
+          if change.clearsDomain { index.deleteSearchableItems(withDomainIdentifiers: [domain.rawValue]) }
+          if !change.gone.isEmpty { index.deleteSearchableItems(withIdentifiers: change.gone) }
+          if !change.items.isEmpty { index.indexSearchableItems(change.items.map(\.searchableItem)) }
+          index.endBatch(withClientState: Data(change.summary.utf8)) { error in
+            if let error { continuation.resume(throwing: error) } else { continuation.resume() }
+          }
         }
+        // The Mac app kept the identifiers of its items here up to version 1.0.8.
+        UserDefaults.standard.removeObject(forKey: "spotlight.indexedIdentifiers.\(domain.rawValue)")
       })
   }
 
@@ -68,16 +62,24 @@
   /// so the first replace of a run either finds what it would write or writes the whole domain anew.
   /// Items of an earlier layout, of a store that was erased or of a write that broke off go with it.
   /// Every later replace of the run writes what changed.
+  ///
+  /// iPhone and iPad write as the app is left, and have about half a minute for it. A busy system took
+  /// that long to answer a single question. So the question for the summary has a limit, and what is
+  /// to be written is handed over in one go, with no answer to wait for in between.
   actor SpotlightIndexer {
     private let backend: SpotlightIndexBackend
+    private let answerLimit: Duration
     /// The fingerprint of every item of a domain as the index holds it, once this run knows.
     private var indexed: [SpotlightDomain: [String: UInt64]] = [:]
+    /// The domains whose last write did not come to its end.
+    private var failed: Set<SpotlightDomain> = []
     /// The last replace of each domain. Two of one domain at once would leave the index with one's
     /// items and the other's record of them.
     private var lastReplace: [SpotlightDomain: Task<Void, Never>] = [:]
 
-    init(backend: SpotlightIndexBackend = .live) {
+    init(backend: SpotlightIndexBackend = .live, answerLimit: Duration = .seconds(1)) {
       self.backend = backend
+      self.answerLimit = answerLimit
     }
 
     func replace(_ domain: SpotlightDomain, with documents: [SpotlightDocument]) async throws {
@@ -95,25 +97,40 @@
       let summary = Self.summary(of: next)
       let known = indexed[domain]
       if known == next { return }
-      if known == nil, await backend.loadSummary(domain) == summary {
+      // After a write that failed in this run nobody knows what the index holds.
+      if known == nil, !failed.contains(domain), await storedSummary(domain) == summary {
         indexed[domain] = next
         return
       }
 
-      // Until all of it is written, neither this run nor the next takes the domain for known.
-      indexed[domain] = nil
-      try await backend.saveSummary(domain, "")
+      var change = SpotlightIndexChange(summary: summary)
       if let known {
-        let changed = documents.filter { known[$0.identifier] != next[$0.identifier] }
-        if !changed.isEmpty { try await backend.addItems(changed) }
-        let gone = Set(known.keys).subtracting(next.keys)
-        if !gone.isEmpty { try await backend.deleteIdentifiers(gone.sorted()) }
+        change.items = documents.filter { known[$0.identifier] != next[$0.identifier] }
+        change.gone = Set(known.keys).subtracting(next.keys).sorted()
       } else {
-        try await backend.deleteDomain(domain)
-        if !documents.isEmpty { try await backend.addItems(documents) }
+        change.clearsDomain = true
+        change.items = documents
       }
-      try await backend.saveSummary(domain, summary)
+      indexed[domain] = nil
+      failed.insert(domain)
+      try await backend.write(domain, change)
+      failed.remove(domain)
       indexed[domain] = next
+    }
+
+    /// The summary the index keeps, or nil when it does not answer in time.
+    private func storedSummary(_ domain: SpotlightDomain) async -> String? {
+      let (answers, answer) = AsyncStream.makeStream(of: String?.self)
+      let question = Task { [backend] in answer.yield(await backend.loadSummary(domain)) }
+      let limit = Task { [answerLimit] in
+        try? await Task.sleep(for: answerLimit)
+        answer.yield(nil)
+      }
+      defer {
+        question.cancel()
+        limit.cancel()
+      }
+      return await answers.first { _ in true } ?? nil
     }
 
     /// What a domain holds, in a few bytes: equal for equal items in any order. The leading number

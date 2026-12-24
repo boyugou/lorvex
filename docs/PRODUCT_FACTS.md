@@ -60,6 +60,11 @@ write-back rows) and `apps/apple/docs/SURFACE_DESIGN.md`.
   days, or a 10,000-entry maximum) or turns it off, which stops recording and
   clears retained entries. Do not claim that every change or every read is
   logged, or that every operation is reversible.
+- The AI activity log stays on the device that recorded it. It is never synced.
+- Each device keeps daily backups on that device: the last 7 days the app ran and
+  one from each of the 4 weeks before. A deleted item can remain in them, in the
+  activity log, and, encrypted, in iCloud until the user deletes Lorvex's iCloud
+  data. Do not promise that a deletion removes every copy at once.
 - The current MCP catalog contains 122 tools. Treat the number as a versioned
   implementation fact, not a timeless marketing promise.
 

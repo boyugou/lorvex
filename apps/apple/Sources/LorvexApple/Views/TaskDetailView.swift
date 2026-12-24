@@ -326,7 +326,8 @@ struct TaskDetailView: View {
         },
         onClear: { store.setTaskDetailHasAvailableFrom(false) })
     case "estimate":
-      TaskDetailLengthPicker(minutesText: $store.taskDetailEstimatedMinutesText)
+      TaskDetailLengthPicker(
+        minutesText: $store.taskDetailEstimatedMinutesText, scheduledMinutes: store.taskDetailPlannedTime?.count)
     case "repeat": titledEditor(TaskDetailSentenceCopy.addRepeat) { recurrenceContent }
     case "reminders": titledEditor(TaskDetailSentenceCopy.addReminder) { remindersContent(task: task) }
     case "dependencies": titledEditor(TaskDetailSentenceCopy.addWaitsOn) { dependenciesContent(task: task) }

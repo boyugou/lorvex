@@ -69,3 +69,21 @@ func taskDetailTurningTheDayOffClearsTheTime() async throws {
   #expect(cleared.plannedDate == nil)
   #expect(cleared.plannedTime == nil)
 }
+
+@MainActor
+@Test("A custom estimate and clearing it both leave the calendar reservation intact")
+func taskDetailUpdateLeavesTheEstimateIndependentOfTheBlock() async throws {
+  let (store, id) = try await makeStoreWithTimedSelection()
+  let initial = try await store.core.loadTask(id: id)
+  try #require(initial.plannedTime == 600..<660)
+  for (text, expected) in [("٢٥", Int?.some(25)), ("", nil)] {
+    store.taskDetailEstimatedMinutesText = text
+    try #require(store.selectedTaskCanSave)
+    await store.saveSelectedTaskDraft()
+    let saved = try await store.core.loadTask(id: id)
+    #expect(store.errorMessage == nil)
+    #expect(saved.estimatedMinutes == expected)
+    #expect(saved.plannedTime == initial.plannedTime)
+    #expect(saved.plannedDate == initial.plannedDate)
+  }
+}

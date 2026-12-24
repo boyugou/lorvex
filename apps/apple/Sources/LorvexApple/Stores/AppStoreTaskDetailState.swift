@@ -338,12 +338,7 @@ extension AppStore {
   }
 
   var parsedTaskDetailEstimate: Int? {
-    let text = taskDetailEstimatedMinutesText.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !text.isEmpty else { return nil }
-    guard let value = LorvexNumberInput.integer(from: text),
-      (1...Int(ValidationLimits.maxEstimatedMinutes)).contains(value)
-    else { return nil }
-    return value
+    LorvexTaskFieldChoices.estimate(from: taskDetailEstimatedMinutesText)
   }
 
   var parsedTaskDetailRecurrenceInterval: Int? {

@@ -89,6 +89,26 @@ private func glance(_ events: [CalendarTimelineEvent], at minute: Int, instant: 
   #expect(try glance([second, first], at: 90, instant: instant("09:30:00")) == .init(event: second, phase: .now))
 }
 
+@Test func todayScheduleEmphasizesOnlyTheMeetingInTheNowSummary() {
+  let workshop = event("Workshop", "10:00", "12:00")
+  let checkIn = event("Check-in", "10:30", "11:00")
+  let holiday = event("Holiday", nil, nil, allDay: true)
+  var declined = event("Optional", "11:15", "13:00")
+  declined.leavesTimeFree = true
+  func lead(at minute: Int?) -> String? {
+    let rows = LorvexTodayTimeline.build(
+      day: day, events: [holiday, workshop, checkIn, declined], tasks: [], times: [:], nowMinutes: minute)
+    return MobileTodayScheduleTimelineSection.currentEventID(in: rows)
+  }
+  #expect(lead(at: nil) == nil)
+  #expect(lead(at: 599) == nil)
+  #expect(lead(at: 600) == workshop.id)
+  #expect(lead(at: 630) == checkIn.id)
+  #expect(lead(at: 660) == workshop.id)
+  #expect(lead(at: 690) == workshop.id)
+  #expect(lead(at: 720) == nil)
+}
+
 @Test func todayAppointmentCountdownReadsInHoursAndMinutes() {
   let english = Locale(identifier: "en_US")
   func countdown(_ minutes: Int, _ style: LorvexDurationFormat.Style = .compact) -> String {

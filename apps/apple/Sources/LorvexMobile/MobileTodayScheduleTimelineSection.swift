@@ -10,8 +10,8 @@ import SwiftUI
 /// because it is not the user's to finish. The finished rows that open the day
 /// collapse behind "N earlier" (``LorvexTodayTimeline/earlierFold(_:)``); a
 /// row the clock has cleared fades its marker and quiets its title, so its
-/// words stay legible. The time of a task whose time is running is drawn in
-/// the accent color.
+/// words stay legible. Running work and the meeting identified as current
+/// in Today's summary share the same emphasis.
 /// These are list rows: the caller's `List` owns the scrolling, insets, and
 /// separators.
 struct MobileTodayScheduleTimelineSection: View {
@@ -34,26 +34,36 @@ struct MobileTodayScheduleTimelineSection: View {
     return Array(items[..<fold.lowerBound] + items[fold.upperBound...])
   }
 
+  // Match the summary through overnight meetings, overlapping events and
+  // repeated clock hours. Compute the lead once for the entire timeline.
+  nonisolated static func currentEventID(in items: [LorvexTodayTimelineItem]) -> String? {
+    guard let appointment = MobileTodayAppointment.firstGlance(in: items), appointment.phase == .now else {
+      return nil
+    }
+    return appointment.event.id
+  }
+
   var body: some View {
+    let currentID = Self.currentEventID(in: items)
     let fold = LorvexTodayTimeline.earlierFold(items)
-    rows(items[..<fold.lowerBound])
+    rows(items[..<fold.lowerBound], currentID: currentID)
     if !fold.isEmpty {
       pastToggle(count: fold.count)
       if showsPast {
-        rows(items[fold])
+        rows(items[fold], currentID: currentID)
       }
     }
-    rows(items[fold.upperBound...])
+    rows(items[fold.upperBound...], currentID: currentID)
   }
 
-  private func rows(_ slice: ArraySlice<LorvexTodayTimelineItem>) -> some View {
+  private func rows(_ slice: ArraySlice<LorvexTodayTimelineItem>, currentID: String?) -> some View {
     ForEach(slice) { item in
-      row(for: item)
+      row(for: item, currentID: currentID)
     }
   }
 
   @ViewBuilder
-  private func row(for item: LorvexTodayTimelineItem) -> some View {
+  private func row(for item: LorvexTodayTimelineItem, currentID: String?) -> some View {
     switch item.kind {
     case .task(let task):
       let isDone = task.status == .completed
@@ -97,6 +107,7 @@ struct MobileTodayScheduleTimelineSection: View {
       }
       .accessibilityIdentifier("today.schedule.task.\(task.id)")
     case .event(let event):
+      let isCurrent = event.id == currentID
       // One day of an event that runs past midnight shows that day's time (its
       // start, or "Until 1:30 AM") and no duration, which would be only the
       // day's share of the event. VoiceOver reads a timed event's whole time
@@ -104,7 +115,7 @@ struct MobileTodayScheduleTimelineSection: View {
       LorvexTimelineRow(
         time: item.timeLabel.isEmpty ? allDayLabel : item.timeLabel, title: event.title,
         duration: item.eventPart == .whole ? duration(item, task: nil) : nil,
-        isCurrent: false, isQuiet: true, isPast: item.isPast,
+        isCurrent: isCurrent, isQuiet: !event.takesTime && !event.allDay, isPast: item.isPast,
         isCombinedEvent: !event.combinedEventCopies.isEmpty
       ) {
         Capsule()
@@ -115,6 +126,7 @@ struct MobileTodayScheduleTimelineSection: View {
       .onTapGesture { openEvent(event) }
       .accessibilityLabel(Text(verbatim: calendarEventAccessibilityLabel(event)), isEnabled: !event.allDay)
       .accessibilityAddTraits(.isButton)
+      .accessibilityValue(Self.accessibilityState(isDone: false, isCurrent: isCurrent, isBlocked: false))
       .accessibilityAction { openEvent(event) }
       .accessibilityIdentifier("today.schedule.event")
     case .now:
@@ -184,7 +196,7 @@ struct MobileTodayScheduleTimelineSection: View {
             table: "Localizable", bundle: MobileL10n.bundle))
       }
       .font(LorvexDesign.Typography.tertiaryText)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
       .padding(.horizontal, LorvexTimelineMetrics.horizontalPadding)
       .padding(.vertical, LorvexDesign.Spacing.xs)
       .frame(minHeight: 44, alignment: .leading)

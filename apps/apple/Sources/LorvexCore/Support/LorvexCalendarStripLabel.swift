@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// The text of an event's pill in a calendar grid's all-day strip: the title,
-/// followed by a time in the secondary color, which a timed event of a day or
-/// more shows on the day it starts (its start, "7:00 PM") and on the day it
-/// ends ("Until 9:00 AM"). The first arrangement that fits the pill's width is
-/// drawn:
+/// followed by a quieter time, which a timed event of a day or more shows on
+/// the day it starts (its start, "7:00 PM") and on the day it ends ("Until
+/// 9:00 AM"). The time is darker than the system's secondary text, which
+/// measures 3.2:1 on an event's fill. The first arrangement that fits the
+/// pill's width is drawn:
 ///
 /// 1. the title and the time, both whole;
 /// 2. the title truncated to the room the whole time leaves it, while that
@@ -22,14 +23,18 @@ public struct LorvexCalendarStripLabel: View {
 
   private let title: String
   private let time: String?
+  private let isQuiet: Bool
   @ScaledMetric(relativeTo: .footnote) private var titleRoom = LorvexCalendarStripLabel.minimumTitleWidth
 
   /// - Parameters:
   ///   - title: The event's title.
   ///   - time: The time the pill shows on its day, or nil for none.
-  public init(title: String, time: String?) {
+  ///   - isQuiet: Whether the pill steps back, as a finished task's and one on
+  ///     a day of another month do.
+  public init(title: String, time: String?, isQuiet: Bool = false) {
     self.title = title
     self.time = time
+    self.isQuiet = isQuiet
   }
 
   public var body: some View {
@@ -52,12 +57,14 @@ public struct LorvexCalendarStripLabel: View {
   }
 
   private var titleText: some View {
-    Text(title).lineLimit(1)
+    Text(title)
+      .foregroundStyle(isQuiet ? LorvexDesign.Palette.quietText : .primary)
+      .lineLimit(1)
   }
 
   private func timeText(_ time: String) -> some View {
     Text(time)
-      .foregroundStyle(.secondary)
+      .foregroundStyle(isQuiet ? LorvexDesign.Palette.quietText : LorvexDesign.Palette.taskMetadata)
       .monospacedDigit()
       .lineLimit(1)
       .fixedSize()

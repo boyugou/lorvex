@@ -174,7 +174,7 @@ extension AssistantActivity.Action {
     case "reopen", "batch_reopen": self = .reopened
     case "cancel", "batch_cancel", "batch_cancel_in_list": self = .cancelled
     case "defer", "batch_defer", "undo_defer": self = .rescheduled
-    case "batch_move": self = .movedToList
+    case "move", "batch_move": self = .movedToList
     case "start": self = .started
     case "pause": self = .paused
     case "someday": self = .someday

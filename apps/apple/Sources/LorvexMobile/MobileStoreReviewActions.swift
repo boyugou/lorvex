@@ -54,6 +54,13 @@ extension MobileStore {
         && DailyReviewEntry.canEdit(on: selectedReviewDate, today: logicalTodayString))
   }
 
+  /// A tap belongs to the day the habit was drawn for, even if navigation
+  /// changes the selection before the button's task runs.
+  func checkInReviewHabit(_ habit: LorvexHabit, on date: String) async -> Bool {
+    guard date == selectedReviewDate, selectedReviewDayIsEditable, reviewDraftDate == date else { return false }
+    return await checkInHabit(habit, on: date)
+  }
+
   /// Share precisely the fields on screen, even before the next autosave.
   var selectedDailyReviewShareText: String? {
     guard !isLoadingDailyReviewDraft, reviewDraftDate == selectedReviewDate else { return nil }

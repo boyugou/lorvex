@@ -483,7 +483,10 @@ struct MobileAccessibilityStructureTests {
     #expect(Self.follows(".controlSize(.large)", "private func completeAction", in: panel, within: 1100))
     // A navigation bar sizes its own buttons; a pane's header does not.
     let pane = try Self.source("Sources/LorvexMobile/MobileDetailPresentation.swift")
-    #expect(Self.follows(".controlSize(.large)", "struct MobileDetailPaneActions", in: pane, within: 600))
+    #expect(
+      Self.follows(".buttonStyle(PaneActionButtonStyle())", "struct MobileDetailPaneActions", in: pane, within: 400))
+    #expect(
+      Self.follows(".frame(minWidth: 44, minHeight: 44)", "struct PaneActionButtonStyle", in: pane, within: 500))
     #expect(Self.follows(".mobileDeleteConfirmation(", "private var moreActions", in: panel, within: 1400))
   }
 }

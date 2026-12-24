@@ -124,6 +124,24 @@ extension MobileStore {
     return read.leavingOut(habits: hadHabits, lists: hadLists)
   }
 
+  /// When an empty day fills in, present the first tappable tasks together
+  /// with the appointment above them. Waiting for the full calendar window
+  /// would move the rows under a finger. Never move the browsed window.
+  func adoptReloadedToday(
+    _ updated: TodaySnapshot, refreshingCalendar: Bool, reloadingJournal: Bool = false
+  ) async {
+    if refreshingCalendar, snapshot.today.tasks.isEmpty, !updated.tasks.isEmpty, let day = updated.logicalDay {
+      let previous = snapshot.today
+      let token = calendarTimelineLoadToken
+      let agenda = try? await core.loadCalendarTimeline(from: day, to: day)
+      guard snapshot.today == previous else { return }
+      if let agenda, token == calendarTimelineLoadToken {
+        separateTodayTimeline = agenda
+      }
+    }
+    await adoptToday(updated, reloadingJournal: reloadingJournal)
+  }
+
   /// Load and publish every local surface from the on-disk store, managing
   /// `isLoading` across the load. Returns `false` — after surfacing the error, and
   /// (only for a non-transient failure when `clearOnFailure` is true) clearing the loaded snapshots — when a
@@ -135,7 +153,7 @@ extension MobileStore {
     do {
       let loadedToday = try await core.loadToday()
       let first = snapshot.today == .empty ? await firstRead(on: loadedToday.logicalDay) : nil
-      await adoptToday(loadedToday, reloadingJournal: true)
+      await adoptReloadedToday(loadedToday, refreshingCalendar: first == nil, reloadingJournal: true)
       if todayLoadFailure != nil { todayLoadFailure = nil }
       let date = logicalTodayString
       let weeklyAnchor = weeklyReviewAnchor

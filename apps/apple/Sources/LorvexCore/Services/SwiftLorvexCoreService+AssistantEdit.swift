@@ -20,7 +20,7 @@ extension LorvexSystemServicing {
   /// values only for the one row a person opens.
   public func recentAssistantTaskEdits(taskID: String) async throws -> [AIChangelogEntry] {
     var edits = [AIChangelogEntry]()
-    for operation in ["update", "defer"] {
+    for operation in ["update", "move", "defer"] {
       let page = try await loadAIChangelog(
         limit: 30, offset: nil, entityType: EntityName.task, operation: operation,
         entityID: taskID, since: nil)
@@ -122,10 +122,8 @@ extension SwiftLorvexCoreService {
       }
     }
     var lists = [String: String]()
-    if before.listID != after.listID {
-      fields.append("list")
-      protected.insert("list")
-      if current.listID == before.listID { undone.insert("list") }
+    if fields.contains("list_id") {
+      if try earlierListIsGone(db, change) { protected.insert("list_id") }
       for id in Set([before.listID, after.listID, current.listID].compactMap({ $0 })) {
         if let list = try ListRepo.getList(db, id: ListId(trusted: id)) {
           lists[id] = SwiftLorvexListDeserializers.list(list).displayName

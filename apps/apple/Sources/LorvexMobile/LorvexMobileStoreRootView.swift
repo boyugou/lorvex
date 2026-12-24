@@ -165,15 +165,7 @@ public struct LorvexMobileStoreRootView: View {
       tab(.today) {
         NavigationStack(path: $store.routePath) {
           MobileStoreTodayView(store: store)
-            // The page opens with its own date and sentence, so the bar keeps
-            // "Today" only as the back-button name and draws no title.
-            .navigationTitle(MobileTab.today.title)
-            #if os(iOS)
-              .navigationBarTitleDisplayMode(.inline)
-            #endif
-            .toolbar {
-              ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
-            }
+            .modifier(TodayBarTitle())
             .navigationDestination(for: MobileRoute.self) { route in
               MobileStoreRouteView(route: route, store: store)
             }
@@ -250,4 +242,27 @@ public struct LorvexMobileStoreRootView: View {
 enum MobileTabBarItem: Hashable {
   case tab(MobileTab)
   case capture
+}
+
+/// The page opens with its own date and sentence, so the bar keeps "Today"
+/// only as the back-button name and draws no title.
+private struct TodayBarTitle: ViewModifier {
+  @Environment(\.horizontalSizeClass) private var widthClass
+
+  func body(content: Content) -> some View {
+    // An iPad's bar holds the tabs in its center and gives anything else
+    // there, an empty text too, a row of its own.
+    let isWide = widthClass == .regular
+    content
+      .navigationTitle(MobileTab.today.title)
+      #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+      #endif
+      .toolbar(removing: isWide ? .title : nil)
+      .toolbar {
+        if !isWide {
+          ToolbarItem(placement: .principal) { Text(verbatim: "").accessibilityHidden(true) }
+        }
+      }
+  }
 }

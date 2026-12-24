@@ -86,10 +86,39 @@ struct MobileDetailPaneActions<Actions: View>: View {
 
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.s, content: actions)
-      .labelStyle(.iconOnly)
-      .buttonStyle(.bordered)
-      .buttonBorderShape(.capsule)
-      // The regular size is 34 pt tall, too small for a thumb.
-      .controlSize(.large)
+      .labelStyle(PaneActionLabelStyle())
+      .menuStyle(.button)
+      .buttonStyle(PaneActionButtonStyle())
+  }
+}
+
+/// The capsule of a task's Defer and Someday. The system's gray one looks like the selected row of the
+/// list beside the pane.
+private struct PaneActionButtonStyle: ButtonStyle {
+  @Environment(\.isEnabled) private var isEnabled
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+      .foregroundStyle(isEnabled ? Color.primary : Color.secondary)
+      .padding(.horizontal, LorvexDesign.Spacing.m)
+      .frame(minWidth: 44, minHeight: 44)
+      .background(LorvexDesign.Palette.card, in: Capsule())
+      .contentShape(Capsule())
+      .opacity(configuration.isPressed ? 0.55 : 1)
+      .reduceMotionAnimation(LorvexDesign.Motion.fade, value: configuration.isPressed)
+  }
+}
+
+/// A symbol as tall as the word in the button beside it. An ellipsis alone is
+/// a few points tall, and its button was 15 pt lower than Edit.
+private struct PaneActionLabelStyle: LabelStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    Text(verbatim: "M")
+      .hidden()
+      .overlay { configuration.icon.fixedSize() }
+      .frame(minWidth: 20)
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel { _ in configuration.title }
   }
 }

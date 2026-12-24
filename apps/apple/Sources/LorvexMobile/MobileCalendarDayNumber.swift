@@ -33,6 +33,6 @@ struct MobileCalendarDayNumber: View {
   private var ink: AnyShapeStyle {
     if circled { return isToday ? AnyShapeStyle(.white) : AnyShapeStyle(.background) }
     if isToday { return AnyShapeStyle(.tint) }
-    return dimmed ? AnyShapeStyle(Color.primary.opacity(0.57)) : AnyShapeStyle(.primary)
+    return dimmed ? AnyShapeStyle(LorvexDesign.Palette.quietText) : AnyShapeStyle(.primary)
   }
 }

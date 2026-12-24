@@ -371,10 +371,10 @@ final class SwiftLorvexCoreServiceTaskTests: XCTestCase {
     }
 
     let before = try await service.loadRuntimeDiagnostics().changelog.entries
-      .filter { $0.operation == "batch_move" }.count
+      .filter { $0.operation == "move" }.count
     let moved = try await service.batchMoveTasks(ids: [task.id], toListID: targetList.id)
     let after = try await service.loadRuntimeDiagnostics().changelog.entries
-      .filter { $0.operation == "batch_move" }.count
+      .filter { $0.operation == "move" }.count
 
     XCTAssertTrue(moved.moved.isEmpty)
     XCTAssertEqual(moved.skipped, [task.id])

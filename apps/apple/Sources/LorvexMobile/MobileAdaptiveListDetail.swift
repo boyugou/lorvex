@@ -146,11 +146,11 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .environment(\.mobileDetailPresentation, .pane)
-      // Both panes sit on the same grouped background so the divider is the
-      // only seam; a bare detail column would otherwise read as a white sheet
-      // beside the grouped list.
-      .background(LorvexDesign.Palette.groupedBackground)
     }
+    // One ground under both panes and the divider, so the divider is the only
+    // seam. It runs under the bar, where the divider does not reach and the
+    // window would show as a white line between the panes.
+    .background(LorvexDesign.Palette.groupedBackground)
     // The Tasks home caps its own content at a readable width through scroll
     // content margins, and a workspace pushed from it inherits them. Each
     // pane here is already narrower than that cap, so the panes go back to

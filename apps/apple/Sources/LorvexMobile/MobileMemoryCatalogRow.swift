@@ -18,7 +18,7 @@ struct MobileMemoryCatalogRow: View {
           .lineLimit(2)
         (match.map { Text($0.attributedExcerpt) } ?? Text(userContent: entry.content))
           .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(.secondary)
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
           .lineLimit(2)
       }
 

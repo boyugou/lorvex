@@ -80,7 +80,7 @@ struct MobileMemoryDetailPanel: View {
         formattedUpdatedAt)
     )
     .font(LorvexDesign.Typography.tertiaryText)
-    .foregroundStyle(.secondary)
+    .foregroundStyle(LorvexDesign.Palette.taskMetadata)
     .monospacedDigit()
   }
 

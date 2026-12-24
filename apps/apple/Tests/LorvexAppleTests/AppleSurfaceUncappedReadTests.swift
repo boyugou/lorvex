@@ -179,6 +179,63 @@ func firedRemindersOfFinishedTasksAreRemoved() async throws {
   #expect(await scheduler.cancelledSets == [[snoozed.id]])
 }
 
+private actor FiredHabitScheduler: HabitReminderScheduling {
+  private let delivered: Set<LorvexHabit.ID>
+  private(set) var removedSets: [Set<LorvexHabit.ID>] = []
+
+  init(delivered: Set<LorvexHabit.ID>) { self.delivered = delivered }
+
+  func replaceScheduledHabitReminders(
+    for occurrences: [DueHabitReminderOccurrence]
+  ) async -> TaskReminderScheduleReport {
+    .scheduled(occurrences.count)
+  }
+
+  func deliveredReminderHabitIDs() async -> Set<LorvexHabit.ID> { delivered }
+
+  func removeDeliveredReminders(forHabitIDs habitIDs: Set<LorvexHabit.ID>) async {
+    removedSets.append(habitIDs)
+  }
+}
+
+@Test("a fired habit reminder leaves Notification Center once the habit asks for nothing more today")
+func firedRemindersOfSettledHabitsAreRemoved() async throws {
+  let core = try makeInMemoryCore()
+  let today = try await core.getSessionContext().date
+  func habit(_ name: String, target: Int = 1, _ cadence: HabitCadenceInput = .init(frequencyType: "daily"))
+    async throws -> LorvexHabit.ID
+  {
+    try await core.createHabit(
+      name: name, cue: nil, icon: nil, color: nil, targetCount: target, cadence: cadence, milestoneTarget: nil
+    ).id
+  }
+  let waiting = try await habit("Waiting")
+  let partial = try await habit("Water", target: 3)
+  _ = try await core.completeHabit(id: partial, date: today)
+  let done = try await habit("Done")
+  _ = try await core.completeHabit(id: done, date: today)
+  let once = try await habit("Swim", .init(frequencyType: "times_per_week", perPeriodTarget: 3))
+  _ = try await core.completeHabit(id: once, date: today)
+  let skipped = try await habit("Skipped")
+  _ = try await core.skipHabit(id: skipped, date: today)
+  let scheduler = FiredHabitScheduler(delivered: [waiting, partial, done, once, skipped, "deleted-habit"])
+
+  await scheduler.clearRemindersOfSettledHabits(core: core)
+
+  #expect(await scheduler.removedSets == [[done, once, skipped, "deleted-habit"]])
+}
+
+@Test("a habit reminder's notification names its habit")
+func habitReminderNamesItsHabit() {
+  let policy = HabitReminderPolicy(
+    id: "policy", habitID: "habit-1", habitName: "Read", reminderTime: "08:00", enabled: true,
+    createdAt: "", updatedAt: "")
+  let reminder = ScheduledHabitReminder(
+    occurrence: DueHabitReminderOccurrence(policy: policy, fireDate: Date(timeIntervalSince1970: 1_800_000_000)),
+    body: "Time")
+  #expect(ScheduledHabitReminder.habitID(of: reminder.notificationRequest) == "habit-1")
+}
+
 @Test("Snooze cleanup cancels nothing while no snooze is pending")
 func snoozeCleanupSkipsWithoutPendingSnoozes() async throws {
   let core = try makeInMemoryCore()

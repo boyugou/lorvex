@@ -201,8 +201,9 @@ public enum ReminderReplan {
 
     // The replace above leaves snoozes and fired reminders alone; drop the ones
     // whose task resolved (done, parked, trashed, or deleted, here or through
-    // sync).
+    // sync) and those of habits that ask for nothing more today.
     await taskScheduler.clearRemindersOfResolvedTasks(core: core)
+    await habitScheduler.clearRemindersOfSettledHabits(core: core)
 
     if taskReport.status == .failed {
       await log(

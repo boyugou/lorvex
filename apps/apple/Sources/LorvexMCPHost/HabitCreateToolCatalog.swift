@@ -96,11 +96,12 @@ extension ListHabitToolCatalog {
         "cue": .object(["type": .string("string")]),
         "color": .object([
           "type": .string("string"),
-          "description": .string("#RRGGBB hex accent (e.g. '#3B82F6')"),
+          "description": .string("#RRGGBB hex accent (e.g. '#3B82F6'); an empty string goes back to the default"),
         ]),
         "icon": .object([
           "type": .string("string"),
-          "description": .string("SF Symbol name (e.g. 'drop', 'book', 'moon')"),
+          "description": .string(
+            "SF Symbol name (e.g. 'drop', 'book', 'moon'); an empty string goes back to the default"),
         ]),
         "target_count": .object([
           "type": .string("integer"),

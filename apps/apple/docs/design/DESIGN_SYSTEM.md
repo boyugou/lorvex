@@ -2880,8 +2880,7 @@ CommandPaletteIntentTests, CommandPaletteModelTests and CaptureChipTests.
   once its headline has scrolled away (`mobileDetailScreenChrome`). A pane
   shares the bar with its list, so the same two controls end its header.
 - Capture said what it had read three times: two chips, a bold sentence with
-  gray words, and a switch. Every detail is now a chip after the list and the
-  day, with no chevron where only the sentence changes it. The title to be saved
+  gray words, and a switch. Show each detail once. The title to be saved
   is the switch's second line.
 - The agenda under the month grid, and the week's task and overlap lists, had
   a wording and a weight of their own. They use the task row of every other
@@ -2927,3 +2926,17 @@ edits.
 
 Compare `assistant-activity`, `assistant-activity-event`,
 `assistant-activity-batch` and `settings-mcpHost`, in both appearances.
+
+
+### 2026-12-23 · Capture on iPhone and iPad
+
+The list and planned day open editors. A neutral background, a chevron and
+a 44-point target identify both. A duration, deadline or priority read from
+the sentence used to look equally tappable and push Notes behind the keyboard.
+Show these as a wrapping line of text with colored symbols, the same as in
+a batch preview. Keep the input above both rows as the sentence changes.
+
+Check the plain, filled and recurring captures in both appearances, and
+`TaskPlanningTests` for the order of typing, touch targets and batch preview.
+See [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+and [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields).

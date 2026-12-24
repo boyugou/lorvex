@@ -718,6 +718,12 @@ final class TaskPlanningTests: XCTestCase {
     let notes = app.descendants(matching: .any).matching(identifier: "mobileCapture.notes").firstMatch
     XCTAssertTrue(literal.isHittable)
     XCTAssertTrue(notes.exists)
+    for identifier in ["mobileCapture.list", "mobileCapture.day"] {
+      let button = app.buttons[identifier]
+      XCTAssertTrue(button.isHittable)
+      XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+      XCTAssertLessThanOrEqual(button.frame.maxY, length.frame.minY)
+    }
     XCTAssertLessThan(length.frame.maxY, literal.frame.minY)
     XCTAssertLessThan(literal.frame.maxY, notes.frame.minY)
     literal.tap()
@@ -976,6 +982,7 @@ final class TaskPlanningTests: XCTestCase {
     let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10))
     app.typeText(name)
+    XCTAssertEqual(field.value as? String, name, "Capture must preserve character order before saving")
     app.buttons["mobileCapture.confirm"].tap()
     let open = app.buttons["capture.receipt.button"]
     XCTAssertTrue(open.waitForExistence(timeout: 10))

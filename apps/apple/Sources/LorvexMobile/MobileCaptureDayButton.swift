@@ -1,14 +1,11 @@
 import LorvexCore
 import SwiftUI
 
-/// One detail of the task being captured, between its title and its notes. The
-/// list and the day open an editor and end in a chevron; a detail read out of
-/// the sentence is changed there and has none.
+/// Only the two editable destinations get a surface and a disclosure mark.
 struct MobileCaptureOption: View {
   let title: String
-  let symbol: String?
+  let symbol: String
   let tint: Color
-  var opensEditor = true
 
   init(title: String, icon: String? = nil, fallback: String, tint: Color) {
     self.title = title
@@ -16,36 +13,24 @@ struct MobileCaptureOption: View {
     self.tint = tint
   }
 
-  init(_ word: LorvexCapturePreview.Word) {
-    title = word.label
-    symbol = word.systemImage
-    tint = word.tint
-    opensEditor = false
-  }
-
   var body: some View {
-    HStack(spacing: LorvexDesign.Spacing.s) {
-      if let symbol {
-        Image(systemName: symbol)
-          .font(.subheadline.weight(.medium))
-          .foregroundStyle(tint)
-          .accessibilityHidden(true)
-      }
+    HStack(spacing: LorvexDesign.Spacing.xs) {
+      Image(systemName: symbol)
+        .foregroundStyle(tint)
+        .accessibilityHidden(true)
       Text(userContent: title)
-        .font(.subheadline.weight(.medium))
         .foregroundStyle(.primary)
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-      if opensEditor {
-        Image(systemName: "chevron.down")
-          .font(.caption.weight(.semibold))
-          .foregroundStyle(Color.primary.opacity(0.72))
-          .accessibilityHidden(true)
-      }
+      Image(systemName: "chevron.down")
+        .font(.caption.weight(.semibold))
+        .foregroundStyle(.secondary)
+        .accessibilityHidden(true)
     }
+    .font(.subheadline.weight(.medium))
     .padding(.horizontal, LorvexDesign.Spacing.m)
     .padding(.vertical, LorvexDesign.Spacing.s)
-    .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: LorvexDesign.Spacing.l, style: .continuous))
+    .background(.quaternary, in: Capsule())
     .frame(minHeight: 44)
     .contentShape(Rectangle())
   }

@@ -51,6 +51,7 @@ struct CalendarEventSheet: View {
     // An identifier on a container replaces its children's.
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("calendar.event.sheet")
+    .lorvexSheetErrorAlert(store)
     .task {
       writableCalendars = (try? await store.loadWritableEventKitCalendars()) ?? []
     }

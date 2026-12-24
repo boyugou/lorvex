@@ -34,6 +34,7 @@ struct CreateListSheet: View {
     // as it was while it slides away.
     .disabled(draft.saveState.isSubmitted)
     .interactiveDismissDisabled(draft.saveState.isSubmitted)
+    .lorvexSheetErrorAlert(store)
   }
 
   func createAndOpenList() async {

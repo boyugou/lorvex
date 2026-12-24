@@ -9,16 +9,25 @@ extension View {
   /// mutation in a detached window sets `errorMessage` with no visible
   /// feedback.
   func lorvexErrorAlert(_ store: AppStore) -> some View {
-    modifier(LorvexErrorAlertModifier(store: store))
+    modifier(LorvexErrorAlertModifier(store: store, isSheet: false))
+  }
+
+  /// Presents `AppStore.errorMessage` on the sheet that mounts it. A window
+  /// cannot show its own alert before its sheet closes, so a sheet that stays
+  /// open after a failed save has to say why itself. The window leaves the
+  /// error to the sheet until then.
+  func lorvexSheetErrorAlert(_ store: AppStore) -> some View {
+    modifier(LorvexErrorAlertModifier(store: store, isSheet: true))
   }
 }
 
 private struct LorvexErrorAlertModifier: ViewModifier {
   @Bindable var store: AppStore
+  let isSheet: Bool
 
   private var isPresented: Binding<Bool> {
     Binding(
-      get: { store.errorMessage != nil },
+      get: { store.errorMessage != nil && (isSheet || store.sheetsShowingErrors == 0) },
       set: { if !$0 { store.errorMessage = nil } }
     )
   }
@@ -34,5 +43,7 @@ private struct LorvexErrorAlertModifier: ViewModifier {
     } message: {
       Text(store.errorMessage ?? "")
     }
+    .onAppear { if isSheet { store.sheetsShowingErrors += 1 } }
+    .onDisappear { if isSheet { store.sheetsShowingErrors -= 1 } }
   }
 }

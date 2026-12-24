@@ -34,12 +34,15 @@ struct RemoveLorvexTaskRecurrenceExceptionIntent: LorvexAuthenticatedIntent {
   }
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
+    if let reply = LorvexTaskIntentRunner.finishedReply(for: current) {
+      return .result(dialog: IntentDialog(reply))
+    }
     try await requestLorvexDestructiveConfirmation(
       IntentDialog(
         LocalizedStringResource(
           "system.confirm.remove", defaultValue: "Remove this item?",
           table: "Localizable", bundle: SystemL10n.bundle)))
-    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
     let updated = try await LorvexTaskIntentRunner.removeTaskRecurrenceException(
       taskID: current.id,
       exceptionDate: IntentDateText.day(exceptionDate)

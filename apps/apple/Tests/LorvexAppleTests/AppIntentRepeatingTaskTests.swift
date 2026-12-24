@@ -96,6 +96,8 @@ struct AppIntentRepeatingTaskTests {
       let uses = source.components(separatedBy: "task.id").count - 1
       guard uses > 0 else { continue }
       #expect(uses == 1 && source.contains("currentOccurrence(of: task.id, dueOnly:"), "\(file)")
+      // A finished task with no next occurrence has nothing left to repeat, and was answered as if it did.
+      if file.contains("Recurrence") { #expect(source.contains("finishedReply(for: current)"), "\(file)") }
       followed += 1
     }
     #expect(followed >= 14)

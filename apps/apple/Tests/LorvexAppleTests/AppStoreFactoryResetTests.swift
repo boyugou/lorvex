@@ -272,6 +272,23 @@ struct AppStoreFactoryResetTests {
     #expect(await badge.values == [0])
   }
 
+  @MainActor
+  @Test("a search that never answers refuses the erase before anything else is cleared", .timeLimit(.minutes(1)))
+  func searchThatNeverAnswersRefusesTheErase() async throws {
+    struct SilentTaskIndexer: TaskSearchIndexing {
+      func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {}
+      func waitUntilErased() async throws { try await Task.sleep(for: .seconds(3600)) }
+    }
+    let taskReminders = FactoryResetTaskReminderScheduler()
+    let store = AppStore(
+      core: try makeInMemoryCore(), taskSearchIndexer: SilentTaskIndexer(),
+      contentSearchIndexer: FactoryResetContentIndexer(), taskReminderScheduler: taskReminders)
+    await #expect(throws: SystemSearchCleanup.Failure.unresponsive) {
+      try await store.clearDerivedSurfacesForFactoryReset(searchDeadline: .milliseconds(50))
+    }
+    #expect(await taskReminders.replacements.isEmpty)
+  }
+
   @Test("a missing main file is not an erase failure, but still cuts over")
   func missingMainFileDoesNotThrow() throws {
     let dir = try makeTempDir()

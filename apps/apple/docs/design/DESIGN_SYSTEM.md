@@ -21,6 +21,18 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Checking in from a day review
+
+On iPhone and iPad the journal date can scroll away. Repeat a past date at
+the habits, keep the checked count beside the heading, and include the date
+when reading an individual habit aloud. Give large accessibility text one
+full-width row per habit so its name can wrap. Verify the same habit on
+adjacent dates, including a read-only visit from Week and a return to Today.
+Only a day open for editing accepts a check-in. See Apple's
+[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility.md)
+and [Typography](https://developer.apple.com/design/human-interface-guidelines/typography.md)
+guidance (checked December 24, 2026).
+
 ### Reading the schedule and weekly journal
 
 December 24, 2026. On iPad the next meeting looked finished. In the iPhone

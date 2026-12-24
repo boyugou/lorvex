@@ -4327,10 +4327,11 @@ The **Review** workspace opens on today's review, one page per day:
   Tasks already planned for tomorrow or later keep their dates. Moving a
   plan preserves the deadline and shifts pending reminders. Undo from
   **Edit → Undo** on Mac or the **Undo** banner on iPhone and iPad.
-- **Habits**: every habit as it stood that day. Tap a habit to check it in on
-  that day, so a check-in you forgot can be made up from the review. A habit
-  you skipped that day is left out of the list and of the count of habits you
-  kept.
+- **Habits** shows habits due or checked in that day. Skipped habits
+  without a check-in stay out of the count. To record a missed check-in,
+  open that day for editing and tap the habit. Tap again to undo a single
+  check-in. For a goal of several check-ins a day, each tap adds one until
+  you reach the goal.
 - On iPhone and iPad, **How did it feel?** and **Energy** sit below the note.
   Tap a face for your mood or a battery for your energy. Tap a different
   picture to change your answer, or the same one to clear it. For the names
@@ -4353,8 +4354,9 @@ On iPhone and iPad, tap the date at the top of **Review → Day** to choose
 **Yesterday** or another of the previous seven dates. You can start an entry
 there even if that day was blank. Pause while writing to see **Saved** beside
 **Note**. If midnight passes while you’re typing, the entry keeps its date
-and you can finish writing. **Return to Today** brings back today’s entry. Tasks and habits in an
-earlier mobile review show the day’s context while you write.
+and you can finish writing. When you scroll down, the date beside **Habits**
+tells you which day you’re changing. Earlier tasks stay visible for reference.
+**Return to Today** brings back today’s entry.
 
 Select a date in the weekly journal to read its writing and ratings. On mobile,
 choose **Edit** to amend a recent entry. On Mac, reopening a saved entry, including today’s, shows the

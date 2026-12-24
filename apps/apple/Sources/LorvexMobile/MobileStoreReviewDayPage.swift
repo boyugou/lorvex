@@ -65,7 +65,12 @@ struct MobileStoreReviewDayPage: View {
               bundle: MobileL10n.bundle)
           ) { Task { await store.loadDailyReviewDraft() } }
         } else {
-          dailyReviewFields(reader)
+          // Mount the date's reads with its content. Entering from Week
+          // creates the Day page while the journal is still loading.
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
+            dailyReviewFields(reader)
+          }
+          .task(id: store.dayReviewReadKey) { await loadPageReads() }
         }
       }
       .frame(maxWidth: LorvexDesign.TextColumn.page, alignment: .leading)
@@ -161,7 +166,6 @@ struct MobileStoreReviewDayPage: View {
       calendar = loaded
     }
     .onChange(of: store.calendarDuplicateGrouping) { _, mode in calendar?.regroup(mode) }
-    .task(id: store.dayReviewReadKey) { await loadPageReads() }
     .sheet(isPresented: Binding(get: { planningDay != nil }, set: { if !$0 { planningDay = nil } })) {
       if let day = planningDay, let key = tomorrowKey, let evidence = store.dayReviewEvidence, evidence.date == day {
         MobileReviewTomorrowPlan(
@@ -234,16 +238,26 @@ struct MobileStoreReviewDayPage: View {
       if !isReviewingToday {
         HStack(spacing: LorvexDesign.Spacing.l) {
           if !store.selectedReviewDayIsEditable, store.recentReviewDates.contains(store.selectedReviewDate) {
-            Button(
-              String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle)
-            ) {
+            Button {
               let date = store.selectedReviewDate
               Task { await store.selectReviewDay(date, forEditing: true) }
+            } label: {
+              Text(
+                String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle)
+              )
+              .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+              .contentShape(Rectangle())
             }
             .accessibilityIdentifier("review.day.edit")
           }
-          Button(Copy.returnToToday) { Task { await store.returnReviewToToday() } }
-            .accessibilityIdentifier("review.day.returnToday")
+          Button {
+            Task { await store.returnReviewToToday() }
+          } label: {
+            Text(Copy.returnToToday)
+              .frame(minWidth: 44, minHeight: 44)
+              .contentShape(Rectangle())
+          }
+          .accessibilityIdentifier("review.day.returnToday")
         }
         .font(LorvexDesign.Typography.secondaryText.weight(.medium))
         .controlSize(.large)
@@ -338,14 +352,16 @@ struct MobileStoreReviewDayPage: View {
     if let dayHabits, dayHabits.date == store.selectedReviewDate, !dayHabits.habits.isEmpty {
       LorvexReviewHabitList(
         label: Copy.habitsLabel, habits: dayHabits.habits, checkInLabel: Copy.checkIn,
-        identifier: "review.day.habits", isEnabled: isReviewingToday
+        identifier: "review.day.habits", isEnabled: editable && !store.isMutatingHabit,
+        pastDay: isReviewingToday ? nil : Copy.dayLabel(dayHabits.date)
       ) { habit in
-        let date = store.selectedReviewDate
-        await store.checkInHabit(habit, on: date)
+        let date = dayHabits.date
+        guard await store.checkInReviewHabit(habit, on: date), date == store.selectedReviewDate else { return }
         if let loaded = await store.loadReviewHabits(date: date), date == store.selectedReviewDate {
           lorvexAnimated(LorvexDesign.Motion.quick) { self.dayHabits = (date, loaded) }
         }
       }
+      .id("habits.\(dayHabits.date)")
     }
 
     if isReviewingToday, let tomorrow, tomorrow.key == tomorrowKey,

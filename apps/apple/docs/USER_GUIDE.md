@@ -4052,6 +4052,10 @@ The selected week stays visible. Swipe across the dates to change weeks or
 tap the month name again to see the full month. With accessibility text
 sizes, the calendar starts with a single week visible.
 
+In Day and Week, scroll partway through a long meeting or task and its
+title stays in view while there's room in the block. The meeting keeps
+its original start and end times.
+
 On Mac, click a date with a chevron in Week or Day to read the whole day's
 schedule without leaving the grid. Timed tasks and meetings appear together in
 start order, followed by all-day items. Click a row to see its details, even

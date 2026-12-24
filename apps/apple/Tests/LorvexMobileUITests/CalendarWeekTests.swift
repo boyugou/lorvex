@@ -131,6 +131,33 @@ final class CalendarWeekTests: XCTestCase {
     return app
   }
 
+  @MainActor func testOpenMeetingAlreadyUnderwayAtTopOfWeek() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    // Use the earlier appointment so even a tall phone has enough hours
+    // left to scroll to 13:00. Keep yesterday in the visible week on Sunday.
+    let locale = Calendar.current.component(.weekday, from: Date()) == 1 ? "en_GB" : "en_US"
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "14:20",
+      "-lorvexOpenURL", "lorvex://tab/calendar/week", "-calendar.week.prefersAgenda", "NO",
+      "-AppleLanguages", "(en)", "-AppleLocale", locale,
+    ]
+    app.launch()
+    let meeting = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Lunch with Sam")).firstMatch
+    XCTAssertTrue(meeting.waitForExistence(timeout: 35))
+    XCTAssertTrue(meeting.isHittable)
+    keepWeek(app, "Meeting across the top edge")
+    let block = meeting.frame
+    let edges = app.scrollViews.allElementsBoundByIndex.map { $0.frame.minY }
+    XCTAssertTrue(edges.contains { block.minY < $0 && $0 < block.maxY }, "\(edges) vs \(block)")
+    meeting.tap()
+    let start = app.buttons["mobileEditCalendarEvent.start"]
+    XCTAssertTrue(start.waitForExistence(timeout: 8))
+    XCTAssertEqual(app.textFields["mobileEditCalendarEvent.title"].value as? String, "Lunch with Sam")
+    let time = start.value as? String ?? ""
+    XCTAssertTrue(time.contains("12:30"), time)
+  }
+
   @MainActor func testWeekTapInGapStartsAtQuarterHour() {
     let app = openWeekGap()
     let start = app.buttons["mobileCreateCalendarEvent.start"]

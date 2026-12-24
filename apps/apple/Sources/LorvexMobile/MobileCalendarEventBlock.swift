@@ -37,6 +37,7 @@ extension MobileCalendarDayColumn {
       textWidth: blockWidth - leadingPadding - trailingPadding
     )
     .padding(.leading, leadingPadding).padding(.trailing, trailingPadding)
+    .lorvexCalendarScrollingLabel(blockHeight: height)
     .frame(width: blockWidth, height: height, alignment: .topLeading)
     .clipped()
     .lorvexOpaqueTintBackground(

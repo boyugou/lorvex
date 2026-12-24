@@ -122,6 +122,50 @@ final class UndoAICatalogChangeTests: XCTestCase {
     XCTAssertEqual(kept.subject.habit?.targetCount, 3)
   }
 
+  func testAHabitStaysArchivedWhileAnotherHasItsName() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let habit = try await service.createHabit(name: "Read", cue: nil, targetCount: 1)
+    _ = try await assist("update_habit") {
+      try await service.updateHabit(
+        id: habit.id, name: nil, cue: .unset, color: "#3B82F6", icon: nil, targetCount: nil, archived: true)
+    }
+    let change = try await newestChangeID(service)
+    let id = try XCTUnwrap(change)
+    let other = try await service.createHabit(name: "read", cue: nil, targetCount: 1)
+
+    let review = try await service.previewAssistantEdit(id: id)
+    XCTAssertEqual(review.fields, ["color", "archived"])
+    XCTAssertEqual(review.protected, ["archived"])
+    let result = try await service.undoAIChange(changelogID: id)
+    XCTAssertEqual(result.reverted, ["color"])
+    XCTAssertEqual(result.kept, ["archived"])
+
+    // The name is free again.
+    _ = try await service.deleteHabit(id: other.id)
+    let again = try await service.undoAIChange(changelogID: id)
+    XCTAssertEqual(again.reverted, ["archived"])
+    XCTAssertEqual(again.subject.habit?.archived, false)
+  }
+
+  func testAHabitKeepsItsNewNameWhileAnotherHasTheEarlierOne() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let habit = try await service.createHabit(name: "Read", cue: nil, targetCount: 1)
+    _ = try await assist("update_habit") {
+      try await service.updateHabit(
+        id: habit.id, name: "Read books", cue: .unset, color: "#3B82F6", icon: nil, targetCount: nil, archived: nil)
+    }
+    let change = try await newestChangeID(service)
+    let id = try XCTUnwrap(change)
+    _ = try await service.createHabit(name: "Read", cue: nil, targetCount: 1)
+
+    let review = try await service.previewAssistantEdit(id: id)
+    XCTAssertEqual(review.protected, ["name"])
+    let result = try await service.undoAssistantEdit(review)
+    XCTAssertEqual(result?.reverted, ["color"])
+    XCTAssertEqual(result?.kept, ["name"])
+    XCTAssertEqual(result?.subject.habit?.name, "Read books")
+  }
+
   func testAMemoryGetsItsTextAndTitleBack() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let long = String(repeating: "Prefers mornings for deep work. ", count: 400)

@@ -127,7 +127,7 @@ extension SwiftLorvexCoreService {
     }
     var lists = [String: String]()
     if fields.contains("list_id") {
-      if try earlierListIsGone(db, change) { protected.insert("list_id") }
+      if try earlierListIsAway(db, change) { protected.insert("list_id") }
       for id in Set([before.listID, after.listID, current.listID].compactMap({ $0 })) {
         if let list = try ListRepo.getList(db, id: ListId(trusted: id)) {
           lists[id] = SwiftLorvexListDeserializers.list(list).displayName

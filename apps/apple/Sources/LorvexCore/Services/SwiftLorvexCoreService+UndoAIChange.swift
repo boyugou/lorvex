@@ -48,7 +48,7 @@ extension SwiftLorvexCoreService {
     }
 
     var input = TaskUpdateInput(id: change.entityID)
-    let blocked: Set<String> = try Self.earlierListIsGone(db, change) ? ["list_id"] : []
+    let blocked: Set<String> = try Self.earlierListIsAway(db, change) ? ["list_id"] : []
     let (reverted, kept) = Self.putBack(
       Self.undoableTaskFields, change, now: now, selecting: selection, except: blocked, into: &input)
     guard !reverted.isEmpty else {
@@ -61,11 +61,13 @@ extension SwiftLorvexCoreService {
     return UndoAIChangeResult(task: restored, reverted: reverted, kept: kept)
   }
 
-  /// True when the change moved the task out of a list that has been deleted since, so there is
-  /// nowhere to move it back to.
-  static func earlierListIsGone(_ db: Database, _ change: RecordedUpdate) throws -> Bool {
-    guard let earlier = text(change.before["list_id"]) else { return true }
-    return try ListRepo.getList(db, id: ListId(trusted: earlier)) == nil
+  /// True when the change moved the task out of a list that has been deleted or archived since. A task
+  /// moved back to an archived list would be in none of the lists a person sees.
+  static func earlierListIsAway(_ db: Database, _ change: RecordedUpdate) throws -> Bool {
+    guard let earlier = text(change.before["list_id"]),
+      let list = try ListRepo.getList(db, id: ListId(trusted: earlier))
+    else { return true }
+    return list.archivedAt != nil
   }
 
   // MARK: - A calendar event

@@ -119,7 +119,9 @@ extension SwiftLorvexCoreService {
       }
     case .habit:
       var input = HabitUpdateInput()
-      moved = Self.putBack(Self.undoableHabitFields, change, now: current.now, selecting: selection, into: &input)
+      let blocked = try Self.blockedHabitFields(db, change, now: current.now)
+      moved = Self.putBack(
+        Self.undoableHabitFields, change, now: current.now, selecting: selection, except: blocked, into: &input)
       write = {
         _ = try self.performHabitUpdate(
           db, hlc: hlc, deviceId: deviceId, id: current.id, input: input,
@@ -140,6 +142,24 @@ extension SwiftLorvexCoreService {
     if !moved.reverted.isEmpty { try write() }
     return UndoAIChangeResult(
       subject: try Self.currentCatalogItem(db, change).subject, reverted: moved.reverted, kept: moved.kept)
+  }
+
+  /// Active habits have different names. While another one has the name this habit would be active under, its
+  /// earlier name stays unused and the habit stays archived.
+  private static func blockedHabitFields(
+    _ db: Database, _ change: RecordedUpdate, now: [String: JSONValue]
+  ) throws -> Set<String> {
+    func isTaken(_ name: JSONValue?) throws -> Bool {
+      guard let name = text(name) else { return false }
+      return try Int.fetchOne(
+        db, sql: "SELECT 1 FROM habits WHERE lookup_key = ? AND archived = 0 AND id <> ?",
+        arguments: [normalizeLookupKey(name), change.entityID]) != nil
+    }
+    let wasActive = integer(change.before["archived"]) != 1
+    var blocked: Set<String> = []
+    if try (wasActive || integer(now["archived"]) != 1) && isTaken(change.before["name"]) { blocked.insert("name") }
+    if try wasActive && isTaken(now["name"]) { blocked.insert("archived") }
+    return blocked
   }
 
   /// The earlier title of a memory stays unused when another memory has it by now.
@@ -166,7 +186,7 @@ extension SwiftLorvexCoreService {
     }
     switch change.kind {
     case .list: compare(undoableListFields)
-    case .habit: compare(undoableHabitFields)
+    case .habit: compare(undoableHabitFields, blocked: try blockedHabitFields(db, change, now: current.now))
     default: compare(undoableMemoryFields, blocked: try blockedMemoryFields(db, change))
     }
     guard !fields.isEmpty else {

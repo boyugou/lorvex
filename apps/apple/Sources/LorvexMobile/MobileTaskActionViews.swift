@@ -194,14 +194,14 @@ struct MobileTaskDelegationActions: View {
       Group {
         if let second = actions.dropFirst().first {
           ViewThatFits(in: .horizontal) {
-            HStack(spacing: LorvexDesign.Spacing.l) {
+            HStack(spacing: LorvexDesign.Spacing.m) {
               button(first)
-              button(second)
+              button(second, secondary: true)
             }
             .fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
               button(first, fillsRow: true)
-              button(second, fillsRow: true)
+              button(second, fillsRow: true, secondary: true)
             }
           }
         } else {
@@ -209,7 +209,8 @@ struct MobileTaskDelegationActions: View {
         }
       }
       .font(.subheadline.weight(.medium))
-      .buttonStyle(.borderless)
+      .buttonStyle(LorvexTileButtonStyle())
+      .opacity(isMutating ? 0.48 : 1)
       .disabled(isMutating)
       .listRowInsets(
         EdgeInsets(
@@ -218,14 +219,28 @@ struct MobileTaskDelegationActions: View {
     }
   }
 
-  private func button(_ action: LorvexTaskDelegationAction, fillsRow: Bool = false) -> some View {
-    Button {
+  private func button(_ action: LorvexTaskDelegationAction, fillsRow: Bool = false, secondary: Bool = false)
+    -> some View
+  {
+    // Acknowledge the reply here. Starting work becomes prominent again once it is read.
+    let primary = action == .markRead
+    let ink = secondary ? Color.primary : LorvexDesign.Palette.accent
+    return Button {
       Task { await delegate(action) }
     } label: {
       HStack(spacing: LorvexDesign.Spacing.xs) {
-        Image(systemName: action.systemImage).accessibilityHidden(true)
+        Image(systemName: action.systemImage).imageScale(.small).accessibilityHidden(true)
         Text(MobileTaskActionCopy.delegationAction(action))
           .fixedSize(horizontal: false, vertical: true)
+      }
+      .fontWeight(primary ? .semibold : .medium)
+      .foregroundStyle(primary ? LorvexDesign.Palette.card : ink)
+      .padding(.horizontal, primary ? LorvexDesign.Spacing.m : 0)
+      .padding(.vertical, primary ? LorvexDesign.Spacing.s : 0)
+      .background {
+        if primary {
+          RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous).fill(Color.primary)
+        }
       }
       .frame(
         maxWidth: fillsRow ? .infinity : nil, minHeight: dynamicTypeSize.isAccessibilitySize ? 52 : 44,

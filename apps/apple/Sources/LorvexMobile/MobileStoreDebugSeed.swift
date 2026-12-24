@@ -411,21 +411,20 @@
     }
 
     /// Dev/QA only: when `-lorvexScrollSettingsToDiagnostics` is passed, the
-    /// Settings screen scrolls its bottom-of-list Recent Diagnostics feed into
-    /// view on appear so it can be screenshotted without a manual swipe.
+    /// Settings screen opens Diagnostics with the recent log below the summary.
     public static var debugScrollSettingsToDiagnostics: Bool {
       CommandLine.arguments.contains("-lorvexScrollSettingsToDiagnostics")
     }
 
     /// Dev/QA only: when `-lorvexScrollSettingsToDataExport` is passed, the
-    /// Settings screen scrolls its Data Export section to the top so a
+    /// Settings screen opens Data Export so a
     /// screenshot shows the export categories row and actions.
     public static var debugScrollSettingsToDataExport: Bool {
       CommandLine.arguments.contains("-lorvexScrollSettingsToDataExport")
     }
 
     /// Dev/QA only: when `-lorvexScrollSettingsToDailyBackups` is passed, the
-    /// Settings screen scrolls its Daily Backups section to the top.
+    /// Settings screen opens Daily Backups.
     public static var debugScrollSettingsToDailyBackups: Bool {
       CommandLine.arguments.contains("-lorvexScrollSettingsToDailyBackups")
     }
@@ -434,13 +433,6 @@
     /// screen opens the list of daily backups once the first one is written.
     public static var debugOpenDailyBackups: Bool {
       CommandLine.arguments.contains("-lorvexOpenDailyBackups")
-    }
-
-    /// Dev/QA only: when `-lorvexScrollSettingsToEnd` is passed, the Settings
-    /// screen scrolls to the end of its list so a screenshot shows the last
-    /// diagnostics rows with their Share button, Reset and About.
-    public static var debugScrollSettingsToEnd: Bool {
-      CommandLine.arguments.contains("-lorvexScrollSettingsToEnd")
     }
 
     /// Dev/QA only: when `-lorvexScrollHabitDetailToEnd` is passed, a habit's

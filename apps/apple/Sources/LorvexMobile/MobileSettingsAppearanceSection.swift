@@ -1,31 +1,25 @@
 import LorvexCore
 import SwiftUI
 
-/// Appearance picker (System/Light/Dark) for the mobile Settings screen. Writes
-/// the same `@AppStorage` key the root view reads to drive `preferredColorScheme`,
-/// so a change takes effect immediately across the app. It is a segmented
-/// control, or one row per choice at accessibility text sizes, where a
-/// segmented control's labels stop growing with the text.
 struct MobileSettingsAppearanceSection: View {
   @AppStorage(AppAppearance.preferenceKey) private var appearanceRaw = AppAppearance.system.rawValue
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
-  private var appearance: Binding<AppAppearance> {
-    Binding(
-      get: { AppAppearance(rawValue: appearanceRaw) ?? .system },
-      set: { appearanceRaw = $0.rawValue }
-    )
-  }
-
   var body: some View {
     Section {
       if dynamicTypeSize.isAccessibilitySize {
-        picker
-          .pickerStyle(.inline)
-          .labelsHidden()
+        ForEach(AppAppearance.allCases) { option in
+          choice(option, compact: false)
+        }
       } else {
-        picker
-          .pickerStyle(.segmented)
+        HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
+          ForEach(AppAppearance.allCases) { option in
+            choice(option, compact: true)
+          }
+        }
+        .padding(LorvexDesign.Spacing.s)
+        .listRowBackground(Color.clear)
+        .listRowInsets(EdgeInsets())
       }
     } header: {
       Text(
@@ -35,16 +29,94 @@ struct MobileSettingsAppearanceSection: View {
     }
   }
 
-  private var picker: some View {
-    Picker(
-      String(
-        localized: "settings.appearance", defaultValue: "Appearance", table: "Localizable",
-        bundle: MobileL10n.bundle), selection: appearance
-    ) {
-      ForEach(AppAppearance.allCases) { option in
-        Label(option.mobileSettingsLabel, systemImage: option.symbolName).tag(option)
+  private func choice(_ option: AppAppearance, compact: Bool) -> some View {
+    let selected = option == (AppAppearance(rawValue: appearanceRaw) ?? .system)
+    return Button {
+      appearanceRaw = option.rawValue
+    } label: {
+      if compact {
+        VStack(spacing: LorvexDesign.Spacing.s) {
+          AppearanceSample(option: option, selected: selected)
+          HStack(spacing: LorvexDesign.Spacing.xs) {
+            if selected {
+              Image(systemName: "checkmark")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.tint)
+            }
+            Text(option.mobileSettingsLabel)
+          }
+          .font(LorvexDesign.Typography.secondaryText)
+          .fontWeight(selected ? .semibold : .regular)
+          .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity)
+        .contentShape(Rectangle())
+      } else {
+        HStack {
+          Label(option.mobileSettingsLabel, systemImage: option.symbolName)
+          Spacer()
+          if selected { Image(systemName: "checkmark").foregroundStyle(.tint) }
+        }
+        .contentShape(Rectangle())
       }
     }
+    .buttonStyle(.plain)
+    .accessibilityLabel(option.mobileSettingsLabel)
+    .accessibilityAddTraits(selected ? .isSelected : [])
+    .accessibilityIdentifier("mobileSettings.appearance.\(option.rawValue)")
+  }
+}
+
+/// A single ridge continues through both halves of the System swatch.
+private struct AppearanceSample: View {
+  let option: AppAppearance
+  let selected: Bool
+
+  var body: some View {
+    let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
+    ZStack {
+      if option != .dark {
+        landscape(.light)
+      }
+      if option != .light {
+        landscape(.dark)
+          .mask(alignment: .trailing) {
+            GeometryReader { proxy in
+              Rectangle()
+                .frame(width: proxy.size.width * (option == .system ? 0.5 : 1))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+          }
+      }
+    }
+    .frame(maxWidth: 174)
+    .frame(height: 66)
+    .clipShape(shape)
+    .overlay {
+      shape.strokeBorder(.primary.opacity(0.11), lineWidth: 1)
+      if selected {
+        shape.inset(by: -3).strokeBorder(.tint, lineWidth: 2)
+      }
+    }
+    .accessibilityHidden(true)
+  }
+
+  private func landscape(_ scheme: ColorScheme) -> some View {
+    let isLight = scheme == .light
+    return LorvexDayLandscape(minutes: isLight ? 510 : 0)
+      .padding(.horizontal, LorvexDesign.Spacing.xs)
+      .background {
+        LinearGradient(
+          colors: [
+            (isLight ? LorvexDesign.Palette.Sky.day : LorvexDesign.Palette.Sky.moon).opacity(0.22),
+            .clear,
+          ],
+          startPoint: .top, endPoint: .bottom
+        )
+        .background(LorvexDesign.Palette.card)
+      }
+      .environment(\.colorScheme, scheme)
   }
 }
 

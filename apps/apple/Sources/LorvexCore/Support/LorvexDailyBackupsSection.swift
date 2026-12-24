@@ -19,6 +19,8 @@ import SwiftUI
 /// `\(idPrefix).toggle`, `\(idPrefix).latest`, `\(idPrefix).recover`, `\(idPrefix).error`, and, on the
 /// Mac, `\(idPrefix).showInFinder`.
 public struct LorvexDailyBackupsSection: View {
+  public static var title: String { Strings.title }
+
   private let service: (any LorvexDailyBackupServicing)?
   private let recovery: (any LorvexBackupTaskRecovering)?
   private let isDisabled: Bool
@@ -111,7 +113,9 @@ public struct LorvexDailyBackupsSection: View {
             .accessibilityIdentifier("\(idPrefix).error")
         }
       } header: {
-        Text(Strings.title)
+        #if os(macOS)
+          Text(Strings.title)
+        #endif
       } footer: {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
           Text(Strings.footer)

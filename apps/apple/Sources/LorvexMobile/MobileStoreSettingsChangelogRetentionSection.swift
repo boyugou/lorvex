@@ -32,11 +32,6 @@ struct MobileStoreSettingsChangelogRetentionSection: View {
       }
       .onChange(of: selection) { _, newValue in persist(newValue) }
       .accessibilityIdentifier("settings.activity.retention.picker")
-    } header: {
-      Text(
-        String(
-          localized: "settings.activity.retention.title", defaultValue: "Activity Log Retention",
-          table: "Localizable", bundle: MobileL10n.bundle))
     } footer: {
       Text(footnote)
     }

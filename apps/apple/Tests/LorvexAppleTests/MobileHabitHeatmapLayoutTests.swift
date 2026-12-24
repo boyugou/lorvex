@@ -31,3 +31,12 @@ struct MobileHabitHeatmapLayoutTests {
     #expect(MobileHabitHeatmapLayout.width(ofColumns: 0) == 0)
   }
 }
+
+@Test("Mobile habit history keeps every period and wraps only at whole column boundaries")
+func mobileHabitGridLabels() {
+  #expect(HabitPeriodGrid.columns(count: 8, cellWidth: 36, available: 288) == 8)
+  #expect(HabitPeriodGrid.columns(count: 8, cellWidth: 36, available: 287) == 4)
+  #expect(HabitPeriodGrid.columns(count: 8, cellWidth: 76, available: 280) == 2)
+  #expect(HabitPeriodGrid.columns(count: 6, cellWidth: 62, available: 320) == 3)
+  #expect(HabitPeriodGrid.columns(count: 6, cellWidth: 62, available: 0) == 1)
+}

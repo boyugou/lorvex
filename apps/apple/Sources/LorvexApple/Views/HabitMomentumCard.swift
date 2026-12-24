@@ -437,6 +437,12 @@ struct HabitMomentumCard: View {
   }
 
   private func historyLabel(_ day: String, cell: HabitRhythmStrip.Cell) -> String {
+    if cell.progress.required > 1 || cell.progress.completed > 1 {
+      return String(
+        localized: "habit_detail.history.cell.count",
+        defaultValue: "\(day) · \(cell.progress.completed) of \(cell.progress.required)",
+        table: "Localizable", bundle: LorvexL10n.bundle)
+    }
     if cell.isSkipped {
       return String(
         format: String(
@@ -609,7 +615,9 @@ struct HabitRhythmMark: View {
       .fill(cell.filled ? identity.opacity(0.16) : LorvexDesign.Palette.insetFill)
       .frame(height: label == nil ? 16 : 28)
       .overlay {
-        if let label {
+        if cell.isPartial {
+          HabitWeekCount(cell: cell)
+        } else if let label {
           Text(label)
             .font(LorvexDesign.Typography.tertiaryText)
             .fontWeight(cell.isCurrent ? .bold : .regular)
@@ -635,6 +643,17 @@ struct HabitRhythmMark: View {
   }
 }
 
+private struct HabitWeekCount: View {
+  let cell: HabitRhythmStrip.Cell
+
+  var body: some View {
+    Text(verbatim: "\(cell.progress.completed.formatted())/\(cell.progress.required.formatted())")
+      .font(LorvexDesign.Typography.tertiaryText.monospacedDigit().weight(.medium))
+      .lineLimit(1)
+      .minimumScaleFactor(0.8)
+  }
+}
+
 /// One mark under a shared period heading. Keep a check, a skip dash,
 /// and a quiet dot distinguishable even with monochrome custom colors.
 struct HabitBoardMark: View {
@@ -653,6 +672,9 @@ struct HabitBoardMark: View {
         Image(systemName: "checkmark")
           .font(LorvexDesign.Typography.primaryEmphasis.bold())
           .foregroundStyle(ink.mix(with: .primary, by: 0.28))
+      } else if loaded && cell.isPartial {
+        tile.fill(ink.opacity(0.08))
+        HabitWeekCount(cell: cell)
       } else if loaded && cell.isSkipped {
         Image(systemName: "minus")
           .font(LorvexDesign.Typography.primaryEmphasis)

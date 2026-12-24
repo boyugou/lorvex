@@ -40,11 +40,22 @@ extension LiveEventKitAccess {
     }
     let now = Date()
     // EventKit reads at most four years at a time.
-    for (from, to) in [(-90.0, 1350.0), (-1440.0, -90.0)]
+    for (from, to) in [(-90.0, Self.daysAhead), (-1440.0, -90.0)]
     where !searchedEverywhere.allSatisfy({ found[$0] != nil }) {
       search(from: now.addingTimeInterval(from * day), to: now.addingTimeInterval(to * day))
     }
     return found
+  }
+
+  /// How far ahead a copy is looked for.
+  private static let daysAhead = 1350.0
+
+  func lorvexEvents(
+    _ lorvexEventIDs: Set<String>, copiedOnOrAfter day: String
+  ) async -> Set<String> {
+    guard isReadAuthorized(), let start = LorvexDateFormatters.ymdUTC.date(from: day) else { return [] }
+    let end = Date().addingTimeInterval(Self.daysAhead * 24 * 3600)
+    return lorvexEventIDs.intersection(markedEvents(from: start, to: end).keys)
   }
 
   func missingOccurrences(of lorvexEventID: String, on days: [String]) async -> [String] {

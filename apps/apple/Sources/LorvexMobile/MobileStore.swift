@@ -76,6 +76,7 @@ public final class MobileStore {
   public var isSuggestingDayTimes: Bool { dayTimesSuggestionID != nil }
   public internal(set) var isSavingDayTimes = false
   var dailyReviewSave: (edit: DailyReviewDraftWrite, task: Task<Bool, Never>)?
+  @ObservationIgnored let openWriting = MobileOpenWriting()
   public var isSavingReview: Bool { dailyReviewSave != nil }
   public internal(set) var memory: MemorySnapshot?
   public internal(set) var selectedMemoryKey: MemoryEntry.ID?

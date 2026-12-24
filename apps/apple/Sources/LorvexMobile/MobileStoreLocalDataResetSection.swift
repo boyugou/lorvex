@@ -13,51 +13,55 @@ struct MobileStoreLocalDataResetSection: View {
 
   var body: some View {
     Section {
-      // The in-flight spinner rides the trailing edge rather than replacing
-      // the label, so the row keeps its title and its width while it works.
-      Button(role: .destructive) {
-        showResetConfirmation = true
-      } label: {
-        Label(
-          String(
-            localized: "settings.reset_device.title",
-            defaultValue: "Erase Local Lorvex Data…",
-            table: "Localizable", bundle: MobileL10n.bundle),
-          systemImage: "arrow.counterclockwise.circle")
-      }
-      .mobileDestructiveRowStyle()
-      .disabled(
-        resetInProgress || store.isLocalDataResetRunning || store.isSettingCloudSyncMode
-          || store.isDataImportRunning || store.isCloudDataDeletionRunning
-      )
-      .overlay(alignment: .trailing) {
-        if resetInProgress { ProgressView() }
-      }
-      .accessibilityIdentifier("mobileSettings.resetDevice")
-      // Attached to the button itself: on the enclosing Section the sheet did not
-      // open on the row's first tap.
-      .sheet(isPresented: $showResetConfirmation) {
-        MobileDestructiveConfirmationSheet(
-          systemImage: "internaldrive",
-          title: String(
-            localized: "settings.reset_device.confirm.title",
-            defaultValue: "Erase local Lorvex data?", table: "Localizable",
-            bundle: MobileL10n.bundle),
+      if resetInProgress || store.isLocalDataResetRunning {
+        MobileErasureProgress(
           message: String(
-            localized: "settings.reset_device.confirm.message",
-            defaultValue:
-              "All Lorvex data and settings on this device will be permanently erased. Anything synced to iCloud stays there. Turn sync back on to download it again.",
-            table: "Localizable", bundle: MobileL10n.bundle),
-          confirmTitle: String(
-            localized: "settings.reset_device.confirm.action", defaultValue: "Erase Local Data",
-            table: "Localizable", bundle: MobileL10n.bundle),
-          accessibilityIdentifierPrefix: "mobileSettings.resetDevice.confirm"
-        ) {
-          resetInProgress = true
-          resetErrorMessage = nil
-          Task {
-            resetErrorMessage = await store.performLocalDataReset()
-            resetInProgress = false
+            localized: "settings.reset_device.progress", defaultValue: "Erasing local Lorvex data…",
+            table: "Localizable", bundle: MobileL10n.bundle)
+        )
+        .accessibilityIdentifier("mobileSettings.resetDevice.progress")
+      } else {
+        Button(role: .destructive) {
+          showResetConfirmation = true
+        } label: {
+          Label(
+            String(
+              localized: "settings.reset_device.title",
+              defaultValue: "Erase Local Lorvex Data…",
+              table: "Localizable", bundle: MobileL10n.bundle),
+            systemImage: "arrow.counterclockwise.circle")
+        }
+        .mobileDestructiveRowStyle()
+        .disabled(
+          store.isSettingCloudSyncMode
+            || store.isDataImportRunning || store.isCloudDataDeletionRunning
+        )
+        .accessibilityIdentifier("mobileSettings.resetDevice")
+        // Attached to the button itself: on the enclosing Section the sheet did not
+        // open on the row's first tap.
+        .sheet(isPresented: $showResetConfirmation) {
+          MobileDestructiveConfirmationSheet(
+            systemImage: "internaldrive",
+            title: String(
+              localized: "settings.reset_device.confirm.title",
+              defaultValue: "Erase local Lorvex data?", table: "Localizable",
+              bundle: MobileL10n.bundle),
+            message: String(
+              localized: "settings.reset_device.confirm.message",
+              defaultValue:
+                "All Lorvex data and settings on this device will be permanently erased. Anything synced to iCloud stays there. Turn sync back on to download it again.",
+              table: "Localizable", bundle: MobileL10n.bundle),
+            confirmTitle: String(
+              localized: "settings.reset_device.confirm.action", defaultValue: "Erase Local Data",
+              table: "Localizable", bundle: MobileL10n.bundle),
+            accessibilityIdentifierPrefix: "mobileSettings.resetDevice.confirm"
+          ) {
+            resetInProgress = true
+            resetErrorMessage = nil
+            Task {
+              resetErrorMessage = await store.performLocalDataReset()
+              resetInProgress = false
+            }
           }
         }
       }

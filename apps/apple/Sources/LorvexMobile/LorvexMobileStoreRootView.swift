@@ -54,8 +54,8 @@ public struct LorvexMobileStoreRootView: View {
           localized: "database.recovery.title", defaultValue: "Previous data set aside",
           table: "Localizable", bundle: MobileL10n.bundle),
         isPresented: Binding(
-          get: { store.databaseRecoveryMessage != nil },
-          set: { if !$0 { store.dismissDatabaseRecoveryNotice() } }
+          get: { store.showsDatabaseRecoveryNotice },
+          set: { store.showsDatabaseRecoveryNotice = $0 }
         )
       ) {
         if store.databaseRecoveryBackup != nil {

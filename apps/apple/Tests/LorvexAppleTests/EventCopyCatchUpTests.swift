@@ -48,6 +48,14 @@ private struct CopiedCalendar {
     }
   }
 
+  /// Makes every stored version, also that of a cancelled day, one another device wrote.
+  func everythingWrittenElsewhere() throws {
+    try core.write { db in
+      try db.execute(
+        sql: "UPDATE calendar_events SET version = substr(version, 1, 19) || 'ffffffffffffffff'")
+    }
+  }
+
   func retitle(_ id: String, _ title: String) async throws {
     _ = try await core.updateCalendarEvent(
       id: id, title: title, startDate: nil, endDate: nil, startTime: nil, endTime: nil,
@@ -239,10 +247,7 @@ private let everyDay = TaskRecurrenceRule(freq: .daily)
   _ = try await calendar.core.addCalendarEventException(eventID: series.id, date: day(5))
   try await calendar.pass()
   _ = try await calendar.core.removeCalendarEventException(eventID: series.id, date: day(5))
-  try calendar.core.write { db in
-    try db.execute(
-      sql: "UPDATE calendar_events SET version = substr(version, 1, 19) || 'ffffffffffffffff'")
-  }
+  try calendar.everythingWrittenElsewhere()
 
   let start = Date()
   let turn = Double(try calendar.core.eventCopyPlan().turn + 1) * EventKitCoordinator.turnLength
@@ -262,10 +267,7 @@ private let everyDay = TaskRecurrenceRule(freq: .daily)
   _ = try await calendar.core.addCalendarEventException(eventID: series.id, date: day(5))
   try await calendar.pass()
   _ = try await calendar.core.removeCalendarEventException(eventID: series.id, date: day(5))
-  try calendar.core.write { db in
-    try db.execute(
-      sql: "UPDATE calendar_events SET version = substr(version, 1, 19) || 'ffffffffffffffff'")
-  }
+  try calendar.everythingWrittenElsewhere()
   let start = Date()
   try await calendar.pass(at: start)
   let turn = start.addingTimeInterval(9 * EventKitCoordinator.turnLength)
@@ -278,6 +280,35 @@ private let everyDay = TaskRecurrenceRule(freq: .daily)
   let last = try await calendar.pass(at: turn.addingTimeInterval(4 * EventKitCoordinator.turnLength))
   #expect(await calendar.access.extraCopyChecks.map { Array($0.keys) } == [[series.id]])
   #expect(last.retryAfter == nil)
+}
+
+@Test func anExtraCopyThatCannotBeRemovedDoesNotStopTheOthers() async throws {
+  let calendar = try await CopiedCalendar()
+  try await calendar.pass()
+  let series = try await calendar.addEvent("Standup", repeats: everyDay)
+  _ = try await calendar.core.addCalendarEventException(eventID: series.id, date: day(5))
+  try await calendar.pass()
+  _ = try await calendar.core.removeCalendarEventException(eventID: series.id, date: day(5))
+  try calendar.everythingWrittenElsewhere()
+  let start = Date()
+  try await calendar.pass(at: start)
+  let turn = start.addingTimeInterval(9 * EventKitCoordinator.turnLength)
+  try await calendar.pass(at: turn)
+  #expect(await calendar.access.rewrites.count == 1)
+
+  await calendar.access.refuseRemovingExtraCopies()
+  let event = try await calendar.addEvent()
+  let refused = await calendar.coordinator.catchUpEventCopies(
+    now: turn.addingTimeInterval(EventKitCoordinator.turnLength))
+  #expect(refused.error != nil)
+  #expect(refused.written == 1)
+  #expect(await calendar.created.contains(event.id))
+
+  // After four turns the copy is left as it is.
+  let last = await calendar.coordinator.catchUpEventCopies(
+    now: turn.addingTimeInterval(4 * EventKitCoordinator.turnLength))
+  #expect(last.retryAfter == nil)
+  #expect(try await calendar.pass(at: turn.addingTimeInterval(5 * EventKitCoordinator.turnLength)).retryAfter == nil)
 }
 
 @MainActor
@@ -326,6 +357,28 @@ func anOldEventWithANewDayTakesItsCopyAlong(fromThisMac: Bool) async throws {
   #expect(await calendar.updated == [event.id])
   #expect(await calendar.access.recordedWriteNotesPatches() == [.preserve])
   #expect(await calendar.access.writePreviousDays.first?.contains(day(-45)) == true)
+}
+
+/// iCloud is still downloading while this Mac records the events for the first time, and a person
+/// renamed the copy in Apple Calendar.
+@Test func anOlderEventThatArrivesLateLeavesItsCopyAlone() async throws {
+  let calendar = try await CopiedCalendar()
+  try await calendar.pass()
+  let series = try await calendar.addEvent("Standup", on: day(-50), repeats: everyDay)
+  let single = try await calendar.addEvent(on: day(5))
+  try calendar.core.write { db in
+    try db.execute(sql: "UPDATE calendar_events SET created_at = ?", arguments: ["\(day(-60))T09:00:00.000Z"])
+  }
+  for id in [series.id, single.id] { try calendar.writtenElsewhere(id) }
+  await calendar.access.setCopies([series.id, single.id])
+  await calendar.access.setFoundCopyDays([series.id: day(-50), single.id: day(5)])
+  await calendar.access.setLastCopyDays([series.id: day(900)])
+
+  try await calendar.pass()
+  #expect(await calendar.updated.isEmpty)
+  #expect(await calendar.created.isEmpty)
+  #expect(await calendar.access.rewrites.isEmpty)
+  #expect(try calendar.core.eventCopyPlan().changes.isEmpty)
 }
 
 @Test func aMovedOccurrenceIsCopiedBeforeTheSeriesLosesItsDay() async throws {
@@ -453,6 +506,31 @@ private actor Toggle {
   await store.catchUpEventCopies()
   #expect(await calendar.created == [event.id])
   #expect(store.lastCalendarExportReport.eventCount == 1)
+}
+
+@MainActor
+@Test func aRetryDoesNotPutOffAPassThatFollowsAChange() async throws {
+  let calendar = try await CopiedCalendar()
+  try await calendar.pass()
+  let series = try await calendar.addEvent("Standup", repeats: everyDay)
+  _ = try await calendar.core.addCalendarEventException(eventID: series.id, date: day(5))
+  try await calendar.pass()
+  _ = try await calendar.core.removeCalendarEventException(eventID: series.id, date: day(5))
+  try calendar.everythingWrittenElsewhere()
+
+  let store = AppStore(core: calendar.core, eventKitCoordinator: calendar.coordinator)
+  store.lifetimeObserverTasks = [Task {}]
+  store.scheduleEventCopyCatchUp(after: .seconds(300))
+  let waiting = try #require(store.eventCopyCatchUpTask)
+  await store.catchUpEventCopies()
+  #expect(!waiting.isCancelled)
+  waiting.cancel()
+
+  // With no pass waiting, the retry is scheduled.
+  store.eventCopyCatchUpTask = nil
+  await store.catchUpEventCopies()
+  let retry = try #require(store.eventCopyCatchUpTask)
+  retry.cancel()
 }
 
 /// What comparing a full calendar costs after a change that left it as it was.

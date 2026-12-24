@@ -110,6 +110,7 @@ extension SwiftLorvexCoreService {
       HlcSurface.allSurfaces.map { DeviceIdentity.deviceIdToHlcSuffix(deviceID, surface: $0) })
 
     var comparison = EventCopyComparison()
+    comparison.plan.firstDay = cutoff
     comparison.plan.turn =
       Int(DeviceIdentity.deviceIdToHlcSuffix(deviceID, surface: .app).prefix(2), radix: 16)
       .map { $0 % EventCopyPlan.turnCount } ?? 0

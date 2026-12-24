@@ -918,6 +918,32 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertFalse(notes.exists)
   }
 
+  /// Going to the Home Screen neither closes the page nor takes the keyboard from its field.
+  @MainActor
+  func testLeavingTheAppKeepsTheWordsBeingWritten() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    _ = captureAndOpen("Review the travel plan", in: app)
+    app.buttons["task.detail.add"].tap()
+    app.buttons["Notes"].firstMatch.tap()
+    XCTAssertTrue(app.textViews["task.detail.notes.editor"].firstMatch.waitForExistence(timeout: 5))
+    app.typeText("Bring both passports")
+    XCUIDevice.shared.press(.home)
+    XCTAssertTrue(
+      XCUIApplication(bundleIdentifier: "com.apple.springboard").wait(for: .runningForeground, timeout: 10))
+    XCTAssertTrue(app.wait(for: .runningBackground, timeout: 10))
+    Thread.sleep(forTimeInterval: 3)
+    app.terminate()
+    app.launchArguments += ["-lorvexOpenURL", "lorvex://findtask/Review%20the%20travel%20plan"]
+    app.launch()
+    XCTAssertTrue(app.showsTask("Review the travel plan", timeout: 15))
+    let notes = app.staticTexts["task.detail.notes"].firstMatch
+    XCTAssertTrue(notes.waitForExistence(timeout: 5))
+    XCTAssertEqual(notes.label, "Bring both passports")
+  }
+
   @MainActor
   func testAnEmptiedTitleKeepsTheTasksName() {
     continueAfterFailure = false
@@ -932,6 +958,52 @@ final class TaskPlanningTests: XCTestCase {
     app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: name.count + 2))
     done.tap()
     XCTAssertTrue(app.showsTask(name, timeout: 5))
+  }
+
+  @MainActor
+  func testEditingExactEstimateLeavesReservedTimeAlone() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://findtask/Review%20the%20Q3%20planning%20doc",
+    ]
+    app.launch()
+    let estimate = app.buttons["task.detail.row.estimate"]
+    let plan = app.buttons["task.detail.row.doOn"]
+    XCTAssertTrue(plan.waitForExistence(timeout: 15))
+    let block = plan.label
+    XCTAssertFalse(block.isEmpty)
+    for _ in 0..<4 where !estimate.isHittable { app.swipeUp() }
+    estimate.tap()
+    let done = app.buttons["task.field.done"]
+    let minutes = app.textFields["task.estimate.minutes"]
+    XCTAssertTrue(minutes.waitForExistence(timeout: 8))
+    XCTAssertEqual(minutes.value as? String, "45")
+    attach(app, "Original estimate")
+    minutes.tap()
+    app.typeText("1441")
+    XCTAssertFalse(done.isEnabled)
+    attach(app, "Over a day")
+    app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8))
+    app.typeText("25")
+    XCTAssertEqual(minutes.value as? String, "25")
+    XCTAssertTrue(done.isEnabled)
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(estimate.label.contains("25"), estimate.label)
+    XCTAssertEqual(plan.label, block)
+    attach(app, "Shorter estimate, same time")
+    estimate.tap()
+    XCTAssertTrue(minutes.waitForExistence(timeout: 8))
+    XCTAssertEqual(minutes.value as? String, "25")
+    let hour = app.buttons["task.estimate.preset.60"]
+    for _ in 0..<4 where !hour.isHittable { app.swipeUp() }
+    hour.tap()
+    XCTAssertEqual(minutes.value as? String, "60")
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 8))
+    XCTAssertEqual(plan.label, block)
   }
 
   @MainActor

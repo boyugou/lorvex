@@ -64,8 +64,9 @@ public struct EventCopyChange: Sendable, Equatable {
   /// Whether the event's latest version was written on this device.
   public let isFromThisDevice: Bool
   /// Whether an event without a record is older than the dates the record
-  /// covers. It ended, left the record and was given a new day, so its copy may
-  /// still be where the event used to be.
+  /// covers. Either it ended, left the record and was given a new day, so its
+  /// copy may still be where the event used to be, or it reached this device
+  /// only now and its copy is as it should be.
   public let isOlderThanTheRecord: Bool
   /// Every day the event skips, also the ones before the dates the record covers.
   public let allSkippedDays: [String]
@@ -102,9 +103,12 @@ public struct EventCopyPlan: Sendable, Equatable {
   /// A number below ``turnCount`` that usually differs between two devices of
   /// the same person, so that they do not write the same new copy at once.
   public var turn: Int
+  /// The first day the record covers, as a day label.
+  public var firstDay: String
 
-  public init(changes: [EventCopyChange] = [], turn: Int = 0) {
+  public init(changes: [EventCopyChange] = [], turn: Int = 0, firstDay: String = "") {
     self.changes = changes
     self.turn = turn
+    self.firstDay = firstDay
   }
 }

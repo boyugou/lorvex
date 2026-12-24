@@ -55,6 +55,9 @@ extension StubCoreService {
   {
     try await preview.removeTaskReminder(taskID: taskID, reminderID: reminderID)
   }
+  func clearReviewedTaskAINotes(_ reviewed: LorvexTask) async throws -> LorvexTask {
+    try await preview.clearReviewedTaskAINotes(reviewed)
+  }
   func setTaskAINotes(taskID: LorvexTask.ID, notes: String) async throws -> LorvexTask {
     throw unsupportedStubCoreOperation()
   }
@@ -109,7 +112,7 @@ extension StubCoreService {
       rawInput: rawInput)
   }
   func updateTask(_ draft: TaskUpdateDraft) async throws -> LorvexTask {
-    await updateTaskGate?()
+    try await updateTaskGate?()
     return try await preview.updateTask(draft)
   }
   func markTaskSomeday(id: LorvexTask.ID) async throws -> LorvexTask {

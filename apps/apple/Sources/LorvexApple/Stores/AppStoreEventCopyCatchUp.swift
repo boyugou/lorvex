@@ -14,7 +14,8 @@ extension AppStore {
     guard eventKitCoordinator != nil, !lifetimeObserverTasks.isEmpty else { return }
     eventCopyCatchUpTask?.cancel()
     eventCopyCatchUpTask = Task { [weak self] in
-      guard (try? await Task.sleep(for: delay)) != nil else { return }
+      guard (try? await Task.sleep(for: delay)) != nil, !Task.isCancelled else { return }
+      self?.eventCopyCatchUpTask = nil
       // Its own task, so that a later change cannot cancel a pass under way.
       Task { await self?.catchUpEventCopies() }
     }
@@ -37,7 +38,11 @@ extension AppStore {
       lastCalendarExportReport = .succeeded(
         operation: "eventkit-catch-up", eventCount: report.written + report.removed)
     }
-    if let retryAfter = report.retryAfter { scheduleEventCopyCatchUp(after: .seconds(retryAfter)) }
+    // A pass that is waiting already follows a change that arrived meanwhile,
+    // and asks for the retry again at its end.
+    if let retryAfter = report.retryAfter, eventCopyCatchUpTask == nil {
+      scheduleEventCopyCatchUp(after: .seconds(retryAfter))
+    }
   }
 
   /// Runs `edit`, a change of events that writes their copies itself, while no

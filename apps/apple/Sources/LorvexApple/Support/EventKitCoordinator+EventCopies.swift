@@ -62,9 +62,16 @@ extension EventKitCoordinator {
       }
       guard access.isReadAuthorized() else { return report }
       if !writtenInTurn.isEmpty {
-        try await access.removeExtraLorvexEvents(writtenInTurn)
-        writtenInTurn = writtenInTurn.filter {
+        let written = writtenInTurn
+        writtenInTurn = written.filter {
           now.timeIntervalSince($0.value.date) < 4 * Self.turnLength
+        }
+        // An extra copy that stays must not keep the other copies from
+        // following their events.
+        do {
+          try await access.removeExtraLorvexEvents(written)
+        } catch {
+          report.error = error
         }
       }
       let plan = try provider.eventCopyPlan()
@@ -73,6 +80,13 @@ extension EventKitCoordinator {
       }
       guard !plan.changes.isEmpty else { return report }
       var pass = EventCopyPass(copied: await copiedEvents(of: plan.changes))
+      pass.report = report
+      let arrived = Set(
+        plan.changes.filter { $0.isOlderThanTheRecord && !$0.isFromThisDevice }.map(\.eventID)
+      ).intersection(pass.copied.keys)
+      if !arrived.isEmpty {
+        pass.current = await access.lorvexEvents(arrived, copiedOnOrAfter: plan.firstDay)
+      }
       // New copies first: a series gives up a day only once the part that
       // replaces it is in the calendar.
       for change in Self.originsFirst(plan.changes.filter { $0.event != nil && $0.previous == nil }) {
@@ -109,6 +123,8 @@ extension EventKitCoordinator {
   private struct EventCopyPass {
     /// The events that have a copy, each with a day on which it was found.
     var copied: [String: String]
+    /// Older events from another device whose copy has a day the record covers.
+    var current: Set<String> = []
     /// New events whose copy failed or waits for its turn.
     var unwritten: Set<String> = []
     /// Series that keep their days until every part split from them is copied.
@@ -171,9 +187,12 @@ extension EventKitCoordinator {
   ) async {
     guard let event = change.event else { return }
     let foundDay = pass.copied[change.eventID]
-    // The copy another Mac wrote is that Mac's to keep up to date, unless it is
-    // still where the event was before it left the record.
-    if foundDay != nil, !change.isFromThisDevice, !change.isOlderThanTheRecord {
+    // The copy another Mac wrote is that Mac's to keep up to date, and a person
+    // may have edited it, unless it is still where the event was before it left
+    // the record.
+    if foundDay != nil, !change.isFromThisDevice,
+      !change.isOlderThanTheRecord || pass.current.contains(change.eventID)
+    {
       return pass.settle(change, .present)
     }
     if foundDay == nil {

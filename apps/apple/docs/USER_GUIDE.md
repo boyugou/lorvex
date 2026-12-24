@@ -3453,7 +3453,9 @@ follows it.
 
 An assistant can archive a task, which takes it out of every list without
 deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
-put the task back as it was.
+put the task back as it was. The row of a task, habit, or event an assistant
+deleted has a button for **Recover Deleted Items**, which brings back a copy
+from a daily backup.
 
 When you return to **Today** on Mac after a meeting, look under the briefing.
 A task scheduled for the current time offers **Start**. An already-started

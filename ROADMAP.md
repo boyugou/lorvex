@@ -836,9 +836,9 @@ noticed.
   control sizes), other languages, and screens the sample day's routes do
   not reach (batch selection, onboarding, the editors other than the task
   editor).
-- Selective backup recovery for lists, memories and edited fields. Recover
-  Deleted Items in Settings copies missing tasks, habits and events from a
-  device's own backups. A task that was edited or emptied by mistake is not
+- Selective backup recovery for lists and edited fields. Recover Deleted
+  Items in Settings copies missing tasks, habits, events and memories from a
+  device's own backups. A list can be deleted only when it is empty. A task that was edited or emptied by mistake is not
   found there. On the Mac, assistants can compare every category with
   `compare_with_daily_backup` and recreate missing items or update changed
   fields.

@@ -357,7 +357,7 @@
     static var empty: String {
       String(
         localized: "settings.daily_backups.recovery.empty",
-        defaultValue: "No deleted tasks, habits, or events found in this backup.",
+        defaultValue: "No deleted items found in this backup.",
         bundle: CoreL10n.bundle)
     }
 
@@ -383,6 +383,8 @@
         String(
           localized: "data_export.category.calendar_events", defaultValue: "Calendar Events",
           bundle: CoreL10n.bundle)
+      case .memory:
+        String(localized: "data_export.category.memory", defaultValue: "Memory", bundle: CoreL10n.bundle)
       }
     }
 
@@ -404,6 +406,11 @@
           localized: "settings.daily_backups.recovery.effects.event",
           defaultValue:
             "Lorvex adds the event again. A repeating event keeps the days you changed or cancelled. Link its tasks again.",
+          bundle: CoreL10n.bundle)
+      case .memory:
+        String(
+          localized: "settings.daily_backups.recovery.effects.memory",
+          defaultValue: "Lorvex adds the memory again with its text.",
           bundle: CoreL10n.bundle)
       }
     }

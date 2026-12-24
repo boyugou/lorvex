@@ -4745,6 +4745,18 @@ ZIP is a raw archive for examining the set-aside files outside Lorvex.
 Resetting this device removes its local recovery archives and any prepared
 ZIP files. Copies already saved to Files stay at the location you chose.
 
+### Erasing data on an iPhone or iPad
+
+In **Settings → Reset**, choose **Erase Local Lorvex Data** to clear only
+this device. The row names what is being erased while you wait. Lorvex waits
+for system search to clear its entries before removing your local database.
+If search fails or times out, the database stays on this device. Reopen
+Lorvex and retry. A successful reset takes you back to the welcome screen.
+
+Synced records stay in iCloud and can return when you turn sync back on.
+**Delete iCloud Data** is a separate action that removes the cloud copy for
+all your devices and keeps the data on this device.
+
 ### Spotlight Indexing
 
 Lorvex adds your tasks, lists, habits, and events to the system's search:

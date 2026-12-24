@@ -21,6 +21,14 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Showing the scope of an erase
+
+- December 24, 2026. Both recordings of the local erase in run 51569549739
+  showed a spinner over the final letters of the action. In Settings, use
+  the leading icon column for progress and let the status wrap. Name the
+  destination throughout the wait. On-device and iCloud erasure have
+  different consequences. See [Progress indicators](https://developer.apple.com/design/human-interface-guidelines/progress-indicators.md).
+
 ### Reading an appointment already underway
 
 - December 24, 2026. Open the Mac Week tour with stress data at 1200 × 800.

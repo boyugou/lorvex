@@ -50,6 +50,62 @@
     }
 
     @Test
+    func aLocalMatchStillLetsYouSearchOtherLists() async throws {
+      let core = try makeInMemoryCore()
+      let list = try await core.createList(name: "Travel", description: nil)
+      let local = try await core.createTask(.init(title: "Book the train", listID: list.id))
+      let other = try await core.createTask(.init(title: "Book the ferry", listID: list.id))
+      let remote = try await core.createTask(.init(title: "Book the venue"))
+      let store = AppStore(core: core)
+      await store.refresh()
+      let view = TasksView(store: store)
+      store.openTaskListScope(list.id)
+      store.inlineDraft(for: .list(list.id)).title = "Pack"
+      store.searchText = " Book "
+      #expect(view.workspaceHeader.searchAllTasks == nil)
+      await store.loadTaskWorkspace()
+      #expect(Set(store.taskWorkspaceOpenTasks.map(\.id)) == [local.id, other.id])
+      #expect(view.searchMiss == nil)
+      let action = try #require(view.workspaceHeader.searchAllTasks)
+      store.setTaskWorkspaceSelection([local.id, other.id])
+      #expect(view.workspaceHeader.searchAllTasks == nil)
+      action.handler()
+      #expect(store.taskWorkspaceListScopeID == list.id)
+      #expect(store.taskWorkspaceSelectionCount == 2)
+      store.setTaskWorkspaceSelection([])
+      store.searchText = "different"
+      action.handler()
+      #expect(store.taskWorkspaceListScopeID == list.id)
+      #expect(view.workspaceHeader.searchAllTasks == nil)
+      store.searchText = " Book "
+      for width: CGFloat in [380, 540, 860] {
+        let header = view.workspaceHeader.frame(width: width)
+          .fixedSize(horizontal: false, vertical: true).background(Color(nsColor: .windowBackgroundColor))
+        let host = NSHostingView(rootView: header)
+        let size = host.fittingSize
+        let panel = NSPanel(
+          contentRect: NSRect(x: -20000, y: -20000, width: width, height: size.height),
+          styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.appearance = NSAppearance(named: width == 540 ? .darkAqua : .aqua)
+        panel.contentView = host
+        panel.orderBack(nil)
+        defer { panel.orderOut(nil); panel.contentView = nil }
+        try await Task.sleep(for: .milliseconds(200))
+        try capture(host, name: "scope-\(Int(width))")
+        #expect(size.width == width)
+        if width == 860 {
+          try clickTrailingAction(in: panel, host: host)
+        }
+      }
+      #expect(store.taskWorkspaceListScopeID == nil)
+      #expect(store.searchText == " Book ")
+      #expect(view.workspaceHeader.searchAllTasks == nil)
+      await store.loadTaskWorkspace()
+      #expect(Set(store.taskWorkspaceOpenTasks.map(\.id)) == [local.id, other.id, remote.id])
+      #expect(store.inlineDraft(for: .list(list.id)).title == "Pack")
+    }
+
+    @Test
     func journalClearsOnlyTheWindowThatRequestedIt() throws {
       let store = AppStore(core: try makeInMemoryCore())
       store.searchText = "Main"
@@ -204,6 +260,18 @@
       }
     }
 
+    private func clickTrailingAction(in panel: NSPanel, host: NSView) throws {
+      let point = host.convert(NSPoint(x: host.bounds.width - 44, y: host.bounds.midY), to: nil)
+      for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+        let event = try #require(
+          NSEvent.mouseEvent(
+            with: type, location: point, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
+            eventNumber: 1, clickCount: 1, pressure: 1))
+        panel.sendEvent(event)
+      }
+    }
+
     private func capture(_ host: NSView, name: String) throws {
       guard let dir = ProcessInfo.processInfo.environment["LORVEX_TEST_TASK_ROW_CAPTURES"] else { return }
       let bitmap = try #require(host.bitmapImageRepForCachingDisplay(in: host.bounds))
@@ -238,15 +306,7 @@
         try await Task.sleep(for: .milliseconds(200))
         #expect(host.fittingSize == size)
         try capture(host, name: String(Int(width)))
-        let point = host.convert(NSPoint(x: width - 44, y: size.height / 2), to: nil)
-        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
-          let event = try #require(
-            NSEvent.mouseEvent(
-              with: type, location: point, modifierFlags: [],
-              timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: panel.windowNumber, context: nil,
-              eventNumber: 1, clickCount: 1, pressure: 1))
-          panel.sendEvent(event)
-        }
+        try clickTrailingAction(in: panel, host: host)
         try await Task.sleep(for: .milliseconds(100))
         #expect(store.taskWorkspacePriorityFilter == nil)
         #expect(store.searchText == "standing")

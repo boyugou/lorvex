@@ -22,6 +22,7 @@ struct TaskSearchCount: Equatable {
 
 struct TasksWorkspaceHeader: View {
   let store: AppStore
+  var searchAllTasks: LorvexEmptyStateAction? = nil
   let title: String
   let subtitle: String
   let icon: String
@@ -36,9 +37,36 @@ struct TasksWorkspaceHeader: View {
           filteredHeader(priority, showsTitle: true)
           filteredHeader(priority, showsTitle: false)
         }
+      } else if let searchAllTasks {
+        ViewThatFits(in: .horizontal) {
+          scopedHeader(searchAllTasks, showsTitle: true)
+          scopedHeader(searchAllTasks, showsTitle: false)
+        }
       } else {
         identity
       }
+    }
+  }
+
+  private func scopedHeader(_ action: LorvexEmptyStateAction, showsTitle: Bool) -> some View {
+    HStack(spacing: LorvexDesign.Spacing.s) {
+      // Allow the title to yield its unused space before dropping the action label.
+      identity
+        .frame(idealWidth: WorkspaceHeaderTitleMetrics.minimumIdentityWidth, alignment: .leading)
+      Spacer(minLength: 0)
+      Button(action: action.handler) {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
+          Image(systemName: action.systemImage)
+          if showsTitle { Text(action.title).lineLimit(1) }
+        }
+        .fixedSize()
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(.tint)
+      }
+      .buttonStyle(WorkspaceToolbarButtonStyle())
+      .accessibilityLabel(action.title)
+      .accessibilityIdentifier("tasks.header.searchAll")
+      .help(action.title)
     }
   }
 
@@ -71,13 +99,15 @@ struct TasksWorkspaceHeader: View {
       table: "Localizable", bundle: LorvexL10n.bundle)
     let query = store.trimmedSearchText
     return HStack(spacing: LorvexDesign.Spacing.s) {
-      Image(systemName: "chevron.forward")
-        .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-        .foregroundStyle(.tertiary)
-        .accessibilityHidden(true)
-      ViewThatFits(in: .horizontal) {
-        Text(results).lineLimit(1)
-        Image(systemName: "magnifyingglass").accessibilityLabel(results)
+      if searchAllTasks == nil {
+        Image(systemName: "chevron.forward")
+          .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
+          .foregroundStyle(.tertiary)
+          .accessibilityHidden(true)
+        ViewThatFits(in: .horizontal) {
+          Text(results).lineLimit(1)
+          Image(systemName: "magnifyingglass").accessibilityLabel(results)
+        }
       }
       if let count {
         Text(verbatim: count.label)

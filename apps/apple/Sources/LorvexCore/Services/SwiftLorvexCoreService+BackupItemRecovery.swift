@@ -55,12 +55,18 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
     else { throw RecoveryBackupSource.unavailable }
     let source = try RecoveryBackupSource(databasePath: path, backup: backup)
     let payload = try source.readPayload()
-    // Include Trash and archived habits, which their own pages restore.
+    // Include Trash and archived habits, which their own pages restore, and a
+    // habit that sync merged into another of the same name.
     let present = try read { db in
       try source.checkAvailable(in: db)
       let ids = try Set(
         String.fetchAll(
-          db, sql: "SELECT id FROM tasks UNION ALL SELECT id FROM habits UNION ALL SELECT id FROM calendar_events"))
+          db,
+          sql: """
+            SELECT id FROM tasks UNION ALL SELECT id FROM habits UNION ALL SELECT id FROM calendar_events
+            UNION ALL SELECT source_id FROM sync_entity_redirects
+            WHERE source_type = 'habit' AND target_id IN (SELECT id FROM habits)
+            """))
       return try ids.union(Self.recoveredCopies(in: db).keys)
     }
     let tasks = (payload.tasks ?? []).map {

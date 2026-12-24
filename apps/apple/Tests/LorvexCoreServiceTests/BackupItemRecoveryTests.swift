@@ -121,6 +121,28 @@ final class BackupItemRecoveryTests: XCTestCase {
     XCTAssertEqual(history.completions.map(\.completedDate), ["2026-11-20"])
   }
 
+  /// Two devices made the habit, and sync keeps the older one.
+  func testAHabitThatSyncMergedIsNotMissing() async throws {
+    let older = try await core.createHabit(name: "Read", cue: nil, targetCount: 1)
+    _ = try await core.updateHabit(
+      id: older.id, name: nil, cue: .unset, color: nil, icon: nil, targetCount: nil, archived: true)
+    let merged = try await core.createHabit(name: "Read", cue: nil, targetCount: 1)
+    try await backUp()
+    try core.withWrite { db, hlc, _ in
+      try db.execute(sql: "DELETE FROM habits WHERE id = ?", arguments: [merged.id])
+      try db.execute(
+        sql: """
+          INSERT INTO sync_entity_redirects (source_type, source_id, target_id, version, created_at)
+          VALUES ('habit', ?, ?, ?, ?)
+          """,
+        arguments: [
+          merged.id, older.id, hlc.nextVersionString(), SyncTimestampFormat.syncTimestampNow(),
+        ])
+    }
+    let missing = try await core.recoverableBackupItems(day: day)
+    XCTAssertTrue(missing.isEmpty)
+  }
+
   func testARecoveredItemIsOfferedAgainOnlyOnceItsCopyIsGone() async throws {
     let habit = try await core.createHabit(name: "Read", cue: nil, targetCount: 1)
     try await backUp()

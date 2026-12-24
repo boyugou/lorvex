@@ -104,6 +104,27 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Schedule"].waitForExistence(timeout: 6))
   }
 
+  /// The schedule's own title is covered by the task, so the sheet itself shows the reason.
+  @MainActor func testARefusedTitleKeepsTheTaskOpenInTheSchedule() {
+    continueAfterFailure = false
+    let app = openScheduleFromSeed()
+    let back = openEarlierTask(app)
+    let title = app.descendants(matching: .any)["task.detail.title"].firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 5), app.debugDescription)
+    title.tap()
+    // A task's title holds 1,000 characters.
+    title.typeText(String(repeating: "word ", count: 210))
+    // On its own: a Return inside a burst of letters arrives as part of a paste.
+    title.typeText("\n")
+    let alert = app.alerts.firstMatch
+    let shown = alert.waitForExistence(timeout: 8)
+    captureSchedule("Refused title")
+    XCTAssertTrue(shown, app.debugDescription)
+    alert.buttons.firstMatch.tap()
+    XCTAssertTrue(title.waitForExistence(timeout: 3))
+    XCTAssertTrue(back.isHittable)
+  }
+
   @MainActor func testTaskReturnsToExpandedSchedule() {
     continueAfterFailure = false
     let app = openScheduleFromSeed()

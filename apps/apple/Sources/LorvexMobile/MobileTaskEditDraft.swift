@@ -110,12 +110,7 @@ public struct MobileTaskEditDraft: Equatable, Identifiable, Sendable {
   }
 
   public var parsedEstimatedMinutes: Int? {
-    let text = estimatedMinutesText.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !text.isEmpty else { return nil }
-    guard let value = LorvexNumberInput.integer(from: text),
-      (1...Int(ValidationLimits.maxEstimatedMinutes)).contains(value)
-    else { return nil }
-    return value
+    LorvexTaskFieldChoices.estimate(from: estimatedMinutesText)
   }
 
   public var estimateIsValid: Bool {

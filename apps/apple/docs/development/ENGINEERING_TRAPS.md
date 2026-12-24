@@ -632,6 +632,13 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
     own commit made (the Today task picker, the plan-tomorrow forecast).
   A presented confirmation dialog keeps the title, message and buttons it
   opened with until it is gone, so its title can read state its buttons clear.
+- **A page cannot show an alert over its own sheet.** On iOS the page closes
+  the sheet to present the alert, and what was written there is gone (seen on
+  iOS 26.5 with a refused New Event). On the Mac the window's alert waits until
+  the sheet is closed. So the topmost sheet shows the store's error: iPhone and
+  iPad sheets do through `mobileSheetTitle(_:)`, and one without that title
+  mounts `mobileSheetErrorAlert()`; a Mac sheet that stays open after a failed
+  save mounts `lorvexSheetErrorAlert(_:)`.
 - **A Mac sheet is centered, so one that changes height moves its top edge.**
   The command palette keeps its sheet at one size and draws a smaller panel
   inside it. `.presentationBackground(.clear)` does not clear the sheet:

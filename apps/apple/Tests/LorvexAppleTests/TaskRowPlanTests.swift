@@ -50,7 +50,12 @@ import Testing
   var task = LorvexTask(
     id: "plan", title: "Prepare slides", notes: "", priority: .p2,
     status: .open, dueDate: tomorrow, plannedDate: today, estimatedMinutes: 25, tags: [])
+  #expect(LorvexTaskFieldChoices.estimateLabel(task) == LorvexDurationFormat.minutes(25))
+  task.plannedTime = 540..<565
+  #expect(LorvexTaskFieldChoices.estimateLabel(task) == nil)
   task.plannedTime = 540..<585
+  #expect(LorvexTaskFieldChoices.estimateLabel(task) == "Estimate 25 min")
+  #expect(taskAccessibilityLabel(task).contains("Estimate 25 minutes"))
   let clock = lorvexClockRangeLabel(startMinutes: 540, endMinutes: 585)
   for day in [today, today.addingTimeInterval(-86400), today.addingTimeInterval(172800)] {
     task.plannedDate = day

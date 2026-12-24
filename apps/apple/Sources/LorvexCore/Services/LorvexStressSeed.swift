@@ -376,8 +376,18 @@
         else { continue }
         let skipped = skippedOffsets[index] ?? []
         // A broken streak on the first habit; recent runs on the daily others.
-        let offsets: [Int] =
-          index == 0 ? [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13] : (cadence == .daily ? Array(0..<(index % 5 + 1)) : [])
+        let offsets: [Int]
+        if index == 0 {
+          offsets = [0, 1, 2, 3, 4, 7, 8, 9, 10, 11, 12, 13]
+        } else if cadence.frequencyType == "times_per_week" {
+          // Whole, partial and empty ISO weeks, independent of the weekday of the tour.
+          var calendar = Calendar(identifier: .gregorian)
+          calendar.timeZone = .gmt
+          let monday = (calendar.component(.weekday, from: days.date(0)) + 5) % 7
+          offsets = [0, 7, 5, 14, 12, 10, 21, 35, 33, 42, 40, 38].map { monday + $0 }
+        } else {
+          offsets = cadence == .daily ? Array(0..<(index % 5 + 1)) : []
+        }
         for offset in offsets where !skipped.contains(offset) {
           _ = await stressSeed("habit completion") {
             try await core.completeHabit(id: habit.id, date: days.key(-offset))

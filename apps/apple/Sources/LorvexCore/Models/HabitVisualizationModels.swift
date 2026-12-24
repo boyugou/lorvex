@@ -214,14 +214,21 @@ public enum HabitRhythmStrip {
   }
 
   public struct Cell: Equatable, Sendable {
-    public let filled: Bool
+    /// A week counts met days against its adjusted quota. Other periods are binary.
+    public let progress: HabitPeriodProgress.Value
+    public var filled: Bool { progress.isComplete }
+    public var isPartial: Bool { !filled && progress.completed > 0 }
     public let isCurrent: Bool
     /// Whether the cell is a day the user set the habit aside for. Only a
     /// daily strip's cells are single days, so only they can be skipped.
     public let isSkipped: Bool
 
     public init(filled: Bool, isCurrent: Bool, isSkipped: Bool = false) {
-      self.filled = filled
+      self.init(progress: .init(completed: filled ? 1 : 0, required: 1), isCurrent: isCurrent, isSkipped: isSkipped)
+    }
+
+    fileprivate init(progress: HabitPeriodProgress.Value, isCurrent: Bool, isSkipped: Bool = false) {
+      self.progress = progress
       self.isCurrent = isCurrent
       self.isSkipped = isSkipped
     }
@@ -274,7 +281,7 @@ public enum HabitRhythmStrip {
           }
         }
         let required = requiredMetDaysPerPeriod(habit: habit, excused: excused)
-        return Cell(filled: met >= required, isCurrent: current)
+        return Cell(progress: .init(completed: met, required: required), isCurrent: current)
       case .month:
         guard let month = calendar.date(byAdding: .month, value: -periodsAgo, to: today) else {
           return Cell(filled: false, isCurrent: current)
@@ -308,6 +315,36 @@ public enum HabitRhythmStrip {
     case .week: 8
     case .month: 6
     }
+  }
+
+  public struct Column: Equatable, Sendable {
+    public let date: Date
+    public let top: String
+    public let bottom: String
+  }
+
+  /// Column headings share the product-day anchor used by both history grids.
+  public static func columns(habit: LorvexHabit, today: Date, abbreviatedWeekdays: Bool = true) -> [Column] {
+    let dates = HabitRhythmStrip.periodStarts(habit: habit, today: today, timeZone: .gmt)
+    let period = HabitRhythmStrip.granularity(forFrequencyType: habit.frequencyType)
+    var top = Date.FormatStyle()
+    var bottom = Date.FormatStyle()
+    switch period {
+    case .day:
+      top = top.weekday(abbreviatedWeekdays ? .abbreviated : .narrow)
+      bottom = bottom.day()
+    case .week:
+      top = top.month(.abbreviated)
+      bottom = bottom.day()
+    case .month:
+      top = top.year()
+      bottom = bottom.month(.abbreviated)
+    }
+    top.timeZone = .gmt
+    bottom.timeZone = .gmt
+    top.calendar = Calendar(identifier: .gregorian)
+    bottom.calendar = top.calendar
+    return dates.map { Column(date: $0, top: $0.formatted(top), bottom: $0.formatted(bottom)) }
   }
 
   /// Column dates for the same periods as the activity marks. A week

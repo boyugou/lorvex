@@ -90,13 +90,11 @@ struct MobileStoreMemoryEditorSheet: View {
       )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(
-            String(
-              localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-              bundle: MobileL10n.bundle)
-          ) {
-            dismiss()
-          }
+          MobileDraftCancelButton(
+            requiresConfirmation: { hasChanges },
+            discard: { dismiss() }
+          )
+          .disabled(store.isSavingMemory)
           .accessibilityIdentifier("mobileMemory.editor.cancel")
         }
 

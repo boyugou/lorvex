@@ -95,6 +95,14 @@ public struct MobileCalendarDraft: Equatable, Sendable {
       || trimmedNotes != opened.notes || !timing.storesSameFields(as: opened.timing)
   }
 
+  /// Cancel leaves a changed time in one tap and asks before losing writing: a
+  /// title, place or note other than the one the sheet opened with.
+  func requiresDiscardConfirmation(opening: MobileCalendarDraft? = nil) -> Bool {
+    let opened = baseline ?? opening?.savedFields
+    return trimmedTitle != opened?.title ?? "" || trimmedLocation != opened?.location ?? ""
+      || trimmedNotes != opened?.notes ?? ""
+  }
+
   public var trimmedTitle: String {
     title.trimmingCharacters(in: .whitespacesAndNewlines)
   }

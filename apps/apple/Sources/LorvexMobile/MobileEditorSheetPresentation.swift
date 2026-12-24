@@ -112,6 +112,8 @@ struct MobileDraftCancelButton: View {
     Button(cancel) {
       if requiresConfirmation() { confirmsDiscard = true } else { discard() }
     }
+    // The system closes a sheet on Escape only while nothing in it would be lost.
+    .keyboardShortcut(.cancelAction)
     .alert(
       String(
         localized: "capture.discard_title", defaultValue: "Discard unsaved changes?",

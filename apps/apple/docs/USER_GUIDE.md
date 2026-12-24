@@ -3534,7 +3534,8 @@ on iPhone/iPad.
 On iPad, Lorvex supports hardware-keyboard navigation: **⌘R** refreshes,
 **⌘N** opens Capture, and **⌘1**-**⌘4** switch the tabs in the order the tab bar
 shows them (Today, Calendar, Tasks, Review). **⌘5** opens Habits, **⌘6** Memory,
-and **⌘,** Settings, the same numbers the Mac uses.
+and **⌘,** Settings, the same numbers the Mac uses. In a sheet, **⌘Return** saves
+and **Esc** cancels. When you have typed something, it asks first.
 
 ### Suggested Times
 

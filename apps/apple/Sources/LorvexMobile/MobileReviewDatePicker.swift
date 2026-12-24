@@ -61,6 +61,7 @@ struct MobileReviewDatePicker: View {
             dismiss()
             select(selected)
           }
+          .mobileConfirmShortcut()
         }
       }
     }

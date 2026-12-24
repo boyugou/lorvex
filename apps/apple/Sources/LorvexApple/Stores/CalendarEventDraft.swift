@@ -122,6 +122,15 @@ final class CalendarEventDraft: Identifiable {
       color: event.color)
   }
 
+  /// Whether Cancel would lose a changed title, place or note.
+  var holdsWriting: Bool {
+    func differs(_ text: String, _ opened: String?) -> Bool {
+      text.trimmingCharacters(in: .whitespacesAndNewlines) != opened ?? ""
+    }
+    return differs(title, editBaseline?.title) || differs(location, editBaseline?.location)
+      || differs(notes, editBaseline?.notes)
+  }
+
   /// The event's repeat rule, or nil for a one-off event. Edited by the
   /// form's Repeat row; the service serializes it to canonical recurrence
   /// JSON on save.

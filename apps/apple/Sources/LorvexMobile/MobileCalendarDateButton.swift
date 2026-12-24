@@ -85,6 +85,7 @@ private struct CalendarDayBrowser: View {
             dismiss()
             choose(Calendar.current.startOfDay(for: draft))
           }
+          .mobileConfirmShortcut()
           .accessibilityIdentifier("mobileCalendar.date.done")
         }
       }

@@ -23,13 +23,11 @@ struct MobileStoreEditListSheet: View {
       )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(
-            String(
-              localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-              bundle: MobileL10n.bundle)
-          ) {
-            isPresented = false
-          }
+          MobileDraftCancelButton(
+            requiresConfirmation: { store.listDraft.requiresDiscardConfirmation },
+            discard: { isPresented = false }
+          )
+          .disabled(store.isUpdatingList || saved)
           .accessibilityIdentifier("mobileEditList.cancel")
         }
 

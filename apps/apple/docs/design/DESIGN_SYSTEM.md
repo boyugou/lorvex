@@ -2689,7 +2689,7 @@ CalendarWeekTests.testSearchExplainsANoteMatchAndClearsItOnNewQuery.
 Revisit if a real result still requires opening several events to tell
 them apart, or a search shows content for a previous query.
 
-### 2026-12-16 · Cancel while editing a task on iPhone or iPad
+### 2026-12-16 · Cancel in an editor
 
 A swipe down already protected a changed task, but a tap on Cancel
 could silently lose a paragraph. Use the same alert for Capture and
@@ -2700,9 +2700,18 @@ Ask on Cancel for a changed title or note and for a new tag, including
 one still in the entry field. Unchanged text and picker-only changes
 keep a one-tap exit. A swipe still protects all unsaved changes.
 
+The same holds in every sheet with words of its own: an event's title,
+place and notes, a list's name and description, a habit's name and
+encouragement, a memory. `MobileDraftCancelButton` is the button for it on
+iPhone and iPad. On the Mac, `DraftSheetFooter` asks for Cancel and for
+Escape, which is pressed by accident more easily than a button; a second
+Escape keeps editing.
+
 Check both exits with the keyboard up in TaskPlanningTests, then reopen
 the task to verify its original notes. Keep the priority-only cancel
-test. Revisit if writing is lost or someone has to confirm a clean exit.
+test. `EditSheetDismissGuardTests` and `DraftSheetCancelTests` hold what
+counts as writing. Revisit if writing is lost or someone has to confirm a
+clean exit.
 
 ### 2026-12-20 · Reading and editing a task
 

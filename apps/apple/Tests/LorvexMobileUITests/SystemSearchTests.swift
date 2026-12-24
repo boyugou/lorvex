@@ -54,6 +54,6 @@ final class SystemSearchTests: XCTestCase {
     result.tap()
 
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
-    XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(app.showsTask(title, timeout: 10), app.debugDescription)
   }
 }

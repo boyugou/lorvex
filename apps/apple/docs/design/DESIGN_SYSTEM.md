@@ -3131,6 +3131,10 @@ edits.
   with a chevron at the leading edge, since the trailing edge has the button to
   the task, and each opens to the same comparison as a single edit. **Undo All**
   stands below them, where the names it applies to are in view.
+- In notes, descriptions and memory text, emphasize the changed passage in both
+  columns. Give it the same weight and fill on either side. Keep the text a
+  person wrote later and the saved result in ordinary type, separate from the
+  historical comparison.
 - Settings has one row that opens it, with how long the log is kept under it.
 
 Compare `assistant-activity`, `assistant-activity-event`,

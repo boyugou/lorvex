@@ -27,7 +27,8 @@ struct DeferLorvexTaskIntent: LorvexAuthenticatedIntent {
   }
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let taskTitle = try await LorvexTaskIntentRunner.deferTaskUntilTomorrow(id: task.id)
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: true)
+    let taskTitle = try await LorvexTaskIntentRunner.deferTaskUntilTomorrow(id: current.id)
     return .result(
       dialog: IntentDialog(
         LocalizedStringResource(

@@ -281,6 +281,12 @@ extension StubCoreService {
   {
     try await preview.batchCompleteHabits(ids: ids, date: date)
   }
+
+  func batchCompleteHabitsWithReceipt(ids: [LorvexHabit.ID], date: String) async throws
+    -> McpHabitBatchCompletionReceipt
+  {
+    try await preview.batchCompleteHabitsWithReceipt(ids: ids, date: date)
+  }
   func getHabitReminderPolicies(id: LorvexHabit.ID) async throws -> [HabitReminderPolicy] {
     try await preview.getHabitReminderPolicies(id: id)
   }

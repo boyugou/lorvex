@@ -27,13 +27,13 @@ extension LorvexSystemIntentRunner {
     habitIDs: [LorvexHabit.ID],
     date: String?,
     core: any LorvexCoreServicing
-  ) async throws -> HabitCatalogSnapshot {
+  ) async throws -> McpHabitBatchCompletionReceipt {
     // Reject malformed requests before resolving an omitted date through the
     // managed store. Validation failures must be deterministic and must not
     // touch production storage as a side effect.
     let ids = try validatedHabitIDList(habitIDs)
     let completionDate = try await logicalDay(date, core: core)
-    return try await core.batchCompleteHabits(ids: ids, date: completionDate)
+    return try await core.batchCompleteHabitsWithReceipt(ids: ids, date: completionDate)
   }
 
   public static func readHabitReminderPolicies(

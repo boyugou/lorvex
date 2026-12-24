@@ -140,6 +140,12 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// picker of tasks to wait on leaves them out.
   func taskIDsWaiting(on taskID: LorvexTask.ID) async throws -> Set<LorvexTask.ID>
 
+  /// The open or started task of the series `taskID` belongs to, `nil` when
+  /// the series has none left or the task never repeated. Each occurrence of a
+  /// repeating task is a task of its own, so an id kept from an earlier one
+  /// leads to a finished task.
+  func openOccurrence(inSeriesOf taskID: LorvexTask.ID) async throws -> LorvexTask?
+
   /// Returns task reminders whose `reminder_at` is before `asOf` (defaults to
   /// now when nil) and have not been dismissed or cancelled.
   func getDueTaskReminders(asOf: String?, limit: Int) async throws -> [TaskReminderWithTask]

@@ -116,6 +116,10 @@ public protocol LorvexHabitServicing: Sendable {
   func getHabitStats(id: LorvexHabit.ID) async throws -> HabitStats
 
   func batchCompleteHabits(ids: [LorvexHabit.ID], date: String) async throws -> HabitCatalogSnapshot
+  /// ``batchCompleteHabits(ids:date:)`` with which habits got a check-in and why
+  /// the others did not.
+  func batchCompleteHabitsWithReceipt(ids: [LorvexHabit.ID], date: String) async throws
+    -> McpHabitBatchCompletionReceipt
 
   func getHabitReminderPolicies(id: LorvexHabit.ID) async throws -> [HabitReminderPolicy]
 

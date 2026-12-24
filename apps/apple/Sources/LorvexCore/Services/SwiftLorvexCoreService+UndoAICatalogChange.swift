@@ -33,6 +33,13 @@ extension SwiftLorvexCoreService {
     try recordedMemory(db, where: "key", key)
   }
 
+  /// The memory under `key`, for the record of an assistant's change. A person's own change is recorded
+  /// without the text: nothing takes it back, and what someone cuts from a memory should be gone.
+  func undoableMemory(_ db: Database, key: String) throws -> JSONValue? {
+    guard resolveInitiator(nil) == ChangelogInitiator.assistant else { return nil }
+    return try Self.recordedMemory(db, key: key)
+  }
+
   /// A memory is found by its identifier, which a new title leaves alone.
   private static func recordedMemory(_ db: Database, where column: String, _ value: String) throws -> JSONValue? {
     try Row.fetchOne(db, sql: "SELECT id, key, content FROM memories WHERE \(column) = ?", arguments: [value])

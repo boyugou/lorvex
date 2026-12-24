@@ -213,15 +213,26 @@ final class UndoAICatalogChangeTests: XCTestCase {
 
   func testAPersonsOwnChangeIsTheirs() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
+    // What a person cuts from a memory is not kept in the log.
     _ = try await service.upsertMemory(key: "routines", content: "Mornings")
     _ = try await service.upsertMemory(key: "routines", content: "Evenings")
+    _ = try await service.renameMemory(oldKey: "routines", newKey: "hours", content: "Nights")
+    let recorded = try service.read { db in
+      try Int.fetchOne(
+        db, sql: "SELECT COUNT(*) FROM ai_changelog WHERE before_json IS NOT NULL OR after_json IS NOT NULL")
+    }
+    XCTAssertEqual(recorded, 0)
+
+    let list = try await service.createList(name: "Trips", description: nil, color: nil, icon: nil, aiNotes: nil)
+    _ = try await service.updateList(
+      id: list.id, name: "Travel", description: .unset, color: nil, icon: nil, aiNotes: nil)
     let id = try service.read { db in
       try String.fetchOne(
         db, sql: "SELECT id FROM ai_changelog WHERE before_json IS NOT NULL ORDER BY timestamp DESC, id DESC")
     }
-    let recorded = try XCTUnwrap(id)
+    let change = try XCTUnwrap(id)
     await assertRefuses("An assistant may not take back a person's own change") {
-      _ = try await service.undoAIChange(changelogID: recorded)
+      _ = try await service.undoAIChange(changelogID: change)
     }
   }
 }

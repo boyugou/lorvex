@@ -46,7 +46,7 @@ extension SwiftLorvexCoreService {
   ) throws -> MemoryEntry {
     let key = try Self.normalizedMemoryKey(key)
     return try withWrite { db, hlc, deviceId in
-      let before = try Self.recordedMemory(db, key: key)
+      let before = try self.undoableMemory(db, key: key)
       let existing = try Row.fetchOne(
         db, sql: "SELECT id, version FROM memories WHERE key = ?", arguments: [key])
       if refusingExistingKey, existing != nil {
@@ -86,7 +86,7 @@ extension SwiftLorvexCoreService {
         ChangelogEntry(
           operation: SyncNaming.opUpsert, entityType: EntityName.memory, entityId: key,
           summary: "Upserted memory '\(key)'", before: before,
-          after: before == nil ? nil : try Self.recordedMemory(db, key: key)),
+          after: before == nil ? nil : try self.undoableMemory(db, key: key)),
         deviceId: deviceId)
       return SwiftLorvexMemoryDeserializers.memoryEntry(
         key: row.key, content: row.content, updatedAt: row.updatedAt.asString)
@@ -153,7 +153,7 @@ extension SwiftLorvexCoreService {
           + "instead of renaming '\(old)' onto it.",
         entity: .memory)
     }
-    let before = try Self.recordedMemory(db, key: old)
+    let before = try self.undoableMemory(db, key: old)
     let version = hlc.nextVersionString()
     let now = SyncTimestampFormat.syncTimestampNow()
     guard
@@ -175,7 +175,7 @@ extension SwiftLorvexCoreService {
       ChangelogEntry(
         operation: new == old ? SyncNaming.opUpsert : "rename",
         entityType: EntityName.memory, entityId: new, summary: summary(old, new),
-        before: before, after: try Self.recordedMemory(db, key: new)),
+        before: before, after: try self.undoableMemory(db, key: new)),
       deviceId: deviceId)
     return SwiftLorvexMemoryDeserializers.memoryEntry(
       key: row.key, content: row.content, updatedAt: row.updatedAt.asString)

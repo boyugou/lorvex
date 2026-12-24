@@ -5,12 +5,31 @@ public struct MobileCaptureDraft: Equatable, Sendable {
   public var keepsOriginalTitle = false
   public var title: String {
     didSet {
-      if title != oldValue { exampleTitle = nil }
+      guard title != oldValue else { return }
+      exampleTitle = nil
       if title.isEmpty { keepsOriginalTitle = false }
-      if corrections != .init(), parsedTitles.count != 1 { corrections = .init() }
+      savedCorrections = .init()
+      if usesNotes || corrections != .init() {
+        let count = CaptureTitleParser.titles(from: title).count
+        // Deleting the body still leaves a single title with its chosen day and list.
+        if count <= 1 { usesNotes = false }
+        if count != 1 && !usesNotes { corrections = .init() }
+      }
     }
   }
   public var notes: String
+  // A correction to the first line must never apply to every task in a batch.
+  // Keep it while comparing modes on unchanged text.
+  private var savedCorrections = LorvexCaptureCorrections()
+  private var usesNotes = false
+  var asOneTask: Bool {
+    get { usesNotes }
+    set {
+      guard newValue != usesNotes else { return }
+      usesNotes = newValue
+      swap(&corrections, &savedCorrections)
+    }
+  }
   var corrections = LorvexCaptureCorrections()
   /// The list selected in the sheet, or nil for Inbox. A list named in a
   /// parsed title applies to that line.
@@ -72,8 +91,32 @@ public struct MobileCaptureDraft: Equatable, Sendable {
   }
 
   public var parsedTitles: [String] {
-    CaptureTitleParser.titles(from: title)
+    plan.titles
   }
+
+  /// Derive both the preview and the write without replacing either editor's text.
+  var plan: MobileCapturePlan {
+    let lines = CaptureTitleParser.titles(from: title)
+    guard asOneTask, lines.count > 1 else {
+      return MobileCapturePlan(titles: lines, body: nil, notes: notes)
+    }
+    let source = title.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline)
+    let content = source.indices.filter { !source[$0].allSatisfy(\.isWhitespace) }
+    guard content.count > 1, let last = content.last else {
+      return MobileCapturePlan(titles: lines, body: nil, notes: notes)
+    }
+    let body = String(title[source[content[1]].startIndex..<source[last].endIndex])
+    let combined = notes.trimmedNilIfEmpty == nil ? body : body + "\n\n" + notes
+    return MobileCapturePlan(titles: [lines[0]], body: body, notes: combined)
+  }
+}
+
+struct MobileCapturePlan {
+  let titles: [String]
+  let body: String?
+  let notes: String
+
+  var offersChoice: Bool { titles.count > 1 || body != nil }
 }
 
 public struct MobileListDraft: Equatable, Sendable {

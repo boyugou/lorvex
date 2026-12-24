@@ -71,7 +71,8 @@ struct MobileStoreCaptureSheet: View {
 
   var body: some View {
     let draft = self.draft
-    let lines = draft.wrappedValue.parsedTitles
+    let plan = draft.wrappedValue.plan
+    let lines = plan.titles
     let line =
       lines.count == 1 && !draft.wrappedValue.keepsOriginalTitle
       ? lines.first.map(store.captureParse) : nil
@@ -91,9 +92,9 @@ struct MobileStoreCaptureSheet: View {
       ScrollView {
         MobileCaptureSections(
           draft: draft,
-          isCapturing: store.isCapturing,
+          isCapturing: store.isCapturing || store.closingCaptureDraft != nil,
           preview: preview,
-          lines: lines,
+          plan: plan,
           previewLine: { store.batchPreview($0, draft: draft.wrappedValue) },
           destinations: {
             LorvexFlowLayout(
@@ -160,6 +161,7 @@ struct MobileStoreCaptureSheet: View {
                 localized: "capture.capture_task.a11y", defaultValue: "Capture task",
                 table: "Localizable", bundle: MobileL10n.bundle)
           )
+          .accessibilityValue(plan.offersChoice ? "\(MobileDestination.tasks.title) (\(lines.count.formatted()))" : "")
           .accessibilityIdentifier("mobileCapture.confirm")
         }
       }

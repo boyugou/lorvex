@@ -851,6 +851,46 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testCaptureCanKeepFollowingLinesAsNotes() {
+    continueAfterFailure = false
+    let app = launchTasksHome()
+    app.buttons["Capture"].firstMatch.tap()
+    let title = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 10))
+    let first = "Read tomorrow 20 min"
+    let body = "Call every Wednesday"
+    app.typeText(first)
+    let intro = app.buttons["Continue"].firstMatch
+    if intro.exists, intro.isHittable { intro.tap() }
+    app.typeText("\n" + body)
+    let single = app.buttons["mobileCapture.mode.note"].firstMatch
+    let batch = app.buttons["mobileCapture.mode.tasks"].firstMatch
+    let confirm = app.buttons["mobileCapture.confirm"].firstMatch
+    XCTAssertTrue(single.waitForExistence(timeout: 5))
+    XCTAssertTrue(batch.isSelected)
+    XCTAssertEqual(confirm.value as? String, "Tasks (2)")
+    single.tap()
+    XCTAssertTrue(app.staticTexts["20 min"].waitForExistence(timeout: 5))
+    XCTAssertTrue(single.isSelected)
+    XCTAssertFalse(app.buttons["mobileCapture.preview"].exists)
+    XCTAssertEqual(confirm.value as? String, "Tasks (1)")
+    attach(app, "One task with notes")
+    batch.tap()
+    XCTAssertTrue(app.buttons["mobileCapture.preview"].waitForExistence(timeout: 5))
+    XCTAssertEqual(title.value as? String, first + "\n" + body)
+    single.tap()
+    confirm.tap()
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 8))
+    open.tap()
+    XCTAssertTrue(app.showsTask("Read", timeout: 8))
+    let notes = app.staticTexts["task.detail.notes"].firstMatch
+    XCTAssertTrue(notes.waitForExistence(timeout: 5))
+    XCTAssertEqual(notes.label, body)
+    attach(app, "Saved task with notes")
+  }
+
+  @MainActor
   func testSaveOneTaskPerLineFromTheKeyboard() {
     continueAfterFailure = false
     let app = LorvexApp()

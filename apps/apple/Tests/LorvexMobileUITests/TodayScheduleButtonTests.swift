@@ -502,6 +502,17 @@ final class TodayScheduleButtonTests: XCTestCase {
       "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
+    // The sample writer commits tasks and calendar entries separately.
+    // Exercise the handoff on the complete sample, including the row above it.
+    let meeting = app.buttons.matching(
+      NSPredicate(
+        format: "(identifier == %@ OR identifier == %@) AND label CONTAINS %@",
+        "today.appointment", "today.schedule.event", "1:1 with Alex")
+    ).firstMatch
+    XCTAssertTrue(meeting.waitForExistence(timeout: 20), app.debugDescription)
+    if meeting.identifier == "today.appointment" {
+      XCTAssertGreaterThanOrEqual(meeting.frame.height, 44)
+    }
     let waiting = app.buttons.matching(
       NSPredicate(
         format: "label CONTAINS %@ AND label CONTAINS %@", "Refactor the sync layer", "With assistant")
@@ -518,6 +529,9 @@ final class TodayScheduleButtonTests: XCTestCase {
     snapshot.lifetime = .keepAlways
     add(snapshot)
     waiting.tap()
+    let opened = app.buttons["task.detail.complete"]
+    XCTAssertTrue(opened.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertEqual(opened.label, "Complete Refactor the sync layer")
     let takeBack = app.buttons["task.detail.takeBack"]
     XCTAssertTrue(takeBack.waitForExistence(timeout: 8))
     XCTAssertTrue(takeBack.isHittable)
@@ -697,6 +711,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     let taskActionID = action.identifier
     XCTAssertEqual(action.label, "Start")
     XCTAssertGreaterThanOrEqual(action.frame.height, 44)
+    XCTAssertGreaterThanOrEqual(appointment.frame.height, 44)
     XCTAssertLessThanOrEqual(action.frame.maxY, appointment.frame.minY)
     appointment.tap()
     let close = app.buttons["mobileEditCalendarEvent.cancel"]

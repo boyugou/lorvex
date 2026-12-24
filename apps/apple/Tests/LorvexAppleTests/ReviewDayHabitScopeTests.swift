@@ -37,6 +37,27 @@ struct ReviewDayHabitScopeTests {
     #expect(onTuesday.count == onMonday.count - 1, "the daily habits are on both days")
   }
 
+  @Test("Only an editable, still-displayed review accepts a check-in on its own date")
+  func phoneCheckInBelongsToTheDisplayedDay() async throws {
+    let core = try SwiftLorvexCoreService.inMemory()
+    let habit = try await core.createHabit(
+      name: "Stretch", cue: nil, icon: nil, color: nil, targetCount: 1, cadence: .daily, milestoneTarget: nil)
+    let store = MobileStore(core: core, todayString: { Self.tuesday })
+    await store.selectReviewDay(Self.monday)
+    #expect(await !store.checkInReviewHabit(habit, on: Self.monday))
+    await store.selectReviewDay(Self.monday, forEditing: true)
+    #expect(await store.checkInReviewHabit(habit, on: Self.monday))
+    let checked = try #require(await store.loadReviewHabits(date: Self.monday)?.first)
+    #expect(checked.completionsToday == 1)
+    await store.returnReviewToToday()
+    #expect(await !store.checkInReviewHabit(checked, on: Self.monday))
+    #expect(try await core.loadHabits(date: Self.tuesday).habits.first?.completionsToday == 0)
+    #expect(try await core.loadHabits(date: Self.monday).habits.first?.completionsToday == 1)
+    await store.selectReviewDay(Self.monday, forEditing: true)
+    #expect(await store.checkInReviewHabit(checked, on: Self.monday))
+    #expect(try await core.loadHabits(date: Self.monday).habits.first?.completionsToday == 0)
+  }
+
   @Test("the Mac's review leaves a habit out on its rest day")
   func macReviewListsOnlyTheHabitsThatAreOn() async throws {
     let (core, gym) = try await coreWithAPinnedHabit()

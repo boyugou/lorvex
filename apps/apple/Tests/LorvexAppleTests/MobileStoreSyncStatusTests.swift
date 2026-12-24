@@ -151,3 +151,25 @@ func mobileCloudActivityTracksRejectedAndConfirmedUploadsWhileSettingsIsOpen() a
   await store.handleEngineCloudSyncReport(.empty)
   #expect(store.mobileCloudSyncStatusReport.lastPushAt == uploadedAt)
 }
+
+@MainActor
+@Test
+func mobileSettingsShowsTheReasonSyncNeedsAttentionBeforeOpeningIt() async throws {
+  let store = MobileStore(core: try makeInMemoryCore(), cloudSyncMode: .live)
+  await store.refreshSyncStatus()
+  await store.handleEngineCloudSyncReport(.empty)
+  #expect(store.settingsSyncSummary == store.syncActivityValue)
+  let current = store.settingsSyncSummary
+  store.cloudKitAccountAvailability = .noAccount
+  #expect(store.settingsSyncSummary == store.syncAccountValue)
+  #expect(store.settingsSyncSummary != current)
+  store.cloudSyncPauseReason = .accountChanged
+  let paused = store.settingsSyncSummary
+  #expect(paused != store.syncAccountValue)
+  store.cloudKitAccountAvailability = .available
+  #expect(store.settingsSyncSummary == paused)
+  #expect(paused != current)
+  store.cloudSyncMode = .off
+  #expect(store.settingsSyncSummary == store.cloudSyncBackendLabel)
+  #expect(store.settingsSyncSummary != paused)
+}

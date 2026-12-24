@@ -88,11 +88,6 @@ struct MobileStoreDiagnosticsSection: View {
             localized: "diagnostics.empty", defaultValue: "No Diagnostics", table: "Localizable",
             bundle: MobileL10n.bundle))
       }
-    } header: {
-      Text(
-        String(
-          localized: "diagnostics.section", defaultValue: "Diagnostics", table: "Localizable",
-          bundle: MobileL10n.bundle))
     }
   }
 

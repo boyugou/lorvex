@@ -117,11 +117,6 @@ struct MobileStoreSettingsCloudSyncSection: View {
         }
         .accessibilityIdentifier("mobileSettings.cloudSync.inProgress")
       }
-    } header: {
-      Text(
-        String(
-          localized: "settings.section.cloud_sync", defaultValue: "Cloud Sync",
-          table: "Localizable", bundle: MobileL10n.bundle))
     } footer: {
       if store.mobileCloudSyncStatusReport.isOperational, let warning = store.syncStatus?.incomingChangeWarning {
         Label {
@@ -173,7 +168,7 @@ struct MobileStoreSettingsCloudSyncSection: View {
       LabeledContent(
         String(
           localized: "settings.sync.account", defaultValue: "Account", table: "Localizable",
-          bundle: MobileL10n.bundle), value: syncAccountValue
+          bundle: MobileL10n.bundle), value: store.syncAccountValue
       )
       .accessibilityIdentifier("mobileSettings.syncAccount")
       if shouldShowICloudSettingsLink {
@@ -183,7 +178,7 @@ struct MobileStoreSettingsCloudSyncSection: View {
             table: "Localizable", bundle: MobileL10n.bundle),
           accessibilityIdentifier: "mobileSettings.sync.openICloudSettings")
       }
-      if let activityDescription = syncActivityValue {
+      if let activityDescription = store.syncActivityValue {
         LabeledContent(
           String(
             localized: "settings.sync.status", defaultValue: "Status", table: "Localizable",
@@ -419,57 +414,6 @@ struct MobileStoreSettingsCloudSyncSection: View {
     return String(
       localized: "settings.sync.enabling", defaultValue: "Updating Cloud Sync…",
       table: "Localizable", bundle: MobileL10n.bundle)
-  }
-
-  /// Cloud Sync state for the Status row, or `nil` while the user's chosen mode
-  /// is Off — the mode footer already covers that case, and a state line for a
-  /// sync that will not run would be noise.
-  private var syncActivityValue: String? {
-    switch store.cloudSyncActivityState {
-    case .disabled:
-      return nil
-    case .checking:
-      return String(
-        localized: "settings.sync.status.checking", defaultValue: "Checking…", table: "Localizable",
-        bundle: MobileL10n.bundle)
-    case .upToDate:
-      return String(
-        localized: "settings.sync.status.up_to_date", defaultValue: "Up to date",
-        table: "Localizable", bundle: MobileL10n.bundle)
-    case .syncing:
-      return String(
-        localized: "settings.sync.status.syncing", defaultValue: "Syncing…", table: "Localizable",
-        bundle: MobileL10n.bundle)
-    case .waiting:
-      return String(
-        localized: "settings.sync.status.waiting", defaultValue: "Waiting to sync",
-        table: "Localizable", bundle: MobileL10n.bundle)
-    }
-  }
-
-  private var syncAccountValue: String {
-    switch store.cloudKitAccountAvailability {
-    case .available:
-      return String(
-        localized: "settings.sync.account.available", defaultValue: "Available",
-        table: "Localizable", bundle: MobileL10n.bundle)
-    case .noAccount:
-      return String(
-        localized: "settings.sync.account.no_account", defaultValue: "Not signed in",
-        table: "Localizable", bundle: MobileL10n.bundle)
-    case .restricted:
-      return String(
-        localized: "settings.sync.account.restricted", defaultValue: "Restricted",
-        table: "Localizable", bundle: MobileL10n.bundle)
-    case .couldNotDetermine:
-      return String(
-        localized: "settings.sync.account.unknown", defaultValue: "Unknown", table: "Localizable",
-        bundle: MobileL10n.bundle)
-    case .temporarilyUnavailable:
-      return String(
-        localized: "settings.sync.account.temporarily_unavailable",
-        defaultValue: "Temporarily unavailable", table: "Localizable", bundle: MobileL10n.bundle)
-    }
   }
 
   private var shouldShowICloudSettingsLink: Bool {

@@ -62,11 +62,6 @@ struct MobileStoreSettingsCalendarSection: View {
           || store.isApplyingEventKitSettings
       )
       .accessibilityIdentifier("mobileSettings.calendar.accessMode")
-    } header: {
-      Text(
-        String(
-          localized: "settings.section.calendar", defaultValue: "Calendar", table: "Localizable",
-          bundle: MobileL10n.bundle))
     } footer: {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Text(calendarAccessMode.mobileSettingsDetail)
@@ -336,7 +331,7 @@ struct MobileStoreSettingsCalendarSection: View {
 }
 
 extension CalendarAiAccessMode {
-  fileprivate var mobileSettingsTitle: String {
+  var mobileSettingsTitle: String {
     switch self {
     case .off:
       String(

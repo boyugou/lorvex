@@ -32,8 +32,23 @@ and schedule work. Open Today to see what it scheduled and adjust it there.
    saves the task. You can also enable sync later in **Settings → Cloud Sync**.
 6. The Calendar page offers to show the events of your system calendar. **Turn
    On** asks for access and brings them in. **Not Now** hides the offer, and
-   **Settings → Calendar** turns it on later. Lorvex asks to send notifications
-   when you set the first reminder.
+   **Settings → Device Calendars** on iPhone and iPad or **Settings → Calendar**
+   on Mac turns it on later. Lorvex asks to send notifications when you set the
+   first reminder.
+
+### Settings on iPhone and iPad
+
+Tap the gear on Today. Select **System** to follow the device appearance or tap
+the daylight or night preview to keep Lorvex light or dark. At accessibility
+text sizes the same choices appear as rows.
+
+The next three rows show the current state of **Cloud Sync**, **Device Calendars**
+and **Notifications**. Open a row to change its settings. If Device Calendars
+is off, events created in Lorvex are still available. You can edit **Day Hours**
+directly on the main settings page.
+
+Open **Diagnostics** to inspect recent errors. **Reset** is separate from the
+iCloud controls and affects only this device.
 
 ### Storage
 
@@ -42,8 +57,10 @@ Lorvex keeps your data in a single managed local SQLite database. Every surface
 same managed store, and cross-device sync is handled entirely by iCloud
 (CloudKit). There is no storage picker or external-file option.
 
-To move your data between installs or keep a backup, use **Settings → Data →
-Export** to write a file and **Settings → Data → Import Data** to bring it back.
+On Mac, use **Settings → Data → Export** to write a file and **Settings → Data →
+Import Data** to bring it back. On iPhone or iPad, use **Settings → Data Export**
+and **Settings → Data Import**. Your category selection lasts until you leave
+Settings. Check it before preparing an export.
 Export/import is the supported way to carry your data to another machine — live
 SQLite files must not be shared through a sync folder.
 
@@ -119,10 +136,9 @@ Lorvex may request the following permissions on first use:
 Grant each permission in **System Settings → Privacy & Security** if the
 system dialog does not appear. Denying Calendar access does not
 block core Lorvex data; it only affects the corresponding EventKit overlay.
-On iPhone and iPad, the Notifications row in Lorvex's Settings shows whether
-notifications are allowed: **Allow** asks for access when iOS has not asked
-yet, and **Open Settings** goes to Lorvex's page in the Settings app after
-access was declined.
+On iPhone and iPad, open **Settings → Notifications** in Lorvex. Tap **Allow**
+if iOS has not yet asked for permission. If you previously declined, tap
+**Open Settings** to go to Lorvex’s page in the Settings app.
 
 ---
 
@@ -176,8 +192,9 @@ appears on its date and time in the calendar's display zone.
 
 ### Duplicate Calendar Events
 
-Settings → Calendar → Combine Duplicate Events controls how imported copies
-appear in Today, Calendar, Review and calendar search. **Matching Details** is
+In Settings, open **Device Calendars** on iPhone and iPad or **Calendar** on Mac.
+**Combine Duplicate Events** controls how imported copies appear in Today,
+Calendar, Review and calendar search. **Matching Details** is
 the default: the title, exact times, location, notes, participants, organizer,
 links and recurrence context must match across different source calendars.
 **Same Title and Time** also combines copies whose other details differ;
@@ -4166,7 +4183,8 @@ reminder of what **All Events** does.
 
 ### Importing from System Calendars
 
-In **Settings → Calendar**, choose which Apple Calendar calendars to overlay.
+Choose the calendars to display in **Settings → Device Calendars** on iPhone
+and iPad or **Settings → Calendar** on Mac.
 Lorvex reads those calendars through EventKit and merges their events into the
 Calendar workspace view. Import failures (permission errors, missing calendars)
 are recorded in the import report visible in Settings diagnostics.

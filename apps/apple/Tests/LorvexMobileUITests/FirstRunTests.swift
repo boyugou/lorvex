@@ -104,14 +104,13 @@ final class FirstRunTests: XCTestCase {
       continueAfterFailure = false
       let app = LorvexApp()
       app.launchArguments = [
-        "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexScrollSettingsToEnd",
+        "-setupCompleted", "YES", "-lorvexSeedSampleData",
         "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-lorvexOpenURL", "lorvex://dest/settings",
       ]
       app.launch()
       XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 20))
       let erase = app.buttons["mobileSettings.resetDevice"]
-      XCTAssertTrue(erase.waitForExistence(timeout: 12))
-      for _ in 0..<2 where !erase.isHittable { app.swipeUp() }
+      for _ in 0..<4 where !erase.exists || !erase.isHittable { app.swipeUp() }
       XCTAssertTrue(erase.isHittable)
       erase.tap()
       let cancel = app.buttons["mobileSettings.resetDevice.confirm.cancel"]

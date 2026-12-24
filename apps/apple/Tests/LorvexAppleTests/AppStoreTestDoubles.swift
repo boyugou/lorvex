@@ -349,6 +349,14 @@ actor FakeEventKitAccess: EventKitAccessing {
     return Dictionary(uniqueKeysWithValues: found.map { ($0, foundCopyDays[$0] ?? "2026-01-01") })
   }
 
+  func lorvexEvents(_ lorvexEventIDs: Set<String>, copiedOnOrAfter day: String) async -> Set<String> {
+    lorvexEventIDs.filter { copies.contains($0) && (lastCopyDays[$0] ?? foundCopyDays[$0] ?? "") >= day }
+  }
+
+  /// The last day of a copy, where it differs from the one a search finds.
+  private(set) var lastCopyDays: [String: String] = [:]
+  func setLastCopyDays(_ days: [String: String]) { lastCopyDays = days }
+
   /// The days on which a search finds a copy, when a test cares.
   private(set) var foundCopyDays: [String: String] = [:]
   func setFoundCopyDays(_ days: [String: String]) { foundCopyDays = days }
@@ -376,7 +384,10 @@ actor FakeEventKitAccess: EventKitAccessing {
 
   func removeExtraLorvexEvents(_ writes: [String: EventCopyWrite]) async throws {
     extraCopyChecks.append(writes)
+    if refusesRemovingExtraCopies { throw EventKitAccessError.writeAccessDenied }
   }
+  private(set) var refusesRemovingExtraCopies = false
+  func refuseRemovingExtraCopies() { refusesRemovingExtraCopies = true }
 
   func deleteLorvexEvent(providerEventKey: String) async throws { deletes.append(providerEventKey) }
   func deleteLorvexEvent(lorvexEventID: String, dayHints: [String]) async throws {

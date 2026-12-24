@@ -267,15 +267,16 @@ extension MobileStore {
     // Only the fields the user changed from the draft's baseline are sent; nil
     // and `.unset` leave the others as stored, including a change another
     // writer made while the sheet was open. A cue or goal the user emptied
-    // clears it, and a written cadence replaces the whole rhythm.
+    // clears it, an empty color or icon is the default the user went back to, and
+    // a written cadence replaces the whole rhythm.
     guard
       await performCanonicalMutation({
         try await core.updateHabit(
           id: habit.id,
           name: draft.trimmedName == baseline?.name ? nil : draft.trimmedName,
           cue: cue == baseline?.cue ? .unset : cue.isEmpty ? .clear : .set(cue),
-          color: draft.color == baseline?.color ? nil : draft.color,
-          icon: draft.icon == baseline?.icon ? nil : draft.icon,
+          color: draft.color == baseline?.color ? nil : draft.color ?? "",
+          icon: draft.icon == baseline?.icon ? nil : draft.icon ?? "",
           targetCount: rhythmChanged ? targetCount : nil,
           archived: nil,
           cadence: rhythmChanged ? cadence : nil,

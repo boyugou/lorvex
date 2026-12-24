@@ -621,13 +621,17 @@ final class ReviewRecentDayTests: XCTestCase {
     openReview(app)
     let week = app.buttons["Week"].firstMatch
     week.tap()
+    XCTAssertTrue(week.wait(for: \.isSelected, toEqual: true, timeout: 5))
+    XCTAssertTrue(app.buttons["review.toolbar.shareWeekly"].waitForExistence(timeout: 10))
+    XCTAssertFalse(app.buttons["review.toolbar.shareDaily"].exists)
     let prefix = "review.week.shape."
     let columns = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", prefix))
     XCTAssertTrue(columns.firstMatch.waitForExistence(timeout: 10))
     let buttons = columns.allElementsBoundByIndex
     XCTAssertEqual(buttons.count, 7)
-    let quiet = try XCTUnwrap(buttons.first { $0.label.hasSuffix("0") })
-    let busy = try XCTUnwrap(buttons.first { !$0.label.hasSuffix("0") })
+    // The sample has an empty day and a day with both completions and a journal entry.
+    let quiet = try XCTUnwrap(buttons.first { $0.label.hasSuffix("0") && $0.value as? String != "Journal entry" })
+    let busy = try XCTUnwrap(buttons.first { !$0.label.hasSuffix("0") && $0.value as? String == "Journal entry" })
     let keys = [quiet.identifier, busy.identifier]
     for _ in 0..<8 where !quiet.isHittable { app.swipeUp() }
     XCTAssertGreaterThanOrEqual(quiet.frame.height, 44)
@@ -649,6 +653,15 @@ final class ReviewRecentDayTests: XCTestCase {
       let date = try XCTUnwrap(dates.date(from: String(id.dropFirst(prefix.count))))
       dates.dateFormat = "EEEE, MMMM d"
       XCTAssertEqual(dayHeader.label, dates.string(from: date))
+      let dailyShare = app.buttons["review.toolbar.shareDaily"]
+      if index == 0 {
+        XCTAssertTrue(app.staticTexts["review.day.empty"].waitForExistence(timeout: 8))
+        XCTAssertFalse(dailyShare.exists)
+      } else {
+        XCTAssertTrue(dailyShare.waitForExistence(timeout: 10))
+      }
+      XCTAssertFalse(app.buttons["review.toolbar.shareWeekly"].exists)
+      capture("Day after choosing a weekly column")
     }
   }
 

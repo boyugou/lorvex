@@ -59,6 +59,49 @@ private struct MobileReviewModePicker: View {
   }
 }
 
+/// A draft arriving during a touch must not replace the toolbar around
+/// the Day / Week picker. Observe the share payload only inside this item.
+private struct MobileReviewShare: View {
+  let store: MobileStore
+  let mode: MobileReviewMode
+
+  var body: some View {
+    if mode == .daily, let shareText = store.selectedDailyReviewShareText {
+      ShareLink(item: shareText) {
+        Label(
+          String(
+            localized: "review.share_daily", defaultValue: "Share Daily", table: "Localizable",
+            bundle: MobileL10n.bundle),
+          systemImage: "square.and.arrow.up"
+        )
+      }
+      .accessibilityLabel(
+        String(
+          localized: "review.share_daily.a11y", defaultValue: "Share daily review",
+          table: "Localizable", bundle: MobileL10n.bundle)
+      )
+      .lorvexToolbarHoverEffect()
+      .accessibilityIdentifier("review.toolbar.shareDaily")
+    } else if mode == .weekly, let review = store.snapshot.weeklyReview {
+      ShareLink(item: MobileShareText.weeklyReview(review)) {
+        Label(
+          String(
+            localized: "review.share_weekly", defaultValue: "Share Weekly",
+            table: "Localizable", bundle: MobileL10n.bundle),
+          systemImage: "square.and.arrow.up"
+        )
+      }
+      .accessibilityLabel(
+        String(
+          localized: "review.share_weekly.a11y", defaultValue: "Share weekly review",
+          table: "Localizable", bundle: MobileL10n.bundle)
+      )
+      .lorvexToolbarHoverEffect()
+      .accessibilityIdentifier("review.toolbar.shareWeekly")
+    }
+  }
+}
+
 public struct MobileStoreReviewView: View {
   @Bindable private var store: MobileStore
   @State private var mode: MobileReviewMode = .daily
@@ -222,42 +265,9 @@ public struct MobileStoreReviewView: View {
           .accessibilityIdentifier("review.search.open")
         }
       }
-      if (!searchPresented || editingMatch != nil), mode == .daily, let shareText = store.selectedDailyReviewShareText {
+      if !searchPresented || (editingMatch != nil && mode == .daily) {
         ToolbarItem(placement: .automatic) {
-          ShareLink(item: shareText) {
-            Label(
-              String(
-                localized: "review.share_daily", defaultValue: "Share Daily", table: "Localizable",
-                bundle: MobileL10n.bundle),
-              systemImage: "square.and.arrow.up"
-            )
-          }
-          .accessibilityLabel(
-            String(
-              localized: "review.share_daily.a11y", defaultValue: "Share daily review",
-              table: "Localizable", bundle: MobileL10n.bundle)
-          )
-          .lorvexToolbarHoverEffect()
-          .accessibilityIdentifier("review.toolbar.shareDaily")
-        }
-      }
-      if !searchPresented, mode == .weekly, let review = store.snapshot.weeklyReview {
-        ToolbarItem(placement: .automatic) {
-          ShareLink(item: MobileShareText.weeklyReview(review)) {
-            Label(
-              String(
-                localized: "review.share_weekly", defaultValue: "Share Weekly",
-                table: "Localizable", bundle: MobileL10n.bundle),
-              systemImage: "square.and.arrow.up"
-            )
-          }
-          .accessibilityLabel(
-            String(
-              localized: "review.share_weekly.a11y", defaultValue: "Share weekly review",
-              table: "Localizable", bundle: MobileL10n.bundle)
-          )
-          .lorvexToolbarHoverEffect()
-          .accessibilityIdentifier("review.toolbar.shareWeekly")
+          MobileReviewShare(store: store, mode: mode)
         }
       }
     }

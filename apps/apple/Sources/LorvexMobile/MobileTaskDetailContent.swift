@@ -60,7 +60,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
   // Each opening owns an independent save and any failure it reports.
   @State private var reminderSubmission: MobileReminderSubmission?
   private var isComposingReminder: Bool { reminderSubmission != nil }
-  @State private var isWritingNotes = false
+  @State private var noteEntry: MobileTaskNotesSection.Entry?
   @FocusState private var writingTitle: Bool
   @State private var writingNotes = false
   /// Observe the keyboard outside the scroll reader. On iOS 26 a focus
@@ -185,15 +185,15 @@ struct MobileTaskDetailContent<Actions: View>: View {
         completeDependency: completeDependency,
         isDependencyMutating: isDependencyMutating)
       if checklistLeads { checklistSection }
-      if !task.notes.isEmpty || isWritingNotes {
+      if !task.notes.isEmpty || noteEntry != nil {
         MobileTaskNotesSection(
-          notes: task.notes, of: task.id, isWriting: $isWritingNotes, focus: $writingNotes, writing: writing,
+          notes: task.notes, of: task.id, entry: $noteEntry, focus: $writingNotes, writing: writing,
           save: saveNotes)
       }
       MobileTaskPropertiesSection(
         properties: properties,
         edit: editField,
-        addNotes: !task.notes.isEmpty || isWritingNotes ? nil : { isWritingNotes = true },
+        addNotes: !task.notes.isEmpty || noteEntry != nil ? nil : { noteEntry = .init() },
         addChecklist: showsChecklist || addChecklistItem == nil
           ? nil : { setComposingChecklistItem(true) },
         addReminder: showsReminders || addReminder == nil
@@ -294,7 +294,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
         switch MobileTaskDetailDebugState.takeInitialComposer() {
         case .checklist?: isComposingChecklistItem = true
         case .reminder?: reminderSubmission = MobileReminderSubmission()
-        case .notes?: isWritingNotes = true
+        case .notes?: noteEntry = .init()
         case nil: break
         }
       }

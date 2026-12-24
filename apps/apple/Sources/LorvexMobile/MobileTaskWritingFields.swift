@@ -76,25 +76,29 @@ struct MobileTaskTitleField: View {
 /// the task holds the words, so a save that fails loses none. Emptied notes
 /// take the section away again.
 struct MobileTaskNotesSection: View {
+  /// Opening the editor and choosing the insertion point are one change.
+  struct Entry {
+    var tap: CGPoint?
+  }
+
   let notes: String
-  @Binding var isWriting: Bool
+  @Binding var entry: Entry?
   let focus: Binding<Bool>
   let save: (String) async -> Bool
   let taskID: LorvexTask.ID
-  @State private var insertionPoint: CGPoint?
   let writing: MobileOpenWriting
   @State private var draft: MobileInlineText
   @State private var id = UUID()
   @State private var saving: Task<Bool, Never>?
 
   init(
-    notes: String, of taskID: LorvexTask.ID, isWriting: Binding<Bool>, focus: Binding<Bool>,
+    notes: String, of taskID: LorvexTask.ID, entry: Binding<Entry?>, focus: Binding<Bool>,
     writing: MobileOpenWriting, save: @escaping (String) async -> Bool
   ) {
     self.notes = notes
     self.taskID = taskID
     self.writing = writing
-    _isWriting = isWriting
+    _entry = entry
     self.focus = focus
     self.save = save
     _draft = State(initialValue: MobileInlineText(notes))
@@ -107,10 +111,10 @@ struct MobileTaskNotesSection: View {
 
   var body: some View {
     Section {
-      if isWriting {
+      if let entry {
         MobilePlainTextEditor(
           text: $draft.text, accessibilityLabel: Self.title, minHeight: 120, editing: focus,
-          externalRevision: draft.externalRevision, initialTap: insertionPoint
+          externalRevision: draft.externalRevision, initialTap: entry.tap
         )
         .onAppear { focus.wrappedValue = true }
         .accessibilityIdentifier("task.detail.notes.editor")
@@ -120,28 +124,19 @@ struct MobileTaskNotesSection: View {
           .foregroundStyle(Color.primary.opacity(0.8))
           .frame(maxWidth: .infinity, alignment: .leading)
           .contentShape(Rectangle())
-          .onTapGesture { point in
-            insertionPoint = point
-            isWriting = true
-          }
-          .accessibilityAction(named: Text(editLabel)) {
-            insertionPoint = nil
-            isWriting = true
-          }
+          .onTapGesture { point in entry = Entry(tap: point) }
+          .accessibilityAction(named: Text(editLabel)) { entry = Entry() }
           .accessibilityIdentifier("task.detail.notes")
       }
     } header: {
       Text(Self.title).foregroundStyle(Color.primary.opacity(0.72))
-    }
-    .onChange(of: isWriting) { _, active in
-      if !active { insertionPoint = nil }
     }
     .onChange(of: notes) { _, notes in draft.follow(notes) }
     .onChange(of: focus.wrappedValue) { old, _ in
       if old { store(draft.finish(allowsEmpty: true)) }
     }
     .onChange(of: draft.hasEdit || focus.wrappedValue) { _, needsEditor in
-      if !needsEditor { isWriting = false }
+      if !needsEditor { entry = nil }
     }
     .onAppear {
       writing.open(id, of: taskID, hasEdit: { draft.hasEdit }) {

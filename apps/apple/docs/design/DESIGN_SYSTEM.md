@@ -3113,3 +3113,18 @@ MacCaptureCorrectionTests checks the saved day and list against the preview.
 Run `WidgetLinkTests` in the iPhone gallery. Compare the Today sheet in
 `WidgetGalleryRenderTests` and the Mac tour's `menubar-capture` in both
 appearances for the shared ring.
+
+### 2026-12-24 · Opening the first tasks on a previously empty day
+
+The iPhone showed three tappable tasks, then inserted a meeting above them.
+A tap aimed at the third opened the second. When the first tasks arrive
+with calendar changes, read the local day's appointments before showing
+the rows. Keep the week someone is browsing in Calendar. A failed agenda
+read must not prevent access to the tasks.
+
+Give the meeting in progress the same light tint and stronger time as in
+Schedule. Retain the word “Now” and the calendar's own mark. Keep the
+standalone and joined destinations at least 44 pt tall. Compare 14:10
+with 11:20 on the sample day, including larger text. Check both refresh
+paths in TodayFirstReadTests with the distant week held back, then open
+the third task and take it back in TodayScheduleButtonTests.

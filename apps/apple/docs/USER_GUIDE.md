@@ -3451,14 +3451,17 @@ again with the current values. What you cleared stays cleared.
 A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 
-Updates of tasks, events, lists, habits and memories, moves of a task to another list and
-deferrals with recorded snapshots can be undone here. A memory an assistant wrote over gets its
-earlier text back, and its earlier title unless another memory has that title by now. Two active
-habits cannot have the same name either: a habit keeps its new name, or stays archived, while another
-one has its earlier name. Deleting a memory also takes its text out of this log. The number on **Undo All** counts the tasks that can still be
-put back. Afterwards **Undone** marks each task that has its earlier values
-again, and **Keep Current** each one left as it is, in whole or in part: it changed
-since, or the list it came from was deleted or archived.
+Updates of tasks, events, lists, habits and memories, moves of a task to
+another list and deferrals with recorded snapshots can be undone here. A
+memory an assistant wrote over gets its earlier text back, and its earlier
+title unless another memory has that title by now. Two active habits cannot
+have the same name either: a habit keeps its new name, or stays archived,
+while another one has its earlier name. This log keeps the text an assistant's
+edit replaced, also after you cut it from the memory. Deleting the memory
+takes its text out of the log. The number on **Undo All** counts the tasks
+that can still be put back. Afterwards **Undone** marks each task that has its
+earlier values again, and **Keep Current** each one left as it is, in whole or
+in part: it changed since, or the list it came from was deleted or archived.
 
 A task the assistant completed or cancelled opens in its row to **Reopen**. That
 puts back its planned day, the reminders still ahead and the tasks it waited on.

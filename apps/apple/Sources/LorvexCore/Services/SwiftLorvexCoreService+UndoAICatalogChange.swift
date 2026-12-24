@@ -34,7 +34,8 @@ extension SwiftLorvexCoreService {
   }
 
   /// The memory under `key`, for the record of an assistant's change. A person's own change is recorded
-  /// without the text: nothing takes it back, and what someone cuts from a memory should be gone.
+  /// without the text, because nothing takes it back. An assistant's record also keeps what a person cut
+  /// from the memory since, until the memory is deleted or the record expires.
   func undoableMemory(_ db: Database, key: String) throws -> JSONValue? {
     guard resolveInitiator(nil) == ChangelogInitiator.assistant else { return nil }
     return try Self.recordedMemory(db, key: key)

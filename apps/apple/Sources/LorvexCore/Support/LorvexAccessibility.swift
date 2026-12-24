@@ -24,7 +24,8 @@ public func taskAccessibilityLabel(
   timeLabel: String? = nil,
   details: [String] = [],
   timeZone: TimeZone = .current,
-  visiblePlan: LorvexTaskRowPlan? = nil
+  visiblePlan: LorvexTaskRowPlan? = nil,
+  isFeatured: Bool = false
 ) -> String {
   var facts: [String] = []
   if task.priority != .p2 {
@@ -59,6 +60,7 @@ public func taskAccessibilityLabel(
   {
     facts.append(due)
   }
+  if let progress = TaskChecklistProgress(task, isFeatured: isFeatured) { facts.append(progress.spoken) }
   if task.recurrence != nil {
     facts.append(
       String(localized: "a11y.task.repeats", defaultValue: "repeats", table: "Localizable", bundle: CoreL10n.bundle))

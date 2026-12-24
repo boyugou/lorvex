@@ -65,6 +65,9 @@ public enum PreferenceKeys {
   /// Which events this Mac keeps a copy of in the system calendar, and what
   /// each copy says. Device-local: the copies are this Mac's own.
   public static let devEventCopies = "event_copies_v1"
+  /// Which copies this device recovered from its daily backups, by the ID of
+  /// what each one copies.
+  public static let devRecoveredBackupItems = "recovered_backup_items_v1"
 
   // ── classification predicates ──────────────────────────────────────
 

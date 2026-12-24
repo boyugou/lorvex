@@ -121,6 +121,26 @@ final class BackupItemRecoveryTests: XCTestCase {
     XCTAssertEqual(history.completions.map(\.completedDate), ["2026-11-20"])
   }
 
+  func testARecoveredItemIsOfferedAgainOnlyOnceItsCopyIsGone() async throws {
+    let habit = try await core.createHabit(name: "Read", cue: nil, targetCount: 1)
+    try await backUp()
+    _ = try await core.deleteHabit(id: habit.id)
+    let missing = try await core.recoverableBackupItems(day: day)
+    let item = try XCTUnwrap(missing.first)
+
+    let copyID = try await recoverOnlyItem(.habit, habit.id)
+    let afterwards = try await core.recoverableBackupItems(day: day)
+    XCTAssertTrue(afterwards.isEmpty)
+    // The page of another window still shows the item.
+    let secondCopy = try await core.recoverBackupItem(LorvexBackupItemRecoveryRequest(item: item))
+    XCTAssertFalse(secondCopy)
+    let habits = try await core.loadHabits(date: day).habits
+    XCTAssertEqual(habits.map(\.id), [copyID])
+
+    _ = try await core.deleteHabit(id: copyID)
+    _ = try await recoverOnlyItem(.habit, habit.id)
+  }
+
   func testARepeatingEventComesBackWithItsChangedAndCancelledDays() async throws {
     let event = try await series("Standup")
     _ = try await core.deleteScopedCalendarEvent(
@@ -167,8 +187,8 @@ final class BackupItemRecoveryTests: XCTestCase {
     _ = try await core.deleteScopedCalendarEvent(
       eventID: later.id, occurrenceDate: "2026-06-04", scope: "all_in_series")
     let missing = try await core.recoverableBackupItems(day: day)
-    XCTAssertEqual(missing.map(\.title), ["Retro", "Standup"], "newest first")
-    XCTAssertEqual(missing.map(\.day), ["2026-06-04", "2026-06-01"])
+    XCTAssertEqual(missing.map(\.title), ["Retro"])
+    XCTAssertEqual(missing.map(\.day), ["2026-06-04"])
     let retro = try XCTUnwrap(missing.first)
     let recovered = try await core.recoverBackupItem(LorvexBackupItemRecoveryRequest(item: retro))
     XCTAssertTrue(recovered)

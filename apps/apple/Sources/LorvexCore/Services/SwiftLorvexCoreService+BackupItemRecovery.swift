@@ -43,7 +43,7 @@ struct LorvexBackupItemRecoveryRequest: Sendable {
 protocol LorvexBackupItemRecovering: Sendable {
   func recoverableBackupItems(day: String) async throws -> [LorvexRecoverableBackupItem]
 
-  /// Returns false when the original is present again. A retry of an already
+  /// Returns false when the original or an earlier copy of it is present. A retry of an already
   /// committed request returns true with the same copy identity.
   func recoverBackupItem(_ request: LorvexBackupItemRecoveryRequest) async throws -> Bool
 }
@@ -56,11 +56,12 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
     let source = try RecoveryBackupSource(databasePath: path, backup: backup)
     let payload = try source.readPayload()
     // Include Trash and archived habits, which their own pages restore.
-    let liveIDs = try read { db in
+    let present = try read { db in
       try source.checkAvailable(in: db)
-      return try Set(
+      let ids = try Set(
         String.fetchAll(
           db, sql: "SELECT id FROM tasks UNION ALL SELECT id FROM habits UNION ALL SELECT id FROM calendar_events"))
+      return try ids.union(Self.recoveredCopies(in: db).keys)
     }
     let tasks = (payload.tasks ?? []).map {
       LorvexRecoverableBackupItem(kind: .task, id: $0.id, title: $0.title, source: source)
@@ -82,7 +83,7 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
       }
       .sorted { $0.1 > $1.1 }
       .map(\.0)
-    return (tasks + habits + events).filter { !liveIDs.contains($0.id) }
+    return (tasks + habits + events).filter { !present.contains($0.id) }
   }
 
   func recoverBackupItem(_ request: LorvexBackupItemRecoveryRequest) async throws -> Bool {
@@ -97,12 +98,43 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
         // Make sure this is still the source the user selected. A reset or a
         // new file on the same day invalidates it.
         try request.source.checkAvailable(in: db)
-        if try Self.recoveryItemExists(request.itemID, kind: request.kind, in: db) { return false }
+        var copies = try Self.recoveredCopies(in: db)
+        if try copies[request.itemID] != nil
+          || Self.recoveryItemExists(request.itemID, kind: request.kind, in: db)
+        {
+          return false
+        }
         guard try write(db, hlc, deviceID) else {
           throw LorvexCoreError.validation(
             field: "backup item", message: "This recovery copy is no longer available.")
         }
+        copies[request.itemID] = request.copyID
+        try db.execute(
+          sql: """
+            INSERT INTO device_state (key, value) VALUES (?, ?)
+            ON CONFLICT(key) DO UPDATE SET value = excluded.value
+            """,
+          arguments: [
+            PreferenceKeys.devRecoveredBackupItems,
+            String(decoding: try JSONEncoder().encode(copies), as: UTF8.self),
+          ])
         return true
+      }
+    }
+  }
+
+  /// The copies this device made that are still there, by the ID of what each
+  /// one copies. An item is offered again once its copy is deleted.
+  private static func recoveredCopies(in db: Database) throws -> [String: String] {
+    guard
+      let raw = try String.fetchOne(
+        db, sql: "SELECT value FROM device_state WHERE key = ?",
+        arguments: [PreferenceKeys.devRecoveredBackupItems]),
+      let copies = try? JSONDecoder().decode([String: String].self, from: Data(raw.utf8))
+    else { return [:] }
+    return try copies.filter { copy in
+      try LorvexRecoverableBackupItem.Kind.allCases.contains {
+        try recoveryItemExists(copy.value, kind: $0, in: db)
       }
     }
   }

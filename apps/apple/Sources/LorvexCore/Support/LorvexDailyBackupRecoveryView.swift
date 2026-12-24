@@ -39,6 +39,11 @@
         .interactiveDismissDisabled(isRecovering)
     }
 
+    #if os(macOS)
+      /// The inset the system gives a list's rows, so the title and the button line up with them.
+      private static let rowInset: CGFloat = 16
+    #endif
+
     private var surface: some View {
       #if os(macOS)
         VStack(spacing: 0) {
@@ -46,14 +51,16 @@
             .font(LorvexDesign.Typography.screenTitle)
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(LorvexDesign.Spacing.l)
+            .padding(.horizontal, Self.rowInset)
+            .padding(.vertical, LorvexDesign.Spacing.l)
           Divider()
           backupList
           Divider()
           doneButton
             .keyboardShortcut(.cancelAction)
             .frame(maxWidth: .infinity, alignment: .trailing)
-            .padding(LorvexDesign.Spacing.m)
+            .padding(.horizontal, Self.rowInset)
+            .padding(.vertical, LorvexDesign.Spacing.m)
         }
         .frame(minWidth: 480, minHeight: 350)
         .background(LorvexDesign.Palette.groupedBackground)

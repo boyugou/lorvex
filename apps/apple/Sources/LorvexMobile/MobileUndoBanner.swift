@@ -146,12 +146,31 @@ private struct MobileActionBannerOverlay: ViewModifier {
   /// accessibility sizes.
   private static let tabBarClearance: CGFloat = 64
 
+  /// How long a message waits for its button.
+  private static let lifetime = Duration.seconds(10)
+  /// VoiceOver goes through a screen one element at a time, so its way to Undo is longer. The offer
+  /// still ends: what it puts back may have been changed again by then.
+  private static let voiceOverUndoLifetime = Duration.seconds(30)
+
+  private struct UndoTimer: Equatable {
+    let offer: UUID?
+    let voiceOver: Bool
+  }
+
   private var bottomPadding: CGFloat {
     horizontalSizeClass == .compact ? Self.tabBarClearance : LorvexDesign.Spacing.l
   }
 
   private var bannerTransition: AnyTransition {
     reduceMotion ? .opacity : .move(edge: .bottom).combined(with: .opacity)
+  }
+
+  /// The messages lie over a scrollable list. A downward swipe clears one without using its button.
+  private func dismissingSwipe(_ dismiss: @escaping () -> Void) -> some Gesture {
+    DragGesture(minimumDistance: 12).onEnded { drag in
+      let delta = drag.translation
+      if delta.height > 32, delta.height > abs(delta.width) { dismiss() }
+    }
   }
 
   func body(content: Content) -> some View {
@@ -164,6 +183,8 @@ private struct MobileActionBannerOverlay: ViewModifier {
               message: offer.message, buttonTitle: MobileUndoCopy.undo, identifier: "mobile.undo", action: undo
             )
             .transition(bannerTransition)
+            .simultaneousGesture(dismissingSwipe(dismiss))
+            .accessibilityAction(.escape, dismiss)
           }
           if let receipt {
             MobileActionBanner(
@@ -171,20 +192,13 @@ private struct MobileActionBannerOverlay: ViewModifier {
               identifier: "capture.receipt", action: { open(receipt) }, dismissReceipt: { dismissReceipt(receipt) }
             )
             .transition(bannerTransition)
-            // The receipt overlays a scrollable list. A downward swipe clears
-            // the obstruction without activating Open or a separate Undo.
-            .simultaneousGesture(
-              DragGesture(minimumDistance: 12).onEnded { drag in
-                let delta = drag.translation
-                if delta.height > 32, delta.height > abs(delta.width) { dismissReceipt(receipt) }
-              }
-            )
+            .simultaneousGesture(dismissingSwipe { dismissReceipt(receipt) })
             .accessibilityAction(.escape) { dismissReceipt(receipt) }
             .id(receipt.id)
             .task(id: voiceOverEnabled) {
               // Keep Open reachable while someone explores the screen with VoiceOver.
               guard !voiceOverEnabled,
-                (try? await Task.sleep(for: .seconds(8))) != nil
+                (try? await Task.sleep(for: Self.lifetime)) != nil
               else { return }
               dismissReceipt(receipt)
             }
@@ -192,10 +206,12 @@ private struct MobileActionBannerOverlay: ViewModifier {
         }
         // One timer and one announcement across sheet dismissal and resizing.
         .task(id: offer?.id) {
-          guard let offer else { return }
-          AccessibilityNotification.Announcement(offer.message).post()
-          let timeout = voiceOverEnabled ? 12 : (offer.isSchedule ? 10 : 6)
-          guard (try? await Task.sleep(for: .seconds(timeout))) != nil else { return }
+          if let offer { AccessibilityNotification.Announcement(offer.message).post() }
+        }
+        .task(id: UndoTimer(offer: offer?.id, voiceOver: voiceOverEnabled)) {
+          guard offer != nil,
+            (try? await Task.sleep(for: voiceOverEnabled ? Self.voiceOverUndoLifetime : Self.lifetime)) != nil
+          else { return }
           dismiss()
         }
         .reduceMotionAnimation(LorvexDesign.Motion.quick, value: receipt?.id)

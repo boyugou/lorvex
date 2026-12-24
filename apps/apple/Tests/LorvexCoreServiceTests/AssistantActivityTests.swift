@@ -120,6 +120,18 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertEqual(entry.route(to: entry.items[0]), .calendarDay(day))
   }
 
+  func testOnlyTheBriefingOfTodayOpens() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let day = try await service.getSessionContext().date
+    _ = try await assist("set_daily_briefing") {
+      try await service.setDailyBriefingForMcp(date: day, briefing: "The report first.")
+    }
+    let entry = try await newest(service)
+    XCTAssertEqual(entry.subject, .briefing)
+    XCTAssertEqual(entry.route(to: entry.items[0], today: day), .destination(.today))
+    XCTAssertNil(entry.route(to: entry.items[0], today: "2000-01-01"), "Today shows no other day's briefing")
+  }
+
   func testAnItemDeletedLaterCannotBeOpened() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let task = try await service.createTask(title: "Old idea", notes: "")

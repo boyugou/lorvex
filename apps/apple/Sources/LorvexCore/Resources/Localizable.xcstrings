@@ -74529,181 +74529,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لم يُعثر على مهام أو عادات أو أحداث محذوفة في هذه النسخة الاحتياطية."
+            "value": "لم يُعثر على عناصر محذوفة في هذه النسخة الاحتياطية."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ব্যাকআপে মুছে ফেলা কোনো টাস্ক, অভ্যাস বা ইভেন্ট পাওয়া যায়নি।"
+            "value": "এই ব্যাকআপে মুছে ফেলা কোনো আইটেম পাওয়া যায়নি।"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In diesem Backup wurden keine gelöschten Aufgaben, Gewohnheiten oder Ereignisse gefunden."
+            "value": "In diesem Backup wurden keine gelöschten Objekte gefunden."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Δεν βρέθηκαν διαγραμμένες εργασίες, συνήθειες ή γεγονότα σε αυτό το αντίγραφο ασφαλείας."
+            "value": "Δεν βρέθηκαν διαγραμμένα στοιχεία σε αυτό το αντίγραφο ασφαλείας."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No deleted tasks, habits, or events found in this backup."
+            "value": "No deleted items found in this backup."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "No se encontraron tareas, hábitos ni eventos eliminados en esta copia de seguridad."
+            "value": "No se encontraron elementos eliminados en esta copia de seguridad."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "کار، عادت یا رویداد حذف‌شده‌ای در این پشتیبان پیدا نشد."
+            "value": "مورد حذف‌شده‌ای در این پشتیبان پیدا نشد."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aucune tâche, habitude ou événement supprimé dans cette sauvegarde."
+            "value": "Aucun élément supprimé dans cette sauvegarde."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לא נמצאו בגיבוי הזה משימות, הרגלים או אירועים שנמחקו."
+            "value": "לא נמצאו בגיבוי הזה פריטים שנמחקו."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस बैकअप में हटाया गया कोई कार्य, आदत या इवेंट नहीं मिला।"
+            "value": "इस बैकअप में हटाया गया कोई आइटम नहीं मिला।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak ada tugas, kebiasaan, atau acara terhapus yang ditemukan di cadangan ini."
+            "value": "Tidak ada item terhapus yang ditemukan di cadangan ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nessuna attività, abitudine o evento eliminato trovato in questo backup."
+            "value": "Nessun elemento eliminato trovato in questo backup."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このバックアップに、削除されたタスク、習慣、イベントは見つかりませんでした。"
+            "value": "このバックアップに、削除された項目は見つかりませんでした。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 백업에서 삭제된 할 일, 습관 또는 이벤트를 찾지 못했습니다."
+            "value": "이 백업에서 삭제된 항목을 찾지 못했습니다."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "या बॅकअपमध्ये हटवलेली कोणतीही कार्ये, सवयी किंवा इव्हेंट सापडले नाहीत."
+            "value": "या बॅकअपमध्ये हटवलेला कोणताही घटक सापडला नाही."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiada tugasan, tabiat atau peristiwa yang dipadam ditemui dalam sandaran ini."
+            "value": "Tiada item yang dipadam ditemui dalam sandaran ini."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Geen verwijderde taken, gewoonten of activiteiten gevonden in deze back-up."
+            "value": "Geen verwijderde onderdelen gevonden in deze back-up."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "W tej kopii zapasowej nie znaleziono usuniętych zadań, nawyków ani wydarzeń."
+            "value": "W tej kopii zapasowej nie znaleziono usuniętych pozycji."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nenhuma tarefa, hábito ou evento excluído foi encontrado neste backup."
+            "value": "Nenhum item excluído foi encontrado neste backup."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nu s-au găsit sarcini, obiceiuri sau evenimente șterse în această copie de rezervă."
+            "value": "Nu s-au găsit elemente șterse în această copie de rezervă."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В этой резервной копии не найдено удалённых задач, привычек или событий."
+            "value": "В этой резервной копии не найдено удалённых элементов."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தப் பேக்-அப்பில் நீக்கப்பட்ட பணிகள், பழக்கங்கள் அல்லது நிகழ்வுகள் எதுவும் இல்லை."
+            "value": "இந்தப் பேக்-அப்பில் நீக்கப்பட்ட உருப்படிகள் எதுவும் இல்லை."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ బ్యాకప్‌లో తొలగించిన టాస్క్‌లు, అలవాట్లు లేదా ఈవెంట్‌లు ఏవీ కనుగొనబడలేదు."
+            "value": "ఈ బ్యాకప్‌లో తొలగించిన అంశాలు ఏవీ కనుగొనబడలేదు."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่พบงาน นิสัย หรือกิจกรรมที่ลบไปในข้อมูลสำรองนี้"
+            "value": "ไม่พบรายการที่ลบไปในข้อมูลสำรองนี้"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu yedekte silinmiş görev, alışkanlık veya etkinlik bulunamadı."
+            "value": "Bu yedekte silinmiş öğe bulunamadı."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "У цій резервній копії не знайдено видалених завдань, звичок або подій."
+            "value": "У цій резервній копії не знайдено видалених елементів."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس بیک اپ میں حذف کیا گیا کوئی کام، عادت یا ایونٹ نہیں ملا۔"
+            "value": "اس بیک اپ میں حذف کیا گیا کوئی آئٹم نہیں ملا۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Không tìm thấy nhiệm vụ, thói quen hoặc sự kiện nào đã xóa trong bản sao lưu này."
+            "value": "Không tìm thấy mục nào đã xóa trong bản sao lưu này."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这份备份中没有已删除的任务、习惯或日程。"
+            "value": "这份备份中没有已删除的项目。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這份備份中沒有已刪除的任務、習慣或行事曆事件。"
+            "value": "這份備份中沒有已刪除的項目。"
           }
         }
       }
@@ -89920,6 +89920,192 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lorvex 會重新加入這個習慣，並保留打卡記錄和提醒。"
+          }
+        }
+      }
+    },
+    "settings.daily_backups.recovery.effects.memory": {
+      "comment": "Explanation of the memory entry created through backup recovery.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف Lorvex الإدخال من جديد مع نصه."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex মেমোরিটি তার লেখাসহ আবার যোগ করে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex legt den Gedächtniseintrag mit seinem Text wieder an."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Lorvex προσθέτει ξανά την καταχώριση μνήμης με το κείμενό της."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex adds the memory again with its text."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex vuelve a añadir el recuerdo con su texto."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex این مورد را با متنش دوباره به حافظه اضافه می‌کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ajoute de nouveau le souvenir avec son texte."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex מוסיף מחדש את רשומת הזיכרון עם הטקסט שלה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex मेमोरी को उसके टेक्स्ट के साथ फिर से जोड़ता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex menambahkan kembali memori ini beserta teksnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex aggiunge di nuovo il ricordo con il suo testo."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvexは内容をそのまま引き継いで、メモリをもう一度追加します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex는 내용을 포함해 메모리를 다시 추가합니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ही मेमरी तिच्या मजकुरासह पुन्हा जोडते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex menambahkan semula memori ini berserta teksnya."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex voegt het geheugenitem opnieuw toe met de tekst."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ponownie doda wpis wraz z tekstem."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Lorvex adiciona a memória novamente com seu texto."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex adaugă din nou memoria, cu textul ei."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex снова добавит запись с её текстом."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex இந்த நினைவகப் பதிவை அதன் உரையுடன் மீண்டும் சேர்க்கிறது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ఈ మెమరీని దాని వచనంతో మళ్లీ జోడిస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex จะเพิ่มรายการหน่วยความจำนี้อีกครั้งพร้อมข้อความ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex, bellek girdisini metniyle birlikte yeniden ekler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex знову додасть запис із його текстом."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex حافظے کا اندراج اس کے متن کے ساتھ دوبارہ شامل کرتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex thêm lại mục ghi nhớ cùng với nội dung của nó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex 会重新添加这条记忆，并保留其内容。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex 會重新加入這條記憶，並保留其內容。"
           }
         }
       }

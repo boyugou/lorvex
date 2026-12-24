@@ -3,10 +3,11 @@ import Foundation
 import GRDB
 import LorvexDomain
 import LorvexRuntime
+import LorvexStore
 
 /// Something a daily backup holds and the workspace no longer does.
 struct LorvexRecoverableBackupItem: Identifiable, Sendable {
-  enum Kind: CaseIterable, Sendable { case task, habit, event }
+  enum Kind: CaseIterable, Sendable { case task, habit, event, memory }
 
   let kind: Kind
   let id: String
@@ -59,8 +60,9 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
     else { throw RecoveryBackupSource.unavailable }
     let source = try RecoveryBackupSource(databasePath: path, backup: backup)
     let payload = try source.readPayload()
-    // Include Trash and archived habits, which their own pages restore, and a
-    // habit that sync merged into another of the same name.
+    // Include Trash and archived habits, which their own pages restore, a habit
+    // or memory that sync merged into another of the same name, and a memory
+    // that was written again with the same text.
     let present = try read { db in
       try source.checkAvailable(in: db)
       let ids = try Set(
@@ -68,16 +70,27 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
           db,
           sql: """
             SELECT id FROM tasks UNION ALL SELECT id FROM habits UNION ALL SELECT id FROM calendar_events
+            UNION ALL SELECT id FROM memories
             UNION ALL SELECT source_id FROM sync_entity_redirects
-            WHERE source_type = 'habit' AND target_id IN (SELECT id FROM habits)
+            WHERE (source_type = 'habit' AND target_id IN (SELECT id FROM habits))
+               OR (source_type = 'memory' AND target_id IN (SELECT id FROM memories))
             """))
-      return try ids.union(Self.recoveredCopies(in: db).keys)
+      let rewritten = try (payload.memory ?? []).filter { memory in
+        try Int.fetchOne(
+          db, sql: "SELECT 1 FROM memories WHERE key = ? AND content = ?", arguments: [memory.key, memory.content])
+          != nil
+      }
+      return try ids.union(Self.recoveredCopies(in: db).keys).union(rewritten.map(Self.recoveryID))
     }
     let tasks = (payload.tasks ?? []).map {
       LorvexRecoverableBackupItem(kind: .task, id: $0.id, title: $0.title, source: source)
     }
     let habits = (payload.habits ?? []).map {
       LorvexRecoverableBackupItem(kind: .habit, id: $0.id, title: $0.name, source: source)
+    }
+    let memories = (payload.memory ?? []).map {
+      LorvexRecoverableBackupItem(
+        kind: .memory, id: Self.recoveryID(of: $0), title: MemoryEntry.displayTitle(forKey: $0.key), source: source)
     }
     let boundaryDays = BackupEventCopy.boundaryDays(in: payload)
     let events = BackupEventCopy.parts(in: payload)
@@ -93,7 +106,7 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
       }
       .sorted { $0.1 > $1.1 }
       .map(\.0)
-    return (tasks + habits + events).filter { !present.contains($0.id) }
+    return (tasks + habits + events + memories).filter { !present.contains($0.id) }
   }
 
   func recoverBackupItem(_ request: LorvexBackupItemRecoveryRequest) async throws -> Bool {
@@ -164,6 +177,9 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
           .map { habitRecoveryWrite($0, copyID: request.copyID) }
       case .event:
         eventRecoveryWrite(request, from: payload)
+      case .memory:
+        try payload.memory?.first { Self.recoveryID(of: $0) == request.itemID }
+          .map { try memoryRecoveryWrite($0, copyID: request.copyID) }
       }
     guard let write else {
       throw LorvexCoreError.validation(
@@ -239,6 +255,31 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
       arguments: [normalizeLookupKey(name)]) != nil
   }
 
+  /// The memory with its text. Memories have different keys, so the copy gets
+  /// a number when its key has been used again.
+  private func memoryRecoveryWrite(_ backup: ExportMemoryEntry, copyID: String) throws -> RecoveryWrite {
+    var memory = backup
+    memory.id = copyID
+    let original = try Self.normalizedMemoryKey(backup.key)
+    let content = try Memory.normalizeContent(backup.content)
+    let updatedAt = try Self.canonicalImportTimestamp(
+      backup.updatedAt, field: "memory updatedAt", fallback: SyncTimestampFormat.syncTimestampNow())
+    return { [memory] db, hlc, deviceID in
+      var key = original
+      var number = 1
+      while try MemoryRepo.getMemoryEntry(db, key: key) != nil {
+        number += 1
+        key = try Self.normalizedMemoryKey("\(original) \(number)")
+      }
+      _ = try self.upsertImportedMemoryInTx(
+        db, hlc: hlc, deviceId: deviceID, key: key, entry: memory, content: content, now: updatedAt)
+      return true
+    }
+  }
+
+  /// Backups made before memories were exported with their ID know one by its key.
+  private static func recoveryID(of memory: ExportMemoryEntry) -> String { memory.id ?? memory.key }
+
   private func eventRecoveryWrite(
     _ request: LorvexBackupItemRecoveryRequest, from payload: LorvexDataExportPayload
   ) -> RecoveryWrite {
@@ -269,6 +310,7 @@ extension SwiftLorvexCoreService: LorvexBackupItemRecovering {
       case .task: "tasks"
       case .habit: "habits"
       case .event: "calendar_events"
+      case .memory: "memories"
       }
     return try Int.fetchOne(db, sql: "SELECT 1 FROM \(table) WHERE id = ?", arguments: [id]) != nil
   }

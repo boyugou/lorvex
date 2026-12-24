@@ -146,6 +146,9 @@ final class AssistantActivityTests: XCTestCase {
     entry = try await newest(service)
     XCTAssertEqual(entry.subject, .memory)
     XCTAssertTrue(entry.isRecoverable(entry.items[0]))
+    _ = try await service.upsertMemory(key: "routines", content: "Runs after work.")
+    let deletion = try await service.loadAssistantActivity(limit: 1).entries.first
+    XCTAssertEqual(deletion?.items.first?.isGone, false, "a memory with that title is there again")
   }
 
   func testAnArchivedTaskSaysSoUntilItIsRestored() async throws {

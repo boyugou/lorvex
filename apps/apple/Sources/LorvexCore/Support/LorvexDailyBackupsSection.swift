@@ -9,7 +9,7 @@ import SwiftUI
 /// date of the latest backup, and a way to reach the files. On iPhone and iPad
 /// the latest backup row opens the list of backups, each with a share button;
 /// on the Mac it reveals the newest backup in Finder. If a local backup exists,
-/// Recover Tasks can copy a missing task back into the workspace. Turning backups off while
+/// Recover Deleted Items copies a missing item back into the workspace. Turning backups off while
 /// some are kept asks first, because it deletes them. The latest backup row
 /// shows while backups are on or any are still kept.
 ///

@@ -21,7 +21,7 @@ struct MobileStoreLocalDataResetSection: View {
         Label(
           String(
             localized: "settings.reset_device.title",
-            defaultValue: "Erase This Device’s Data…",
+            defaultValue: "Erase Local Lorvex Data…",
             table: "Localizable", bundle: MobileL10n.bundle),
           systemImage: "arrow.counterclockwise.circle")
       }
@@ -38,17 +38,18 @@ struct MobileStoreLocalDataResetSection: View {
       // open on the row's first tap.
       .sheet(isPresented: $showResetConfirmation) {
         MobileDestructiveConfirmationSheet(
+          systemImage: "internaldrive",
           title: String(
             localized: "settings.reset_device.confirm.title",
-            defaultValue: "Erase this device’s data?", table: "Localizable",
+            defaultValue: "Erase local Lorvex data?", table: "Localizable",
             bundle: MobileL10n.bundle),
           message: String(
             localized: "settings.reset_device.confirm.message",
             defaultValue:
-              "This permanently erases all Lorvex data and settings on this device. It doesn’t touch iCloud: if sync was on, your data stays in iCloud and can download again when sync is re-enabled. To remove the iCloud copy too, use Delete iCloud Data first.",
+              "All Lorvex data and settings on this device will be permanently erased. Anything synced to iCloud stays there. Turn sync back on to download it again.",
             table: "Localizable", bundle: MobileL10n.bundle),
           confirmTitle: String(
-            localized: "settings.reset_device.confirm.action", defaultValue: "Erase This Device",
+            localized: "settings.reset_device.confirm.action", defaultValue: "Erase Local Data",
             table: "Localizable", bundle: MobileL10n.bundle),
           accessibilityIdentifierPrefix: "mobileSettings.resetDevice.confirm"
         ) {

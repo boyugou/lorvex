@@ -134,7 +134,7 @@ struct SettingsView: View {
     .sheet(isPresented: $showResetConfirmation) {
       SettingsDestructiveConfirmationSheet(
         title: String(
-          localized: "settings.reset.confirm.title", defaultValue: "Erase this device’s data?",
+          localized: "settings.reset.confirm.title", defaultValue: "Erase local Lorvex data?",
           table: "Localizable",
           bundle: LorvexL10n.bundle),
         message: String(
@@ -145,7 +145,7 @@ struct SettingsView: View {
           bundle: LorvexL10n.bundle
         ),
         confirmTitle: String(
-          localized: "settings.reset.confirm.action", defaultValue: "Erase This Device",
+          localized: "settings.reset.confirm.action", defaultValue: "Erase Local Data",
           table: "Localizable",
           bundle: LorvexL10n.bundle),
         systemImage: "arrow.counterclockwise.circle.fill",

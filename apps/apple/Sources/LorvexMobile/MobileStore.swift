@@ -325,6 +325,7 @@ public final class MobileStore {
   let widgetSnapshotPublisher: any MobileWidgetSnapshotPublishing
   let taskSearchIndexer: any TaskSearchIndexing
   let contentSearchIndexer: any ContentSearchIndexing
+  let clearDeliveredNotifications: @Sendable () async -> Void
   let setBadge: @Sendable (Int) async -> Void
   /// Live `UNUserNotificationCenter` authorization read, injected so tests can
   /// script the OS decision deterministically instead of depending on the
@@ -416,6 +417,7 @@ public final class MobileStore {
       NoopMobileWidgetSnapshotPublisher(),
     taskSearchIndexer: any TaskSearchIndexing = NoopTaskSearchIndexer(),
     contentSearchIndexer: any ContentSearchIndexing = NoopContentSearchIndexer(),
+    clearDeliveredNotifications: @escaping @Sendable () async -> Void = {},
     setBadge: @escaping @Sendable (Int) async -> Void = { _ in },
     badgeEnabled: Bool = true,
     isSetupCompleted: Bool = true,
@@ -448,6 +450,7 @@ public final class MobileStore {
     self.widgetSnapshotPublisher = widgetSnapshotPublisher
     self.taskSearchIndexer = taskSearchIndexer
     self.contentSearchIndexer = contentSearchIndexer
+    self.clearDeliveredNotifications = clearDeliveredNotifications
     self.setBadge = setBadge
     self.badgeEnabled = badgeEnabled
     self.isSetupCompleted = isSetupCompleted

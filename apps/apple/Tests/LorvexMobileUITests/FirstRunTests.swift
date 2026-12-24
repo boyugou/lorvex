@@ -97,4 +97,44 @@ final class FirstRunTests: XCTestCase {
     XCTAssertTrue(field.waitForExistence(timeout: 8))
     XCTAssertFalse(app.buttons["today.firstTask.add"].firstMatch.isEnabled)
   }
+
+  #if targetEnvironment(simulator)
+    @MainActor
+    func testEraseLocalDataReturnsToWelcome() {
+      continueAfterFailure = false
+      let app = LorvexApp()
+      app.launchArguments = [
+        "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexScrollSettingsToEnd",
+        "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-lorvexOpenURL", "lorvex://dest/settings",
+      ]
+      app.launch()
+      XCTAssertTrue(app.navigationBars["Settings"].waitForExistence(timeout: 20))
+      let erase = app.buttons["mobileSettings.resetDevice"]
+      XCTAssertTrue(erase.waitForExistence(timeout: 12))
+      for _ in 0..<2 where !erase.isHittable { app.swipeUp() }
+      XCTAssertTrue(erase.isHittable)
+      erase.tap()
+      let cancel = app.buttons["mobileSettings.resetDevice.confirm.cancel"]
+      XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+      let image = XCTAttachment(screenshot: app.screenshot())
+      image.name = "Erase on this device"
+      image.lifetime = .keepAlways
+      add(image)
+      cancel.tap()
+      XCTAssertTrue(cancel.waitForNonExistence(timeout: 5))
+      XCTAssertTrue(erase.isHittable)
+      erase.tap()
+      let confirm = app.buttons["mobileSettings.resetDevice.confirm.confirm"]
+      XCTAssertTrue(confirm.waitForExistence(timeout: 5))
+      confirm.tap()
+      let welcome = app.buttons["setup.firstTask.skip"]
+      XCTAssertTrue(welcome.waitForExistence(timeout: 20))
+      let reset = XCTAttachment(screenshot: app.screenshot())
+      reset.name = "Welcome after local reset"
+      reset.lifetime = .keepAlways
+      add(reset)
+      app.buttons["setup.firstTask.skip"].tap()
+      XCTAssertTrue(app.textFields["today.firstTask.title"].firstMatch.waitForExistence(timeout: 8))
+    }
+  #endif
 }

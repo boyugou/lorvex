@@ -38,6 +38,7 @@ public struct LorvexMobileStoreRootView: View {
         undo: { Task { await store.performUndoOffer() } },
         dismissUndo: { store.dismissUndoOffer() }
       )
+      .disabled(store.isLocalDataResetRunning)
       .preferredColorScheme(AppAppearance(rawValue: appearanceRaw)?.colorScheme ?? nil)
       .lorvexClockLocale()
       // Task rows count their due days in the synced product zone.
@@ -117,6 +118,9 @@ public struct LorvexMobileStoreRootView: View {
         if !setupPreferences.setupCompleted {
           showSetupWizard = true
         }
+      }
+      .onChange(of: store.isSetupCompleted) { _, completed in
+        if !completed { showSetupWizard = true }
       }
       .sheet(isPresented: $showSetupWizard) {
         MobileSetupWizard(

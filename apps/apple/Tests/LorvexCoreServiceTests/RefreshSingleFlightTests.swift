@@ -42,6 +42,26 @@ import Testing
 @MainActor
 @Suite("RefreshSingleFlight")
 struct RefreshSingleFlightTests {
+  @Test func cutoverWaitsWithoutRequestingAnotherRead() async {
+    let flight = RefreshSingleFlight<Void>()
+    let gate = BodyGate()
+    let log = EventLog()
+    let leader = Task {
+      await flight.run {
+        await gate.wait()
+        log.events.append("finished")
+      }
+    }
+    await gate.waitUntilEntered()
+    let release = Task { gate.release() }
+    await flight.waitForCurrentRun()
+    log.events.append("cutover")
+    await release.value
+    await leader.value
+    #expect(log.events == ["finished", "cutover"])
+    await flight.waitForCurrentRun()
+  }
+
   /// A lone call (no coalescing) runs the body exactly once and returns its value.
   @Test func loneCallRunsBodyOnceAndReturnsItsResult() async {
     let flight = RefreshSingleFlight<Int>()

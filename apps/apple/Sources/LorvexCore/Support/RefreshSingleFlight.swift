@@ -58,6 +58,13 @@ public final class RefreshSingleFlight<Result: Sendable> {
   /// request never causes a spurious extra pass.
   public func requestRerun() { pending = true }
 
+  /// Join work already in progress without asking it to read the old store
+  /// again. The caller must prevent new work before waiting for a cutover.
+  public func waitForCurrentRun() async {
+    guard running else { return }
+    _ = await withCheckedContinuation { waiters.append($0) }
+  }
+
   /// Runs `body` under single-flight coalescing and returns its final result.
   ///
   /// If a loop is already running, this call records a pending rerun, registers a

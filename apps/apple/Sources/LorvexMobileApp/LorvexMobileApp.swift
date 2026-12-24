@@ -84,6 +84,9 @@ struct LorvexMobileApp: App {
         UserNotificationHabitReminderScheduler(body: MobileHabitReminderStrings.body)
       },
       searchIndexerFactory: { (SpotlightTaskSearchIndexer(), SpotlightContentSearchIndexer()) },
+      clearDeliveredNotifications: {
+        UNUserNotificationCenter.current().removeAllDeliveredNotifications()
+      },
       setBadge: BadgeCoordinator.liveBadgeSetter,
       notificationAuthorizationStatusProvider: {
         await UNUserNotificationCenter.current().notificationSettings().authorizationStatus

@@ -1,6 +1,7 @@
 import Foundation
 import LorvexCloudSync
 import LorvexCore
+import LorvexWidgetKitSupport
 import Testing
 
 @testable import LorvexMobile
@@ -9,13 +10,8 @@ import Testing
 /// temporary database so the irreversible branch runs without touching the
 /// developer's own App-Group store.
 ///
-/// Scope of what these cases can prove: the ordering, the settings reset, and the
-/// failure rollback. Not that the rows are gone. The seam redirects which file is
-/// erased, but the reset also closes the injected core for the cutover — and a
-/// closed in-memory store reopens against the real managed database on its next
-/// read, so anything read after the cutover is the developer's own store rather
-/// than the fixture. Assertions here therefore stay on preferences and runtime
-/// state, never on post-reset row or selection contents.
+/// The core and the cutover use the same temporary file. Any reopen after
+/// the cutover must stay in the fixture, including the reset's own refresh.
 @Suite("MobileStore local data reset")
 @MainActor
 struct MobileStoreLocalDataResetTests {
@@ -26,11 +22,24 @@ struct MobileStoreLocalDataResetTests {
       .appendingPathComponent("lorvex.db")
   }
 
-  private func makeStore(defaults: UserDefaults, mode: CloudSyncMode = .off) async throws
+  private actor NotificationHistory {
+    private(set) var clears = 0
+    func clear() { clears += 1 }
+  }
+
+  private func makeStore(
+    databaseURL: URL, defaults: UserDefaults, mode: CloudSyncMode = .off,
+    indexer: any TaskSearchIndexing = NoopTaskSearchIndexer(),
+    widgets: any MobileWidgetSnapshotPublishing = NoopMobileWidgetSnapshotPublisher(),
+    history: NotificationHistory = NotificationHistory()
+  ) async throws
     -> MobileStore
   {
     MobileStore(
-      core: try await makeSeededInMemoryCore(),
+      core: SwiftLorvexCoreService(databasePath: databaseURL.path, writeInitiatorDefault: "user"),
+      widgetSnapshotPublisher: widgets,
+      taskSearchIndexer: indexer,
+      clearDeliveredNotifications: { await history.clear() },
       todayString: { "2026-05-23" },
       defaults: defaults,
       cloudSyncMode: mode)
@@ -55,7 +64,21 @@ struct MobileStoreLocalDataResetTests {
       at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
 
-    let store = try await makeStore(defaults: defaults, mode: .live)
+    let snapshotURL = url.deletingLastPathComponent().appendingPathComponent(
+      WidgetSnapshotLoader.defaultSnapshotFileName)
+    let history = NotificationHistory()
+    let widgets = MobileFileWidgetSnapshotPublisher(
+      snapshotURL: snapshotURL, managedDatabasePath: url.path, reloadTrigger: .init(reload: {}))
+    let store = try await makeStore(
+      databaseURL: url, defaults: defaults, mode: .live, widgets: widgets, history: history)
+    _ = try await store.core.createList(name: "Old workspace", description: nil, color: nil, icon: nil)
+    let prior = try await store.publishWidgetSnapshot()
+    #expect(prior.lists.contains { $0.name == "Old workspace" })
+    _ = try await store.core.createTask(TaskCreateDraft(title: "Return a book"))
+    store.offerUndo("Undo from the old workspace") {}
+    store.eventKitEnabled = true
+    store.eventKitIncludedCalendarIDs = ["old-calendar"]
+    store.badgeEnabled = false
 
     store.selectedTab = .tasks
     store.tasksRoutePath = [.workspace(.memory)]
@@ -72,6 +95,17 @@ struct MobileStoreLocalDataResetTests {
     }
 
     #expect(failure == nil, "the erase reports success")
+    #expect(try await store.core.loadSearchIndexTasks().isEmpty)
+    #expect(await history.clears == 1)
+    let winner = try await WidgetSnapshotFileStore().write(
+      prior, to: snapshotURL, managedDatabasePath: url.path)
+    #expect(winner.storageGeneration > prior.storageGeneration)
+    #expect(!winner.lists.contains { $0.name == "Old workspace" })
+    #expect(store.undoOffer == nil)
+    #expect(!store.isSetupCompleted)
+    #expect(!store.eventKitEnabled)
+    #expect(store.eventKitIncludedCalendarIDs.isEmpty)
+    #expect(store.badgeEnabled)
     #expect(store.selectedTab == .today)
     #expect(store.routePath.isEmpty && store.tasksRoutePath.isEmpty)
     #expect(store.calendarRoutePath.isEmpty && store.reviewRoutePath.isEmpty)
@@ -94,7 +128,7 @@ struct MobileStoreLocalDataResetTests {
     defer { defaults.removePersistentDomain(forName: suiteName) }
     MobileSetupPreferences(defaults: defaults).complete()
 
-    let store = try await makeStore(defaults: defaults)
+    let store = try await makeStore(databaseURL: temporaryDatabaseURL(), defaults: defaults)
     store.isDataImportRunning = true
 
     let url = temporaryDatabaseURL()
@@ -120,7 +154,11 @@ struct MobileStoreLocalDataResetTests {
     defer { defaults.removePersistentDomain(forName: suiteName) }
     MobileSetupPreferences(defaults: defaults).complete()
 
-    let store = try await makeStore(defaults: defaults, mode: .live)
+    let workspace = temporaryDatabaseURL()
+    try FileManager.default.createDirectory(
+      at: workspace.deletingLastPathComponent(), withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: workspace.deletingLastPathComponent()) }
+    let store = try await makeStore(databaseURL: workspace, defaults: defaults, mode: .live)
     store.tasksRoutePath = [.workspace(.memory)]
     store.captureDraft = MobileCaptureDraft(title: "Unfinished")
     // A path whose parent directory can never exist: the reset cannot take its
@@ -142,5 +180,32 @@ struct MobileStoreLocalDataResetTests {
       MobileSetupPreferences(defaults: defaults).setupCompleted,
       "settings are only reset once the wipe is known to have completed")
     #expect(store.isLocalDataResetRunning == false)
+  }
+
+  private struct RefusingSearch: TaskSearchIndexing {
+    struct Failure: Error {}
+    func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
+      if tasks.isEmpty { throw Failure() }
+    }
+  }
+
+  @Test("A failed Spotlight cleanup leaves the local workspace available for a retry")
+  func failedSearchCleanup() async throws {
+    let suite = "test.mobile.reset.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    MobileSetupPreferences(defaults: defaults).complete()
+    let url = temporaryDatabaseURL()
+    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: url.deletingLastPathComponent()) }
+    let store = try await makeStore(databaseURL: url, defaults: defaults, mode: .live, indexer: RefusingSearch())
+    _ = try await store.core.createTask(TaskCreateDraft(title: "Return a book"))
+    let failure = await MobileStore.$localDataResetDependencies.withValue(.init(databaseURL: url)) {
+      await store.performLocalDataReset()
+    }
+    #expect(failure != nil)
+    #expect(try await store.core.loadSearchIndexTasks().map(\.title) == ["Return a book"])
+    #expect(store.cloudSyncMode == .live)
+    #expect(MobileSetupPreferences(defaults: defaults).setupCompleted)
   }
 }

@@ -111842,187 +111842,372 @@
         }
       }
     },
+    "settings.reset.widget_cache_warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم مسح البيانات المحلية، لكن تعذّر على Lorvex مسح ذاكرة التخزين المؤقت للأداة. أعد تشغيل Lorvex وامسح البيانات المحلية مرة أخرى."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "লোকাল ডেটা মুছে ফেলা হয়েছে, কিন্তু Lorvex উইজেট ক্যাশ মুছে ফেলতে পারেনি। Lorvex রিস্টার্ট করে আবার লোকাল ডেটা মুছে ফেলুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die lokalen Daten wurden gelöscht, aber Lorvex konnte den Widget-Cache nicht leeren. Starte Lorvex neu und lösche die lokalen Daten erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Τα τοπικά δεδομένα διαγράφηκαν, αλλά το Lorvex δεν μπόρεσε να εκκαθαρίσει την προσωρινή μνήμη των widget. Επανεκκινήστε το Lorvex και διαγράψτε ξανά τα τοπικά δεδομένα."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local data was erased, but Lorvex couldn’t clear the widget cache. Restart Lorvex and erase local data again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se borraron los datos locales, pero Lorvex no pudo borrar la caché del widget. Reinicia Lorvex y vuelve a borrar los datos locales."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "داده‌های محلی پاک شد، اما Lorvex نتوانست حافظه نهان ویجت را پاک کند. Lorvex را دوباره راه‌اندازی کنید و داده‌های محلی را دوباره پاک کنید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les données locales ont été effacées, mais Lorvex n’a pas pu vider le cache des widgets. Redémarrez Lorvex et effacez de nouveau les données locales."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הנתונים המקומיים נמחקו, אך לא ניתן היה לנקות את מטמון הווידג׳טים. יש להפעיל מחדש את Lorvex ולמחוק שוב את הנתונים המקומיים."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थानीय डेटा मिटा दिया गया, पर Lorvex विजेट कैश साफ़ नहीं कर सका। Lorvex को दोबारा शुरू करें और स्थानीय डेटा फिर से मिटाएँ।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data lokal telah dihapus, tetapi Lorvex tidak dapat membersihkan cache widget. Mulai ulang Lorvex dan hapus data lokal lagi."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I dati locali sono stati cancellati, ma Lorvex non è riuscito a svuotare la cache dei widget. Riavvia Lorvex e cancella di nuovo i dati locali."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ローカルデータは消去されましたが、Lorvexはウィジェットのキャッシュを消去できませんでした。Lorvexを再起動して、もう一度ローカルデータを消去してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "로컬 데이터는 지워졌지만 Lorvex가 위젯 캐시를 지우지 못했습니다. Lorvex를 다시 시작하고 로컬 데이터를 다시 지우세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "स्थानिक डेटा इरेझ केला गेला, पण विजेट कॅश क्लिअर करता आला नाही. Lorvex रीस्टार्ट करा आणि स्थानिक डेटा पुन्हा इरेझ करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Data setempat telah dipadam, tetapi Lorvex tidak dapat mengosongkan cache widget. Mulakan semula Lorvex dan padam data setempat sekali lagi."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De lokale gegevens zijn gewist, maar Lorvex kon de widgetcache niet wissen. Start Lorvex opnieuw op en wis de lokale gegevens opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dane lokalne zostały usunięte, ale nie udało się wyczyścić pamięci podręcznej widżetów. Uruchom ponownie Lorvex i usuń dane lokalne jeszcze raz."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os dados locais foram apagados, mas o Lorvex não conseguiu limpar o cache dos widgets. Reinicie o Lorvex e apague os dados locais novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datele locale au fost șterse, dar Lorvex nu a putut goli memoria cache a widgeturilor. Reporniți Lorvex și ștergeți din nou datele locale."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Локальные данные стёрты, но очистить кэш виджетов не удалось. Перезапустите Lorvex и снова сотрите локальные данные."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "உள்ளகத் தரவு அழிக்கப்பட்டது, ஆனால் விட்ஜெட் கேஷை அழிக்க முடியவில்லை. Lorvexஐ மீண்டும் தொடங்கி, உள்ளகத் தரவை மீண்டும் அழிக்கவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "లోకల్ డేటా ఎరేజ్ చేయబడింది, కానీ విడ్జెట్ కాష్‌ను క్లియర్ చేయడం వీలుపడలేదు. Lorvexను రీస్టార్ట్ చేసి, లోకల్ డేటాను మళ్ళీ ఎరేజ్ చేయండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ลบข้อมูลในเครื่องแล้ว แต่ Lorvex ล้างแคชของวิดเจ็ตไม่ได้ รีสตาร์ท Lorvex แล้วลบข้อมูลในเครื่องอีกครั้ง"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yerel veriler silindi ancak Lorvex araç takımı önbelleğini temizleyemedi. Lorvex’i yeniden başlatıp yerel verileri yeniden silin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Локальні дані стерто, але очистити кеш віджетів не вдалося. Перезапустіть Lorvex і знову сотріть локальні дані."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقامی ڈیٹا مٹا دیا گیا، لیکن Lorvex ویجٹ کیش صاف نہیں کر سکا۔ Lorvex دوبارہ شروع کریں اور مقامی ڈیٹا دوبارہ مٹائیں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu cục bộ đã bị xóa, nhưng Lorvex không thể xóa bộ nhớ đệm của tiện ích. Hãy khởi động lại Lorvex và xóa dữ liệu cục bộ lần nữa."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本地数据已清除，但 Lorvex 无法清除小组件缓存。请重新启动 Lorvex，并再次清除本地数据。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本機資料已清除，但 Lorvex 無法清除小工具快取。請重新啟動 Lorvex，再清除一次本機資料。"
+          }
+        }
+      }
+    },
     "settings.reset_device.confirm.action": {
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسح هذا الجهاز"
+            "value": "مسح البيانات المحلية"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ডিভাইস মুছে ফেলুন"
+            "value": "স্থানীয় ডেটা মুছুন"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daten dieses Geräts löschen"
+            "value": "Lokale Daten löschen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Διαγραφή δεδομένων της συσκευής"
+            "value": "Διαγραφή τοπικών δεδομένων"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erase This Device"
+            "value": "Erase Local Data"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Borrar este dispositivo"
+            "value": "Borrar datos locales"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "پاک کردن داده‌های این دستگاه"
+            "value": "پاک کردن داده‌های محلی"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Effacer cet appareil"
+            "value": "Effacer les données locales"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מחיקת נתוני המכשיר הזה"
+            "value": "מחיקת נתונים מקומיים"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस को मिटाएँ"
+            "value": "स्थानीय डेटा मिटाएँ"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hapus Data Perangkat Ini"
+            "value": "Hapus Data Lokal"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancella questo dispositivo"
+            "value": "Cancella dati locali"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスを消去"
+            "value": "端末内のデータを消去"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 기기 지우기"
+            "value": "로컬 데이터 지우기"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "हे डिव्हाइस इरेझ करा"
+            "value": "स्थानिक डेटा मिटवा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Padam Data Peranti Ini"
+            "value": "Padam Data Setempat"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wis gegevens van dit apparaat"
+            "value": "Lokale gegevens wissen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usuń dane z urządzenia"
+            "value": "Wymaż dane lokalne"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apagar este dispositivo"
+            "value": "Apagar dados locais"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ștergeți datele de pe acest dispozitiv"
+            "value": "Șterge datele locale"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стереть данные устройства"
+            "value": "Стереть локальные данные"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தச் சாதனத்தை அழி"
+            "value": "உள்ளூர் தரவை அழி"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ డివైజ్‌ను ఎరేజ్ చేయండి"
+            "value": "స్థానిక డేటాను తొలగించండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ลบข้อมูลในอุปกรณ์เครื่องนี้"
+            "value": "ลบข้อมูลในเครื่อง"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu aygıttaki verileri sil"
+            "value": "Yerel Verileri Sil"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стерти дані пристрою"
+            "value": "Стерти локальні дані"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس ڈیوائس کا ڈیٹا مٹائیں"
+            "value": "مقامی ڈیٹا مٹائیں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xóa dữ liệu của thiết bị này"
+            "value": "Xóa dữ liệu cục bộ"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "抹掉此设备"
+            "value": "抹掉本机数据"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "清除此裝置"
+            "value": "清除本機資料"
           }
         }
       }
@@ -112057,7 +112242,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This permanently erases all Lorvex data and settings on this device. It doesn’t touch iCloud: if sync was on, your data stays in iCloud and can download again when sync is re-enabled. To remove the iCloud copy too, use Delete iCloud Data first."
+            "value": "All Lorvex data and settings on this device will be permanently erased. Anything synced to iCloud stays there. Turn sync back on to download it again."
           }
         },
         "es": {
@@ -112201,13 +112386,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这将永久清除此设备上的所有 Lorvex 数据和设置。此操作不影响 iCloud：如果之前开启了同步，数据仍会保留在 iCloud 中，重新启用同步后可能会再次下载。若要同时删除 iCloud 中的副本，请先使用“删除 iCloud 数据”。"
+            "value": "这会永久删除本机上的所有 Lorvex 数据和设置。已同步到 iCloud 的数据会保留，重新开启同步后可再次下载。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這會永久清除此裝置上所有 Lorvex 資料與設定，但不會影響 iCloud：如果同步原本是開啟的，你的資料會留在 iCloud 中，重新啟用同步後即可再次下載。若要連同 iCloud 上的副本一併移除，請先使用「刪除 iCloud 資料」。"
+            "value": "此操作會永久刪除本機上的所有 Lorvex 資料和設定。已同步到 iCloud 的資料會保留，重新開啟同步後即可再次下載。"
           }
         }
       }
@@ -112218,181 +112403,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هل تريد مسح بيانات هذا الجهاز؟"
+            "value": "هل تريد مسح بيانات Lorvex المحلية؟"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ডিভাইসের ডেটা মুছে ফেলবেন?"
+            "value": "Lorvex-এর স্থানীয় ডেটা মুছবেন?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daten dieses Geräts löschen?"
+            "value": "Lokale Lorvex-Daten löschen?"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Να διαγραφούν τα δεδομένα αυτής της συσκευής;"
+            "value": "Διαγραφή τοπικών δεδομένων Lorvex;"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erase this device’s data?"
+            "value": "Erase local Lorvex data?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Borrar los datos de este dispositivo?"
+            "value": "¿Borrar los datos locales de Lorvex?"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "داده‌های این دستگاه پاک شود؟"
+            "value": "داده‌های محلی Lorvex پاک شوند؟"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Effacer les données de cet appareil ?"
+            "value": "Effacer les données locales de Lorvex ?"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "למחוק את נתוני המכשיר הזה?"
+            "value": "למחוק את נתוני Lorvex המקומיים?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस का डेटा मिटाएँ?"
+            "value": "Lorvex का स्थानीय डेटा मिटाएँ?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hapus data perangkat ini?"
+            "value": "Hapus data lokal Lorvex?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancellare i dati di questo dispositivo?"
+            "value": "Cancellare i dati locali di Lorvex?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスのデータを消去しますか？"
+            "value": "端末内のLorvexデータを消去しますか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 기기의 데이터를 지우시겠습니까?"
+            "value": "기기에 저장된 Lorvex 데이터를 지울까요?"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "या डिव्हाइसचा डेटा इरेझ करायचा का?"
+            "value": "Lorvex चा स्थानिक डेटा मिटवायचा आहे का?"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Padam data peranti ini?"
+            "value": "Padam data setempat Lorvex?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gegevens van dit apparaat wissen?"
+            "value": "Lokale Lorvex-gegevens wissen?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usunąć dane z tego urządzenia?"
+            "value": "Wymazać lokalne dane Lorvex?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apagar os dados deste dispositivo?"
+            "value": "Apagar os dados locais do Lorvex?"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ștergeți datele de pe acest dispozitiv?"
+            "value": "Ștergi datele locale Lorvex?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стереть данные этого устройства?"
+            "value": "Стереть локальные данные Lorvex?"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தச் சாதனத்தின் தரவை அழிக்கவா?"
+            "value": "Lorvex உள்ளூர் தரவை அழிக்கவா?"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ డివైజ్‌లోని డేటాను ఎరేజ్ చేయాలా?"
+            "value": "Lorvex స్థానిక డేటాను తొలగించాలా?"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ลบข้อมูลในอุปกรณ์เครื่องนี้หรือไม่"
+            "value": "ลบข้อมูล Lorvex ในเครื่องหรือไม่"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu aygıttaki veriler silinsin mi?"
+            "value": "Yerel Lorvex verileri silinsin mi?"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стерти дані цього пристрою?"
+            "value": "Стерти локальні дані Lorvex?"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس ڈیوائس کا ڈیٹا مٹا دیں؟"
+            "value": "Lorvex کا مقامی ڈیٹا مٹائیں؟"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xóa dữ liệu của thiết bị này?"
+            "value": "Xóa dữ liệu Lorvex trên thiết bị?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "要抹掉此设备上的数据吗？"
+            "value": "抹掉本机的 Lorvex 数据？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "要清除此裝置的資料嗎？"
+            "value": "清除本機的 Lorvex 資料？"
           }
         }
       }
@@ -112958,181 +113143,181 @@
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مسح بيانات هذا الجهاز…"
+            "value": "مسح بيانات Lorvex المحلية…"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ডিভাইসের ডেটা মুছে ফেলুন…"
+            "value": "Lorvex-এর স্থানীয় ডেটা মুছুন…"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daten dieses Geräts löschen …"
+            "value": "Lokale Lorvex-Daten löschen…"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Διαγραφή δεδομένων αυτής της συσκευής…"
+            "value": "Διαγραφή τοπικών δεδομένων Lorvex…"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erase This Device’s Data…"
+            "value": "Erase Local Lorvex Data…"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Borrar los datos de este dispositivo…"
+            "value": "Borrar datos locales de Lorvex…"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "پاک کردن داده‌های این دستگاه…"
+            "value": "پاک کردن داده‌های محلی Lorvex…"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Effacer les données de cet appareil…"
+            "value": "Effacer les données locales de Lorvex…"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "מחיקת נתוני המכשיר הזה…"
+            "value": "מחיקת נתוני Lorvex המקומיים…"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस डिवाइस का डेटा मिटाएँ…"
+            "value": "Lorvex का स्थानीय डेटा मिटाएँ…"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hapus Data Perangkat Ini…"
+            "value": "Hapus Data Lokal Lorvex…"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cancella i dati di questo dispositivo…"
+            "value": "Cancella i dati locali di Lorvex…"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このデバイスのデータを消去…"
+            "value": "端末内のLorvexデータを消去…"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 기기의 데이터 지우기…"
+            "value": "기기에 저장된 Lorvex 데이터 지우기…"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "या डिव्हाइसचा डेटा इरेझ करा…"
+            "value": "Lorvex चा स्थानिक डेटा मिटवा…"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Padam Data Peranti Ini…"
+            "value": "Padam Data Setempat Lorvex…"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wis gegevens van dit apparaat…"
+            "value": "Lokale Lorvex-gegevens wissen…"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Usuń dane z tego urządzenia…"
+            "value": "Wymaż lokalne dane Lorvex…"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apagar os dados deste dispositivo…"
+            "value": "Apagar dados locais do Lorvex…"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ștergeți datele de pe acest dispozitiv…"
+            "value": "Șterge datele locale Lorvex…"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стереть данные этого устройства…"
+            "value": "Стереть локальные данные Lorvex…"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தச் சாதனத்தின் தரவை அழி…"
+            "value": "Lorvex உள்ளூர் தரவை அழி…"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ డివైజ్‌లోని డేటాను ఎరేజ్ చేయండి…"
+            "value": "Lorvex స్థానిక డేటాను తొలగించండి…"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ลบข้อมูลในอุปกรณ์เครื่องนี้…"
+            "value": "ลบข้อมูล Lorvex ในเครื่อง…"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu aygıttaki verileri sil…"
+            "value": "Yerel Lorvex Verilerini Sil…"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Стерти дані цього пристрою…"
+            "value": "Стерти локальні дані Lorvex…"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس ڈیوائس کا ڈیٹا مٹائیں…"
+            "value": "Lorvex کا مقامی ڈیٹا مٹائیں…"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xóa dữ liệu của thiết bị này…"
+            "value": "Xóa dữ liệu Lorvex trên thiết bị…"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "抹掉此设备上的数据…"
+            "value": "抹掉本机的 Lorvex 数据…"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "清除此裝置的資料…"
+            "value": "清除本機的 Lorvex 資料…"
           }
         }
       }

@@ -109,6 +109,9 @@ public struct LorvexMobileStoreRootView: View {
         if store.snapshot.today == .empty, !DatabaseSuspension.isSuspended {
           await store.refresh()
         }
+        // Once the first page has settled.
+        try? await Task.sleep(for: .seconds(3))
+        if !Task.isCancelled, !DatabaseSuspension.isSuspended { await store.updateSystemSearch() }
       }
       .task {
         if !setupPreferences.setupCompleted {

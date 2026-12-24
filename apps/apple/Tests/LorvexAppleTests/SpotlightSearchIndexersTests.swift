@@ -1,50 +1,91 @@
 import Foundation
+import Synchronization
 import Testing
 
 @testable import LorvexCore
 
 /// Stands in for the system's index: what it holds, and what was asked of it.
 private actor FakeSystemIndex {
-  var titles: [String: String] = [:]
-  var domains: [String: SpotlightDomain] = [:]
-  var summaries: [SpotlightDomain: String] = [:]
+  private struct Item {
+    let title: String
+    let name: String
+  }
+
+  private var items: [String: Item] = [:]
+  var titles: [String: String] { items.mapValues(\.title) }
+  private var summaries: [SpotlightDomain: String] = [:]
   private(set) var added: [[String]] = []
   private(set) var deleted: [[String]] = []
-  private(set) var deletedDomains: [SpotlightDomain] = []
-  var refusesDeletes = false
+  private(set) var clearedDomains: [SpotlightDomain] = []
+  private var refusesDeletes = false
+  /// The names whose items are still to be deleted, while the system takes its time.
+  private var waiting: [[String]]?
+  /// What the device remembers, apart from the index.
+  private nonisolated let groups = Mutex<[SpotlightDomain: Int]>([:])
 
   struct Refused: Error {}
 
-  func write(_ change: SpotlightIndexChange, to domain: SpotlightDomain) throws {
+  func write(_ batch: SpotlightIndexBatch, to domain: SpotlightDomain) throws {
     summaries[domain] = nil
-    if change.clearsDomain {
-      deletedDomains.append(domain)
-      titles = titles.filter { domains[$0.key] != domain }
+    for document in batch.items {
+      items[document.identifier] = Item(title: document.title, name: domain.name(ofGroup: batch.group))
     }
-    for document in change.items {
-      titles[document.identifier] = document.title
-      domains[document.identifier] = document.domain
-    }
-    if !change.items.isEmpty { added.append(change.items.map(\.identifier)) }
-    if !change.gone.isEmpty {
+    if !batch.items.isEmpty { added.append(batch.items.map(\.identifier)) }
+    if !batch.gone.isEmpty {
       if refusesDeletes { throw Refused() }
-      deleted.append(change.gone)
-      for identifier in change.gone { titles[identifier] = nil }
+      deleted.append(batch.gone)
+      for identifier in batch.gone { items[identifier] = nil }
     }
-    summaries[domain] = change.summary
+    summaries[domain] = batch.summary?.stored
+  }
+
+  func deleteOtherGroups(of domain: SpotlightDomain, than group: Int) {
+    clearedDomains.append(domain)
+    let names = domain.names(exceptGroup: group)
+    if waiting == nil { delete(names) } else { waiting?.append(names) }
+  }
+
+  private func delete(_ names: [String]) {
+    items = items.filter { item in !names.contains { item.value.name == $0 || item.value.name.hasPrefix($0 + ".") } }
   }
 
   func refuseDeletes(_ refuses: Bool) { refusesDeletes = refuses }
 
+  /// From now on, what is deleted by name goes only when ``catchUp()`` is called.
+  func fallBehind() { waiting = [] }
+
+  func catchUp() {
+    for names in waiting ?? [] { delete(names) }
+    waiting = nil
+  }
+
+  /// An item as an earlier version of the app wrote it.
+  func addFromBeforeGroups(_ document: SpotlightDocument) {
+    items[document.identifier] = Item(title: document.title, name: document.domain.rawValue)
+  }
+
   /// The system lost the index, and the summaries in it.
   func lose() {
-    titles = [:]
+    items = [:]
     summaries = [:]
   }
 
-  nonisolated var backend: SpotlightIndexBackend {
+  /// The app was deleted and installed again, and the index kept its items.
+  nonisolated func forgetGroups() { groups.withLock { $0 = [:] } }
+
+  private func summary(of domain: SpotlightDomain) -> String? { summaries[domain] }
+
+  nonisolated var backend: SpotlightIndexBackend { backend { await self.summary(of: $0) } }
+
+  nonisolated func backend(
+    loadSummary: @escaping @Sendable (SpotlightDomain) async -> String?
+  ) -> SpotlightIndexBackend {
     SpotlightIndexBackend(
-      loadSummary: { await self.summaries[$0] }, write: { try await self.write($1, to: $0) })
+      loadSummary: loadSummary,
+      write: { try await self.write($1, to: $0) },
+      deleteOtherGroups: { await self.deleteOtherGroups(of: $0, than: $1) },
+      lastGroup: { domain in self.groups.withLock { $0[domain] } },
+      rememberGroup: { domain, group in self.groups.withLock { $0[domain] = group } })
   }
 }
 
@@ -66,7 +107,7 @@ struct SpotlightSearchIndexersTests {
     let indexer = newRun()
     try await indexer.replace(.tasks, with: [])
     try await indexer.replace(.tasks, with: [])
-    #expect(await system.deletedDomains == [.tasks])
+    #expect(await system.clearedDomains == [.tasks])
     #expect(await system.deleted.isEmpty)
     #expect(await system.added.isEmpty)
   }
@@ -108,6 +149,8 @@ struct SpotlightSearchIndexersTests {
       id: "home", name: "Home", color: nil, icon: nil, description: nil, openCount: 0, totalCount: 0, updatedAt: "")
     try await newRun().replace(.lists, with: [SpotlightDocument(list: home)])
     try await newRun().replace(.tasks, with: [task("a", "One"), task("b", "Two")])
+    await system.addFromBeforeGroups(task("old", "Written by an earlier version"))
+    system.forgetGroups()
     try await newRun().replace(.tasks, with: [task("c", "Three")])
     #expect(await system.titles == ["lorvex-list:home": "Home", "lorvex-task:c": "Three"])
   }
@@ -154,15 +197,37 @@ struct SpotlightSearchIndexersTests {
   /// iPhone gives an app that was left about half a minute, and a busy system took as long to answer.
   @Test("A system that does not say what it holds is still given everything")
   func silentSystem() async throws {
-    let backend = SpotlightIndexBackend(
-      loadSummary: { _ in
-        try? await Task.sleep(for: .seconds(600))
-        return nil
-      }, write: system.backend.write)
+    let backend = system.backend { _ in
+      try? await Task.sleep(for: .seconds(600))
+      return nil
+    }
     try await newRun().replace(.tasks, with: [task("gone", "Gone")])
     let indexer = SpotlightIndexer(backend: backend, answerLimit: .milliseconds(10))
     try await indexer.replace(.tasks, with: [task("a", "One")])
     #expect(await system.titles == ["lorvex-task:a": "One"])
+  }
+
+  /// A simulator deleted by domain after it had taken in the items written later, and nothing the
+  /// app had just written could be found.
+  @Test("What the system deletes late does not take what was written since")
+  func lateDeletion() async throws {
+    try await newRun().replace(.tasks, with: [task("a", "One"), task("gone", "Gone")])
+    for title in ["One, edited", "One, edited again"] {
+      await system.fallBehind()
+      try await newRun().replace(.tasks, with: [task("a", title), task("b", "Two")])
+      #expect(await system.titles["lorvex-task:a"] == title)
+      await system.catchUp()
+      #expect(await system.titles == ["lorvex-task:a": title, "lorvex-task:b": "Two"])
+    }
+  }
+
+  @Test("No name of a group is deleted with another's")
+  func groupNames() {
+    let names = SpotlightDomain.allCases.flatMap { domain in
+      [domain.rawValue] + (0..<SpotlightDomain.groupCount).map(domain.name(ofGroup:))
+    }
+    for name in names { #expect(names.filter { $0.hasPrefix(name) } == [name]) }
+    for domain in SpotlightDomain.allCases { #expect(!domain.names(exceptGroup: 2).contains(domain.name(ofGroup: 2))) }
   }
 
   @Test("Two replaces at once leave what the later one asked for")

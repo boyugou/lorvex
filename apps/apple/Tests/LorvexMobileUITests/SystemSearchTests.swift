@@ -15,6 +15,9 @@ final class SystemSearchTests: XCTestCase {
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
     XCTAssertTrue(app.buttons["Capture"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
 
+    // The app writes everything to the search once its first page has settled, and what changed since
+    // as it is left.
+    Thread.sleep(forTimeInterval: 8)
     XCUIDevice.shared.press(.home)
     let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     XCTAssertTrue(home.wait(for: .runningForeground, timeout: 10))

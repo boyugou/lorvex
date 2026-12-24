@@ -26,7 +26,7 @@ func spotlightTaskDocumentIndexesTitleAndDueDateOnly() async throws {
 
   // Only the title and the due day are indexed; notes, ai_notes,
   // checklist text, and tags never reach the system index.
-  let attributes = document.searchableItem.attributeSet
+  let attributes = document.searchableItem(inGroup: 3).attributeSet
   #expect(attributes.title == "Index native Lorvex tasks")
   #expect(attributes.dueDate == nil)
   #expect(attributes.contentDescription == document.due)

@@ -176,15 +176,15 @@ func spotlightTaskDocumentHasStableIdentifierAndTitle() {
   #expect(document.title == "Write the report")
   #expect(document.route.url == LorvexDeepLinkRoute.task("task-77").url)
 
-  let attributes = document.searchableItem.attributeSet
+  let attributes = document.searchableItem(inGroup: 3).attributeSet
   #expect(attributes.title == "Write the report")
 }
 
 @Test
 func spotlightTaskDocumentSearchableItemCarriesIdentifierAndContentURL() {
   let task = TaskSearchIndexEntry(id: "task-88", title: "Ship it", dueDate: nil)
-  let item = SpotlightDocument(task: task).searchableItem
+  let item = SpotlightDocument(task: task).searchableItem(inGroup: 3)
   #expect(item.uniqueIdentifier == "lorvex-task:task-88")
-  #expect(item.domainIdentifier == SpotlightDomain.tasks.rawValue)
+  #expect(item.domainIdentifier == SpotlightDomain.tasks.name(ofGroup: 3))
   #expect(item.attributeSet.contentURL == LorvexDeepLinkRoute.task("task-88").url)
 }

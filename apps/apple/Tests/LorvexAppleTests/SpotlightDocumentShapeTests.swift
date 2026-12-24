@@ -11,11 +11,11 @@ func spotlightTaskDocumentNamesItsDueDayWithoutATime() throws {
   let dated = SpotlightDocument(task: .init(id: "a", title: "Submit the timesheet", dueDate: due))
   let open = SpotlightDocument(task: .init(id: "a", title: "Submit the timesheet", dueDate: nil))
 
-  let attributes = dated.searchableItem.attributeSet
+  let attributes = dated.searchableItem(inGroup: 3).attributeSet
   #expect(attributes.title == "Submit the timesheet")
   #expect(attributes.contentDescription == "Due Dec 27, 2026")
   #expect(attributes.dueDate == nil, "the system adds 12:00 AM to it")
-  #expect(open.searchableItem.attributeSet.contentDescription == nil)
+  #expect(open.searchableItem(inGroup: 3).attributeSet.contentDescription == nil)
   #expect(dated.fingerprint != open.fingerprint)
 }
 
@@ -38,7 +38,7 @@ func spotlightListDocumentIndexesNameOnly() {
   #expect(doc.route.url == URL(string: "lorvex://list/list-abc")!)
 
   // The free-text description must not reach the system index.
-  let attributes = doc.searchableItem.attributeSet
+  let attributes = doc.searchableItem(inGroup: 3).attributeSet
   #expect(attributes.title == "Work Projects")
   #expect(attributes.contentDescription == nil)
 }
@@ -65,7 +65,7 @@ func spotlightHabitDocumentIndexesNameOnly() {
   #expect(doc.route.url == URL(string: "lorvex://habit/habit-run")!)
 
   // The free-text cue must not reach the system index.
-  let attributes = doc.searchableItem.attributeSet
+  let attributes = doc.searchableItem(inGroup: 3).attributeSet
   #expect(attributes.title == "Morning Run")
   #expect(attributes.contentDescription == nil)
 }
@@ -92,7 +92,7 @@ func spotlightDailyReviewDocumentIndexesDateTitleOnly() {
   #expect(doc.route.url == URL(string: "lorvex://review/2026-05-24")!)
 
   // The personal review summary must not reach the system index.
-  let attributes = doc.searchableItem.attributeSet
+  let attributes = doc.searchableItem(inGroup: 3).attributeSet
   #expect(attributes.title == "Daily Review May 24, 2026")
   #expect(attributes.contentDescription == nil)
 }
@@ -107,7 +107,7 @@ func spotlightCalendarEventDocumentIndexesTitleOnly() {
   #expect(doc.route.url == URL(string: "lorvex://event/event-planning")!)
 
   // The event time, location, and source must not reach the system index.
-  let attributes = doc.searchableItem.attributeSet
+  let attributes = doc.searchableItem(inGroup: 3).attributeSet
   #expect(attributes.title == "Planning Block")
   #expect(attributes.contentDescription == nil)
   #expect(attributes.keywords == nil)

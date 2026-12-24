@@ -3,13 +3,27 @@
   import Foundation
   import UniformTypeIdentifiers
 
-  /// The groups the app's items form in the system's search index. A group is replaced as a whole.
+  /// The kinds of items the app has in the system's search index.
   enum SpotlightDomain: String, Sendable, CaseIterable {
     case tasks = "lorvex.tasks"
     case lists = "lorvex.lists"
     case habits = "lorvex.habits"
     case reviews = "lorvex.reviews"
     case calendarEvents = "lorvex.calendar-events"
+
+    /// How many groups take turns. More than two, so that what several broken-off writes left behind
+    /// is not in the group that comes next.
+    static let groupCount = 8
+
+    /// The name the system knows a group of this domain by. No name is the beginning of another,
+    /// because the system deletes everything below a name with it.
+    func name(ofGroup group: Int) -> String { "\(group).\(rawValue)" }
+
+    /// Every name items of this domain may have except the given group's. The plain one is from before there
+    /// were groups.
+    func names(exceptGroup group: Int) -> [String] {
+      [rawValue] + (0..<Self.groupCount).filter { $0 != group }.map(name(ofGroup:))
+    }
   }
 
   /// One thing people can find in the system's search.
@@ -70,13 +84,13 @@
       self.route = route
     }
 
-    var searchableItem: CSSearchableItem {
+    func searchableItem(inGroup group: Int) -> CSSearchableItem {
       let attributes = CSSearchableItemAttributeSet(contentType: domain == .tasks ? .text : .content)
       attributes.title = title
       attributes.contentDescription = due
       attributes.contentURL = route.url
       return CSSearchableItem(
-        uniqueIdentifier: identifier, domainIdentifier: domain.rawValue, attributeSet: attributes)
+        uniqueIdentifier: identifier, domainIdentifier: domain.name(ofGroup: group), attributeSet: attributes)
     }
 
     /// A value that differs whenever the item would. It is the same in every run of the app,

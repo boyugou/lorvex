@@ -4,8 +4,10 @@ extension MobileStore {
   /// Brings the system's search up to date with this device's tasks, lists, habits and events.
   ///
   /// People reach that search only by leaving the app. So this runs as the app leaves the
-  /// foreground, and after a sync or a write in the background. Nothing on screen waits for it: the
-  /// system can take many seconds to answer. A read that fails keeps what was findable before.
+  /// foreground, and after a sync or a write in the background. It also runs once soon after the app
+  /// opened, because the first pass may have to write everything and the system is slow at times: by
+  /// the time the app is left, only what changed since is still to be written. Nothing on screen
+  /// waits for it. A read that fails keeps what was findable before.
   public func updateSystemSearch() async {
     await systemSearchFlight.run {
       let signpost = LorvexSignpost.begin(.spotlightReplace)

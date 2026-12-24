@@ -10,6 +10,7 @@
     private let turnOn: () async -> Void
     private let dismiss: () -> Void
     @State private var isTurningOn = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// The preference both apps keep once someone has said Not Now.
     public nonisolated static let dismissedKey = "calendar.offerDismissed"
@@ -24,16 +25,34 @@
     }
 
     public var body: some View {
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: LorvexDesign.Spacing.l) {
-          words.frame(idealWidth: 420, maxWidth: .infinity, alignment: .leading)
-          buttons
-        }
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-          words
-          buttons.frame(maxWidth: .infinity, alignment: .trailing)
+      Group {
+        if dynamicTypeSize.isAccessibilitySize {
+          // The words alone can fill a phone, so they scroll above the answers
+          // within the height the host leaves the offer.
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+            LorvexScrollView { words.frame(maxWidth: .infinity, alignment: .leading) }
+              .scrollBounceBehavior(.basedOnSize)
+            ViewThatFits(in: .horizontal) {
+              HStack(spacing: LorvexDesign.Spacing.s) { answers }
+              VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) { answers }
+            }
+            .fixedSize(horizontal: false, vertical: true)
+          }
+        } else {
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: LorvexDesign.Spacing.l) {
+              words.frame(idealWidth: 420, maxWidth: .infinity, alignment: .leading)
+              buttons
+            }
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+              words
+              buttons.frame(maxWidth: .infinity, alignment: .trailing)
+            }
+          }
         }
       }
+      .buttonStyle(.bordered)
+      .disabled(isTurningOn)
       .accessibilityElement(children: .contain)
       .accessibilityIdentifier("calendar.offer")
     }
@@ -42,10 +61,12 @@
       HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {
         // On the Mac the page's own calendar glyph stands right above.
         #if os(iOS)
-          Image(systemName: "calendar")
-            .font(LorvexDesign.Typography.primaryEmphasis)
-            .foregroundStyle(.tint)
-            .accessibilityHidden(true)
+          if !dynamicTypeSize.isAccessibilitySize {
+            Image(systemName: "calendar")
+              .font(LorvexDesign.Typography.primaryEmphasis)
+              .foregroundStyle(.tint)
+              .accessibilityHidden(true)
+          }
         #endif
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
           Text(
@@ -70,23 +91,23 @@
     }
 
     private var buttons: some View {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        Button(
-          String(localized: "calendar.offer.not_now", defaultValue: "Not Now", bundle: CoreL10n.bundle), action: dismiss
-        )
-        .accessibilityIdentifier("calendar.offer.notNow")
-        Button(String(localized: "calendar.offer.turn_on", defaultValue: "Turn On", bundle: CoreL10n.bundle)) {
-          isTurningOn = true
-          Task {
-            await turnOn()
-            isTurningOn = false
-          }
+      HStack(spacing: LorvexDesign.Spacing.s) { answers }.fixedSize()
+    }
+
+    @ViewBuilder
+    private var answers: some View {
+      Button(
+        String(localized: "calendar.offer.not_now", defaultValue: "Not Now", bundle: CoreL10n.bundle), action: dismiss
+      )
+      .accessibilityIdentifier("calendar.offer.notNow")
+      Button(String(localized: "calendar.offer.turn_on", defaultValue: "Turn On", bundle: CoreL10n.bundle)) {
+        isTurningOn = true
+        Task {
+          await turnOn()
+          isTurningOn = false
         }
-        .accessibilityIdentifier("calendar.offer.turnOn")
       }
-      .buttonStyle(.bordered)
-      .fixedSize()
-      .disabled(isTurningOn)
+      .accessibilityIdentifier("calendar.offer.turnOn")
     }
   }
 #endif

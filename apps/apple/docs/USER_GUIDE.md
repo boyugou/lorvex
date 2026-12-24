@@ -4698,7 +4698,7 @@ older ones, the first copy of each of the 4 weeks before. Nothing is saved
 while the device holds no tasks, habits, events, reviews, briefings, or
 memory, so an emptied device never pushes the good copies out.
 The daily backup also keeps the portable task records when this recurrence
-conflict prevents an exact backup. **Recover Tasks** works with that copy.
+conflict prevents an exact backup. **Recover Deleted Items** works with that copy.
 
 The copies stay on the device that made them. They are not synced, and they
 are left out of iCloud Backup and Time Machine. Items you delete stay in them
@@ -4713,12 +4713,20 @@ Daily Backups** off asks first and then deletes every copy on that device. The
 switch belongs to that device alone: it is not synced, and erasing the device
 returns it to on with every other setting.
 
-To recover a task, choose **Recover Tasks**, select a backup date, then select
-the task and confirm **Recover a Copy**. The list shows tasks missing from the
-current workspace. A recovered copy is a new open task with its notes, checklist,
-tags, priority, estimate, and due date. It goes back to its original list if that
-list is still active. Set up any planned date or time, reminders, repeating
-schedule, or dependencies again.
+To get back a task, habit, or event you deleted, choose **Recover Deleted
+Items**, select a backup date, then select the item and confirm **Recover a
+Copy**. The list shows what the backup holds and Lorvex no longer does.
+
+- A task comes back as a new open task with its notes, checklist, tags,
+  priority, estimate, and due date. It goes back to its original list if that
+  list is still active. Set up any planned date or time, reminders, repeating
+  schedule, or dependencies again.
+- A habit comes back with its check-ins, skipped days, and reminders. A habit
+  that was archived comes back as an active one.
+- An event comes back with its time, place, notes, and repeat, and with the days
+  of a repeating event that you had changed or cancelled. Link its tasks again.
+  If you had changed the event from one day on, the parts before and after that
+  day are two items in the list, as you deleted them.
 
 On the Mac, the `list_daily_backups` and `compare_with_daily_backup` MCP tools
 let an assistant find other missing items or see what changed. A backup can

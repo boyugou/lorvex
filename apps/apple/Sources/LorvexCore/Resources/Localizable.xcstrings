@@ -73593,187 +73593,187 @@
       }
     },
     "settings.daily_backups.recovery.already_present": {
-      "comment": "Shown when the original task reappeared before recovery.",
+      "comment": "Shown when the original task, habit or event reappeared before recovery.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "هذه المهمة موجودة بالفعل في مساحة عملك."
+            "value": "هذا العنصر موجود بالفعل في Lorvex."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই টাস্কটি আপনার ওয়ার্কস্পেসে ইতিমধ্যে আছে।"
+            "value": "এই আইটেমটি ইতিমধ্যে Lorvex-এ আছে।"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Aufgabe ist bereits in deinem Arbeitsbereich vorhanden."
+            "value": "Dieses Element ist bereits in Lorvex vorhanden."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αυτή η εργασία υπάρχει ήδη στον χώρο εργασίας σας."
+            "value": "Αυτό το στοιχείο υπάρχει ήδη στο Lorvex."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This task is already in your workspace."
+            "value": "This item is already in Lorvex."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta tarea ya está en tu espacio de trabajo."
+            "value": "Este elemento ya está en Lorvex."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "این کار از قبل در فضای کاری شما وجود دارد."
+            "value": "این مورد از قبل در Lorvex وجود دارد."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette tâche est déjà dans votre espace de travail."
+            "value": "Cet élément est déjà dans Lorvex."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המשימה הזו כבר נמצאת בסביבת העבודה שלך."
+            "value": "הפריט הזה כבר נמצא ב-Lorvex."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह कार्य आपके वर्कस्पेस में पहले से मौजूद है।"
+            "value": "यह आइटम Lorvex में पहले से मौजूद है।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tugas ini sudah ada di ruang kerja Anda."
+            "value": "Item ini sudah ada di Lorvex."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questa attività è già nel tuo spazio di lavoro."
+            "value": "Questo elemento è già in Lorvex."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このタスクはすでにワークスペースにあります。"
+            "value": "この項目はすでにLorvexにあります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 할 일은 이미 작업 공간에 있습니다."
+            "value": "이 항목은 이미 Lorvex에 있습니다."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "हे कार्य तुमच्या वर्कस्पेसमध्ये आधीपासून आहे."
+            "value": "हा आयटम Lorvex मध्ये आधीपासून आहे."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tugas ini sudah ada dalam ruang kerja anda."
+            "value": "Item ini sudah ada dalam Lorvex."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze taak staat al in je werkruimte."
+            "value": "Dit item staat al in Lorvex."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "To zadanie jest już w obszarze roboczym."
+            "value": "Ten element jest już w Lorvex."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Esta tarefa já está no seu espaço de trabalho."
+            "value": "Este item já está no Lorvex."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Această sarcină există deja în spațiul de lucru."
+            "value": "Acest element există deja în Lorvex."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Эта задача уже есть в вашем рабочем пространстве."
+            "value": "Этот элемент уже есть в Lorvex."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தப் பணி உங்கள் பணியிடத்தில் ஏற்கெனவே உள்ளது."
+            "value": "இந்த உருப்படி Lorvex-இல் ஏற்கெனவே உள்ளது."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ టాస్క్ ఇప్పటికే మీ వర్క్‌స్పేస్‌లో ఉంది."
+            "value": "ఈ అంశం ఇప్పటికే Lorvexలో ఉంది."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "งานนี้มีอยู่ในพื้นที่ทำงานของคุณแล้ว"
+            "value": "รายการนี้มีอยู่ใน Lorvex แล้ว"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu görev çalışma alanınızda zaten var."
+            "value": "Bu öğe Lorvex’te zaten var."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Це завдання вже є у вашому робочому просторі."
+            "value": "Цей елемент уже є в Lorvex."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ کام آپ کے ورک اسپیس میں پہلے سے موجود ہے۔"
+            "value": "یہ آئٹم Lorvex میں پہلے سے موجود ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhiệm vụ này đã có trong không gian làm việc của bạn."
+            "value": "Mục này đã có trong Lorvex."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这条任务已在你的工作区中。"
+            "value": "这个项目已在 Lorvex 中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這項任務已在你的工作區中。"
+            "value": "這個項目已在 Lorvex 中。"
           }
         }
       }
@@ -73965,187 +73965,187 @@
       }
     },
     "settings.daily_backups.recovery.confirm": {
-      "comment": "Title of the task recovery confirmation.",
+      "comment": "Title of the confirmation before a task, habit or event is recovered from a backup. The item's name follows below.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "استعادة هذه المهمة؟"
+            "value": "هل تريد استعادة هذا العنصر؟"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই টাস্কটি পুনরুদ্ধার করবেন?"
+            "value": "এই আইটেমটি পুনরুদ্ধার করবেন?"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Aufgabe wiederherstellen?"
+            "value": "Dieses Element wiederherstellen?"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Επαναφορά αυτής της εργασίας;"
+            "value": "Επαναφορά αυτού του στοιχείου;"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recover this task?"
+            "value": "Recover this item?"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "¿Recuperar esta tarea?"
+            "value": "¿Recuperar este elemento?"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "این کار بازیابی شود؟"
+            "value": "این مورد بازیابی شود؟"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Récupérer cette tâche ?"
+            "value": "Récupérer cet élément ?"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "לשחזר את המשימה הזו?"
+            "value": "לשחזר את הפריט הזה?"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "यह कार्य बहाल करें?"
+            "value": "यह आइटम बहाल करें?"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulihkan tugas ini?"
+            "value": "Pulihkan item ini?"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recuperare questa attività?"
+            "value": "Recuperare questo elemento?"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このタスクを復元しますか？"
+            "value": "この項目を復元しますか？"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 할 일을 복원할까요?"
+            "value": "이 항목을 복원할까요?"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "हे कार्य परत मिळवायचे?"
+            "value": "हा आयटम परत मिळवायचा?"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulihkan tugas ini?"
+            "value": "Pulihkan item ini?"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deze taak herstellen?"
+            "value": "Dit item herstellen?"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przywrócić to zadanie?"
+            "value": "Przywrócić ten element?"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recuperar esta tarefa?"
+            "value": "Recuperar este item?"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recuperați această sarcină?"
+            "value": "Recuperați acest element?"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Восстановить эту задачу?"
+            "value": "Восстановить этот элемент?"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தப் பணியை மீட்கவா?"
+            "value": "இந்த உருப்படியை மீட்கவா?"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ టాస్క్‌ను తిరిగి పొందాలా?"
+            "value": "ఈ అంశాన్ని తిరిగి పొందాలా?"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กู้คืนงานนี้หรือไม่"
+            "value": "กู้คืนรายการนี้หรือไม่"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu görev geri yüklensin mi?"
+            "value": "Bu öğe geri yüklensin mi?"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відновити це завдання?"
+            "value": "Відновити цей елемент?"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "یہ کام بحال کریں؟"
+            "value": "یہ آئٹم بحال کریں؟"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khôi phục nhiệm vụ này?"
+            "value": "Khôi phục mục này?"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "找回这条任务？"
+            "value": "找回这个项目？"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "要還原這項任務嗎？"
+            "value": "要還原這個項目嗎？"
           }
         }
       }
@@ -74523,373 +74523,373 @@
       }
     },
     "settings.daily_backups.recovery.empty": {
-      "comment": "Shown when all tasks in the selected backup are still present.",
+      "comment": "Shown when everything in the selected backup is still present.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "لا توجد مهام مفقودة في هذه النسخة الاحتياطية."
+            "value": "لا ينقص Lorvex أي عنصر من هذه النسخة الاحتياطية."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "এই ব্যাকআপে অনুপস্থিত কোনো টাস্ক নেই।"
+            "value": "এই ব্যাকআপের সবকিছুই Lorvex-এ আছে।"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In diesem Backup sind keine fehlenden Aufgaben enthalten."
+            "value": "Aus diesem Backup fehlt in Lorvex nichts."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Αυτό το αντίγραφο ασφαλείας δεν περιέχει εργασίες που λείπουν."
+            "value": "Δεν λείπει τίποτα από το Lorvex σε σχέση με αυτό το αντίγραφο ασφαλείας."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No missing tasks in this backup."
+            "value": "Nothing in this backup is missing from Lorvex."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "En esta copia de seguridad no hay tareas que falten en tu espacio de trabajo."
+            "value": "En Lorvex no falta nada de esta copia de seguridad."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "در این پشتیبان هیچ کار گمشده‌ای وجود ندارد."
+            "value": "همهٔ موارد این پشتیبان در Lorvex موجود است."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cette sauvegarde ne contient aucune tâche manquante."
+            "value": "Rien de cette sauvegarde ne manque dans Lorvex."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "בגיבוי הזה אין משימות שחסרות בסביבת העבודה."
+            "value": "שום דבר מהגיבוי הזה לא חסר ב-Lorvex."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "इस बैकअप में ऐसा कोई कार्य नहीं है जो आपके वर्कस्पेस में मौजूद न हो।"
+            "value": "इस बैकअप की हर चीज़ Lorvex में मौजूद है।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidak ada tugas yang perlu dipulihkan dari cadangan ini."
+            "value": "Semua isi cadangan ini masih ada di Lorvex."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Questo backup non contiene attività mancanti."
+            "value": "In Lorvex non manca nulla di questo backup."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このバックアップに復元が必要なタスクはありません。"
+            "value": "このバックアップの項目はすべてLorvexにあります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이 백업에는 복원할 할 일이 없습니다."
+            "value": "이 백업의 모든 항목이 Lorvex에 있습니다."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "या बॅकअपमध्ये तुमच्या वर्कस्पेसमधून गायब झालेले कोणतेही कार्य नाही."
+            "value": "या बॅकअपमधील सर्व काही Lorvex मध्ये आहे."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tiada tugas yang perlu dipulihkan daripada sandaran ini."
+            "value": "Semua kandungan sandaran ini masih ada dalam Lorvex."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "In deze back-up staan geen ontbrekende taken."
+            "value": "Uit deze back-up ontbreekt niets in Lorvex."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "W tej kopii zapasowej nie ma zadań do przywrócenia."
+            "value": "W Lorvex nie brakuje niczego z tej kopii zapasowej."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não há tarefas faltantes neste backup."
+            "value": "Nada deste backup está faltando no Lorvex."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "În această copie de rezervă nu există sarcini de recuperat."
+            "value": "Din această copie de rezervă nu lipsește nimic în Lorvex."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В этой резервной копии нет задач, которые нужно восстановить."
+            "value": "Всё из этой резервной копии есть в Lorvex."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "இந்தப் பேக்-அப்பில் காணாமல் போன பணிகள் எதுவும் இல்லை."
+            "value": "இந்தப் பேக்-அப்பில் உள்ள அனைத்தும் Lorvex-இல் உள்ளன."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "ఈ బ్యాకప్‌లో మీ వర్క్‌స్పేస్‌లో లేని టాస్క్‌లు ఏవీ లేవు."
+            "value": "ఈ బ్యాకప్‌లోని అన్నీ Lorvexలో ఉన్నాయి."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ไม่มีงานที่หายไปในข้อมูลสำรองนี้"
+            "value": "ทุกอย่างในข้อมูลสำรองนี้ยังอยู่ใน Lorvex"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bu yedekte geri yüklenecek görev yok."
+            "value": "Bu yedekteki her şey Lorvex’te var."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "У цій резервній копії немає завдань, які потрібно відновити."
+            "value": "Усе з цієї резервної копії є в Lorvex."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "اس بیک اپ میں کوئی ایسا کام نہیں جو آپ کے ورک اسپیس میں موجود نہ ہو۔"
+            "value": "اس بیک اپ کی ہر چیز Lorvex میں موجود ہے۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản sao lưu này không có nhiệm vụ nào bị thiếu trong không gian làm việc."
+            "value": "Mọi thứ trong bản sao lưu này đều còn trong Lorvex."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "这份备份中没有缺失的任务。"
+            "value": "这份备份中的内容都还在 Lorvex 中。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "這份備份中沒有遺失的任務。"
+            "value": "這份備份中的內容都還在 Lorvex 中。"
           }
         }
       }
     },
     "settings.daily_backups.recovery.restored": {
-      "comment": "Confirmation shown after creating the recovered task.",
+      "comment": "Confirmation shown after the copy of a task, habit or event was created.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تمت استعادة المهمة كنسخة جديدة."
+            "value": "تمت استعادة النسخة."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "টাস্কের কপি পুনরুদ্ধার হয়েছে।"
+            "value": "কপি পুনরুদ্ধার হয়েছে।"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgabe als Kopie wiederhergestellt."
+            "value": "Kopie wiederhergestellt."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Η εργασία επανήλθε ως αντίγραφο."
+            "value": "Το αντίγραφο επανήλθε."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Task copy recovered."
+            "value": "Copy recovered."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarea recuperada como copia."
+            "value": "Copia recuperada."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "کار به‌صورت نسخهٔ جدید بازیابی شد."
+            "value": "نسخهٔ جدید بازیابی شد."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tâche récupérée sous forme de copie."
+            "value": "Copie récupérée."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "המשימה שוחזרה כעותק."
+            "value": "העותק שוחזר."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कार्य की कॉपी बहाल हो गई।"
+            "value": "कॉपी बहाल हो गई।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salinan tugas telah dipulihkan."
+            "value": "Salinan telah dipulihkan."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Attività recuperata come copia."
+            "value": "Copia recuperata."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "タスクのコピーを復元しました。"
+            "value": "コピーを復元しました。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "할 일 사본을 복원했습니다."
+            "value": "사본을 복원했습니다."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "कार्याची कॉपी परत मिळाली."
+            "value": "कॉपी परत मिळाली."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Salinan tugas telah dipulihkan."
+            "value": "Salinan telah dipulihkan."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taakkopie hersteld."
+            "value": "Kopie hersteld."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przywrócono kopię zadania."
+            "value": "Przywrócono kopię."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tarefa recuperada como cópia."
+            "value": "Cópia recuperada."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copia sarcinii a fost recuperată."
+            "value": "Copia a fost recuperată."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Копия задачи восстановлена."
+            "value": "Копия восстановлена."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "பணியின் நகல் மீட்கப்பட்டது."
+            "value": "நகல் மீட்கப்பட்டது."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "టాస్క్ కాపీని తిరిగి పొందారు."
+            "value": "కాపీని తిరిగి పొందారు."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กู้คืนสำเนาของงานแล้ว"
+            "value": "กู้คืนสำเนาแล้ว"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Görevin kopyası geri yüklendi."
+            "value": "Kopya geri yüklendi."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Копію завдання відновлено."
+            "value": "Копію відновлено."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کام کی کاپی بحال ہو گئی۔"
+            "value": "کاپی بحال ہو گئی۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã khôi phục bản sao của nhiệm vụ."
+            "value": "Đã khôi phục bản sao."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "已恢复任务副本。"
+            "value": "已恢复副本。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已將任務還原為副本。"
+            "value": "已還原副本。"
           }
         }
       }
@@ -75081,187 +75081,187 @@
       }
     },
     "settings.daily_backups.recovery.title": {
-      "comment": "Title of the screen for finding missing tasks in a daily backup.",
+      "comment": "Title of the screen, and of the button to it, that finds tasks, habits and events a daily backup has and Lorvex no longer does.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "استعادة المهام"
+            "value": "استعادة العناصر المحذوفة"
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "টাস্ক পুনরুদ্ধার করুন"
+            "value": "মুছে ফেলা আইটেম পুনরুদ্ধার করুন"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aufgaben wiederherstellen"
+            "value": "Gelöschtes wiederherstellen"
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Επαναφορά εργασιών"
+            "value": "Επαναφορά διαγραμμένων"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recover Tasks"
+            "value": "Recover Deleted Items"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recuperar tareas"
+            "value": "Recuperar elementos eliminados"
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بازیابی کارها"
+            "value": "بازیابی موارد حذف‌شده"
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Récupérer des tâches"
+            "value": "Récupérer des éléments supprimés"
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "שחזור משימות"
+            "value": "שחזור פריטים שנמחקו"
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "कार्य बहाल करें"
+            "value": "हटाए गए आइटम बहाल करें"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulihkan tugas"
+            "value": "Pulihkan Item yang Dihapus"
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recupera attività"
+            "value": "Recupera elementi eliminati"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "タスクを復元"
+            "value": "削除した項目を復元"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "할 일 복원"
+            "value": "삭제한 항목 복원"
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "कार्ये परत मिळवा"
+            "value": "हटवलेले आयटम परत मिळवा"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pulihkan tugas"
+            "value": "Pulihkan Item yang Dipadam"
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taken herstellen"
+            "value": "Verwijderde items herstellen"
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przywracanie zadań"
+            "value": "Przywracanie usuniętych elementów"
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recuperar tarefas"
+            "value": "Recuperar itens excluídos"
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Recuperare sarcini"
+            "value": "Recuperare elemente șterse"
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Восстановление задач"
+            "value": "Восстановление удалённого"
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "பணிகளை மீட்கவும்"
+            "value": "நீக்கிய உருப்படிகளை மீட்கவும்"
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "టాస్క్‌లను తిరిగి పొందండి"
+            "value": "తొలగించిన అంశాలను తిరిగి పొందండి"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "กู้คืนงาน"
+            "value": "กู้คืนรายการที่ลบ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Görevleri geri yükle"
+            "value": "Silinen Öğeleri Geri Yükle"
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Відновлення завдань"
+            "value": "Відновлення видаленого"
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "کام بحال کریں"
+            "value": "حذف شدہ آئٹمز بحال کریں"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Khôi phục nhiệm vụ"
+            "value": "Khôi phục mục đã xóa"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "找回任务"
+            "value": "找回已删除的项目"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "還原任務"
+            "value": "還原已刪除的項目"
           }
         }
       }
@@ -75453,187 +75453,187 @@
       }
     },
     "settings.daily_backups.restore_guide": {
-      "comment": "How to recover tasks individually or import other categories from a daily backup.",
+      "comment": "How to recover tasks, habits and events one at a time, or import other categories from a daily backup.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تشمل النسخ الاحتياطية كل فئات التصدير. ينسخ استرداد المهام مهمة مفقودة واحدة. لاسترداد العادات والأحداث والمراجعات وغيرها، افتح ملف ZIP الاحتياطي في استيراد البيانات. يحافظ الاستيراد على السجلات الموجودة ويتخطى السجلات المعلَّمة كمحذوفة. ويمكن أن تستبدل الإعدادات المضمّنة في النسخة الاحتياطية إعداداتك الحالية."
+            "value": "تشمل النسخ الاحتياطية كل فئات التصدير. تعيد «استعادة العناصر المحذوفة» مهمة أو عادة أو حدثًا كنسخة جديدة. للمراجعات والبيانات الأخرى، افتح ملف ZIP الاحتياطي في استيراد البيانات. يحافظ الاستيراد على السجلات الموجودة ويتخطى السجلات المعلَّمة كمحذوفة. ويمكن أن تستبدل الإعدادات المضمّنة في النسخة الاحتياطية إعداداتك الحالية."
           }
         },
         "bn": {
           "stringUnit": {
             "state": "translated",
-            "value": "ব্যাকআপে রপ্তানির সব বিভাগ থাকে। টাস্ক পুনরুদ্ধার একটি অনুপস্থিত টাস্কের কপি তৈরি করে। অভ্যাস, ইভেন্ট, পর্যালোচনা ও অন্য তথ্যের জন্য ডেটা আমদানি থেকে ব্যাকআপ ZIP খুলুন। আমদানি বিদ্যমান রেকর্ড বজায় রাখে এবং মুছে ফেলা হিসেবে চিহ্নিত রেকর্ড এড়িয়ে যায়। ব্যাকআপে থাকা সেটিংস আপনার বর্তমান সেটিংস প্রতিস্থাপন করতে পারে।"
+            "value": "ব্যাকআপে রপ্তানির সব বিভাগ থাকে। “মুছে ফেলা আইটেম পুনরুদ্ধার করুন” একটি টাস্ক, অভ্যাস বা ইভেন্ট কপি হিসেবে ফিরিয়ে আনে। পর্যালোচনা ও অন্য তথ্যের জন্য ডেটা আমদানি থেকে ব্যাকআপ ZIP খুলুন। আমদানি বিদ্যমান রেকর্ড বজায় রাখে এবং মুছে ফেলা হিসেবে চিহ্নিত রেকর্ড এড়িয়ে যায়। ব্যাকআপে থাকা সেটিংস আপনার বর্তমান সেটিংস প্রতিস্থাপন করতে পারে।"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sicherungen enthalten alle Exportkategorien. „Aufgaben wiederherstellen“ kopiert eine fehlende Aufgabe. Für Gewohnheiten, Termine, Rückblicke und andere Daten öffne die ZIP-Sicherung unter „Daten importieren“. Der Import behält vorhandene Einträge bei und überspringt als gelöscht markierte Einträge. In der Sicherung enthaltene Einstellungen können deine aktuellen Einstellungen ersetzen."
+            "value": "Sicherungen enthalten alle Exportkategorien. „Gelöschtes wiederherstellen“ holt eine Aufgabe, eine Gewohnheit oder ein Ereignis als Kopie zurück. Für Rückblicke und andere Daten öffne die ZIP-Sicherung unter „Daten importieren“. Der Import behält vorhandene Einträge bei und überspringt als gelöscht markierte Einträge. In der Sicherung enthaltene Einstellungen können deine aktuellen Einstellungen ersetzen."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Τα αντίγραφα περιέχουν όλες τις κατηγορίες εξαγωγής. Η ανάκτηση εργασιών δημιουργεί αντίγραφο μιας εργασίας που λείπει. Για συνήθειες, γεγονότα, ανασκοπήσεις και άλλα δεδομένα, ανοίξτε το ZIP στην εισαγωγή δεδομένων. Η εισαγωγή διατηρεί τις υπάρχουσες εγγραφές και παραλείπει όσες έχουν επισημανθεί ως διαγραμμένες. Οι ρυθμίσεις του αντιγράφου ασφαλείας ενδέχεται να αντικαταστήσουν τις τρέχουσες ρυθμίσεις."
+            "value": "Τα αντίγραφα περιέχουν όλες τις κατηγορίες εξαγωγής. Η «Επαναφορά διαγραμμένων» φέρνει πίσω μια εργασία, μια συνήθεια ή ένα γεγονός ως αντίγραφο. Για ανασκοπήσεις και άλλα δεδομένα, ανοίξτε το ZIP στην εισαγωγή δεδομένων. Η εισαγωγή διατηρεί τις υπάρχουσες εγγραφές και παραλείπει όσες έχουν επισημανθεί ως διαγραμμένες. Οι ρυθμίσεις του αντιγράφου ασφαλείας ενδέχεται να αντικαταστήσουν τις τρέχουσες ρυθμίσεις."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Backups include every export category. Recover Tasks copies one missing task. For habits, events, reviews, and other data, open the backup ZIP in Import Data. Import keeps existing records and skips records marked as deleted. Settings included in the backup can replace your current settings."
+            "value": "Backups include every export category. Recover Deleted Items brings back a task, habit, or event as a copy. For reviews and other data, open the backup ZIP in Import Data. Import keeps existing records and skips records marked as deleted. Settings included in the backup can replace your current settings."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Las copias de seguridad incluyen todas las categorías de exportación. Recuperar tareas crea una copia de una tarea que falta. Para recuperar hábitos, eventos, revisiones y otros datos, abre el ZIP en Importar datos. La importación conserva los registros existentes y omite los marcados como eliminados. Los ajustes incluidos en la copia pueden reemplazar tus ajustes actuales."
+            "value": "Las copias de seguridad incluyen todas las categorías de exportación. Recuperar elementos eliminados devuelve una tarea, un hábito o un evento como copia. Para las revisiones y otros datos, abre el ZIP en Importar datos. La importación conserva los registros existentes y omite los marcados como eliminados. Los ajustes incluidos en la copia pueden reemplazar tus ajustes actuales."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "نسخه‌های پشتیبان همه دسته‌های برون‌بری را شامل می‌شوند. بازیابی کارها یک کپی از یک کار ناموجود می‌سازد. برای عادت‌ها، رویدادها، مرورها و سایر داده‌ها، فایل ZIP پشتیبان را در بخش ورود داده باز کنید. ورود داده رکوردهای موجود را حفظ می‌کند و از رکوردهای علامت‌خورده به‌عنوان حذف‌شده می‌گذرد. تنظیمات موجود در نسخهٔ پشتیبان ممکن است جایگزین تنظیمات فعلی شوند."
+            "value": "نسخه‌های پشتیبان همه دسته‌های برون‌بری را شامل می‌شوند. «بازیابی موارد حذف‌شده» یک کار، عادت یا رویداد را به‌صورت نسخهٔ جدید برمی‌گرداند. برای مرورها و سایر داده‌ها، فایل ZIP پشتیبان را در بخش ورود داده باز کنید. ورود داده رکوردهای موجود را حفظ می‌کند و از رکوردهای علامت‌خورده به‌عنوان حذف‌شده می‌گذرد. تنظیمات موجود در نسخهٔ پشتیبان ممکن است جایگزین تنظیمات فعلی شوند."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les sauvegardes contiennent toutes les catégories d’exportation. Récupérer des tâches crée une copie d’une tâche manquante. Pour les habitudes, les événements, les bilans et d’autres données, ouvrez le ZIP dans Importer des données. L’importation conserve les éléments existants et ignore ceux marqués comme supprimés. Les réglages inclus dans la sauvegarde peuvent remplacer vos réglages actuels."
+            "value": "Les sauvegardes contiennent toutes les catégories d’exportation. « Récupérer des éléments supprimés » rétablit une tâche, une habitude ou un événement sous forme de copie. Pour les bilans et les autres données, ouvrez le ZIP dans Importer des données. L’importation conserve les éléments existants et ignore ceux marqués comme supprimés. Les réglages inclus dans la sauvegarde peuvent remplacer vos réglages actuels."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "גיבויים כוללים את כל קטגוריות הייצוא. שחזור משימות מעתיק משימה חסרה אחת. כדי לשחזר הרגלים, אירועים, סקירות ונתונים נוספים, יש לפתוח את קובץ ה-ZIP בייבוא נתונים. הייבוא שומר רשומות קיימות ומדלג על רשומות שסומנו כמחוקות. הגדרות הכלולות בגיבוי עשויות להחליף את ההגדרות הנוכחיות."
+            "value": "גיבויים כוללים את כל קטגוריות הייצוא. ״שחזור פריטים שנמחקו״ מחזיר משימה, הרגל או אירוע כעותק. עבור סקירות ונתונים נוספים, יש לפתוח את קובץ ה-ZIP בייבוא נתונים. הייבוא שומר רשומות קיימות ומדלג על רשומות שסומנו כמחוקות. הגדרות הכלולות בגיבוי עשויות להחליף את ההגדרות הנוכחיות."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "बैकअप में निर्यात की सभी श्रेणियाँ होती हैं। टास्क वापस पाएँ एक गुम टास्क की कॉपी बनाता है। आदतें, इवेंट, समीक्षाएँ और अन्य डेटा पाने के लिए डेटा आयात में बैकअप ZIP खोलें। आयात मौजूदा रिकॉर्ड रखता है और हटाए गए चिह्नित रिकॉर्ड छोड़ देता है। बैकअप में शामिल सेटिंग आपकी मौजूदा सेटिंग की जगह ले सकती हैं।"
+            "value": "बैकअप में निर्यात की सभी श्रेणियाँ होती हैं। “हटाए गए आइटम बहाल करें” किसी कार्य, आदत या इवेंट को कॉपी के रूप में वापस लाता है। समीक्षाओं और अन्य डेटा के लिए डेटा आयात में बैकअप ZIP खोलें। आयात मौजूदा रिकॉर्ड रखता है और हटाए गए चिह्नित रिकॉर्ड छोड़ देता है। बैकअप में शामिल सेटिंग आपकी मौजूदा सेटिंग की जगह ले सकती हैं।"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cadangan mencakup semua kategori ekspor. Pulihkan Tugas menyalin satu tugas yang hilang. Untuk kebiasaan, acara, ulasan, dan data lainnya, buka ZIP cadangan di Impor Data. Impor mempertahankan catatan yang ada dan melewati catatan yang ditandai telah dihapus. Pengaturan dalam cadangan dapat menggantikan pengaturan Anda saat ini."
+            "value": "Cadangan mencakup semua kategori ekspor. Pulihkan Item yang Dihapus mengembalikan tugas, kebiasaan, atau acara sebagai salinan. Untuk ulasan dan data lainnya, buka ZIP cadangan di Impor Data. Impor mempertahankan catatan yang ada dan melewati catatan yang ditandai telah dihapus. Pengaturan dalam cadangan dapat menggantikan pengaturan Anda saat ini."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I backup includono tutte le categorie di esportazione. Recupera attività crea una copia di un’attività mancante. Per abitudini, eventi, resoconti e altri dati, apri lo ZIP del backup in Importa dati. L’importazione conserva gli elementi esistenti e ignora quelli contrassegnati come eliminati. Le impostazioni incluse nel backup possono sostituire quelle attuali."
+            "value": "I backup includono tutte le categorie di esportazione. Recupera elementi eliminati riporta un’attività, un’abitudine o un evento come copia. Per i resoconti e altri dati, apri lo ZIP del backup in Importa dati. L’importazione conserva gli elementi esistenti e ignora quelli contrassegnati come eliminati. Le impostazioni incluse nel backup possono sostituire quelle attuali."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "バックアップにはすべての書き出し項目が含まれます。「タスクを復元」では見つからないタスクを1件コピーできます。習慣、予定、レビューなどは「データを読み込む」でバックアップのZIPを開いてください。既存のレコードは保持され、削除済みのレコードは読み込まれません。バックアップに含まれる設定は、現在の設定を上書きすることがあります。"
+            "value": "バックアップにはすべての書き出し項目が含まれます。「削除した項目を復元」では、タスク、習慣、イベントをコピーとして戻せます。レビューなどは「データを読み込む」でバックアップのZIPを開いてください。既存のレコードは保持され、削除済みのレコードは読み込まれません。バックアップに含まれる設定は、現在の設定を上書きすることがあります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "백업에는 모든 내보내기 범주가 포함됩니다. 작업 복구는 누락된 작업 하나를 복사합니다. 습관, 일정, 리뷰 및 기타 데이터는 데이터 가져오기에서 백업 ZIP을 여세요. 가져오기는 기존 항목을 유지하고 삭제 표시된 항목은 건너뜁니다. 백업에 포함된 설정은 현재 설정을 바꿀 수 있습니다."
+            "value": "백업에는 모든 내보내기 범주가 포함됩니다. ‘삭제한 항목 복원’은 할 일, 습관 또는 이벤트를 사본으로 되돌립니다. 리뷰 및 기타 데이터는 데이터 가져오기에서 백업 ZIP을 여세요. 가져오기는 기존 항목을 유지하고 삭제 표시된 항목은 건너뜁니다. 백업에 포함된 설정은 현재 설정을 바꿀 수 있습니다."
           }
         },
         "mr": {
           "stringUnit": {
             "state": "translated",
-            "value": "बॅकअपमध्ये निर्यातीच्या सर्व श्रेणी असतात. कामे परत मिळवताना एका नसलेल्या कामाची प्रत तयार होते. सवयी, कार्यक्रम, आढावा व इतर डेटासाठी डेटा आयातीत बॅकअप ZIP उघडा. आयात विद्यमान नोंदी ठेवते आणि हटवलेल्या म्हणून चिन्हांकित नोंदी वगळते. बॅकअपमधील सेटिंग्ज तुमच्या सध्याच्या सेटिंग्जची जागा घेऊ शकतात."
+            "value": "बॅकअपमध्ये निर्यातीच्या सर्व श्रेणी असतात. “हटवलेले आयटम परत मिळवा” एखादे कार्य, सवय किंवा इव्हेंट कॉपी म्हणून परत आणते. आढावा व इतर डेटासाठी डेटा आयातीत बॅकअप ZIP उघडा. आयात विद्यमान नोंदी ठेवते आणि हटवलेल्या म्हणून चिन्हांकित नोंदी वगळते. बॅकअपमधील सेटिंग्ज तुमच्या सध्याच्या सेटिंग्जची जागा घेऊ शकतात."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sandaran mengandungi semua kategori eksport. Pulihkan Tugas menyalin satu tugas yang tiada. Untuk tabiat, acara, ulasan dan data lain, buka ZIP sandaran dalam Import Data. Import mengekalkan rekod sedia ada dan melangkau rekod yang ditandakan telah dipadam. Tetapan dalam sandaran boleh menggantikan tetapan semasa anda."
+            "value": "Sandaran mengandungi semua kategori eksport. Pulihkan Item yang Dipadam mengembalikan tugas, tabiat atau peristiwa sebagai salinan. Untuk ulasan dan data lain, buka ZIP sandaran dalam Import Data. Import mengekalkan rekod sedia ada dan melangkau rekod yang ditandakan telah dipadam. Tetapan dalam sandaran boleh menggantikan tetapan semasa anda."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Back-ups bevatten alle exportcategorieën. Met Taken herstellen maak je een kopie van één ontbrekende taak. Open voor gewoonten, activiteiten, terugblikken en andere gegevens het ZIP-bestand via Gegevens importeren. Importeren behoudt bestaande items en slaat als verwijderd gemarkeerde items over. Instellingen in de back-up kunnen je huidige instellingen vervangen."
+            "value": "Back-ups bevatten alle exportcategorieën. Met Verwijderde items herstellen haal je een taak, gewoonte of activiteit terug als kopie. Open voor terugblikken en andere gegevens het ZIP-bestand via Gegevens importeren. Importeren behoudt bestaande items en slaat als verwijderd gemarkeerde items over. Instellingen in de back-up kunnen je huidige instellingen vervangen."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopie zapasowe zawierają wszystkie kategorie eksportu. Odzyskiwanie zadań kopiuje jedno brakujące zadanie. Aby odzyskać nawyki, wydarzenia, przeglądy i inne dane, otwórz plik ZIP w sekcji Importuj dane. Import zachowuje istniejące rekordy i pomija rekordy oznaczone jako usunięte. Ustawienia z kopii zapasowej mogą zastąpić bieżące ustawienia."
+            "value": "Kopie zapasowe zawierają wszystkie kategorie eksportu. Przywracanie usuniętych elementów przywraca zadanie, nawyk lub wydarzenie jako kopię. Aby odzyskać przeglądy i inne dane, otwórz plik ZIP w sekcji Importuj dane. Import zachowuje istniejące rekordy i pomija rekordy oznaczone jako usunięte. Ustawienia z kopii zapasowej mogą zastąpić bieżące ustawienia."
           }
         },
         "pt-BR": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os backups incluem todas as categorias de exportação. Recuperar tarefas cria uma cópia de uma tarefa ausente. Para hábitos, eventos, revisões e outros dados, abra o ZIP do backup em Importar dados. A importação mantém os registros existentes e ignora os marcados como excluídos. Os ajustes incluídos no backup podem substituir seus ajustes atuais."
+            "value": "Os backups incluem todas as categorias de exportação. Recuperar itens excluídos traz de volta uma tarefa, um hábito ou um evento como cópia. Para revisões e outros dados, abra o ZIP do backup em Importar dados. A importação mantém os registros existentes e ignora os marcados como excluídos. Os ajustes incluídos no backup podem substituir seus ajustes atuais."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Copiile de siguranță includ toate categoriile de export. Recuperarea sarcinilor copiază o singură sarcină lipsă. Pentru obiceiuri, evenimente, retrospective și alte date, deschide arhiva ZIP în Importă date. Importul păstrează înregistrările existente și le omite pe cele marcate ca șterse. Setările din copia de siguranță le pot înlocui pe cele actuale."
+            "value": "Copiile de siguranță includ toate categoriile de export. „Recuperare elemente șterse” readuce o sarcină, un obicei sau un eveniment sub formă de copie. Pentru retrospective și alte date, deschideți arhiva ZIP în Importă date. Importul păstrează înregistrările existente și le omite pe cele marcate ca șterse. Setările din copia de siguranță le pot înlocui pe cele actuale."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Резервные копии содержат все категории экспорта. Восстановление задач создаёт копию одной отсутствующей задачи. Для восстановления привычек, событий, обзоров и других данных откройте ZIP-архив в разделе импорта. Импорт сохраняет существующие записи и пропускает записи, отмеченные как удалённые. Настройки из резервной копии могут заменить текущие настройки."
+            "value": "Резервные копии содержат все категории экспорта. «Восстановление удалённого» возвращает задачу, привычку или событие в виде копии. Для обзоров и других данных откройте ZIP-архив в разделе импорта. Импорт сохраняет существующие записи и пропускает записи, отмеченные как удалённые. Настройки из резервной копии могут заменить текущие настройки."
           }
         },
         "ta": {
           "stringUnit": {
             "state": "translated",
-            "value": "காப்புப்பிரதிகளில் ஏற்றுமதியின் அனைத்துப் பிரிவுகளும் இருக்கும். பணிகளை மீட்டல், இல்லாத ஒரு பணியின் நகலை உருவாக்கும். பழக்கங்கள், நிகழ்வுகள், மீளாய்வுகள் மற்றும் பிற தரவுகளுக்காகத் தரவை இறக்குமதி செய்வதில் காப்புப்பிரதி ZIP கோப்பைத் திறக்கவும். இறக்குமதி ஏற்கெனவே உள்ள பதிவுகளைத் தக்கவைத்து, நீக்கப்பட்டதாகக் குறிக்கப்பட்ட பதிவுகளைத் தவிர்க்கும். காப்புப்பிரதியில் உள்ள அமைப்புகள் தற்போதைய அமைப்புகளை மாற்றக்கூடும்."
+            "value": "காப்புப்பிரதிகளில் ஏற்றுமதியின் அனைத்துப் பிரிவுகளும் இருக்கும். “நீக்கிய உருப்படிகளை மீட்கவும்” ஒரு பணி, பழக்கம் அல்லது நிகழ்வை நகலாகத் திரும்பக் கொண்டுவரும். மீளாய்வுகள் மற்றும் பிற தரவுகளுக்காகத் தரவை இறக்குமதி செய்வதில் காப்புப்பிரதி ZIP கோப்பைத் திறக்கவும். இறக்குமதி ஏற்கெனவே உள்ள பதிவுகளைத் தக்கவைத்து, நீக்கப்பட்டதாகக் குறிக்கப்பட்ட பதிவுகளைத் தவிர்க்கும். காப்புப்பிரதியில் உள்ள அமைப்புகள் தற்போதைய அமைப்புகளை மாற்றக்கூடும்."
           }
         },
         "te": {
           "stringUnit": {
             "state": "translated",
-            "value": "బ్యాకప్‌లో అన్ని ఎగుమతి విభాగాలు ఉంటాయి. పనుల పునరుద్ధరణలో లేని ఒక పని కాపీ అవుతుంది. అలవాట్లు, ఈవెంట్‌లు, సమీక్షలు, ఇతర డేటా కోసం డేటా దిగుమతిలో బ్యాకప్ ZIP తెరవండి. దిగుమతి ఉన్న రికార్డులను ఉంచి, తొలగించినట్లు గుర్తించిన వాటిని దాటవేస్తుంది. బ్యాకప్‌లోని సెట్టింగ్‌లు మీ ప్రస్తుత సెట్టింగ్‌లను భర్తీ చేయవచ్చు."
+            "value": "బ్యాకప్‌లో అన్ని ఎగుమతి విభాగాలు ఉంటాయి. “తొలగించిన అంశాలను తిరిగి పొందండి” ఒక టాస్క్, అలవాటు లేదా ఈవెంట్‌ను కాపీగా తిరిగి తెస్తుంది. సమీక్షలు, ఇతర డేటా కోసం డేటా దిగుమతిలో బ్యాకప్ ZIP తెరవండి. దిగుమతి ఉన్న రికార్డులను ఉంచి, తొలగించినట్లు గుర్తించిన వాటిని దాటవేస్తుంది. బ్యాకప్‌లోని సెట్టింగ్‌లు మీ ప్రస్తుత సెట్టింగ్‌లను భర్తీ చేయవచ్చు."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ข้อมูลสำรองมีทุกหมวดหมู่การส่งออก กู้คืนงานจะคัดลอกงานที่หายไปครั้งละหนึ่งงาน สำหรับนิสัย กิจกรรม บททบทวน และข้อมูลอื่น ๆ ให้เปิด ZIP สำรองในนำเข้าข้อมูล การนำเข้าจะเก็บรายการเดิมและข้ามรายการที่ทำเครื่องหมายว่าลบแล้ว การตั้งค่าในข้อมูลสำรองอาจแทนที่การตั้งค่าปัจจุบันของคุณ"
+            "value": "ข้อมูลสำรองมีทุกหมวดหมู่การส่งออก “กู้คืนรายการที่ลบ” จะนำงาน นิสัย หรือกิจกรรมกลับมาเป็นสำเนา สำหรับบททบทวนและข้อมูลอื่น ๆ ให้เปิด ZIP สำรองในนำเข้าข้อมูล การนำเข้าจะเก็บรายการเดิมและข้ามรายการที่ทำเครื่องหมายว่าลบแล้ว การตั้งค่าในข้อมูลสำรองอาจแทนที่การตั้งค่าปัจจุบันของคุณ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Yedekler tüm dışa aktarma kategorilerini içerir. Görevleri Kurtar, eksik bir görevin kopyasını oluşturur. Alışkanlıklar, etkinlikler, değerlendirmeler ve diğer veriler için yedek ZIP dosyasını Verileri İçe Aktar’da açın. İçe aktarma mevcut kayıtları korur ve silinmiş olarak işaretlenenleri atlar. Yedekteki ayarlar mevcut ayarlarınızın yerini alabilir."
+            "value": "Yedekler tüm dışa aktarma kategorilerini içerir. Silinen Öğeleri Geri Yükle; bir görevi, alışkanlığı veya etkinliği kopya olarak geri getirir. Değerlendirmeler ve diğer veriler için yedek ZIP dosyasını Verileri İçe Aktar’da açın. İçe aktarma mevcut kayıtları korur ve silinmiş olarak işaretlenenleri atlar. Yedekteki ayarlar mevcut ayarlarınızın yerini alabilir."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Резервні копії містять усі категорії експорту. Відновлення завдань створює копію одного відсутнього завдання. Для звичок, подій, оглядів та інших даних відкрийте ZIP-архів у розділі імпорту. Імпорт зберігає наявні записи й пропускає записи, позначені як видалені. Налаштування з резервної копії можуть замінити поточні."
+            "value": "Резервні копії містять усі категорії експорту. «Відновлення видаленого» повертає завдання, звичку або подію як копію. Для оглядів та інших даних відкрийте ZIP-архів у розділі імпорту. Імпорт зберігає наявні записи й пропускає записи, позначені як видалені. Налаштування з резервної копії можуть замінити поточні."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "بیک اپ میں برآمد کی سب اقسام شامل ہیں۔ ٹاسک بحال کریں ایک گم شدہ ٹاسک کی نقل بناتا ہے۔ عادات، ایونٹس، جائزوں اور دوسرے ڈیٹا کے لیے ڈیٹا درآمد میں بیک اپ ZIP کھولیں۔ درآمد موجودہ ریکارڈ برقرار رکھتی ہے اور حذف شدہ نشان والے ریکارڈ چھوڑ دیتی ہے۔ بیک اپ کی ترتیبات آپ کی موجودہ ترتیبات بدل سکتی ہیں۔"
+            "value": "بیک اپ میں برآمد کی سب اقسام شامل ہیں۔ ”حذف شدہ آئٹمز بحال کریں“ کسی کام، عادت یا ایونٹ کو کاپی کے طور پر واپس لاتا ہے۔ جائزوں اور دوسرے ڈیٹا کے لیے ڈیٹا درآمد میں بیک اپ ZIP کھولیں۔ درآمد موجودہ ریکارڈ برقرار رکھتی ہے اور حذف شدہ نشان والے ریکارڈ چھوڑ دیتی ہے۔ بیک اپ کی ترتیبات آپ کی موجودہ ترتیبات بدل سکتی ہیں۔"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bản sao lưu chứa mọi danh mục xuất. Khôi phục công việc tạo bản sao của một công việc bị thiếu. Để lấy lại thói quen, sự kiện, đánh giá và dữ liệu khác, hãy mở tệp ZIP trong Nhập dữ liệu. Tính năng nhập giữ lại các bản ghi hiện có và bỏ qua các bản ghi đã đánh dấu xóa. Cài đặt trong bản sao lưu có thể thay thế cài đặt hiện tại."
+            "value": "Bản sao lưu chứa mọi danh mục xuất. Khôi phục mục đã xóa đưa một nhiệm vụ, thói quen hoặc sự kiện trở lại dưới dạng bản sao. Để lấy lại đánh giá và dữ liệu khác, hãy mở tệp ZIP trong Nhập dữ liệu. Tính năng nhập giữ lại các bản ghi hiện có và bỏ qua các bản ghi đã đánh dấu xóa. Cài đặt trong bản sao lưu có thể thay thế cài đặt hiện tại."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "备份包含所有导出类别。「恢复任务」每次复制一个缺失的任务。若要恢复习惯、日程、回顾或其他数据，请在「导入数据」中打开备份 ZIP。导入会保留现有记录，并跳过已标记为删除的记录。备份中的设置可能会覆盖你当前的设置。"
+            "value": "备份包含所有导出类别。「找回已删除的项目」可以将任务、习惯或日程恢复为副本。若要恢复回顾或其他数据，请在「导入数据」中打开备份 ZIP。导入会保留现有记录，并跳过已标记为删除的记录。备份中的设置可能会覆盖你当前的设置。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "備份包含所有匯出類別。「復原任務」每次複製一個缺少的任務。若要復原習慣、行事曆事件、回顧及其他資料，請在「匯入資料」中開啟備份 ZIP。匯入會保留現有記錄，並略過已標記為刪除的記錄。備份中的設定可能會覆蓋你目前的設定。"
+            "value": "備份包含所有匯出類別。「還原已刪除的項目」可將任務、習慣或行事曆事件還原為副本。若要復原回顧及其他資料，請在「匯入資料」中開啟備份 ZIP。匯入會保留現有記錄，並略過已標記為刪除的記錄。備份中的設定可能會覆蓋你目前的設定。"
           }
         }
       }
@@ -89177,6 +89177,378 @@
           "stringUnit": {
             "state": "translated",
             "value": "每日回顧：%@"
+          }
+        }
+      }
+    },
+    "settings.daily_backups.recovery.effects.habit": {
+      "comment": "Explanation of the habit created through backup recovery. History means its check-ins and skipped days.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف Lorvex العادة من جديد مع سجلها وتذكيراتها."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex অভ্যাসটি তার ইতিহাস ও রিমাইন্ডারসহ আবার যোগ করে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex legt die Gewohnheit mit ihrem Verlauf und ihren Erinnerungen wieder an."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Lorvex προσθέτει ξανά τη συνήθεια με το ιστορικό και τις υπενθυμίσεις της."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex adds the habit again with its history and reminders."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex vuelve a añadir el hábito con su historial y sus recordatorios."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex عادت را با سابقه و یادآورهایش دوباره اضافه می‌کند."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ajoute de nouveau l’habitude avec son historique et ses rappels."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex מוסיף מחדש את ההרגל עם ההיסטוריה והתזכורות שלו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex आदत को उसके इतिहास और रिमाइंडर के साथ फिर से जोड़ता है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex menambahkan kembali kebiasaan ini beserta riwayat dan pengingatnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex aggiunge di nuovo l’abitudine con la sua cronologia e i suoi promemoria."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvexは履歴とリマインダーを引き継いで、習慣をもう一度追加します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex는 기록과 미리 알림을 포함해 습관을 다시 추가합니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ही सवय तिच्या इतिहासासह आणि रिमाइंडरसह पुन्हा जोडते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex menambahkan semula tabiat ini berserta sejarah dan peringatannya."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex voegt de gewoonte opnieuw toe met de geschiedenis en herinneringen."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ponownie doda nawyk wraz z historią i przypomnieniami."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Lorvex adiciona o hábito novamente com seu histórico e seus lembretes."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex adaugă din nou obiceiul, cu istoricul și mementourile sale."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex снова добавит привычку с её историей и напоминаниями."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex இந்தப் பழக்கத்தை அதன் வரலாறு, நினைவூட்டல்களுடன் மீண்டும் சேர்க்கிறது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ఈ అలవాటును దాని చరిత్ర, రిమైండర్‌లతో మళ్లీ జోడిస్తుంది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex จะเพิ่มนิสัยนี้อีกครั้งพร้อมประวัติและการแจ้งเตือน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex, alışkanlığı geçmişi ve anımsatıcılarıyla birlikte yeniden ekler."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex знову додасть звичку з її історією та нагадуваннями."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex عادت کو اس کی تاریخ اور یاد دہانیوں کے ساتھ دوبارہ شامل کرتا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex thêm lại thói quen cùng với lịch sử và lời nhắc của nó."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex 会重新添加这个习惯，并保留打卡记录和提醒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex 會重新加入這個習慣，並保留打卡記錄和提醒。"
+          }
+        }
+      }
+    },
+    "settings.daily_backups.recovery.effects.event": {
+      "comment": "Explanation of the event created through backup recovery.",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يضيف Lorvex الحدث من جديد. ويحتفظ الحدث المتكرر بالأيام التي غيّرتها أو ألغيتها. أعد ربط مهامه."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ইভেন্টটি আবার যোগ করে। পুনরাবৃত্ত ইভেন্টে আপনার বদলানো বা বাতিল করা দিনগুলো বজায় থাকে। এর টাস্কগুলো আবার লিঙ্ক করুন।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex legt das Ereignis wieder an. Bei einem wiederkehrenden Ereignis bleiben die Tage erhalten, die du geändert oder abgesagt hast. Verknüpfe seine Aufgaben erneut."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Lorvex προσθέτει ξανά το γεγονός. Ένα επαναλαμβανόμενο γεγονός διατηρεί τις ημέρες που αλλάξατε ή ακυρώσατε. Συνδέστε ξανά τις εργασίες του."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex adds the event again. A repeating event keeps the days you changed or cancelled. Link its tasks again."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex vuelve a añadir el evento. Un evento que se repite conserva los días que cambiaste o cancelaste. Vuelve a vincular sus tareas."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex رویداد را دوباره اضافه می‌کند. رویداد تکرارشونده روزهایی را که تغییر داده یا لغو کرده‌اید حفظ می‌کند. کارهای آن را دوباره پیوند دهید."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ajoute de nouveau l’événement. Un événement récurrent conserve les jours que vous avez modifiés ou annulés. Associez de nouveau ses tâches."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex מוסיף מחדש את האירוע. אירוע חוזר שומר על הימים ששינית או ביטלת. יש לקשר מחדש את המשימות שלו."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex इवेंट को फिर से जोड़ता है। दोहराए जाने वाले इवेंट में आपके बदले या रद्द किए गए दिन बने रहते हैं। इसके कार्यों को फिर से लिंक करें।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex menambahkan kembali acara ini. Acara berulang tetap menyimpan hari yang Anda ubah atau batalkan. Tautkan kembali tugasnya."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex aggiunge di nuovo l’evento. Un evento ricorrente mantiene i giorni che hai modificato o annullato. Collega di nuovo le sue attività."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvexはイベントをもう一度追加します。繰り返しイベントでは、変更またはキャンセルした日も引き継がれます。タスクはリンクし直してください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex는 이벤트를 다시 추가합니다. 반복 이벤트에는 변경하거나 취소한 날이 그대로 유지됩니다. 할 일은 다시 연결하세요."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex हा इव्हेंट पुन्हा जोडते. पुनरावृत्ती होणाऱ्या इव्हेंटमध्ये तुम्ही बदललेले किंवा रद्द केलेले दिवस कायम राहतात. त्याची कार्ये पुन्हा लिंक करा."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex menambahkan semula peristiwa ini. Peristiwa berulang mengekalkan hari yang anda ubah atau batalkan. Pautkan semula tugasnya."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex voegt de activiteit opnieuw toe. Een herhalende activiteit behoudt de dagen die je hebt gewijzigd of geannuleerd. Koppel de taken opnieuw."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ponownie doda wydarzenie. Wydarzenie cykliczne zachowa dni, które zostały zmienione lub odwołane. Połącz ponownie jego zadania."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O Lorvex adiciona o evento novamente. Um evento recorrente mantém os dias que você alterou ou cancelou. Vincule as tarefas dele novamente."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex adaugă din nou evenimentul. Un eveniment recurent păstrează zilele pe care le-ați modificat sau anulat. Asociați din nou sarcinile sale."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex снова добавит событие. У повторяющегося события сохранятся дни, которые вы изменили или отменили. Свяжите его задачи заново."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex இந்த நிகழ்வை மீண்டும் சேர்க்கிறது. மீண்டும் நிகழும் நிகழ்வில் நீங்கள் மாற்றிய அல்லது ரத்துசெய்த நாட்கள் அப்படியே இருக்கும். அதன் பணிகளை மீண்டும் இணைக்கவும்."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ఈ ఈవెంట్‌ను మళ్లీ జోడిస్తుంది. పునరావృతమయ్యే ఈవెంట్‌లో మీరు మార్చిన లేదా రద్దు చేసిన రోజులు అలాగే ఉంటాయి. దాని టాస్క్‌లను మళ్లీ లింక్ చేయండి."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex จะเพิ่มกิจกรรมนี้อีกครั้ง กิจกรรมที่ทำซ้ำจะยังคงวันที่คุณเปลี่ยนหรือยกเลิกไว้ ให้เชื่อมโยงงานของกิจกรรมนี้ใหม่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex, etkinliği yeniden ekler. Yinelenen bir etkinlik, değiştirdiğiniz veya iptal ettiğiniz günleri korur. Görevlerini yeniden bağlayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex знову додасть подію. Повторювана подія збереже дні, які ви змінили або скасували. Пов’яжіть її завдання заново."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex ایونٹ کو دوبارہ شامل کرتا ہے۔ دہرائے جانے والے ایونٹ میں آپ کے بدلے یا منسوخ کیے ہوئے دن برقرار رہتے ہیں۔ اس کے کام دوبارہ لنک کریں۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex thêm lại sự kiện. Sự kiện lặp lại vẫn giữ những ngày bạn đã thay đổi hoặc hủy. Hãy liên kết lại các nhiệm vụ của sự kiện."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex 会重新添加这个日程。重复日程会保留你改过或取消的日子。相关任务需要重新关联。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lorvex 會重新加入這個行事曆事件。重複的事件會保留你更改或取消的日子。相關任務需要重新連結。"
           }
         }
       }

@@ -247,48 +247,56 @@ extension SwiftLorvexCoreService {
   }
 
   public func importHabitRecordTransactionally(_ habit: ExportHabit) async throws -> Bool {
+    try withWrite { db, hlc, deviceId in
+      try self.importHabitRecordInTx(db, hlc: hlc, deviceId: deviceId, habit: habit)
+    }
+  }
+
+  /// The complete habit-record import inside an open write transaction. Same
+  /// contract as ``importHabitRecordTransactionally(_:)``.
+  func importHabitRecordInTx(
+    _ db: Database, hlc: HlcSession, deviceId: String, habit: ExportHabit
+  ) throws -> Bool {
     try Self.requireCanonicalImportedUUID(habit.id, field: "habit ID")
     let milestone = try Self.normalizedMilestoneTarget(habit.milestoneTarget)
-    return try withWrite { db, hlc, deviceId in
-      // A non-destructive restore never overwrites a habit a concurrent create
-      // landed in the gap, and never resurrects one the user deleted after the
-      // backup — a fresh dominating import HLC would beat the death version and
-      // re-propagate the habit fleet-wide. Both checks share this write lock, so
-      // the decision cannot race the write. `importHabit` stays overwrite-on-
-      // reimport (pinned by idempotency tests); the guard lives only here.
-      if try Int.fetchOne(db, sql: "SELECT 1 FROM habits WHERE id = ?", arguments: [habit.id])
-        != nil
-      {
-        return false
-      }
-      if try Tombstone.isTombstoned(db, entityType: EntityName.habit, entityId: habit.id) {
-        return false
-      }
-      try Self.preflightImportedHabitChildren(db, habit: habit)
-      _ = try self.upsertImportedHabitInTx(
-        db, hlc: hlc, deviceId: deviceId, id: habit.id, name: habit.name, icon: habit.icon,
-        color: habit.color, cue: habit.cue.isEmpty ? nil : habit.cue,
-        frequencyType: habit.frequencyType, weekdays: habit.weekdays,
-        perPeriodTarget: habit.perPeriodTarget, dayOfMonth: habit.dayOfMonth,
-        targetCount: habit.targetCount, milestone: milestone, archived: habit.archived,
-        position: habit.position, createdAt: habit.createdAt)
-      for completion in habit.completions {
-        try Self.validateImportedHabitCompletion(habitID: habit.id, completion: completion)
-        try self.upsertImportedHabitCompletionInTx(
-          db, hlc: hlc, deviceId: deviceId, habitID: habit.id, completion: completion)
-      }
-      for skip in habit.skips {
-        try Self.validateImportedHabitSkip(habitID: habit.id, skip: skip)
-        try self.upsertImportedHabitSkipInTx(
-          db, hlc: hlc, deviceId: deviceId, habitID: habit.id, skip: skip)
-      }
-      for policy in habit.reminderPolicies {
-        try Self.validateImportedHabitReminderPolicy(habitID: habit.id, policy: policy)
-        try self.upsertImportedHabitReminderPolicyInTx(
-          db, hlc: hlc, deviceId: deviceId, habitID: habit.id, policy: policy)
-      }
-      return true
+    // A non-destructive restore never overwrites a habit a concurrent create
+    // landed in the gap, and never resurrects one the user deleted after the
+    // backup — a fresh dominating import HLC would beat the death version and
+    // re-propagate the habit fleet-wide. Both checks share this write lock, so
+    // the decision cannot race the write. `importHabit` stays overwrite-on-
+    // reimport (pinned by idempotency tests); the guard lives only here.
+    if try Int.fetchOne(db, sql: "SELECT 1 FROM habits WHERE id = ?", arguments: [habit.id])
+      != nil
+    {
+      return false
     }
+    if try Tombstone.isTombstoned(db, entityType: EntityName.habit, entityId: habit.id) {
+      return false
+    }
+    try Self.preflightImportedHabitChildren(db, habit: habit)
+    _ = try self.upsertImportedHabitInTx(
+      db, hlc: hlc, deviceId: deviceId, id: habit.id, name: habit.name, icon: habit.icon,
+      color: habit.color, cue: habit.cue.isEmpty ? nil : habit.cue,
+      frequencyType: habit.frequencyType, weekdays: habit.weekdays,
+      perPeriodTarget: habit.perPeriodTarget, dayOfMonth: habit.dayOfMonth,
+      targetCount: habit.targetCount, milestone: milestone, archived: habit.archived,
+      position: habit.position, createdAt: habit.createdAt)
+    for completion in habit.completions {
+      try Self.validateImportedHabitCompletion(habitID: habit.id, completion: completion)
+      try self.upsertImportedHabitCompletionInTx(
+        db, hlc: hlc, deviceId: deviceId, habitID: habit.id, completion: completion)
+    }
+    for skip in habit.skips {
+      try Self.validateImportedHabitSkip(habitID: habit.id, skip: skip)
+      try self.upsertImportedHabitSkipInTx(
+        db, hlc: hlc, deviceId: deviceId, habitID: habit.id, skip: skip)
+    }
+    for policy in habit.reminderPolicies {
+      try Self.validateImportedHabitReminderPolicy(habitID: habit.id, policy: policy)
+      try self.upsertImportedHabitReminderPolicyInTx(
+        db, hlc: hlc, deviceId: deviceId, habitID: habit.id, policy: policy)
+    }
+    return true
   }
 
   private static func preflightImportedTaskChildren(

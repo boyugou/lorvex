@@ -1,0 +1,165 @@
+import Foundation
+import LorvexDomain
+import XCTest
+
+@testable import LorvexCore
+
+/// Habits and events a daily backup brings back as copies. ``DailyBackupTests``
+/// covers tasks and what invalidates a selection.
+final class BackupItemRecoveryTests: XCTestCase {
+  private let day = "2026-11-23"
+  private var directory: URL!
+  private var core: SwiftLorvexCoreService!
+
+  override func setUp() async throws {
+    directory = FileManager.default.temporaryDirectory.appendingPathComponent(
+      "lorvex-recovery-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+    let schemaURL = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("schema/schema.sql")
+    core = SwiftLorvexCoreService(
+      databasePath: directory.appendingPathComponent("lorvex.sqlite").path,
+      schemaSQL: try String(contentsOf: schemaURL, encoding: .utf8))
+    _ = try await core.setPreference(key: "timezone", value: "America/Los_Angeles")
+  }
+
+  override func tearDown() async throws {
+    core = nil
+    try? FileManager.default.removeItem(at: directory)
+  }
+
+  private func backUp() async throws {
+    let backup = try await core.writeDailyBackupIfDue(day: day, appVersion: nil, now: Date())
+    guard case .written = backup else { return XCTFail("Expected a written backup, received \(backup)") }
+  }
+
+  /// Recovers the only missing item, twice, as a retry after a lost answer does.
+  private func recoverOnlyItem(
+    _ kind: LorvexRecoverableBackupItem.Kind, _ id: String
+  ) async throws -> String {
+    let missing = try await core.recoverableBackupItems(day: day)
+    XCTAssertEqual(missing.map(\.id), [id])
+    let item = try XCTUnwrap(missing.first)
+    XCTAssertEqual(item.kind, kind)
+    let request = LorvexBackupItemRecoveryRequest(item: item)
+    let recovered = try await core.recoverBackupItem(request)
+    let again = try await core.recoverBackupItem(request)
+    XCTAssertTrue(recovered)
+    XCTAssertTrue(again)
+    XCTAssertNotEqual(request.copyID, id)
+    return request.copyID
+  }
+
+  private func series(_ title: String) async throws -> CalendarTimelineEvent {
+    try await core.createCalendarEvent(
+      title: title, startDate: "2026-06-01", endDate: nil, startTime: "09:00", endTime: "09:30",
+      allDay: false, location: "Room 1", notes: nil, recurrence: TaskRecurrenceRule(freq: .daily),
+      timezone: "America/Los_Angeles", url: nil, color: nil, eventType: nil, personName: nil,
+      attendees: nil)
+  }
+
+  private func week() async throws -> [String] {
+    try await core.loadCalendarTimeline(from: "2026-06-01", to: "2026-06-07").events
+      .map { "\($0.startDate) \($0.title)" }.sorted()
+  }
+
+  func testAHabitComesBackWithItsHistoryAndReminders() async throws {
+    let habit = try await core.createHabit(
+      name: "Read", cue: "After lunch", icon: "book", color: nil, targetCount: 2, cadence: .daily,
+      milestoneTarget: 30, reminderTimes: ["08:00", "20:00"])
+    _ = try await core.adjustHabitCompletion(id: habit.id, date: "2026-11-20", delta: 2)
+    _ = try await core.adjustHabitCompletion(id: habit.id, date: "2026-11-21", delta: 1)
+    _ = try await core.skipHabit(id: habit.id, date: "2026-11-22")
+    try await backUp()
+    let nothing = try await core.recoverableBackupItems(day: day)
+    XCTAssertTrue(nothing.isEmpty)
+    _ = try await core.deleteHabit(id: habit.id)
+
+    let copyID = try await recoverOnlyItem(.habit, habit.id)
+    let habits = try await core.loadHabits(date: "2026-11-23").habits
+    XCTAssertEqual(habits.map(\.id), [copyID])
+    let copy = try XCTUnwrap(habits.first)
+    XCTAssertEqual(copy.name, "Read")
+    XCTAssertEqual(copy.cue, "After lunch")
+    XCTAssertEqual(copy.targetCount, 2)
+    XCTAssertEqual(copy.milestoneTarget, 30)
+    let history = try await core.getHabitCompletions(id: copyID, from: nil, to: nil, limit: 10)
+    XCTAssertEqual(history.completions.map(\.completedDate), ["2026-11-21", "2026-11-20"])
+    XCTAssertEqual(history.completions.map(\.value), [1, 2])
+    let reminders = try await core.getHabitReminderPolicies(id: copyID)
+    XCTAssertEqual(reminders.map(\.reminderTime).sorted(), ["08:00", "20:00"])
+    let skippedDay = try await core.loadHabits(date: "2026-11-22").habits.first
+    XCTAssertEqual(skippedDay?.isSkipped, true)
+  }
+
+  func testAnArchivedHabitThatWasDeletedComesBackActive() async throws {
+    let habit = try await core.createHabit(name: "Stretch", cue: nil, targetCount: 1)
+    _ = try await core.updateHabit(
+      id: habit.id, name: nil, cue: .unset, color: nil, icon: nil, targetCount: nil, archived: true)
+    try await backUp()
+    _ = try await core.deleteHabit(id: habit.id)
+
+    let copyID = try await recoverOnlyItem(.habit, habit.id)
+    let habits = try await core.loadHabits(date: "2026-11-23").habits
+    XCTAssertEqual(habits.map(\.id), [copyID])
+  }
+
+  func testARepeatingEventComesBackWithItsChangedAndCancelledDays() async throws {
+    let event = try await series("Standup")
+    _ = try await core.deleteScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2026-06-02", scope: "this_only")
+    _ = try await core.editScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2026-06-04", scope: "this_only",
+      updates: ScopedCalendarEventUpdates(title: "Demo"))
+    let before = try await week()
+    XCTAssertEqual(before.count, 6)
+    try await backUp()
+    _ = try await core.deleteScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2026-06-01", scope: "all_in_series")
+    let emptied = try await week()
+    XCTAssertTrue(emptied.isEmpty)
+
+    let copyID = try await recoverOnlyItem(.event, event.id)
+    let after = try await week()
+    XCTAssertEqual(after, before)
+    let copy = try await core.getCalendarEvent(id: copyID)
+    XCTAssertEqual(copy?.location, "Room 1")
+  }
+
+  func testEachPartOfASplitEventComesBackAlone() async throws {
+    let event = try await series("Standup")
+    let split = try await core.editScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2026-06-04", scope: "this_and_following",
+      updates: ScopedCalendarEventUpdates(title: "Retro"))
+    let later = try XCTUnwrap(split.replacementEvent)
+    let before = try await week()
+    XCTAssertEqual(before.filter { $0.hasSuffix("Standup") }.count, 3)
+    XCTAssertEqual(before.filter { $0.hasSuffix("Retro") }.count, 4)
+    try await backUp()
+
+    // The part before the split ends where the part still there begins.
+    _ = try await core.deleteScopedCalendarEvent(
+      eventID: event.id, occurrenceDate: "2026-06-01", scope: "all_in_series")
+    let laterOnly = try await week()
+    XCTAssertEqual(laterOnly.count, 4)
+    let firstCopyID = try await recoverOnlyItem(.event, event.id)
+    let restoredFirst = try await week()
+    XCTAssertEqual(restoredFirst, before)
+
+    // And the later part comes back beside it.
+    _ = try await core.deleteScopedCalendarEvent(
+      eventID: later.id, occurrenceDate: "2026-06-04", scope: "all_in_series")
+    let missing = try await core.recoverableBackupItems(day: day)
+    XCTAssertEqual(missing.map(\.title), ["Retro", "Standup"], "newest first")
+    XCTAssertEqual(missing.map(\.day), ["2026-06-04", "2026-06-01"])
+    let retro = try XCTUnwrap(missing.first)
+    let recovered = try await core.recoverBackupItem(LorvexBackupItemRecoveryRequest(item: retro))
+    XCTAssertTrue(recovered)
+    let restoredBoth = try await week()
+    XCTAssertEqual(restoredBoth, before)
+    let first = try await core.getCalendarEvent(id: firstCopyID)
+    XCTAssertEqual(first?.title, "Standup")
+  }
+}

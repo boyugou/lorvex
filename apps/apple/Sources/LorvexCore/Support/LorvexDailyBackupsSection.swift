@@ -22,7 +22,7 @@ public struct LorvexDailyBackupsSection: View {
   public static var title: String { Strings.title }
 
   private let service: (any LorvexDailyBackupServicing)?
-  private let recovery: (any LorvexBackupTaskRecovering)?
+  private let recovery: (any LorvexBackupItemRecovering)?
   private let isDisabled: Bool
   private let idPrefix: String
   private let backUpNow: @MainActor () async -> Void
@@ -54,7 +54,7 @@ public struct LorvexDailyBackupsSection: View {
     describeError: @escaping @MainActor (Error) async -> String
   ) {
     self.service = core as? any LorvexDailyBackupServicing
-    self.recovery = core as? any LorvexBackupTaskRecovering
+    self.recovery = core as? any LorvexBackupItemRecovering
     self.isDisabled = isDisabled
     self.idPrefix = idPrefix
     self.backUpNow = backUpNow
@@ -327,9 +327,9 @@ private enum Strings {
     String(
       localized: "settings.daily_backups.restore_guide",
       defaultValue:
-        "Backups include every export category. Recover Tasks copies one missing task. For habits, events, reviews, and other data, open the backup ZIP in Import Data. Import keeps existing records and skips records marked as deleted. Settings included in the backup can replace your current settings.",
+        "Backups include every export category. Recover Deleted Items brings back a task, habit, or event as a copy. For reviews and other data, open the backup ZIP in Import Data. Import keeps existing records and skips records marked as deleted. Settings included in the backup can replace your current settings.",
       table: "Localizable", bundle: CoreL10n.bundle,
-      comment: "How to recover tasks individually or import other categories from a daily backup.")
+      comment: "How to recover tasks, habits and events one at a time, or import other categories from a daily backup.")
   }
 
   static var listFooter: String {

@@ -69,10 +69,10 @@ private struct MobileDetailScreenChrome<Items: ToolbarContent>: ViewModifier {
         } action: { _, isPast in
           isPastHeadline = isPast
         }
-        .navigationTitle(title)
+        // Removing the toolbar item can leave a short title visible after a push.
+        .navigationTitle(isPastHeadline ? title : "")
         .toolbarTitleDisplayMode(.inline)
         .toolbar { items }
-        .toolbar(removing: isPastHeadline ? nil : .title)
     case .pane:
       content
     }

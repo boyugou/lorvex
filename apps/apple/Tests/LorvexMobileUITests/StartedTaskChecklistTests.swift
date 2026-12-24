@@ -137,6 +137,31 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
+  func testShortTaskTitleAppearsOnlyOnceOnOpening() {
+    let app = openSample("lorvex://findtask/Submit%20the%20weekly%20timesheet")
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 35))
+    XCTAssertTrue(app.taskTitle.isHittable)
+    XCTAssertFalse(app.navigationBars.staticTexts["Submit the weekly timesheet"].exists)
+  }
+
+  @MainActor
+  func testNavigationTitleFollowsTheScrollingHeadline() {
+    continueAfterFailure = false
+    let title = "Submit the weekly timesheet"
+    let app = openSample(
+      "lorvex://findtask/Submit%20the%20weekly%20timesheet", textSize: "UICTContentSizeCategoryAccessibilityL")
+    let barTitle = app.navigationBars.staticTexts[title]
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 35))
+    XCTAssertTrue(app.taskTitle.isHittable)
+    XCTAssertFalse(barTitle.exists)
+    app.swipeUp()
+    XCTAssertTrue(barTitle.waitForExistence(timeout: 6), app.debugDescription)
+    app.swipeDown()
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 6))
+    XCTAssertTrue(barTitle.waitForNonExistence(timeout: 6))
+  }
+
+  @MainActor
   func testReturnedTaskKeepsReplyAndHandoffActionsAbovePlanningFields() {
     continueAfterFailure = false
     let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")

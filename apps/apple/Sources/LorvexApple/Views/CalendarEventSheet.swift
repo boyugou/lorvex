@@ -42,7 +42,8 @@ struct CalendarEventSheet: View {
       DraftSheetFooter(
         idPrefix: idPrefix, confirmTitle: confirmTitle, confirmAccessibilityLabel: confirmAccessibilityLabel,
         confirmHelp: confirmHelp, isConfirmDisabled: isConfirmDisabled, isSubmitting: isSubmitting,
-        holdsWriting: draft.holdsWriting, cancel: dismiss, confirm: submit
+        // While the copy in Apple Calendar is made, the event is already stored.
+        holdsWriting: draft.holdsWriting && !isSubmitting, cancel: dismiss, confirm: submit
       ) {
         deleteButton
       }

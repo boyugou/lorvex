@@ -13,6 +13,22 @@ struct AssistantEditExcerptTests {
     #expect(excerpts(["Bring forms", "Bring the forms"]) == ["Bring forms", "Bring the forms"])
   }
 
+  @Test("emphasizes the edited occurrence and keeps words and emoji whole")
+  func localChange() {
+    func marked(_ text: String, _ other: String) -> String? {
+      AssistantEditExcerpt.change(in: text, comparedWith: other).map { String(text[$0]) }
+    }
+    let morning = "Prefers mornings.\nPrefers mornings."
+    let evening = "Prefers mornings.\nPrefers evenings."
+    #expect(marked(morning, evening) == "mornings")
+    #expect(marked(evening, morning) == "evenings")
+    #expect(marked("Bring the forms", "Bring forms") == "the")
+    #expect(marked("Bring forms", "Bring the forms") == nil)
+    #expect(marked("出发 🇨🇦", "出发 🇨🇳") == "🇨🇦")
+    #expect(marked("Keep this", "Keep this") == nil)
+    #expect(marked("A rewrite", "") == nil)
+  }
+
   @Test("starts at the line before an added one")
   func addedLine() {
     let notes = String(repeating: "An earlier line of the notes.\n", count: 60) + "Call Sam about the lease"

@@ -35,8 +35,12 @@ struct SetLorvexTaskRemindersIntent: LorvexAuthenticatedIntent {
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
     guard !reminders.isEmpty else { throw $reminders.needsValueError() }
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
+    if let reply = LorvexTaskIntentRunner.finishedReply(for: current) {
+      return .result(dialog: IntentDialog(reply))
+    }
     let updated = try await LorvexTaskIntentRunner.setTaskReminders(
-      id: task.id,
+      id: current.id,
       reminderAts: reminders.map(IntentDateText.timestamp)
     )
     return .result(

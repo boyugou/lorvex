@@ -39,8 +39,9 @@ struct RemoveLorvexTaskRecurrenceExceptionIntent: LorvexAuthenticatedIntent {
         LocalizedStringResource(
           "system.confirm.remove", defaultValue: "Remove this item?",
           table: "Localizable", bundle: SystemL10n.bundle)))
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
     let updated = try await LorvexTaskIntentRunner.removeTaskRecurrenceException(
-      taskID: task.id,
+      taskID: current.id,
       exceptionDate: IntentDateText.day(exceptionDate)
     )
     return .result(

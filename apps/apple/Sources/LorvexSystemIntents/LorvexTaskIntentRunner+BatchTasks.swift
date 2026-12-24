@@ -6,7 +6,8 @@ extension LorvexTaskIntentRunner {
     core: any LorvexCoreServicing = LorvexCoreRuntimeFactory.makeForAppIntent()
   ) async throws -> TaskBatchLifecycleResult {
     try await LorvexIntentFailure.rewording(core: core) {
-      try await LorvexSystemIntentRunner.batchCompleteTasks(taskIDs: taskIDs, core: core)
+      try await LorvexSystemIntentRunner.batchCompleteTasks(
+        taskIDs: currentOccurrenceIDs(of: taskIDs, dueOnly: true, core: core), core: core)
     }
   }
 
@@ -44,7 +45,7 @@ extension LorvexTaskIntentRunner {
   ) async throws -> TaskBatchLifecycleResult {
     try await LorvexIntentFailure.rewording(core: core) {
       try await LorvexSystemIntentRunner.batchDeferTasks(
-        taskIDs: taskIDs,
+        taskIDs: currentOccurrenceIDs(of: taskIDs, dueOnly: true, core: core),
         until: until,
         core: core
       )
@@ -58,7 +59,7 @@ extension LorvexTaskIntentRunner {
   ) async throws -> [LorvexTask] {
     try await LorvexIntentFailure.rewording(core: core) {
       try await LorvexSystemIntentRunner.batchMoveTasks(
-        taskIDs: taskIDs,
+        taskIDs: currentOccurrenceIDs(of: taskIDs, dueOnly: false, core: core),
         listID: listID,
         core: core
       )

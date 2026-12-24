@@ -47,7 +47,7 @@ func taskIntentRunnerHandlesHabitAndCalendarActions() async throws {
     date: " 2026-05-25 ",
     core: core
   )
-  #expect(batchHabits.habits.first { $0.id == habit.id }?.totalCompletions ?? 0 >= 2)
+  #expect(batchHabits.snapshot.habits.first { $0.id == habit.id }?.totalCompletions ?? 0 >= 2)
   let completions = try await LorvexTaskIntentRunner.readHabitCompletions(
     id: " \(habit.id) ",
     from: " 2026-05-25 ",

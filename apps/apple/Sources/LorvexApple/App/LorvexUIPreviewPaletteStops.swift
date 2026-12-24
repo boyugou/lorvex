@@ -45,12 +45,21 @@
       let long =
         "Ask the venue whether the projector and the second screen are part of the room rate or rented apart"
       for (stop, text, keeps) in [
+        ("quick-capture-plain", "Call the caterer", false), ("quick-capture-clock", "Call the caterer 3pm", false),
+        ("quick-capture-filed", "Call the caterer", false),
         ("quick-capture", line, false), ("quick-capture-many", line + " by friday #menu #vendor-review urgent", false),
         ("quick-capture-long", long + " tomorrow 3pm #menu", false), ("quick-capture-kept", line, true),
       ] {
         let model = QuickCaptureModel(store: store)
         model.text = text
         model.keepsOriginalTitle = keeps
+        if stop == "quick-capture-filed", let list = store.orderedLists.first(where: { !$0.isInbox }),
+          let tomorrow = try? store.storageDate(daysFromLogicalToday: 1)
+        {
+          let original = store.captureParse(text)
+          model.corrections.chooseDay(tomorrow, for: original, logicalDay: store.logicalTodayDateString)
+          model.corrections.chooseList(id: list.id, name: list.displayName, for: original)
+        }
         let capture = makeQuickCaptureWindow(model: model, store: store, beside: window)
         capture.showForTour()
         try? await Task.sleep(for: .seconds(1.5))
@@ -65,6 +74,10 @@
       await emitStop("menubar-capture")
       panel.orderOut(nil)
       let draft = store.inlineDraft(for: .today)
+      draft.title = "Call the caterer"
+      try? await Task.sleep(for: .seconds(1))
+      emit("LORVEX_UI_PREVIEW_WINDOW=\(window.windowNumber)")
+      await emitStop("quick-add-plain")
       draft.title = line + " by friday #menu"
       try? await Task.sleep(for: .seconds(1))
       emit("LORVEX_UI_PREVIEW_WINDOW=\(window.windowNumber)")

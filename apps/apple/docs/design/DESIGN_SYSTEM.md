@@ -2979,3 +2979,17 @@ close button above the pane. A different task opens at its title, as in the
 event and habit inspectors. A new revision of the current task leaves the
 reader in place. Check both paths in `TaskInspectorReadingTests` and typing
 across selections in `TaskNotesCompositionTests`.
+
+### 2026-12-24 · Choosing a day and list in Mac capture
+
+A plain title used to reveal neither control. Keep the calendar and folder
+together at the start of one line as soon as a title has content. The day
+shows the plan (including Today or No Date) and the folder names the
+destination. Only these editable values have chevrons. Leave the passive
+details to wrap after them. Show the title comparison only when there are
+words to interpret. The empty field and the confirmation stay one line.
+
+Compare the Mac palette tour stops quick-capture-plain, quick-capture-filed,
+quick-capture-clock, quick-capture-kept and quick-add-plain in both appearances.
+MacQuickAddTests checks that details grow away from the field at either edge.
+MacCaptureCorrectionTests checks the saved day and list against the preview.

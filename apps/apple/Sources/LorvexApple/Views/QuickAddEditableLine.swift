@@ -8,8 +8,14 @@ struct QuickAddReading {
   let logicalDay: String
   let lists: [LorvexList]
 
-  var hasDetails: Bool { original.hasDetails }
-  var canChooseDay: Bool { original.recurrence == nil && original.resolvedPlannedDayOffset != nil }
+  let hasDetails: Bool
+  let defaultListID: String?
+  var selectedListID: String? { resolved.listID ?? defaultListID }
+  var listTitle: String {
+    lists.first { $0.id == selectedListID }?.displayName ?? resolved.listName ?? TaskDetailSentenceCopy.addList
+  }
+
+  var canChooseDay: Bool { original.recurrence == nil }
   var day: Date? {
     resolved.resolvedPlannedDayOffset.flatMap {
       PlannedDayBridge.storageDate(forLogicalDay: logicalDay, addingDays: $0)
@@ -18,23 +24,26 @@ struct QuickAddReading {
 }
 
 extension AppStore {
-  func captureReading(_ text: String, corrections: LorvexCaptureCorrections) -> QuickAddReading {
-    let original = captureParse(text)
+  func captureReading(
+    _ text: String, corrections: MacCaptureChoices, destination: InlineCaptureDestination = .inbox,
+    keepOriginalTitle: Bool = false
+  ) -> QuickAddReading {
+    let parsed = captureParse(text)
+    let original = keepOriginalTitle ? LorvexCaptureParser.plainTitle(text) : parsed
     let today = logicalTodayDateString
-    let result = corrections.resolved(original, logicalDay: today)
+    let result = corrections.resolved(original, logicalDay: today, destination: destination)
     return QuickAddReading(
       original: original, resolved: result,
       preview: LorvexCapturePreview(parse: result, logicalDay: today), logicalDay: today,
-      lists: original.listID == nil ? [] : orderedLists)
+      lists: orderedLists, hasDetails: parsed.hasDetails, defaultListID: lists?.defaultListID)
   }
 }
 
-/// A chip for each recognized detail, wrapping as one group. The day and the
-/// list are changed in place from their chips. A cleared day keeps its chip even
-/// when the sentence has no other detail.
+/// Keep the plan and filing controls together. Passive details can wrap
+/// without moving either edit target when a deadline or a tag is recognized.
 struct QuickAddEditableLine: View {
   let reading: QuickAddReading
-  @Binding var corrections: LorvexCaptureCorrections
+  @Binding var corrections: MacCaptureChoices
   @Binding var editingDay: Bool
   let embedsCalendar: Bool
 
@@ -43,10 +52,9 @@ struct QuickAddEditableLine: View {
       if reading.canChooseDay {
         dayButton
       }
+      if !reading.lists.isEmpty { listMenu }
       ForEach(reading.preview.words) { word in
-        if word.id == "list" {
-          listMenu(word)
-        } else if word.id != "when" || !reading.canChooseDay {
+        if word.id != "list" && (word.id != "when" || !reading.canChooseDay) {
           CaptureChip(word)
         }
       }
@@ -57,7 +65,7 @@ struct QuickAddEditableLine: View {
 
   @ViewBuilder private var dayButton: some View {
     let title =
-      reading.preview.words.first { $0.id == "when" }?.label
+      reading.day.map { LorvexDayPhrase.phrase(for: $0, logicalDay: reading.logicalDay, position: .leading) }
       ?? String(
         localized: "task_detail.picker.no_date", defaultValue: "No Date",
         table: "Localizable", bundle: LorvexL10n.bundle)
@@ -81,12 +89,12 @@ struct QuickAddEditableLine: View {
     }
   }
 
-  private func listMenu(_ word: LorvexCapturePreview.Word) -> some View {
+  private var listMenu: some View {
     Menu {
       Picker(
         TaskDetailSentenceCopy.addList,
         selection: Binding(
-          get: { reading.resolved.listID },
+          get: { reading.selectedListID },
           set: { id in
             guard let list = reading.lists.first(where: { $0.id == id }) else { return }
             corrections.chooseList(id: list.id, name: list.displayName, for: reading.original)
@@ -97,13 +105,13 @@ struct QuickAddEditableLine: View {
       }
       .pickerStyle(.inline)
     } label: {
-      CaptureChip(word, opensEditor: true)
+      CaptureChip(reading.listTitle, symbol: "folder", tint: LorvexDesign.Palette.neutral, opensEditor: true)
     }
     .menuStyle(.button)
     .buttonStyle(.plain)
     .menuIndicator(.hidden)
     .accessibilityLabel(TaskDetailSentenceCopy.addList)
-    .accessibilityValue(Text(userContent: word.label))
+    .accessibilityValue(Text(userContent: reading.listTitle))
     .accessibilityIdentifier("workspace.quickAdd.list")
   }
 
@@ -113,7 +121,7 @@ struct QuickAddEditableLine: View {
 /// calendar inside the panel. A separate popover can dismiss the panel.
 struct QuickAddDayPicker: View {
   let reading: QuickAddReading
-  @Binding var corrections: LorvexCaptureCorrections
+  @Binding var corrections: MacCaptureChoices
   @Binding var editingDay: Bool
 
   var inline = false

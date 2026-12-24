@@ -3,7 +3,12 @@ import Foundation
 public struct ListCatalogSnapshot: Equatable, Sendable {
   public var lists: [LorvexList]
 
-  public init(lists: [LorvexList]) {
+  /// The active destination for tasks created without a list. Captured
+  /// with the catalog so typing never needs to read preferences.
+  public var defaultListID: LorvexList.ID?
+
+  public init(lists: [LorvexList], defaultListID: LorvexList.ID? = nil) {
+    self.defaultListID = defaultListID
     self.lists = lists
   }
 }

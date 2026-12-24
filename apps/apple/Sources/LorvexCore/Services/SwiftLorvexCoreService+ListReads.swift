@@ -8,10 +8,13 @@ import LorvexWorkflow
 
 extension SwiftLorvexCoreService {
   public func loadLists() async throws -> ListCatalogSnapshot {
-    try read { db in
-      let rows = try ListRepo.getAllListsWithCounts(db)
-      return ListCatalogSnapshot(lists: rows.map(SwiftLorvexListDeserializers.list))
-    }
+    try read { db in try Self.activeListCatalog(db) }
+  }
+
+  static func activeListCatalog(_ db: Database) throws -> ListCatalogSnapshot {
+    let rows = try ListRepo.getAllListsWithCounts(db)
+    let id = try TaskClassification.resolveRequiredTaskListId(db, explicitListId: nil)
+    return ListCatalogSnapshot(lists: rows.map(SwiftLorvexListDeserializers.list), defaultListID: id)
   }
 
   /// The archived lists (and their task counts) for the archived-lists view.

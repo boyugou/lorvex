@@ -18,12 +18,13 @@ struct QuickCaptureCard: View {
   @State private var selection: TextSelection?
 
   var body: some View {
-    let reading = model.store.captureReading(model.text, corrections: model.corrections)
+    let reading = model.store.captureReading(
+      model.text, corrections: model.corrections, keepOriginalTitle: model.keepsOriginalTitle)
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       field
       if case .failed(let message) = model.phase, !message.isEmpty {
         failure(message)
-      } else if reading.hasDetails || model.keepsOriginalTitle {
+      } else if model.text.trimmedNilIfEmpty != nil {
         QuickAddCaptureOptions(
           reading: reading, corrections: $model.corrections, keepsOriginalTitle: $model.keepsOriginalTitle,
           previewLimit: QuickAddRowMetrics.previewLimit, embeddedDay: $editingDay

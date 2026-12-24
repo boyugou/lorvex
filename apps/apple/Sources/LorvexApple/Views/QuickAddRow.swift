@@ -55,12 +55,14 @@ struct QuickAddRow: View {
   }
 
   var body: some View {
-    let current = store.captureReading(draft.title, corrections: draft.corrections)
+    let current = store.captureReading(
+      draft.title, corrections: draft.corrections, destination: draft.destination,
+      keepOriginalTitle: draft.keepsOriginalTitle)
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       // Details always grow toward the list, keeping the field under
       // the pointer as a date, list, or duration is recognized.
       if edge == .top { field }
-      if current.hasDetails || draft.keepsOriginalTitle {
+      if canAdd {
         QuickAddCaptureOptions(
           reading: current, corrections: $draft.corrections, keepsOriginalTitle: $draft.keepsOriginalTitle,
           previewLimit: QuickAddRowMetrics.previewLimit

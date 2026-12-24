@@ -76,18 +76,19 @@ enum LorvexPreviewSeedData {
 
   // The Inbox is not part of the seed: `schema.sql` seeds the sentinel row
   // (`id = 'inbox'`) itself, and imported tasks land there by default.
-  static let lists = ListCatalogSnapshot(lists: [
-    LorvexList(
-      id: LorvexPreviewSeedID.appleNativeList,
-      name: "Apple Native",
-      color: "#0A84FF",
-      icon: "macwindow",
-      description: "Apple ecosystem apps and gear to try",
-      openCount: 2,
-      totalCount: 2,
-      updatedAt: "2026-05-22T00:00:00Z"
-    )
-  ])
+  static let lists = ListCatalogSnapshot(
+    lists: [
+      LorvexList(
+        id: LorvexPreviewSeedID.appleNativeList,
+        name: "Apple Native",
+        color: "#0A84FF",
+        icon: "macwindow",
+        description: "Apple ecosystem apps and gear to try",
+        openCount: 2,
+        totalCount: 2,
+        updatedAt: "2026-05-22T00:00:00Z"
+      )
+    ], defaultListID: LorvexPreviewSeedID.appleNativeList)
 
   static let habits = HabitCatalogSnapshot(habits: [
     LorvexHabit(

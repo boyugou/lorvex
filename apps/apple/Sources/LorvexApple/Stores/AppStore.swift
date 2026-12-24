@@ -228,7 +228,7 @@ final class AppStore {
 
   func inlineDraft(for destination: InlineCaptureDestination) -> InlineCaptureDraft {
     if let draft = inlineDrafts[destination] { return draft }
-    let draft = InlineCaptureDraft()
+    let draft = InlineCaptureDraft(destination: destination)
     inlineDrafts[destination] = draft
     return draft
   }

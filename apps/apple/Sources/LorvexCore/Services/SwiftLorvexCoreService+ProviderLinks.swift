@@ -92,9 +92,19 @@ extension SwiftLorvexCoreService {
         taskIDs = try Self.linkedCanonicalTaskIDs(db, calendarEventID: canonicalID)
       } else {
         let accessMode = try DeviceStateRepo.readCalendarAiAccessMode(db)
-        guard accessMode.includesProvider else { return [] }
         let fields = try Self.providerEventLookupFields(providerEventID: eventID)
+        let unknown = LorvexCoreError.notFound(entity: .calendarEvent, id: eventID)
+        guard accessMode.includesProvider else {
+          // The address of a device calendar's event gets one answer, whether
+          // or not there is such an event: the setting shares neither.
+          if fields == nil { throw unknown }
+          return []
+        }
         taskIDs = try Self.linkedTaskIDs(db, eventID: eventID, fields: fields)
+        // Without this, a wrong id reads as an event that has no tasks.
+        if taskIDs.isEmpty, try !Self.mirrorsProviderEvent(db, eventID: eventID, fields: fields) {
+          throw unknown
+        }
       }
       var seen = Set<String>()
       return try taskIDs.compactMap { id in

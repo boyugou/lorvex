@@ -80,9 +80,12 @@ struct MobileTaskNotesSection: View {
   var body: some View {
     Section {
       if isWriting {
-        MobilePlainTextEditor(text: $draft.text, placeholder: Self.title, minHeight: 120, editing: focus)
-          .onAppear { focus.wrappedValue = true }
-          .accessibilityIdentifier("task.detail.notes.editor")
+        MobilePlainTextEditor(
+          text: $draft.text, placeholder: Self.title, minHeight: 120, editing: focus,
+          externalRevision: draft.externalRevision
+        )
+        .onAppear { focus.wrappedValue = true }
+        .accessibilityIdentifier("task.detail.notes.editor")
       } else {
         Text(userContent: LorvexLinkedText.webAttributed(draft.text))
           .font(LorvexDesign.Typography.primaryText)

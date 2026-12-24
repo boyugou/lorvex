@@ -4221,8 +4221,11 @@ changed a moment before; otherwise it does so the next time you open it:
   Calendar too.
 - An event your assistant or a shortcut adds on this Mac gets a copy. One you
   add on another device does not, so two Macs never write the same event twice.
-- When you move one occurrence of a repeating event on another device, its new
-  time can take a few minutes to appear.
+- When you move one occurrence of a repeating event on another device, or bring
+  a cancelled one back there, the change can take a few minutes to appear.
+- Notes, alerts, and a link you add to a copy in Apple Calendar stay when the
+  event moves or is renamed. Changing the event's notes in Lorvex replaces the
+  notes of the copy.
 
 Lorvex starts keeping track when you turn the setting on. It leaves copies
 that were already in Apple Calendar as they are until their event changes, and

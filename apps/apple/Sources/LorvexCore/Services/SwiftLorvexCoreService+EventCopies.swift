@@ -49,15 +49,21 @@ extension SwiftLorvexCoreService {
   }
 
   /// Records that the copies of `eventIDs` match the stored events, after the
-  /// app wrote them itself. Does nothing while there is no record.
-  public func settleEventCopies(_ eventIDs: Set<String>) throws {
+  /// app wrote them itself and removed `skippedDay` from them. Does nothing
+  /// while there is no record.
+  ///
+  /// Writing a copy does not give it back a day it left out before, so the
+  /// record keeps those days: the next pass finds the ones that returned.
+  public func settleEventCopies(_ eventIDs: Set<String>, skipping skippedDay: String? = nil) throws {
     try withLocalMaintenanceWrite { db in
       guard var recorded = try Self.readEventCopies(db) else { return }
       let rows = try eventIDs.compactMap { try CalendarTimelineQueries.getCalendarEvent(db, id: $0) }
       let stored = try Self.eventCopies(db, of: rows, cutoff: Self.eventCopyCutoff(db))
       for id in eventIDs {
+        let old = recorded[id]
         recorded[id] = stored[id].map { copy in
           var record = copy.record
+          if let old { record.skippedDays = Set(old.skippedDays + [skippedDay].compactMap { $0 }).sorted() }
           record.presence = .present
           return record
         }
@@ -82,6 +88,7 @@ extension SwiftLorvexCoreService {
     let row: CalendarEventRow
     let event: CalendarTimelineEvent
     let record: EventCopyRecord
+    let allSkippedDays: [String]
   }
 
   private struct EventCopyComparison {
@@ -122,44 +129,74 @@ extension SwiftLorvexCoreService {
       case .deleted where old.presence == .absent: comparison.forgotten.insert(id)
       case .deleted:
         comparison.plan.changes.append(
-          EventCopyChange(
-            eventID: id, event: nil, record: old, previous: old, splitFromID: nil,
-            isFromThisDevice: false))
+          EventCopyChange(eventID: id, event: nil, record: old, previous: old))
       }
     }
 
+    func isWrittenHere(_ row: CalendarEventRow) -> Bool {
+      (try? Hlc.parse(row.version)).map { ownSuffixes.contains($0.deviceSuffix) } ?? false
+    }
     for (id, copy) in stored {
-      let isFromThisDevice =
-        (try? Hlc.parse(copy.row.version)).map { ownSuffixes.contains($0.deviceSuffix) } ?? false
+      let isFromThisDevice = isWrittenHere(copy.row)
       if var old = recorded[id] {
         // Skipped days leave the record with the dates it covers.
         old.skippedDays.removeAll { $0 < cutoff }
-        if !old.differs(from: copy.record), old.presence != .wanted {
+        if !old.differs(from: copy.record) {
           if !current.contains(id) { comparison.forgotten.insert(id) }
         } else if old.presence == .absent {
           var record = copy.record
           record.presence = .absent
           comparison.settled[id] = record
         } else {
+          let returnedDays = try Self.returnedDays(of: copy, since: old)
           comparison.plan.changes.append(
             EventCopyChange(
               eventID: id, event: copy.event, record: copy.record, previous: old,
-              splitFromID: nil, isFromThisDevice: isFromThisDevice))
+              isFromThisDevice: isFromThisDevice, allSkippedDays: copy.allSkippedDays,
+              returnedDays: returnedDays,
+              wasReturnedHere: try returnedDays.contains { day in
+                isWrittenHere(try decision(db, on: day, of: copy.row) ?? copy.row)
+              }))
         }
         continue
       }
       let splitFromID = try splitOrigin(db, of: copy.row)
-      if isFromThisDevice || splitFromID != nil {
+      // An older event that came from another device now is known by its change.
+      let isOlder = copy.row.createdAt.prefix(10) < cutoff
+      if isFromThisDevice || splitFromID != nil || (isOlder && copy.row.updatedAt.prefix(10) >= cutoff) {
         comparison.plan.changes.append(
           EventCopyChange(
             eventID: id, event: copy.event, record: copy.record, previous: nil,
-            splitFromID: splitFromID, isFromThisDevice: isFromThisDevice))
+            splitFromID: splitFromID, isFromThisDevice: isFromThisDevice,
+            isOlderThanTheRecord: isOlder, allSkippedDays: copy.allSkippedDays))
       } else {
         comparison.settled[id] = copy.record
       }
     }
     comparison.plan.changes.sort { $0.eventID < $1.eventID }
     return comparison
+  }
+
+  /// The days `old` left out and on which the event takes place now.
+  private static func returnedDays(
+    of copy: StoredEventCopy, since old: EventCopyRecord
+  ) throws -> [String] {
+    guard let rule = copy.event.recurrenceRule else { return [] }
+    return try Set(old.skippedDays).subtracting(copy.record.skippedDays).filter { day in
+      try CalendarRecurrence.recursOnDate(
+        recurrenceJson: rule, baseDateYmd: copy.event.startDate, targetDateYmd: day)
+    }.sorted()
+  }
+
+  /// What the person decided about the occurrence of `series` on `day`.
+  private static func decision(
+    _ db: Database, on day: String, of series: CalendarEventRow
+  ) throws -> CalendarEventRow? {
+    guard let generation = series.recurrenceGeneration else { return nil }
+    return try CalendarTimelineQueries.getStoredCalendarEvent(
+      db,
+      id: CalendarOccurrenceDecisionID.make(
+        seriesId: series.id, recurrenceGeneration: generation, recurrenceInstanceDate: day))
   }
 
   private enum EventCopyFate {
@@ -241,7 +278,6 @@ extension SwiftLorvexCoreService {
         skippedDays = (decisions[row.id] ?? [])
           .filter { $0.occurrenceState == .cancelled || $0.occurrenceState == .replacement }
           .compactMap(\.recurrenceInstanceDate)
-          .filter { $0 >= cutoff }
           .sorted()
       }
       copies[row.id] = StoredEventCopy(
@@ -252,7 +288,8 @@ extension SwiftLorvexCoreService {
             event.allDay ? "all-day" : nil, event.location, event.timezone, event.recurrenceRule,
           ]),
           notes: try eventCopyDigest([event.notes]),
-          day: event.startDate, skippedDays: skippedDays))
+          day: event.startDate, skippedDays: skippedDays.filter { $0 >= cutoff }),
+        allSkippedDays: skippedDays)
     }
     return copies
   }

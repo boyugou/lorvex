@@ -10,8 +10,6 @@ public struct EventCopyRecord: Codable, Sendable, Equatable {
     case unknown = "u"
     case present = "p"
     case absent = "a"
-    /// The copy was deleted to be written again, and has not been yet.
-    case wanted = "w"
   }
 
   /// A digest of the title, the times, the place and the repeat rule.
@@ -21,8 +19,8 @@ public struct EventCopyRecord: Codable, Sendable, Equatable {
   public var notes: String
   /// The event's first day, near which its copy is looked for.
   public var day: String
-  /// The days a repeating event skips, because the occurrence was cancelled or
-  /// is an event of its own.
+  /// The days the copy of a repeating event leaves out, because the occurrence
+  /// was cancelled or is an event of its own.
   public var skippedDays: [String]
   public var presence: Presence
 
@@ -65,10 +63,22 @@ public struct EventCopyChange: Sendable, Equatable {
   public let splitFromID: String?
   /// Whether the event's latest version was written on this device.
   public let isFromThisDevice: Bool
+  /// Whether an event without a record is older than the dates the record
+  /// covers. It ended, left the record and was given a new day, so its copy may
+  /// still be where the event used to be.
+  public let isOlderThanTheRecord: Bool
+  /// Every day the event skips, also the ones before the dates the record covers.
+  public let allSkippedDays: [String]
+  /// The days on which the event takes place again and its copy left out.
+  public let returnedDays: [String]
+  /// Whether those days were given back on this device.
+  public let wasReturnedHere: Bool
 
   public init(
     eventID: String, event: CalendarTimelineEvent?, record: EventCopyRecord,
-    previous: EventCopyRecord?, splitFromID: String?, isFromThisDevice: Bool
+    previous: EventCopyRecord?, splitFromID: String? = nil, isFromThisDevice: Bool = false,
+    isOlderThanTheRecord: Bool = false, allSkippedDays: [String] = [], returnedDays: [String] = [],
+    wasReturnedHere: Bool = false
   ) {
     self.eventID = eventID
     self.event = event
@@ -76,6 +86,10 @@ public struct EventCopyChange: Sendable, Equatable {
     self.previous = previous
     self.splitFromID = splitFromID
     self.isFromThisDevice = isFromThisDevice
+    self.isOlderThanTheRecord = isOlderThanTheRecord
+    self.allSkippedDays = allSkippedDays
+    self.returnedDays = returnedDays
+    self.wasReturnedHere = wasReturnedHere
   }
 }
 

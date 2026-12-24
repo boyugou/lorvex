@@ -706,8 +706,10 @@ person living with the app, and then a decision.
   and dependencies, one or a whole batch (2026-12-24), and tasks it created
   together can be archived and restored. Still open:
   repeating events and series edits (their occurrence bookkeeping is not a field
-  restore), and habits and lists. A record whose snapshot exceeds
-  the 4000-byte log cap (long notes) cannot be undone from the log alone.
+  restore), and habits and lists. A record over
+  the 4000-byte log cap leaves out long notes and checklists the change did not
+  touch (2026-12-24), so only an edit of the long text itself cannot be undone
+  from the log.
 - Locale follow-ups. Lists of names are joined the way the system does, and the
   calendar starts its week as the system does. A habit's week starts on Monday
   everywhere, so that its count is the same on every device.

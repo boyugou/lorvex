@@ -457,6 +457,7 @@ extension SwiftLorvexCoreService {
     _ db: Database, _ entry: ChangelogEntry, deviceId: String
   ) throws {
     guard AuditRetention.recordsAudit(db) else { return }
+    let state = try ChangelogWrite.encodeStateJson(before: entry.before, after: entry.after)
     let row = ChangelogWrite.ChangelogRow(
       id: EntityID.newEntityIDString(),
       timestamp: Self.currentWriteTime ?? SyncTimestampFormat.syncTimestampNow(),
@@ -468,8 +469,8 @@ extension SwiftLorvexCoreService {
       initiatedBy: resolveInitiator(entry.initiatedBy),
       mcpTool: Self.currentMCPTool,
       sourceDeviceId: deviceId,
-      beforeJson: try ChangelogWrite.encodeStateJson(entry.before),
-      afterJson: try ChangelogWrite.encodeStateJson(entry.after))
+      beforeJson: state.before,
+      afterJson: state.after)
     try ChangelogWrite.writeChangelogRow(db, row)
   }
 }

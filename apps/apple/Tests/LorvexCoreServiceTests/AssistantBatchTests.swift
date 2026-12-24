@@ -110,7 +110,7 @@ final class AssistantBatchTests: XCTestCase {
     XCTAssertEqual(edits.first?.summary, "Moved task 'Call Anna' to list 'Work'")
   }
 
-  func testADeferralOfATaskWithLongNotesKeepsItsReason() async throws {
+  func testADeferralOfATaskWithLongNotesCanBePutBack() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let long = try await service.createTask(title: "Read the contract", notes: String(repeating: "clause ", count: 900))
     let later = try day("2027-01-06")
@@ -121,8 +121,21 @@ final class AssistantBatchTests: XCTestCase {
     let history = try await service.deferHistory(taskID: long.id, limit: 5)
     XCTAssertEqual(history.map(\.note), ["Waiting for Sam"])
     XCTAssertEqual(history.map(\.structuredReason), ["blocked"])
+    let item = try await service.loadAssistantActivity(limit: 1).entries.first?.items.first
+    XCTAssertEqual(item?.name, "Read the contract")
+    let undone = try await service.undoAIChange(changelogID: XCTUnwrap(item?.changeID))
+    XCTAssertNil(undone.task?.plannedDate)
+    XCTAssertEqual(undone.task?.notes, long.notes)
+  }
+
+  func testRewrittenLongNotesAreTooLongForAnUndo() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let long = try await service.createTask(title: "Read the contract", notes: String(repeating: "clause ", count: 900))
+    _ = try await assist("update_task") {
+      try await service.updateTask(.init(id: long.id, notes: "Read it"))
+    }
     let entry = try await service.loadAssistantActivity(limit: 1).entries.first
-    XCTAssertEqual(entry?.items, [.init(id: long.id, name: "Read the contract")], "too long to be kept for an undo")
+    XCTAssertEqual(entry?.items, [.init(id: long.id, name: "Read the contract")])
   }
 
   func testATaskMadeWithAChecklistIsOneItem() async throws {

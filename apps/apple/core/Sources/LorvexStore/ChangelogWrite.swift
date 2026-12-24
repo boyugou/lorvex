@@ -159,6 +159,43 @@ public enum ChangelogWrite {
     return trimmed
   }
 
+  /// The key under which both snapshots of a change name the values left out of them.
+  public static let omittedKey = "_lorvex_omitted"
+
+  /// The values of an item that can be long and that nothing needs from a change that left them alone.
+  private static let omissible = ["body", "ai_notes", "raw_input", "description", "checklist_items"]
+
+  /// Serialize an item as it was before and after a change, each within the byte budget.
+  ///
+  /// An undo and a comparison need only what the change moved. When the pair is over the budget, the
+  /// longest of the values the change left alone are taken out of both, and named under
+  /// ``omittedKey``. Only a pair that is still too large is cut to sentinels.
+  public static func encodeStateJson(
+    before: JSONValue?, after: JSONValue?
+  ) throws -> (before: String?, after: String?) {
+    guard case .object(var old)? = before, case .object(var new)? = after else {
+      return (try encodeStateJson(before), try encodeStateJson(after))
+    }
+    var unmoved: [(key: String, bytes: Int)] = []
+    for key in omissible {
+      guard let value = old[key], value == new[key] else { continue }
+      unmoved.append((key, try canonicalizeJSON(value).utf8.count))
+    }
+    unmoved.sort { $0.bytes > $1.bytes }
+
+    var omitted: [JSONValue] = []
+    while true {
+      let state = (before: try canonicalizeJSON(.object(old)), after: try canonicalizeJSON(.object(new)))
+      if max(state.before.utf8.count, state.after.utf8.count) <= maxChangelogStateJsonBytes { return state }
+      guard omitted.count < unmoved.count else { break }
+      let key = unmoved[omitted.count].key
+      omitted.append(.string(key))
+      (old[key], new[key]) = (nil, nil)
+      (old[omittedKey], new[omittedKey]) = (.array(omitted), .array(omitted))
+    }
+    return (try encodeStateJson(before), try encodeStateJson(after))
+  }
+
   /// Serialize a state snapshot to a size-capped JSON string. Returns `nil`
   /// when the input is `nil`. An over-budget payload is replaced by a valid
   /// JSON sentinel whose `preview` ends in `…`; downstream readers can therefore

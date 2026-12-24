@@ -24,6 +24,7 @@ struct EditListSheet: View {
           localized: "lists.sheet.edit.save_a11y", defaultValue: "Save list", table: "Localizable",
           bundle: LorvexL10n.bundle),
         isConfirmDisabled: draft.saveState.isSubmitted || draft.trimmedName.isEmpty,
+        holdsWriting: draft.holdsWriting,
         cancel: { isPresented = false }
       ) {
         Task {

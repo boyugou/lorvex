@@ -28,11 +28,11 @@ struct MobileStoreCreateHabitSheet: View {
       )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(
-            String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: MobileL10n.bundle)
-          ) {
-            isPresented = false
-          }
+          MobileDraftCancelButton(
+            requiresConfirmation: { store.habitDraft.requiresDiscardConfirmation },
+            discard: { isPresented = false }
+          )
+          .disabled(store.isCreatingHabit || saved)
           .accessibilityIdentifier("mobileCreateHabit.cancel")
         }
 

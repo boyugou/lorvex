@@ -42,7 +42,7 @@ struct CalendarEventSheet: View {
       DraftSheetFooter(
         idPrefix: idPrefix, confirmTitle: confirmTitle, confirmAccessibilityLabel: confirmAccessibilityLabel,
         confirmHelp: confirmHelp, isConfirmDisabled: isConfirmDisabled, isSubmitting: isSubmitting,
-        cancel: dismiss, confirm: submit
+        holdsWriting: draft.holdsWriting, cancel: dismiss, confirm: submit
       ) {
         deleteButton
       }

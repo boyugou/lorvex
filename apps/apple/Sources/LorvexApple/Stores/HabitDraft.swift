@@ -75,6 +75,11 @@ final class HabitDraft: Identifiable {
 
   var trimmedName: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
 
+  /// Whether Cancel would lose the name or encouragement of a new habit.
+  var holdsWriting: Bool {
+    !trimmedName.isEmpty || !cue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
+
   /// The per-day count, or nil when the field is not a positive integer.
   var parsedTargetCount: Int? {
     guard let value = LorvexNumberInput.integer(from: targetCountText), value > 0 else { return nil }

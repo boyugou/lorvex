@@ -84440,7 +84440,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今週の記録"
+            "value": "1週間の記録"
           }
         },
         "ko": {
@@ -84536,13 +84536,13 @@
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "本周手记"
+            "value": "一周手记"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "本週手記"
+            "value": "一週手記"
           }
         }
       }

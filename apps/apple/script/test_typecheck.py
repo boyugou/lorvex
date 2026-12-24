@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 import typecheck
-from typecheck import modules_built_from_other_code, used_by, with_users
+from typecheck import modules_built_from_other_code, newest_build, used_by, with_users
 
 KNOWN = {
     "Store": (Path("Store"), set()),
@@ -68,6 +68,25 @@ class TypecheckTests(unittest.TestCase):
                 # This checkout changes a file after its build.
                 os.utime(root / "Core/File.swift", (future, future))
                 self.assertEqual(modules_built_from_other_code(known, built(here)), {"Core"})
+                # Xcode puts a module into a framework.
+                products = here / "apps/apple/.build/Phone"
+                for folder_name in ("Store.framework", "PackageFrameworks/Core.framework"):
+                    name = Path(folder_name).stem
+                    (products / folder_name / "Modules" / f"{name}.swiftmodule").mkdir(parents=True)
+                self.assertEqual(modules_built_from_other_code(known, products), {"Core"})
+
+    def test_the_newest_build_is_the_one_with_the_newest_module(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            old, new = Path(folder) / "old", Path(folder) / "new"
+            # The library was built later in the older build, which has not built the app since.
+            for products, library, app in ((old, 200, 200), (new, 100, 300)):
+                for module, time in (
+                    (products / "Markdown.swiftmodule", library),
+                    (products / "PackageFrameworks/Core.framework/Modules/Core.swiftmodule", app),
+                ):
+                    module.mkdir(parents=True)
+                    os.utime(module, (time, time))
+            self.assertEqual(newest_build([old, new]), new)
 
 
 if __name__ == "__main__":

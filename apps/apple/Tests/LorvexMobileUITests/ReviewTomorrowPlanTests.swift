@@ -95,6 +95,9 @@ final class ReviewTomorrowPlanTests: XCTestCase {
     XCTAssertTrue(title.waitForExistence(timeout: 6))
     let original = try XCTUnwrap(title.value as? String)
     XCTAssertTrue(dayLabel.contains(original) && !original.isEmpty)
+    // The first tap of three only opens the keyboard when the field is not being edited yet.
+    title.tap()
+    XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: 5))
     title.tap(withNumberOfTaps: 3, numberOfTouches: 1)
     let newTitle = "Customer planning call"
     title.typeText(newTitle)

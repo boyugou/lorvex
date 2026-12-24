@@ -32,7 +32,8 @@ struct AppendLorvexTaskBodyIntent: LorvexAuthenticatedIntent {
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let text = try $text.requiredText()
-    let updated = try await LorvexTaskIntentRunner.appendToTaskBody(id: task.id, text: text)
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
+    let updated = try await LorvexTaskIntentRunner.appendToTaskBody(id: current.id, text: text)
     return .result(
       dialog: IntentDialog(
         LocalizedStringResource(

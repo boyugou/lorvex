@@ -3227,10 +3227,11 @@ tasks a task waits on, or every task still waiting on another, and **Find Lists
 with Overdue Tasks** returns the lists that need attention.
 
 A shortcut set up with a repeating task keeps working from one occurrence to
-the next: **Complete Task**, **Start Task** and **Defer Task** act on the one
-that is due, and **Plan Task for Today** and the reminder actions on the next one,
-whatever its day. Once today’s occurrence is done, **Complete Task** says so and
-leaves tomorrow’s open.
+the next: **Complete Task**, **Start Task**, **Pause Task**, **Defer Task** and
+**Cancel Task** act on the one that is due or started, and **Plan Task for Today**
+and the actions that change a task’s reminders, notes, checklist, list, repeat or
+details on the next one, whatever its day. Once today’s occurrence is done,
+**Complete Task** says so and leaves tomorrow’s open.
 
 The **Open Lorvex** shortcut can jump directly to Today, Tasks, Lists, Calendar,
 Habits, Reviews, or Memory. On iPhone and iPad, destinations

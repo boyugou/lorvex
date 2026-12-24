@@ -29,7 +29,8 @@ struct RemoveLorvexTaskRecurrenceIntent: LorvexAuthenticatedIntent {
         LocalizedStringResource(
           "system.confirm.remove", defaultValue: "Remove this item?",
           table: "Localizable", bundle: SystemL10n.bundle)))
-    let updated = try await LorvexTaskIntentRunner.removeTaskRecurrence(taskID: task.id)
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
+    let updated = try await LorvexTaskIntentRunner.removeTaskRecurrence(taskID: current.id)
     return .result(
       dialog: IntentDialog(
         LocalizedStringResource(

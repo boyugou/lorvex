@@ -63,6 +63,44 @@ struct AppIntentRepeatingTaskTests {
     #expect(LorvexTaskIntentRunner.finishedReply(for: next) == nil)
   }
 
+  @Test("an occurrence started ahead of its day is the one a shortcut completes")
+  func aStartedOccurrenceCounts() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let stored = try await dailyTask(core: core)
+    _ = try await core.completeTask(id: stored.id)
+    let tomorrow = try #require(try await core.openOccurrence(inSeriesOf: stored.id))
+    _ = try await LorvexTaskIntentRunner.startTask(id: tomorrow.id, core: core)
+
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(
+      of: stored.id, dueOnly: true, core: core)
+    #expect(current.id == tomorrow.id)
+    #expect(LorvexTaskIntentRunner.finishedReply(for: current) == nil)
+  }
+
+  /// Notes, a checklist item or a change of details written to the finished
+  /// occurrence were confirmed and seen nowhere.
+  @Test("an action that changes a task goes through the occurrence it stands for now")
+  func everyWritingActionFollowsTheSeries() throws {
+    let folder = URL(filePath: #filePath).deletingLastPathComponent()
+      .appending(path: "../../Sources/LorvexSystemIntents").standardizedFileURL
+    // Reading and opening show the occurrence that was chosen, and reopening is about the finished one.
+    let namesTheStoredOne = [
+      "OpenLorvexTaskIntent.swift", "ReadLorvexTaskIntent.swift",
+      "ReadLorvexLinkedEventsForTaskIntent.swift", "ReopenLorvexTaskIntent.swift",
+    ]
+    let files = try FileManager.default.contentsOfDirectory(atPath: folder.path)
+      .filter { $0.hasSuffix("Intent.swift") && !namesTheStoredOne.contains($0) }
+    var followed = 0
+    for file in files {
+      let source = try String(contentsOf: folder.appending(path: file), encoding: .utf8)
+      let uses = source.components(separatedBy: "task.id").count - 1
+      guard uses > 0 else { continue }
+      #expect(uses == 1 && source.contains("currentOccurrence(of: task.id, dueOnly:"), "\(file)")
+      followed += 1
+    }
+    #expect(followed >= 14)
+  }
+
   @Test("a finished task that does not repeat is answered as finished")
   func finishedTasksAreNamed() async throws {
     let core = try await makeSeededInMemoryCore()
@@ -96,6 +134,20 @@ struct AppIntentRepeatingTaskTests {
       taskIDs: [repeating.id, once.id, missing], core: core)
     #expect(result.changedIDs == [today.id, once.id])
     #expect(result.skipped == [missing])
+  }
+
+  @Test("a saved selection moves the occurrences that are still open")
+  func batchMoveFollowsTheSeries() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let garden = try await core.createList(name: "Garden", description: nil)
+    let stored = try await dailyTask(core: core)
+    _ = try await core.completeTask(id: stored.id)
+
+    let moved = try await LorvexTaskIntentRunner.batchMoveTasks(
+      taskIDs: [stored.id], listID: garden.id, core: core)
+    let next = try #require(try await core.openOccurrence(inSeriesOf: stored.id))
+    #expect(moved.map(\.id) == [next.id])
+    #expect(next.listID == garden.id)
   }
 
   @Test("checking in several habits reports which of them took a check-in")

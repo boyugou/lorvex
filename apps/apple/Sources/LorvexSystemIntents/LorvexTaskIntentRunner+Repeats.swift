@@ -17,13 +17,14 @@ extension LorvexTaskIntentRunner {
   /// The ids of the occurrences a stored selection stands for now, in its order.
   static func currentOccurrenceIDs(
     of ids: [LorvexTask.ID],
+    dueOnly: Bool,
     core: any LorvexCoreServicing
   ) async throws -> [LorvexTask.ID] {
     var current: [LorvexTask.ID] = []
     for id in ids {
       do {
         let task = try await LorvexSystemIntentRunner.currentOccurrence(
-          of: id, dueOnly: true, core: core)
+          of: id, dueOnly: dueOnly, core: core)
         // Two occurrences of one series stand for the same task now.
         if !current.contains(task.id) { current.append(task.id) }
       } catch LorvexCoreError.taskNotFound {

@@ -7,7 +7,8 @@ extension LorvexSystemIntentRunner {
   /// next.
   ///
   /// `dueOnly` leaves an occurrence of a later day alone: completing a daily
-  /// task twice in a day must not finish tomorrow's. The finished task itself
+  /// task twice in a day must not finish tomorrow's. One that is started is on
+  /// Today whatever its day, so it counts as due. The finished task itself
   /// comes back when there is nothing to move on to, so a caller asks
   /// `status.isResolved` before it acts.
   ///
@@ -22,7 +23,7 @@ extension LorvexSystemIntentRunner {
     guard stored.status.isResolved,
       let next = try await core.openOccurrence(inSeriesOf: stored.id)
     else { return stored }
-    guard dueOnly else { return next }
+    guard dueOnly, next.status != .inProgress else { return next }
     guard let day = next.plannedDate ?? next.dueDate else { return stored }
     let today = try await core.getSessionContext().date
     return LorvexDateFormatters.ymdUTC.string(from: day) <= today ? next : stored

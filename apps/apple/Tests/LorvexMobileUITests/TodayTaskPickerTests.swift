@@ -170,7 +170,7 @@ final class TodayTaskPickerTests: XCTestCase {
     add.tap()
     let undo = app.buttons["mobile.undo.button"]
     XCTAssertTrue(undo.waitForExistence(timeout: 8))
-    // The offer leaves after six seconds, which a picture can use up on a slow machine.
+    // The offer leaves after ten seconds, which a picture can use up on a slow machine.
     undo.tap()
     XCTAssertTrue(undo.waitForNonExistence(timeout: 8))
     plan.tap()
@@ -180,6 +180,12 @@ final class TodayTaskPickerTests: XCTestCase {
     XCTAssertEqual(rows.count, 2)
     rows.firstMatch.tap()
     XCTAssertTrue(undo.waitForExistence(timeout: 8))
+    // It leaves time to read it, and a swipe down clears it sooner.
+    let message = undo.coordinate(withNormalizedOffset: CGVector(dx: -1, dy: 0.5))
+    XCTAssertFalse(undo.waitForNonExistence(timeout: 6))
+    message.press(forDuration: 0.05, thenDragTo: message.withOffset(CGVector(dx: 0, dy: 90)))
+    XCTAssertTrue(undo.waitForNonExistence(timeout: 1))
+    XCTAssertEqual(app.state, .runningForeground)
   }
 
   @MainActor

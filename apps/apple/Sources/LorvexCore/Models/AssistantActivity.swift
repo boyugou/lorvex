@@ -79,8 +79,8 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
 
 extension AssistantActivity {
   /// Where one of the items can be looked at; nil when it is gone, in the Trash or has no place of
-  /// its own.
-  public func route(to item: Item) -> LorvexDeepLinkRoute? {
+  /// its own. Only the briefing of `today` is shown anywhere.
+  public func route(to item: Item, today: String? = nil) -> LorvexDeepLinkRoute? {
     guard item.name != nil, !item.isGone, !item.isArchived, action != .deleted else { return nil }
     switch subject {
     case .task: return .task(item.id)
@@ -90,7 +90,8 @@ extension AssistantActivity {
     case .memory: return .destination(.memory)
     case .review: return .review(date: item.id)
     case .schedule: return .calendarDay(item.id)
-    case .briefing, .tag, .setting: return nil
+    case .briefing: return item.id == today ? .destination(.today) : nil
+    case .tag, .setting: return nil
     }
   }
 }

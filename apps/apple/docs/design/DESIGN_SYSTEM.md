@@ -41,6 +41,34 @@ and compare rendered extremes such as longer translations and large text.
 Checked [Layout](https://developer.apple.com/design/human-interface-guidelines/layout.md)
 and [Color](https://developer.apple.com/design/human-interface-guidelines/color.md).
 
+### Checking in from a day review
+
+On iPhone and iPad the journal date can scroll away. Repeat a past date at
+the habits, keep the checked count beside the heading, and include the date
+when reading an individual habit aloud. Give large accessibility text one
+full-width row per habit so its name can wrap. Verify the same habit on
+adjacent dates, including a read-only visit from Week and a return to Today.
+Only a day open for editing accepts a check-in. See Apple's
+[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility.md)
+and [Typography](https://developer.apple.com/design/human-interface-guidelines/typography.md)
+guidance (checked December 24, 2026).
+
+### Reading the schedule and weekly journal
+
+December 24, 2026. On iPad the next meeting looked finished. In the iPhone
+schedule and iPad pane, keep an upcoming meeting as readable as a task.
+Let its calendar bar distinguish it from a checkbox. Emphasize the meeting
+that Today identifies as current and give it the same spoken state. A
+passed event can recede without losing its time.
+
+Keep the journal date and ratings together where they fit. Move the ratings
+below a long date, then stack them individually if needed. Keep the user's
+writing below this heading. Use the same secondary text color for small
+readings on the weekly chart, journal captions, schedule and memory notes.
+
+Checked [Typography](https://developer.apple.com/design/human-interface-guidelines/typography.md)
+and [Color](https://developer.apple.com/design/human-interface-guidelines/color.md).
+
 ### Searching beyond a matching task
 
 A search for “book” in open tasks finds the venue and misses the finished
@@ -2971,6 +2999,11 @@ typed, and the panel was a fixed 560 × 420 however little it held.
   name. `CommandPaletteIntent` holds the rule. New Task stays pinned under the
   matches, and ⌘Return creates from any row. A Return pressed before the
   search answers waits for it.
+- When results take long enough to show provisional rows, replace the
+  magnifier with a progress indicator in the same space. Hide the Return
+  arrow until its destination is known. Keep ⌘Return on the capture row
+  because that choice is available immediately. A click or explicit capture
+  supersedes a waiting Return. Closing the sheet retires the choice.
 - Places whose name the line begins lead, then tasks, habits, events, and
   places that hold it inside a word.
 - The panel is as tall as its rows, and scrolls past 392 pt. The system centers
@@ -3112,3 +3145,18 @@ MacCaptureCorrectionTests checks the saved day and list against the preview.
 Run `WidgetLinkTests` in the iPhone gallery. Compare the Today sheet in
 `WidgetGalleryRenderTests` and the Mac tour's `menubar-capture` in both
 appearances for the shared ring.
+
+### 2026-12-24 · Opening the first tasks on a previously empty day
+
+The iPhone showed three tappable tasks, then inserted a meeting above them.
+A tap aimed at the third opened the second. When the first tasks arrive
+with calendar changes, read the local day's appointments before showing
+the rows. Keep the week someone is browsing in Calendar. A failed agenda
+read must not prevent access to the tasks.
+
+Give the meeting in progress the same light tint and stronger time as in
+Schedule. Retain the word “Now” and the calendar's own mark. Keep the
+standalone and joined destinations at least 44 pt tall. Compare 14:10
+with 11:20 on the sample day, including larger text. Check both refresh
+paths in TodayFirstReadTests with the distant week held back, then open
+the third task and take it back in TodayScheduleButtonTests.

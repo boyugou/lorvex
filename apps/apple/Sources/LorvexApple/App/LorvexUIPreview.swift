@@ -223,7 +223,7 @@
           (.today, "menubar-capture", Self.tourCaptureLine(in: store)),
         ] {
           previewDefaults.set(scope.rawValue, forKey: "menubar.scope")
-          let panel = makeMenuBarPanelWindow(store: store, typed: typed, beside: window)
+          let panel = await makeMenuBarPanelWindow(store: store, typed: typed, beside: window)
           panel.showForTour()
           try? await Task.sleep(for: .seconds(2.5))
           emit("LORVEX_UI_PREVIEW_WINDOW=\(panel.windowNumber)")
@@ -442,9 +442,11 @@
     @MainActor
     static func makeMenuBarPanelWindow(
       store: AppStore, typed: String = "", beside main: NSWindow
-    ) -> NSWindow {
+    ) async -> NSWindow {
+      // The tour fixes the panel height at its first measurement.
+      let schedule = await MenuBarSchedule.read(.init(store), store: store)
       let hostingView = NSHostingView(
-        rootView: MenuBarStatusView(store: store, initialQuickAdd: typed)
+        rootView: MenuBarStatusView(store: store, initialQuickAdd: typed, initialSchedule: schedule)
           .defaultAppStorage(previewDefaults).lorvexClockLocale()
           .lorvexProductTimeZone(from: store))
       // Measure before disabling constraints. Reversing these steps reports

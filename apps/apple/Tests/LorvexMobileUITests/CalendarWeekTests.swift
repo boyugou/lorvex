@@ -62,7 +62,9 @@ final class CalendarWeekTests: XCTestCase {
         capture.tap()
         let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 8))
-        app.typeText("\(title) today")
+        let sentence = "\(title) today"
+        app.typeText(sentence)
+        XCTAssertEqual(field.value as? String, sentence)
         app.buttons["mobileCapture.confirm"].tap()
         XCTAssertTrue(field.waitForNonExistence(timeout: 8))
       }

@@ -87,12 +87,26 @@ struct MobileDetailPaneActions<Actions: View>: View {
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.s, content: actions)
       .labelStyle(PaneActionLabelStyle())
-      .buttonStyle(.bordered)
-      .buttonBorderShape(.capsule)
-      // The regular size is 34 pt tall, too small for a thumb.
-      .controlSize(.large)
-      // As the buttons of the bar above. The accent is 2.6:1 on the button's gray.
-      .tint(.primary)
+      .menuStyle(.button)
+      .buttonStyle(PaneActionButtonStyle())
+  }
+}
+
+/// The capsule of a task's Defer and Someday. The system's gray one looks like the selected row of the
+/// list beside the pane.
+private struct PaneActionButtonStyle: ButtonStyle {
+  @Environment(\.isEnabled) private var isEnabled
+
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+      .font(LorvexDesign.Typography.secondaryText.weight(.medium))
+      .foregroundStyle(isEnabled ? Color.primary : Color.secondary)
+      .padding(.horizontal, LorvexDesign.Spacing.m)
+      .frame(minWidth: 44, minHeight: 44)
+      .background(LorvexDesign.Palette.card, in: Capsule())
+      .contentShape(Capsule())
+      .opacity(configuration.isPressed ? 0.55 : 1)
+      .reduceMotionAnimation(LorvexDesign.Motion.fade, value: configuration.isPressed)
   }
 }
 

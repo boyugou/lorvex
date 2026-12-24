@@ -3184,7 +3184,9 @@ line is read like any capture field's: a day, a time, a length, a `#list`, or a
 priority you write in it becomes the task's own and shows under the field before
 you save, and a line that names no day stays undated. Under it, **Today** shows the task you are on, the rest of the day's schedule
 (events and timed tasks still ahead), then your other tasks and your habits;
-**Next 7 Days** shows the week ahead. Click a task or an event to open it in
+**Next 7 Days** shows events and open tasks from tomorrow through the seventh
+day ahead. Opening the menu leaves the main window on the dates you were
+browsing. Click a task or an event to open it in
 the main window: an event of today opens beside Today, one of a later day on
 its day in the Calendar.
 
@@ -3434,7 +3436,7 @@ A changed task opens in its row to show the edit, and so does a changed
 event that does not repeat. To see only one task’s
 edits, open its **More** menu and choose **Assistant Task Edits**. The latest
 recorded edit opens first.
-Compare **Before** with **Assistant**. When several fields can
+Compare **Before** with **Assistant**. Of long notes you see the part that changed. When several fields can
 be restored, clear the checkboxes for changes you want to keep. The
 number on **Undo** counts the fields you’ll restore. A planned day and
 its times count as one field, and so do an event’s days and times. A
@@ -3448,19 +3450,29 @@ again with the current values. What you cleared stays cleared.
 A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 
-Updates of tasks and events and deferrals with recorded snapshots can
+Updates of tasks and events, moves to another list and deferrals with recorded snapshots can
 be undone here. The number on **Undo All** counts the tasks that can still be
 put back. Afterwards **Undone** marks each task that has its earlier values
 again, and **Keep Current** each one left as it is, in whole or in part: it changed
-since, or it moved to another list, which **Undo** leaves in place. Other actions, including creating a
+since, or the list it came from was deleted.
+
+A task the assistant completed or cancelled opens in its row to **Reopen**. That
+puts back its planned day, the reminders still ahead and the tasks it waited on.
+For several finished at once, reopen one beside its name, or all of them with the
+button below. The row then adds **Reopened**. A repeating task whose next
+occurrence is finished too stays as it is, and the row says why. Other actions, including creating a
 task or changing a repeating event, appear in Assistant Activity without
 **Undo**. Incomplete records can appear as unavailable. Restored data follows
 your normal sync settings, and a restored event’s copy in Apple Calendar
 follows it.
 
+When an assistant created several tasks at once, **Archive** in the open row puts away
+all of them that are still to be done. **Restore** brings them back, one or all.
+
 An assistant can archive a task, which takes it out of every list without
 deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
-put the task back as it was. The row of a task, habit, or event an assistant
+put the task back as it was. On iPhone and iPad too, **Recover Deleted Items** in
+[Daily Backups](#daily-backups) lists every archived task. The row of a task, habit, or event an assistant
 deleted has a button for **Recover Deleted Items**, which brings back a copy
 from a daily backup.
 
@@ -4315,10 +4327,11 @@ The **Review** workspace opens on today's review, one page per day:
   Tasks already planned for tomorrow or later keep their dates. Moving a
   plan preserves the deadline and shifts pending reminders. Undo from
   **Edit → Undo** on Mac or the **Undo** banner on iPhone and iPad.
-- **Habits**: every habit as it stood that day. Tap a habit to check it in on
-  that day, so a check-in you forgot can be made up from the review. A habit
-  you skipped that day is left out of the list and of the count of habits you
-  kept.
+- **Habits** shows habits due or checked in that day. Skipped habits
+  without a check-in stay out of the count. To record a missed check-in,
+  open that day for editing and tap the habit. Tap again to undo a single
+  check-in. For a goal of several check-ins a day, each tap adds one until
+  you reach the goal.
 - On iPhone and iPad, **How did it feel?** and **Energy** sit below the note.
   Tap a face for your mood or a battery for your energy. Tap a different
   picture to change your answer, or the same one to clear it. For the names
@@ -4341,8 +4354,9 @@ On iPhone and iPad, tap the date at the top of **Review → Day** to choose
 **Yesterday** or another of the previous seven dates. You can start an entry
 there even if that day was blank. Pause while writing to see **Saved** beside
 **Note**. If midnight passes while you’re typing, the entry keeps its date
-and you can finish writing. **Return to Today** brings back today’s entry. Tasks and habits in an
-earlier mobile review show the day’s context while you write.
+and you can finish writing. When you scroll down, the date beside **Habits**
+tells you which day you’re changing. Earlier tasks stay visible for reference.
+**Return to Today** brings back today’s entry.
 
 Select a date in the weekly journal to read its writing and ratings. On mobile,
 choose **Edit** to amend a recent entry. On Mac, reopening a saved entry, including today’s, shows the
@@ -4743,6 +4757,10 @@ Daily Backups** off asks first and then deletes every copy on that device. The
 switch belongs to that device alone: it is not synced, and erasing the device
 returns it to on with every other setting.
 
+**Recover Deleted Items** also lists **Archived Tasks**, the ones an assistant
+took out of your lists without deleting them. Choose one, then **Restore**: it
+goes back to its list as it was. This needs no backup.
+
 To get back a task, habit, or event you deleted, choose **Recover Deleted
 Items**, select a backup date, then select the item and confirm **Recover a
 Copy**. The list shows what the backup holds and Lorvex no longer does.
@@ -4850,7 +4868,11 @@ another. When nothing matches, or the text names a day, a time, a list, or
 another detail that capture reads ("call the dentist tomorrow"), Return creates
 a new task instead, with any matches listed below it. A sentence of three or
 more words also becomes a new task unless one title has all of them. ⌘Return
-creates the task whatever matched. In Review, ⌘← and ⌘→ move the cursor instead while
+creates the task whatever matched. While the search indicator is spinning,
+Return waits for the results. Clicking a row or pressing ⌘Return replaces
+that pending choice. Esc or ⌘K closes the palette and cancels it.
+
+In Review, ⌘← and ⌘→ move the cursor instead while
 you type a note. Lists has no numeric shortcut and no sidebar row of its
 own — the sidebar's list rows scope the Tasks workspace. The Lists catalog is
 reached from the Navigate menu or the Command Palette (⌘K), and the Workspace

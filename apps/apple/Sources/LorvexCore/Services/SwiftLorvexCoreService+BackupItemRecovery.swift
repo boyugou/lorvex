@@ -46,6 +46,10 @@ protocol LorvexBackupItemRecovering: Sendable {
   /// Returns false when the original or an earlier copy of it is present. A retry of an already
   /// committed request returns true with the same copy identity.
   func recoverBackupItem(_ request: LorvexBackupItemRecoveryRequest) async throws -> Bool
+
+  /// The tasks in the Trash, the last one archived first. They need no backup to come back.
+  func archivedTasks() async throws -> [LorvexArchivedTask]
+  func unarchiveTask(id: LorvexTask.ID) async throws -> LorvexTask
 }
 
 extension SwiftLorvexCoreService: LorvexBackupItemRecovering {

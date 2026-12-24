@@ -175,8 +175,8 @@ extension SwiftLorvexCoreService {
       return try await getList(id: id)
     }
     // Sanitize + validate each provided field before opening the write. `name` /
-    // `color` / `icon` / `ai_notes` left `nil` stay "leave unchanged"; a blank
-    // value collapses to `nil` (no-op) rather than writing an empty value.
+    // `color` / `icon` / `ai_notes` left `nil` stay "leave unchanged". A blank
+    // `color` or `icon` goes back to the default; blank `ai_notes` change nothing.
     // `description` is a three-state patch: `.unset` leaves it, `.clear` (or a
     // `.set` that is blank after sanitizing) nulls it, and a `.set` with content
     // is length / byte-budget validated.
@@ -187,8 +187,10 @@ extension SwiftLorvexCoreService {
     let normAiNotes = try ListValidation.normalizeOptionalText(
       aiNotes, field: "ai_notes", max: ValidationLimits.maxAiNotesLength,
       escapedBudget: PayloadByteBudget.aiNotesEscapedBytes)
-    let normColor = try ListValidation.normalizeColor(color)
-    let normIcon = try ListValidation.normalizeIcon(icon)
+    let colorPatch: Patch<String> =
+      try color.map { try ListValidation.normalizeColor($0).map(Patch.set) ?? .clear } ?? .unset
+    let iconPatch: Patch<String> =
+      try icon.map { try ListValidation.normalizeIcon($0).map(Patch.set) ?? .clear } ?? .unset
     return try withWrite { db, hlc, deviceId in
       guard let current = try ListRepo.getList(db, id: ListId(trusted: id)) else {
         throw LorvexCoreError.notFound(entity: .list, id: id)
@@ -200,17 +202,17 @@ extension SwiftLorvexCoreService {
       // would still bump the version and could LWW-win over a concurrent
       // legitimate remote edit.
       let nameUnchanged = normName == nil || normName == current.name
-      let colorUnchanged = normColor == nil || normColor == current.color
-      let iconUnchanged = normIcon == nil || normIcon == current.icon
-      let descriptionUnchanged: Bool
-      switch descriptionPatch {
-      case .unset: descriptionUnchanged = true
-      case .clear: descriptionUnchanged = current.description == nil
-      case let .set(value): descriptionUnchanged = value == current.description
+      func keeps(_ patch: Patch<String>, _ stored: String?) -> Bool {
+        switch patch {
+        case .unset: true
+        case .clear: stored == nil
+        case .set(let value): value == stored
+        }
       }
       let aiNotesUnchanged = normAiNotes == nil || normAiNotes == current.aiNotes
       let unchanged =
-        nameUnchanged && colorUnchanged && iconUnchanged && descriptionUnchanged && aiNotesUnchanged
+        nameUnchanged && keeps(colorPatch, current.color) && keeps(iconPatch, current.icon)
+        && keeps(descriptionPatch, current.description) && aiNotesUnchanged
       guard !unchanged else {
         let counts = try Self.listCounts(db, id: id)
         return SwiftLorvexListDeserializers.list(
@@ -223,8 +225,8 @@ extension SwiftLorvexCoreService {
         id: ListId(trusted: id),
         patch: ListUpdatePatch(
           name: normName,
-          color: normColor.map(Patch.set) ?? .unset,
-          icon: normIcon.map(Patch.set) ?? .unset,
+          color: colorPatch,
+          icon: iconPatch,
           description: descriptionPatch,
           aiNotes: normAiNotes.map(Patch.set) ?? .unset),
         version: version,

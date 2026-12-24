@@ -80,7 +80,8 @@ struct MobileTodayAppointmentRow: View {
     MobileTodayAgendaLink(
       title: event.title,
       time: event.listTimeLabel(on: day, range: MobileTodayCalmCopy.timeRange) ?? event.timedSpanLabel,
-      phase: appointment.label, minutesAway: minutesAway, eventTint: LorvexDesign.Palette.eventTint(event.color)
+      phase: appointment.label, minutesAway: minutesAway, eventTint: LorvexDesign.Palette.eventTint(event.color),
+      isCurrent: appointment.phase == .now
     ) { open(event) }
     .accessibilityIdentifier("today.appointment")
   }
@@ -94,7 +95,18 @@ struct MobileTodayAgendaLink: View {
   let phase: String
   let minutesAway: Int?
   let eventTint: Color?
+  var isCurrent = false
   let open: () -> Void
+
+  private var timeInk: Color {
+    isCurrent ? LorvexDesign.Palette.textTint(LorvexDesign.Palette.accent) : LorvexDesign.Palette.taskMetadata
+  }
+
+  private var surface: Color {
+    guard minutesAway == nil else { return .clear }
+    let card = LorvexDesign.Palette.card
+    return isCurrent ? card.mix(with: LorvexDesign.Palette.accent, by: 0.12) : card
+  }
 
   private var timingLabel: String {
     guard let minutesAway else { return phase }
@@ -103,7 +115,7 @@ struct MobileTodayAgendaLink: View {
 
   private var timing: some View {
     Text(verbatim: timingLabel)
-      .fontWeight(.medium)
+      .fontWeight(isCurrent ? .semibold : .medium)
       .accessibilityLabel(
         minutesAway.map { MobileTodayAppointment.countdown(minutesAway: $0, style: .spoken) }
           ?? timingLabel)
@@ -112,7 +124,7 @@ struct MobileTodayAgendaLink: View {
   @ViewBuilder private var destination: some View {
     timing
       .font(LorvexDesign.Typography.secondaryText)
-      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+      .foregroundStyle(timeInk)
     Text(verbatim: title)
       .font(LorvexDesign.Typography.primaryEmphasis)
   }
@@ -121,7 +133,7 @@ struct MobileTodayAgendaLink: View {
     Text(verbatim: time)
       .monospacedDigit()
       .font(LorvexDesign.Typography.secondaryText)
-      .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+      .foregroundStyle(timeInk)
   }
 
   var body: some View {
@@ -161,8 +173,9 @@ struct MobileTodayAgendaLink: View {
       }
       .fixedSize(horizontal: false, vertical: true)
       .padding(minutesAway == nil ? LorvexDesign.Spacing.m : 0)
+      .frame(minHeight: 44)
       .background(
-        minutesAway == nil ? LorvexDesign.Palette.card : Color.clear,
+        surface,
         in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card)
       )
       .contentShape(Rectangle())

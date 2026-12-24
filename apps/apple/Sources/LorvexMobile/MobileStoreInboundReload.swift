@@ -8,7 +8,7 @@ extension MobileStore {
   /// work with full workspace reads.
   func reloadInboundDomains(_ domains: Set<InboundReloadDomain>) async {
     if domains.contains(.today), let loaded = try? await core.loadToday() {
-      await adoptToday(loaded)
+      await adoptReloadedToday(loaded, refreshingCalendar: domains.contains(.calendar))
     }
     let date = logicalTodayString
 

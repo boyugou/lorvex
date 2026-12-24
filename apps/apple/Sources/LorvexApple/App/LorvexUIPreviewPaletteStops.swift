@@ -67,7 +67,7 @@
         await emitStop(stop)
         capture.orderOut(nil)
       }
-      let panel = makeMenuBarPanelWindow(store: store, typed: line, beside: window)
+      let panel = await makeMenuBarPanelWindow(store: store, typed: line, beside: window)
       panel.showForTour()
       try? await Task.sleep(for: .seconds(2))
       emit("LORVEX_UI_PREVIEW_WINDOW=\(panel.windowNumber)")

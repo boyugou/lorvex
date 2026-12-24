@@ -1,8 +1,9 @@
 import Foundation
-import LorvexCore
+import GRDB
 import Testing
 
 @testable import LorvexApple
+@testable import LorvexCore
 @testable import LorvexMobile
 
 // Finishing a task cancels its reminders, and cancelling one also drops its
@@ -179,4 +180,74 @@ func restoreSkipsAnArchivedPrerequisite() async throws {
   try await core.restoreReopenedTasks(before)
 
   #expect(try await core.loadTask(id: task.id).dependsOn == [open.id])
+}
+
+// MARK: - Taking back what an assistant finished
+
+private enum AssistantFinish: CaseIterable {
+  case complete, cancel, batchComplete, batchCancel, cancelList
+
+  func run(_ fixture: Fixture) async throws {
+    let id = fixture.task.id
+    let listID = fixture.task.listID
+    try await SwiftLorvexCoreService.$currentInitiator.withValue(
+      SwiftLorvexCoreService.ChangelogInitiator.assistant
+    ) {
+      switch self {
+      case .complete: _ = try await fixture.core.completeTask(id: id)
+      case .cancel: _ = try await fixture.core.cancelTask(id: id)
+      case .batchComplete: _ = try await fixture.core.batchCompleteTasks(ids: [id])
+      case .batchCancel: _ = try await fixture.core.batchCancelTasks(ids: [id], cancelSeries: false)
+      case .cancelList:
+        _ = try await fixture.core.batchCancelTasksInList(
+          listID: try #require(listID), statuses: [fixture.task.status.rawValue], cancelSeries: false)
+      }
+    }
+  }
+}
+
+@MainActor
+@Test(arguments: AssistantFinish.allCases)
+private func reopeningWhatAnAssistantFinishedGivesTheTaskBackWhole(_ finish: AssistantFinish) async throws {
+  // A cancellation also drops what the task waits on, which a started task cannot have.
+  let fixture = try await Fixture.make(started: finish == .complete || finish == .batchComplete)
+  try await finish.run(fixture)
+  let store = AppStore(core: fixture.core)
+  let entry = try #require(
+    try await fixture.core.loadAssistantActivity(limit: 5).entries.first { entry in
+      entry.items.contains { $0.id == fixture.task.id }
+    })
+  let item = try #require(entry.items.first { $0.id == fixture.task.id })
+  #expect(entry.canReopen(item))
+
+  #expect(await store.reopenAssistantFinishedTasks([item]) == nil)
+
+  try await fixture.expectRestored()
+  #expect(store.errorMessage == nil)
+}
+
+@MainActor
+@Test func aRepeatThatMovedOnStaysFinishedAndSaysWhy() async throws {
+  let core = try makeInMemoryCore()
+  let plain = try await core.createTask(title: "Send the invitations", notes: "")
+  let first = try await core.createTask(title: "Water the plants", notes: "")
+  _ = try await core.setTaskRecurrence(taskID: first.id, rule: TaskRecurrenceRule(freq: .daily))
+  try await SwiftLorvexCoreService.$currentInitiator.withValue(
+    SwiftLorvexCoreService.ChangelogInitiator.assistant
+  ) { _ = try await core.batchCompleteTasks(ids: [first.id, plain.id]) }
+  let entries = try await core.loadAssistantActivity(limit: 5).entries
+  let items = entries.flatMap(\.items)
+  #expect(Set(items.map(\.id)) == [first.id, plain.id])
+  let next = try #require(
+    try core.read { db in
+      try String.fetchOne(
+        db, sql: "SELECT id FROM tasks WHERE title = ? AND id <> ?", arguments: [first.title, first.id])
+    })
+  _ = try await core.completeTask(id: next)
+
+  let reason = await AppStore(core: core).reopenAssistantFinishedTasks(items)
+
+  #expect(reason?.isEmpty == false)
+  #expect(try await core.loadTask(id: first.id).status == .completed)
+  #expect(try await core.loadTask(id: plain.id).status == .open)
 }

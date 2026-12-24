@@ -20,6 +20,7 @@ public struct MobilePlainTextEditor: View {
   private let minHeight: CGFloat
   private let externalRevision: Int
   private let editing: Binding<Bool>?
+  private let initialTap: CGPoint?
   #if !os(iOS)
     @FocusState private var focused: Bool
   #endif
@@ -37,7 +38,8 @@ public struct MobilePlainTextEditor: View {
     accessibilityLabel: String? = nil,
     minHeight: CGFloat = 80,
     editing: Binding<Bool>? = nil,
-    externalRevision: Int = 0
+    externalRevision: Int = 0,
+    initialTap: CGPoint? = nil
   ) {
     self._text = text
     self.placeholder = placeholder
@@ -45,6 +47,7 @@ public struct MobilePlainTextEditor: View {
     self.minHeight = minHeight
     self.externalRevision = externalRevision
     self.editing = editing
+    self.initialTap = initialTap
   }
 
   public var body: some View {
@@ -53,7 +56,7 @@ public struct MobilePlainTextEditor: View {
         #if os(iOS)
           GrowingNotesEditor(
             text: $text, label: accessibilityLabel ?? placeholder, editing: editing, minHeight: minHeight,
-            externalRevision: externalRevision
+            externalRevision: externalRevision, initialTap: initialTap
           )
           .frame(minHeight: minHeight)
         #else
@@ -118,6 +121,7 @@ struct MobileTextViewShield: Layout {
     let editing: Binding<Bool>?
     let minHeight: CGFloat
     let externalRevision: Int
+    let initialTap: CGPoint?
     @Environment(\.isEnabled) private var isEnabled
 
     @MainActor
@@ -126,7 +130,12 @@ struct MobileTextViewShield: Layout {
       private var focusRequest: Task<Void, Never>?
       private var typing = MobileTypingSession()
 
-      init(_ parent: GrowingNotesEditor) { self.parent = parent }
+      private var pendingTap: CGPoint?
+
+      init(_ parent: GrowingNotesEditor) {
+        self.parent = parent
+        pendingTap = parent.initialTap
+      }
 
       func textViewDidChange(_ view: UITextView) {
         parent.text = view.text
@@ -134,6 +143,7 @@ struct MobileTextViewShield: Layout {
       }
 
       func textViewDidBeginEditing(_ view: UITextView) {
+        pendingTap = nil
         parent.editing?.wrappedValue = true
       }
 
@@ -160,10 +170,22 @@ struct MobileTextViewShield: Layout {
         focusRequest?.cancel()
         guard view.isFirstResponder != requested else { return }
         focusRequest = Task { @MainActor [weak view, weak self] in
-          guard !Task.isCancelled, let view, view.window != nil,
-            self?.parent.editing?.wrappedValue == requested
+          guard !Task.isCancelled, let view, view.window != nil, let self,
+            parent.editing?.wrappedValue == requested
           else { return }
-          if requested { view.becomeFirstResponder() } else { view.resignFirstResponder() }
+          if requested {
+            // Position the caret before the keyboard scrolls the page. UIKit
+            // resolves glyph boundaries, line wrapping and text direction.
+            if let point = pendingTap, view.markedTextRange == nil {
+              view.layoutIfNeeded()
+              if let caret = view.closestPosition(to: point) {
+                view.selectedTextRange = view.textRange(from: caret, to: caret)
+              }
+            }
+            view.becomeFirstResponder()
+          } else {
+            view.resignFirstResponder()
+          }
         }
       }
     }
@@ -175,6 +197,8 @@ struct MobileTextViewShield: Layout {
       view.font = .preferredFont(forTextStyle: .body)
       view.adjustsFontForContentSizeCategory = true
       view.textContainer.lineFragmentPadding = 0
+      // A tap on a saved paragraph is local to the text, without editor padding.
+      if initialTap != nil { view.textContainerInset = .zero }
       view.isScrollEnabled = false
       view.backgroundColor = .clear
       view.textColor = .label

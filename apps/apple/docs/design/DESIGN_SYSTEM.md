@@ -21,6 +21,19 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Opening a task note where you tap
+
+December 24, 2026. On iPhone and iPad, tapping an earlier line in a
+saved note used to put the caret at the end. Keep the reading width,
+type size and text origin when editing begins. Let the native text view
+find the insertion point once, before the keyboard follows the caret.
+A second tap, typing or a keyboard change must leave selection to the
+editor. Keep web links active when reading and the VoiceOver Edit action
+available without a touch location. One Notes heading names the section.
+
+Checked [Text views](https://developer.apple.com/design/human-interface-guidelines/text-views.md)
+and [Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data.md).
+
 ### Reading checklist progress without leaving a list
 
 December 24, 2026. A task can have every step checked and still need a

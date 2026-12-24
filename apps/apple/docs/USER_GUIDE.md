@@ -3774,7 +3774,10 @@ than normal after the task's title.
   **Cancel** returns to the choices without adding a reminder. If notifications
   are off on this device, the saved time stays on the task. Tap **Open Settings**
   below the reminders to enable notifications.
-  Tap **Edit** to change the title and notes. Swipe a checklist item or
+  Tap the title to rename the task. To start a note, choose **Add Detail → Notes**.
+  In an existing note, tap the line you want to edit. A web link opens its
+  destination. Tap **Done** or go back to save your changes.
+  Swipe a checklist item or
   a reminder to delete it, or tap a checklist item's circle to mark it
   complete. **More → Share** sends the task as plain text in your language: its
   title, its status unless it is open, the notes, one line per field with

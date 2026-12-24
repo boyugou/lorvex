@@ -81,6 +81,7 @@ struct MobileTaskNotesSection: View {
   let focus: Binding<Bool>
   let save: (String) async -> Bool
   let taskID: LorvexTask.ID
+  @State private var insertionPoint: CGPoint?
   let writing: MobileOpenWriting
   @State private var draft: MobileInlineText
   @State private var id = UUID()
@@ -108,8 +109,8 @@ struct MobileTaskNotesSection: View {
     Section {
       if isWriting {
         MobilePlainTextEditor(
-          text: $draft.text, placeholder: Self.title, minHeight: 120, editing: focus,
-          externalRevision: draft.externalRevision
+          text: $draft.text, accessibilityLabel: Self.title, minHeight: 120, editing: focus,
+          externalRevision: draft.externalRevision, initialTap: insertionPoint
         )
         .onAppear { focus.wrappedValue = true }
         .accessibilityIdentifier("task.detail.notes.editor")
@@ -119,12 +120,21 @@ struct MobileTaskNotesSection: View {
           .foregroundStyle(Color.primary.opacity(0.8))
           .frame(maxWidth: .infinity, alignment: .leading)
           .contentShape(Rectangle())
-          .onTapGesture { isWriting = true }
-          .accessibilityAction(named: Text(editLabel)) { isWriting = true }
+          .onTapGesture { point in
+            insertionPoint = point
+            isWriting = true
+          }
+          .accessibilityAction(named: Text(editLabel)) {
+            insertionPoint = nil
+            isWriting = true
+          }
           .accessibilityIdentifier("task.detail.notes")
       }
     } header: {
       Text(Self.title).foregroundStyle(Color.primary.opacity(0.72))
+    }
+    .onChange(of: isWriting) { _, active in
+      if !active { insertionPoint = nil }
     }
     .onChange(of: notes) { _, notes in draft.follow(notes) }
     .onChange(of: focus.wrappedValue) { old, _ in

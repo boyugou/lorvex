@@ -938,6 +938,45 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testEditTaskNotesOnTheTappedLine() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    _ = captureAndOpen("Plan the workshop", in: app)
+    app.buttons["task.detail.add"].tap()
+    app.buttons["Notes"].firstMatch.tap()
+    let editor = app.textViews["task.detail.notes.editor"].firstMatch
+    let done = app.buttons["task.detail.writing.done"]
+    let notes = app.staticTexts["task.detail.notes"].firstMatch
+    XCTAssertTrue(editor.waitForExistence(timeout: 8))
+    let original = "Review\nBudget\nNext steps\nQuestions\nFollow up"
+    app.typeText(original)
+    done.tap()
+    XCTAssertTrue(notes.waitForExistence(timeout: 8))
+    XCTAssertEqual(notes.label, original)
+    attach(app, "Before editing a line")
+    // Tap the trailing space on line two, away from any ambiguous word boundary.
+    notes.coordinate(withNormalizedOffset: CGVector(dx: 0.84, dy: 0.3)).tap()
+    XCTAssertTrue(editor.waitForExistence(timeout: 8))
+    app.typeText(" for May")
+    let changed = "Review\nBudget for May\nNext steps\nQuestions\nFollow up"
+    XCTAssertEqual(editor.value as? String, changed)
+    attach(app, "Editing the second line")
+    done.tap()
+    XCTAssertTrue(notes.waitForExistence(timeout: 8))
+    XCTAssertEqual(notes.label, changed)
+
+    // A new editing session must use the new tap and leave earlier changes intact.
+    notes.coordinate(withNormalizedOffset: CGVector(dx: 0.84, dy: 0.7)).tap()
+    XCTAssertTrue(editor.waitForExistence(timeout: 8))
+    app.typeText("?")
+    done.tap()
+    XCTAssertTrue(notes.waitForExistence(timeout: 8))
+    XCTAssertEqual(notes.label, "Review\nBudget for May\nNext steps\nQuestions?\nFollow up")
+  }
+
+  @MainActor
   func testWriteTheTitleAndNotesOnTheTaskPage() {
     continueAfterFailure = false
     let app = LorvexApp()

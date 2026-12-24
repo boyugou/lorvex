@@ -86,8 +86,8 @@ extension SwiftLorvexCoreService {
     }
     guard Self.canPutBack(change, now: now) else {
       throw Self.undoRefusal(
-        "That change gave a repeating event another first day or pattern, or changed only part of a "
-          + "series, so it cannot be undone.")
+        "That change, or a later one, gave the event another first day or pattern to repeat by, or it "
+          + "covers only part of a series, so it cannot be undone.")
     }
 
     var input = CalendarEventUpdateInput(id: change.entityID)

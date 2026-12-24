@@ -284,6 +284,22 @@ final class UndoAICalendarEventChangeTests: XCTestCase {
     XCTAssertEqual(try stored(service, "title", event.id), "Dentist (moved)", "nothing was changed")
   }
 
+  func testAnEventThatRepeatsSinceTheChangeIsRefused() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let event = try await create(service)
+    try await assistantEdit(service, event.id, startDate: "2026-11-05")
+    let id = try latestUpdateID(service, event: event.id)
+    _ = try await service.updateCalendarEvent(
+      id: event.id, title: nil, startDate: nil, endDate: nil, startTime: nil, endTime: nil, allDay: nil,
+      location: nil, notes: nil, recurrence: .set(TaskRecurrenceRule(freq: .weekly)), timezone: nil, url: nil,
+      color: nil, eventType: nil, personName: nil, attendees: .unset)
+
+    let message = await refusal(service, id)
+
+    XCTAssertEqual(message?.contains("or a later one"), true, "\(message ?? "")")
+    XCTAssertEqual(try stored(service, "start_date", event.id), "2026-11-05", "its first day stays")
+  }
+
   func testAnEventDeletedSinceIsRefused() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let event = try await create(service)

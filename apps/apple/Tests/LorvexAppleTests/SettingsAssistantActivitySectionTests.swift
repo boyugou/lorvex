@@ -48,9 +48,69 @@
     await store.loadTaskWorkspace()
     #expect(store.taskWorkspaceStorage.openTasks.isEmpty)
 
-    await store.restoreArchivedTask(task.id)
+    await store.restoreArchivedTasks([task.id])
 
     #expect(store.taskWorkspaceStorage.openTasks.map(\.id) == [task.id])
     #expect(store.errorMessage == nil)
+  }
+
+  @MainActor
+  @Test func tasksAnAssistantCreatedTogetherAreArchivedAndRestored() async throws {
+    let core = try makeInMemoryCore()
+    let mine = try await core.createTask(title: "Call Anna", notes: "")
+    let created = try await SwiftLorvexCoreService.$currentInitiator.withValue(
+      SwiftLorvexCoreService.ChangelogInitiator.assistant
+    ) {
+      try await SwiftLorvexCoreService.$currentMCPTool.withValue("batch_create_tasks") {
+        try await core.batchCreateTasks([
+          TaskCreateDraft(title: "Book the room"), TaskCreateDraft(title: "Send the invitations"),
+          TaskCreateDraft(title: "Order the food"),
+        ])
+      }
+    }.map(\.id)
+    _ = try await core.completeTask(id: created[2])
+    let store = AppStore(core: core)
+    await store.loadTaskWorkspace()
+    var entry = try #require(try await core.loadAssistantActivity(limit: 1).entries.first)
+    #expect(entry.items.filter(entry.canArchive).map(\.id) == Array(created.prefix(2)), "a finished one stays")
+
+    await store.archiveTasks(entry.items.filter(entry.canArchive).map(\.id))
+
+    #expect(store.taskWorkspaceStorage.openTasks.map(\.id) == [mine.id])
+    entry = try #require(try await core.loadAssistantActivity(limit: 1).entries.first)
+    #expect(!entry.items.contains(where: entry.canArchive))
+    #expect(entry.items.filter(\.isArchived).map(\.id) == Array(created.prefix(2)))
+
+    await store.restoreArchivedTasks(entry.items.filter(\.isArchived).map(\.id))
+
+    #expect(Set(store.taskWorkspaceStorage.openTasks.map(\.id)) == Set([mine.id] + created.prefix(2)))
+    #expect(store.errorMessage == nil)
+  }
+
+  @MainActor
+  @Test func aTaskAnAssistantCompletedIsReopenedFromItsRow() async throws {
+    let core = try makeInMemoryCore()
+    let ids = [
+      try await core.createTask(title: "Call Anna", notes: "").id,
+      try await core.createTask(title: "Buy milk", notes: "").id,
+    ]
+    try await SwiftLorvexCoreService.$currentInitiator.withValue(
+      SwiftLorvexCoreService.ChangelogInitiator.assistant
+    ) {
+      try await SwiftLorvexCoreService.$currentMCPTool.withValue("batch_complete_tasks") {
+        _ = try await core.batchCompleteTasks(ids: ids)
+      }
+    }
+    let store = AppStore(core: core)
+    await store.loadTaskWorkspace()
+    var entry = try #require(try await core.loadAssistantActivity(limit: 1).entries.first)
+    #expect(entry.facts(logicalDay: store.logicalTodayDateString) == ["Completed (2)"])
+
+    #expect(await store.reopenAssistantFinishedTasks(entry.items) == nil)
+
+    #expect(Set(store.taskWorkspaceStorage.openTasks.map(\.id)) == Set(ids))
+    #expect(store.errorMessage == nil)
+    entry = try #require(try await core.loadAssistantActivity(limit: 1).entries.first)
+    #expect(entry.facts(logicalDay: store.logicalTodayDateString) == ["Completed (2)", "Reopened"])
   }
 #endif

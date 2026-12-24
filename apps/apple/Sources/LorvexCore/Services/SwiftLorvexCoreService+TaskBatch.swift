@@ -10,7 +10,7 @@ extension SwiftLorvexCoreService {
   // MARK: - Batch
 
   public func batchCompleteTasks(ids: [LorvexTask.ID]) async throws -> TaskBatchLifecycleResult {
-    try batchLifecycle(ids: ids, operation: "batch_complete") { db, hlc, deviceId, id in
+    try batchLifecycle(ids: ids, operation: nil) { db, hlc, deviceId, id in
       // A cancelled task cannot go straight to completed (a single complete_task refuses it), so
       // the batch skips it like a missing or finished one instead of aborting the rest.
       if let row = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)),
@@ -18,26 +18,28 @@ extension SwiftLorvexCoreService {
       {
         return .skipped
       }
-      // A repeat whose next occurrence already moved on refuses after its status
-      // is written; the savepoint rolls back that one task and the batch goes on.
-      var outcome = BatchLifecycleMutationOutcome.skipped
-      try db.inSavepoint {
-        let result: CompletionLifecycleTransitionResult
-        do {
-          result = try LifecycleTransitions.applyCompletionTransition(
-            db, taskId: TaskId(trusted: id), now: SyncTimestampFormat.syncTimestampNow(),
-            reminderVersion: hlc.nextVersionString())
-        } catch TaskLifecycleError.completeBlockedByAdvancedSuccessor {
-          return .rollback
+      return try self.recordTransition(db, hlc: hlc, deviceId: deviceId, id: id, operation: "complete") {
+        // A repeat whose next occurrence already moved on refuses after its status
+        // is written; the savepoint rolls back that one task and the batch goes on.
+        var completed = false
+        try db.inSavepoint {
+          let result: CompletionLifecycleTransitionResult
+          do {
+            result = try LifecycleTransitions.applyCompletionTransition(
+              db, taskId: TaskId(trusted: id), now: SyncTimestampFormat.syncTimestampNow(),
+              reminderVersion: hlc.nextVersionString())
+          } catch TaskLifecycleError.completeBlockedByAdvancedSuccessor {
+            return .rollback
+          }
+          guard result.updated else { return .rollback }
+          try self.enqueueUpsert(db, hlc: hlc, deviceId: deviceId, kind: .task, entityId: id)
+          try self.flushLifecyclePlan(
+            db, hlc: hlc, deviceId: deviceId, plan: LifecycleSyncPlan.from(completion: result))
+          completed = true
+          return .commit
         }
-        guard result.updated else { return .rollback }
-        try self.enqueueUpsert(db, hlc: hlc, deviceId: deviceId, kind: .task, entityId: id)
-        try self.flushLifecyclePlan(
-          db, hlc: hlc, deviceId: deviceId, plan: LifecycleSyncPlan.from(completion: result))
-        outcome = .changed
-        return .commit
+        return completed
       }
-      return outcome
     }
   }
 
@@ -87,8 +89,8 @@ extension SwiftLorvexCoreService {
     }
     return try batchLifecycle(ids: moves.flatMap(\.ids), operation: nil) { db, hlc, deviceId, id in
       guard let day = days[id] else { return .skipped }
-      return try self.recordDeferral(
-        db, hlc: hlc, deviceId: deviceId, id: id,
+      return try self.recordTransition(
+        db, hlc: hlc, deviceId: deviceId, id: id, operation: "defer",
         detail: DeferChangelogDetail(structuredReason: reason, note: note)
       ) {
         try self.deferTaskInTransaction(
@@ -109,7 +111,7 @@ extension SwiftLorvexCoreService {
       ids: ids, operation: nil,
       eligibleIDs: { db in proposal.unchangedTasks(in: try Self.loadTodaySnapshot(db)) }
     ) { db, hlc, deviceId, id in
-      try self.recordDeferral(db, hlc: hlc, deviceId: deviceId, id: id) {
+      try self.recordTransition(db, hlc: hlc, deviceId: deviceId, id: id, operation: "defer") {
         guard let row = try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)),
           let change = try self.deferForPlan(db, hlc: hlc, deviceId: deviceId, row: row, day: tomorrow)
         else { return false }
@@ -126,21 +128,21 @@ extension SwiftLorvexCoreService {
     case skipped
   }
 
-  /// Defer one task of a batch and log it with the task before and after, as a single deferral is,
-  /// so each task of the batch can be reviewed and put back alone.
-  private func recordDeferral(
-    _ db: Database, hlc: HlcSession, deviceId: String, id: LorvexTask.ID,
-    detail: DeferChangelogDetail? = nil, _ move: () throws -> Bool
+  /// Defer or complete one task of a batch and log it with the task before and after, as a single
+  /// one is, so each task of the batch can be reviewed and put back alone.
+  private func recordTransition(
+    _ db: Database, hlc: HlcSession, deviceId: String, id: LorvexTask.ID, operation: String,
+    detail: DeferChangelogDetail? = nil, _ transition: () throws -> Bool
   ) throws -> BatchLifecycleMutationOutcome {
     guard try TaskRepo.Read.getTask(db, taskId: TaskId(trusted: id)) != nil else { return .skipped }
-    var moved = false
+    var changed = false
     _ = try applyLifecycleTransition(
-      db, hlc: hlc, deviceId: deviceId, id: id, operation: "defer", deferDetail: detail
+      db, hlc: hlc, deviceId: deviceId, id: id, operation: operation, deferDetail: detail
     ) { _, _, _ in
-      moved = try move()
-      return moved
+      changed = try transition()
+      return changed
     }
-    return moved ? .changed : .skipped
+    return changed ? .changed : .skipped
   }
 
   /// `operation` names the one log row of the whole batch; nil when `mutate` logs each task itself.
@@ -570,6 +572,7 @@ extension SwiftLorvexCoreService {
           skipped.append(id)
           continue
         }
+        let before = try TaskResponse.loadEnrichedTaskJSON(db, taskId: typedId)
 
         // A repeat whose next occurrence already moved on, or whose series
         // holds a completed later occurrence, refuses after its status is
@@ -602,20 +605,15 @@ extension SwiftLorvexCoreService {
         }
         syncPlans.append(LifecycleSyncPlan.from(cancel: cancelled))
         cancelledIds.append(id)
-        cancelledTasks.append(try TaskResponse.loadEnrichedTaskJSON(db, taskId: typedId))
+        let after = try TaskResponse.loadEnrichedTaskJSON(db, taskId: typedId)
+        cancelledTasks.append(after)
+        try self.logCancellation(db, deviceId: deviceId, id: id, before: before, after: after)
       }
 
       if !cancelledIds.isEmpty {
         for plan in syncPlans {
           try self.flushLifecyclePlan(db, hlc: hlc, deviceId: deviceId, plan: plan)
         }
-        try self.writeChangelogRow(
-          db,
-          ChangelogEntry(
-            operation: "batch_cancel", entityId: cancelledIds.first,
-            entityIds: cancelledIds,
-            summary: "Cancelled \(cancelledIds.count) task\(cancelledIds.count == 1 ? "" : "s")"),
-          deviceId: deviceId)
       }
       return TaskBatchCancelByIdResult(
         cancelled: try SwiftLorvexTaskDeserializers.tasks(cancelledTasks),
@@ -634,24 +632,30 @@ extension SwiftLorvexCoreService {
         cancelSeries: cancelSeries
       )
       let result = try TaskBatchCancel.batchCancelTasksInList(db, hlc: hlc, input: input)
-      let cancelledIds = result.taskIds.map(\.asString)
-      guard !cancelledIds.isEmpty else { return [] }
+      guard !result.taskIds.isEmpty else { return [] }
       try self.flushBatchCancelEffects(
         db, hlc: hlc, deviceId: deviceId, effects: result.syncEffects)
-      try self.writeChangelogRow(
-        db,
-        ChangelogEntry(
-          operation: "batch_cancel_in_list", entityId: listID,
-          entityIds: cancelledIds,
-          summary: "Cancelled \(cancelledIds.count) task\(cancelledIds.count == 1 ? "" : "s") in list '\(listID)'"),
-        deviceId: deviceId)
       // Enrich the cancelled tasks in this same transaction; a post-commit
       // re-read could miss one a concurrent delete removed.
-      let cancelledTasks = try result.taskIds.map {
-        try TaskResponse.loadEnrichedTaskJSON(db, taskId: $0)
+      let cancelledTasks = try zip(result.taskIds, result.beforeTasks).map { id, before in
+        let after = try TaskResponse.loadEnrichedTaskJSON(db, taskId: id)
+        try self.logCancellation(db, deviceId: deviceId, id: id.asString, before: before, after: after)
+        return after
       }
       return try SwiftLorvexTaskDeserializers.tasks(cancelledTasks)
     }
+  }
+
+  /// Log one task of a batch as a single cancellation is, with the task before and after.
+  private func logCancellation(
+    _ db: Database, deviceId: String, id: LorvexTask.ID, before: JSONValue, after: JSONValue
+  ) throws {
+    try writeChangelogRow(
+      db,
+      ChangelogEntry(
+        operation: "cancel", entityId: id,
+        summary: Self.lifecycleSummary(operation: "cancel", after: after), before: before, after: after),
+      deviceId: deviceId)
   }
 
   /// The key a task's day is stored under. A day is a UTC midnight (``PlannedDayBridge``). A caller that

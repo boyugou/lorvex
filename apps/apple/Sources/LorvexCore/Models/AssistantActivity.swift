@@ -23,21 +23,28 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
     /// True for a task an assistant put in the Trash. No list of tasks shows it, so it can only be
     /// brought back from here or by an assistant.
     public let isArchived: Bool
+    /// True for a task that is completed or cancelled now, whoever finished it.
+    public let isFinished: Bool
     /// True when it was deleted since. The log may still know its name.
     public let isGone: Bool
     /// What to compare and put back its change by (`previewAssistantEdit(id:)`); nil when that is
     /// not possible.
     public let changeID: String?
+    /// The log row that holds a task as it was before this write completed or cancelled it, for
+    /// `tasksBeforeAssistantFinished(_:)`; nil when the log did not keep it.
+    public let finishID: String?
 
     public init(
-      id: String, name: String?, isArchived: Bool = false, isGone: Bool = false,
-      changeID: String? = nil
+      id: String, name: String?, isArchived: Bool = false, isFinished: Bool = false,
+      isGone: Bool = false, changeID: String? = nil, finishID: String? = nil
     ) {
       self.id = id
       self.name = name
       self.isArchived = isArchived
+      self.isFinished = isFinished
       self.isGone = isGone
       self.changeID = changeID
+      self.finishID = finishID
     }
   }
 
@@ -71,8 +78,9 @@ public struct AssistantActivity: Identifiable, Equatable, Sendable {
           id: item.id,
           name: subject == .list
             ? item.name.map { LorvexListNaming.displayName(id: item.id, name: $0) } : item.name,
-          isArchived: item.isArchived, isGone: item.isGone,
-          changeID: isUndoable && !item.isGone ? item.changeID : nil)
+          isArchived: item.isArchived, isFinished: item.isFinished, isGone: item.isGone,
+          changeID: isUndoable && !item.isGone ? item.changeID : nil,
+          finishID: subject == .task && action.finishes && !item.isGone ? item.changeID : nil)
       })
   }
 }
@@ -94,6 +102,23 @@ extension AssistantActivity {
     case .tag, .setting: return nil
     }
   }
+
+  /// True for a task this write completed or cancelled that is still finished.
+  public func canReopen(_ item: Item) -> Bool {
+    finishedTasks && item.isFinished && !item.isArchived
+  }
+
+  /// True for a task this write completed or cancelled that is unfinished again.
+  public func wasReopened(_ item: Item) -> Bool {
+    finishedTasks && !item.isFinished && !item.isArchived && !item.isGone
+  }
+
+  /// True for a task this write created that is still to be done, which can be put away again.
+  public func canArchive(_ item: Item) -> Bool {
+    subject == .task && action == .created && !item.isArchived && !item.isGone && !item.isFinished
+  }
+
+  private var finishedTasks: Bool { subject == .task && action.finishes }
 
   /// True for an item a daily backup can bring back.
   public func isRecoverable(_ item: Item) -> Bool {
@@ -120,6 +145,9 @@ extension AssistantActivity.Subject {
 }
 
 extension AssistantActivity.Action {
+  /// True for one after which a task is done with.
+  var finishes: Bool { self == .completed || self == .cancelled }
+
   /// What a recorded write means to a person. An operation without a word of its own changed the
   /// item in some other way.
   init(operation: String, subject: AssistantActivity.Subject, tool: String?) {

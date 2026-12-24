@@ -11,13 +11,21 @@ struct AssistantActivityRow: View {
   @Binding var isSaving: Bool
   let toggle: () -> Void
   let show: (LorvexDeepLinkRoute) -> Void
-  let restore: (AssistantActivity.Item) -> Void
+  let restore: ([AssistantActivity.Item]) -> Void
+  let archive: ([AssistantActivity.Item]) -> Void
   /// Opens the page that brings back deleted items.
   let recover: () -> Void
+  /// Called once a task was reopened.
+  let changed: () -> Void
+
+  /// Why a task could not be reopened.
+  @State private var problem: String?
 
   /// The recorded change of a write to one item.
   private var changeID: String? { entry.items.count == 1 ? entry.items[0].changeID : nil }
-  private var opens: Bool { changeID != nil || entry.items.count > 1 }
+  private var opens: Bool {
+    changeID != nil || entry.items.count > 1 || entry.items.contains(where: entry.canReopen)
+  }
 
   private func route(to item: AssistantActivity.Item) -> LorvexDeepLinkRoute? {
     entry.route(to: item, today: store.logicalTodayDateString)
@@ -51,7 +59,7 @@ struct AssistantActivityRow: View {
           }
         }
       }
-      if isOpen { details.padding(.leading, LorvexDesign.Spacing.xl) }
+      if isOpen && opens { details.padding(.leading, LorvexDesign.Spacing.xl) }
     }
     .padding(.vertical, LorvexDesign.Spacing.s)
   }
@@ -84,13 +92,45 @@ struct AssistantActivityRow: View {
       AssistantEditReview(store: store, entryID: changeID, isSaving: $isSaving)
       if let item = entry.items.first {
         if item.isArchived {
-          Button(Self.restoreLabel) { restore(item) }
+          Button(Self.restoreLabel) { restore([item]) }
         } else if let route = route(to: item) {
           Button(Self.showLabel) { show(route) }
         }
       }
+    } else if entry.items.count == 1, let item = entry.items.first {
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        Button(Self.reopenLabel) { reopen([item]) }
+          .disabled(isSaving)
+          .accessibilityIdentifier("assistant.activity.reopen")
+        if let route = route(to: item) {
+          Button(Self.showLabel) { show(route) }
+        }
+      }
+      refusal
     } else {
-      AssistantActivityItems(store: store, entry: entry, isSaving: $isSaving, action: itemButton)
+      AssistantActivityItems(
+        store: store, entry: entry, isSaving: $isSaving, reopen: reopen, restore: restore,
+        archive: archive, action: itemButton)
+      refusal
+    }
+  }
+
+  @ViewBuilder private var refusal: some View {
+    if let problem {
+      Label(problem, systemImage: "exclamationmark.circle")
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+
+  private func reopen(_ items: [AssistantActivity.Item]) {
+    guard !isSaving else { return }
+    isSaving = true
+    Task {
+      problem = await store.reopenAssistantFinishedTasks(items)
+      isSaving = false
+      changed()
     }
   }
 
@@ -99,7 +139,7 @@ struct AssistantActivityRow: View {
       LorvexIconButton(
         systemImage: "arrow.uturn.backward", label: Self.restoreLabel,
         accessibilityIdentifier: "assistant.activity.restore"
-      ) { restore(item) }
+      ) { restore([item]) }
     } else if entry.isRecoverable(item) {
       LorvexIconButton(
         systemImage: "arrow.uturn.backward.circle", label: LorvexDeletedItemRecovery.title,
@@ -112,7 +152,15 @@ struct AssistantActivityRow: View {
     }
   }
 
-  private static var restoreLabel: String {
+  static var reopenLabel: String {
+    String(localized: "common.reopen", defaultValue: "Reopen", table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
+  static var archiveLabel: String {
+    String(localized: "habits.row.archive", defaultValue: "Archive", table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
+  static var restoreLabel: String {
     String(
       localized: "habits.row.restore", defaultValue: "Restore", table: "Localizable", bundle: LorvexL10n.bundle)
   }

@@ -4,6 +4,7 @@ import SwiftUI
 struct MobileHabitVisualizationSection: View {
   let habit: LorvexHabit
   let detail: MobileStore.HabitDetail?
+  let today: String
   /// The product time zone, which the completion keys are written in and
   /// which places today's cell in each panel.
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
@@ -31,8 +32,10 @@ struct MobileHabitVisualizationSection: View {
         .padding(LorvexDesign.Spacing.l)
         .background(LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
         // Daily marks are already visible and selectable in the check-in card.
-        if HabitRhythmStrip.granularity(forFrequencyType: habit.frequencyType) != .day {
-          MobileHabitRhythmPanel(habit: habit, stats: detail.stats, timeZone: productTimeZone)
+        if HabitRhythmStrip.granularity(forFrequencyType: habit.frequencyType) != .day,
+          let anchor = LorvexDateFormatters.utcMidnight(ofDayKey: today)
+        {
+          MobileHabitRhythmPanel(habit: habit, stats: detail.stats, anchor: anchor)
         }
         // The heading already tells a new user that nothing has been
         // recorded. Show the chart once it has at least one mark to explain.
@@ -340,87 +343,6 @@ private struct MobileHabitMomentumDial: View {
       }
     }
     .frame(width: size, height: size)
-  }
-}
-
-/// The recent periods as capsules, the current one ringed. A daily habit's
-/// seven days carry their narrow weekday underneath, today's in the habit's
-/// color and the others in the secondary style (they name the days, so they
-/// stay legible), so the strip reads as "this week" rather than seven
-/// anonymous marks; a weekly or monthly strip stays unlabeled.
-private struct MobileHabitRhythmPanel: View {
-  let habit: LorvexHabit
-  let stats: HabitStats
-  let timeZone: TimeZone
-
-  private var cells: [HabitRhythmStrip.Cell] {
-    HabitRhythmStrip.cells(
-      completions: Set(stats.recentCompletions),
-      skips: Set(stats.recentSkips),
-      habit: habit,
-      today: Date(),
-      timeZone: timeZone
-    )
-  }
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-      Text(
-        String(
-          localized: "habits.detail.rhythm", defaultValue: "Rhythm", table: "Localizable", bundle: MobileL10n.bundle)
-      )
-      .font(LorvexDesign.Typography.primaryEmphasis)
-      let labels = dayLabels
-      HStack(alignment: .top, spacing: LorvexDesign.Spacing.xs) {
-        ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
-          VStack(spacing: LorvexDesign.Spacing.xs) {
-            Capsule()
-              // A skipped day's track is not filled: its dashed outline stands in.
-              .fill(
-                cell.filled ? AnyShapeStyle(tint) : AnyShapeStyle(Color.secondary.opacity(cell.isSkipped ? 0 : 0.18))
-              )
-              .frame(height: 14)
-              .overlay {
-                if cell.isSkipped {
-                  // The day was set aside, neither done nor missed.
-                  Capsule().strokeBorder(
-                    cell.isCurrent ? tint.opacity(0.7) : Color.secondary.opacity(0.55),
-                    style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
-                } else if cell.isCurrent {
-                  Capsule().strokeBorder(tint.opacity(cell.filled ? 0.35 : 0.7), lineWidth: 1)
-                }
-              }
-            if index < labels.count {
-              Text(labels[index])
-                .font(LorvexDesign.Typography.tertiaryText)
-                .foregroundStyle(cell.isCurrent ? AnyShapeStyle(tint) : AnyShapeStyle(.secondary))
-                .fixedSize()
-            }
-          }
-        }
-      }
-    }
-    .padding(LorvexDesign.Spacing.l)
-    .background(
-      LorvexDesign.Palette.card, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
-    )
-    .accessibilityElement(children: .ignore)
-    .accessibilityLabel(rhythmAccessibilityLabel)
-    .accessibilityIdentifier("mobileHabits.detail.rhythm")
-  }
-
-  private var tint: Color { habit.tileTint }
-
-  private var dayLabels: [String] {
-    HabitRhythmStrip.dayLabels(habit: habit, today: Date(), timeZone: timeZone)
-  }
-
-  private var rhythmAccessibilityLabel: String {
-    let filled = cells.filter(\.filled).count
-    return String(
-      localized: "habits.detail.rhythm.a11y",
-      defaultValue: "Rhythm strip: \(filled) of \(cells.count) periods completed",
-      table: "Localizable", bundle: MobileL10n.bundle)
   }
 }
 

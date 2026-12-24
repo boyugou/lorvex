@@ -718,9 +718,12 @@
       // its detail screen instead, the way a row tap does at compact width.
       if url.host == "firsthabit" {
         let selects = url.pathComponents.last == "select"
+        let cadence = url.query
         Task { @MainActor in
           if habits == nil { await refresh() }
-          guard let id = habits?.habits.first?.id else { return }
+          guard let id = habits?.habits.first(where: { cadence == nil || $0.frequencyType == cadence })?.id else {
+            return
+          }
           if selects {
             openWorkspaceDestination(.habits)
             selectHabit(id)

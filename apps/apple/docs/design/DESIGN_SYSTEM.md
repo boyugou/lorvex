@@ -21,6 +21,21 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Reading a weekly habit at a glance
+
+- December 24, 2026. In the Mac Habits board a week with two days toward
+  three looked empty. Keep the check for a met goal, show the fraction for
+  a partial week and leave zero quiet. Compare the Swim laps row in
+  `habits-history` with stress data. The compact card uses the same count.
+- The iPhone and iPad showed eight unlabeled capsules. Use the same Monday
+  headings as the Mac, a ring around the current period and a spoken date
+  range with the count. Let the widest localized label decide how many
+  columns fit. At accessibility sizes read the periods as individual lines.
+  See “Weekly history” and “Monthly history at large type” in HabitDayTests.
+
+Checked [Charts](https://developer.apple.com/design/human-interface-guidelines/charts.md)
+and [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility.md).
+
 ### Choosing a task reminder on iPhone and iPad
 
 - December 24, 2026. In the task detail, Other Time repeated the morning

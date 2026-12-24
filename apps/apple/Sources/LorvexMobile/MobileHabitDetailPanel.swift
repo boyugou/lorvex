@@ -44,7 +44,7 @@ struct MobileHabitDetailPanel: View {
         }
         if typeSize.isAccessibilitySize { facts }
         if !isFirstDay {
-          MobileHabitVisualizationSection(habit: habit, detail: detail)
+          MobileHabitVisualizationSection(habit: habit, detail: detail, today: today)
         }
         MobileHabitReminderList(
           policies: detail?.reminderPolicies ?? [],

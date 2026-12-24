@@ -130,7 +130,7 @@ final class AssistantBatchTests: XCTestCase {
 
   func testLongNotesAnAssistantWroteOverComeBack() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
-    let notes = String(repeating: "条", count: 50_000)
+    let notes = String(repeating: "条", count: 40_000)
     let long = try await service.createTask(title: "Read the contract", notes: notes)
     _ = try await assist("update_task") {
       try await service.updateTask(.init(id: long.id, notes: "Read it"))

@@ -4899,6 +4899,11 @@ few words on the **Task Not Found** screen. Submit the search and choose the
 task you want. If Lorvex couldn’t read the task, tap **Try Again** to reopen
 the original link.
 
+On iPhone and iPad, an event link waits while you finish editing an event.
+When you save or cancel, the most recent link opens. If the event is missing,
+search by title, location or notes and choose a result. If the calendar
+couldn’t load, **Try Again** looks up the same event.
+
 ---
 
 ## Troubleshooting

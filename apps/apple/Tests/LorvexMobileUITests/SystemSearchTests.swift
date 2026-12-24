@@ -45,6 +45,62 @@ final class SystemSearchTests: XCTestCase {
   }
 
   @MainActor
+  func testEventLinkWaitsForNewEventDraft() throws {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexOpenURL", "lorvex://sheet/event/days",
+    ]
+    app.launch()
+    let notes = app.descendants(matching: .any)["mobileCreateCalendarEvent.notes"].firstMatch
+    XCTAssertTrue(notes.waitForExistence(timeout: 30))
+    notes.tap()
+    notes.typeText("Bring a field notebook")
+    // XCUIApplication.open relaunches the app. Deliver to the running editor.
+    XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: "lorvex://event/removed-sample")))
+    XCTAssertTrue(notes.waitForExistence(timeout: 8))
+    XCTAssertEqual(notes.value as? String, "Bring a field notebook")
+    app.buttons["mobileCreateCalendarEvent.cancel"].tap()
+    XCTAssertTrue(app.staticTexts["Event Not Found"].waitForExistence(timeout: 8), app.debugDescription)
+    app.buttons["Done"].firstMatch.tap()
+    XCTAssertTrue(app.staticTexts["Event Not Found"].waitForNonExistence(timeout: 8))
+  }
+
+  @MainActor
+  func testMissingEventOpensCalendarSearch() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexOpenURL", "lorvex://event/removed-sample",
+    ]
+    app.launch()
+    let title = app.staticTexts["Event Not Found"].firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 15), app.debugDescription)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Missing event"
+    shot.lifetime = .keepAlways
+    add(shot)
+    let field = app.searchFields.firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    field.tap()
+    field.typeText("standup")
+    let result = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Team standup'")).firstMatch
+    XCTAssertTrue(result.waitForExistence(timeout: 8))
+    XCTAssertTrue(result.isHittable)
+    let matches = XCTAttachment(screenshot: app.screenshot())
+    matches.name = "Calendar matches"
+    matches.lifetime = .keepAlways
+    add(matches)
+    result.tap()
+    let close = app.buttons["mobileEditCalendarEvent.cancel"]
+    XCTAssertTrue(close.waitForExistence(timeout: 8))
+    close.tap()
+    XCTAssertTrue(result.waitForExistence(timeout: 8))
+  }
+
+  @MainActor
   func testTaskIsFoundInSystemSearchAndOpens() {
     continueAfterFailure = false
     let app = LorvexApp()

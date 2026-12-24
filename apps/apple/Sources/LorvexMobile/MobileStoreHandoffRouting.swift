@@ -62,6 +62,12 @@ extension MobileStore {
   /// Mirrors `AppStore.applyRouteNavigation` on macOS.
   @discardableResult
   func applyRouteNavigation(_ route: LorvexDeepLinkRoute) -> (() async -> Void)? {
+    // The editor owns the shared draft until it closes. Opening a link
+    // must not change either its fields or the event those fields save to.
+    if case .event(let id) = route, calendarEditorOpen {
+      deferredEventID = id
+      return nil
+    }
     if case .calendarDay(let day) = route { calendarPendingDayKey = day }
     openNavigationTarget(MobileNavigationTarget(route: route))
     switch route {
@@ -71,23 +77,69 @@ extension MobileStore {
         await self.selectReviewDay(date) { self.reviewLinkPresentationID &+= 1 }
       }
     case .event(let id):
-      return { [weak self] in await self?.openFoundEvent(id) }
+      let request = UUID()
+      calendarLinkRequest = request
+      return { [weak self] in await self?.openFoundEvent(id, request: request) }
     default:
       return nil
     }
   }
 
-  /// Shows an event's day in the calendar with the event open over it.
-  private func openFoundEvent(_ id: String) async {
-    // A link that launches the app arrives before its scene is active, and until then the database
-    // refuses to be read.
-    for _ in 0..<50 where DatabaseSuspension.isSuspended { try? await Task.sleep(for: .milliseconds(100)) }
-    guard let event = try? await core.foundOccurrence(ofEvent: id, today: logicalTodayString),
-      selectedTab == .calendar
-    else { return }
-    calendarPendingDayKey = event.startDate
-    prepareCalendarDraft(for: event)
-    calendarLinkedEvent = event
+  enum EventLinkFailure: Equatable {
+    case missing
+    case unavailable(String)
+  }
+
+  func beginCalendarEditing() {
+    calendarEditorOpen = true
+    calendarLinkRequest = nil
+  }
+
+  func endCalendarEditing() {
+    calendarEditorOpen = false
+    guard let id = deferredEventID else { return }
+    deferredEventID = nil
+    navigate(to: .event(id))
+  }
+
+  func clearEventLink() {
+    deferredEventID = nil
+    calendarLinkRequest = nil
+    calendarLinkFailure = nil
+    if !calendarEditorOpen { calendarLinkedEvent = nil }
+  }
+
+  private func openFoundEvent(_ id: String, request: UUID) async {
+    // Two links can both lead to Calendar. Only the latest one gets to
+    // choose a day, present an editor, or report a failed lookup.
+    func current() -> Bool {
+      calendarLinkRequest == request && selectedTab == .calendar && calendarRoutePath.isEmpty
+        && !Task.isCancelled
+    }
+    defer { if calendarLinkRequest == request { calendarLinkRequest = nil } }
+    do {
+      // On a cold start the scene can still be waiting for database access.
+      for _ in 0..<50 where DatabaseSuspension.isSuspended {
+        guard current() else { return }
+        try await Task.sleep(for: .milliseconds(100))
+      }
+      guard current() else { return }
+      if DatabaseSuspension.isSuspended {
+        calendarLinkFailure = .unavailable(id)
+        return
+      }
+      let found = try await core.foundOccurrence(ofEvent: id, today: logicalTodayString)
+      guard current() else { return }
+      guard let event = found else {
+        calendarLinkFailure = .missing
+        return
+      }
+      calendarPendingDayKey = event.startDate
+      prepareCalendarDraft(for: event)
+      calendarLinkedEvent = event
+    } catch {
+      if current() { calendarLinkFailure = .unavailable(id) }
+    }
   }
 
   /// Routes any shared `LorvexDeepLinkRoute` — URL or Handoff/Siri — through

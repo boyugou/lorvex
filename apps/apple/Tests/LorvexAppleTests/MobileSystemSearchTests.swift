@@ -208,4 +208,79 @@ struct MobileSystemSearchTests {
     #expect(store.calendarPendingDayKey == event.startDate)
     #expect(store.calendarLinkedEvent?.title == "Dentist")
   }
+
+  @Test("A missing event offers search without leaving the previous event open")
+  func missingEvent() async throws {
+    let store = try makeStore()
+    let event = try await addDentist(store)
+    await store.applyRouteNavigation(.event(event.eventID))?()
+    try #require(store.calendarLinkedEvent != nil)
+    await store.applyRouteNavigation(.event("no-longer-here"))?()
+    #expect(store.calendarLinkedEvent == nil)
+    #expect(store.calendarLinkFailure == .missing)
+    store.openPrimaryShortcutTab(.today)
+    #expect(store.calendarLinkFailure == nil)
+  }
+
+  @Test("A failed calendar read can retry the same event rather than reporting it missing")
+  func retryEvent() async throws {
+    let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+    core.forwardsCalendarCreates = true
+    let store = MobileStore(core: core)
+    let event = try await addDentist(store)
+    core.loadCalendarTimelineError = .unsupportedOperation("Injected timeline failure")
+    await store.applyRouteNavigation(.event(event.eventID))?()
+    #expect(store.calendarLinkFailure == .unavailable(event.eventID))
+    core.loadCalendarTimelineError = nil
+    await store.applyRouteNavigation(.event(event.eventID))?()
+    #expect(store.calendarLinkFailure == nil)
+    #expect(store.calendarLinkedEvent?.eventID == event.eventID)
+  }
+
+  @Test("An older event read cannot take over a second link into Calendar", .timeLimit(.minutes(1)))
+  func slowEvent() async throws {
+    let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+    core.forwardsCalendarCreates = true
+    let store = MobileStore(core: core)
+    let event = try await addDentist(store)
+    let gate = ReviewGate()
+    core.loadCalendarTimelineGate = { _, _ in await gate.hold() }
+    let first = store.applyRouteNavigation(.event(event.eventID))
+    let reading = Task { await first?() }
+    await gate.waitUntilHeld()
+    core.loadCalendarTimelineGate = nil
+    await store.applyRouteNavigation(.event("missing"))?()
+    await gate.release()
+    await reading.value
+    #expect(store.calendarLinkFailure == .missing)
+    #expect(store.calendarLinkedEvent == nil)
+    #expect(store.calendarPendingDayKey == nil)
+  }
+
+  @Test("Leaving Calendar cancels an older link even after returning")
+  func leaveCalendar() async throws {
+    let store = try makeStore()
+    let load = store.applyRouteNavigation(.event("missing"))
+    store.selectedTab = .today
+    store.selectedTab = .calendar
+    await load?()
+    #expect(store.calendarLinkFailure == nil)
+  }
+
+  @Test("An incoming event waits for the open draft, then only the newest link opens")
+  func draftSurvivesEventLink() async throws {
+    let store = try makeStore()
+    let event = try await addDentist(store)
+    store.beginCalendarEditing()
+    store.calendarDraft.title = "Keep my changes"
+    await store.applyRouteNavigation(.event("old"))?()
+    await store.applyRouteNavigation(.event(event.eventID))?()
+    #expect(store.calendarDraft.title == "Keep my changes")
+    #expect(store.calendarLinkedEvent == nil)
+    #expect(store.calendarLinkFailure == nil)
+    #expect(store.selectedTab == .today)
+    store.endCalendarEditing()
+    #expect(try await waitForUIState { store.calendarLinkedEvent?.eventID == event.eventID })
+    #expect(store.calendarDraft.title == event.title)
+  }
 }

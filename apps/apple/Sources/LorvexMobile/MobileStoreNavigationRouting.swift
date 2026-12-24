@@ -91,6 +91,7 @@ extension MobileStore {
   /// Keep other tabs where the user left them. The open list also determines
   /// where Capture will save a task when they return.
   public func openNavigationTarget(_ target: MobileNavigationTarget) {
+    clearEventLink()
     selectedTab = target.selectedTab
     switch target.selectedTab {
     case .today: routePath = target.path

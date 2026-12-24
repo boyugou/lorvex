@@ -125,6 +125,7 @@ final class FirstRunTests: XCTestCase {
     func testEraseLocalDataReturnsToWelcome() {
       continueAfterFailure = false
       let app = LorvexApp()
+      app.usesSystemSearch = true
       app.launchArguments = [
         "-setupCompleted", "YES", "-lorvexSeedSampleData",
         "-AppleLanguages", "(en)", "-AppleLocale", "en_US", "-lorvexOpenURL", "lorvex://dest/settings",

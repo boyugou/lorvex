@@ -310,6 +310,8 @@ struct MobileTodayScheduleSheet: View {
     .mobileEditorSheetPresentation(
       opensFullHeight: store.proposedDayTimes != nil, expandsForNavigation: !path.isEmpty
     )
+    // A task opened in the sheet covers its title, and the title's alert with it.
+    .mobileSheetErrorAlert()
     .sheet(item: $inspectedEvent) { event in
       MobileStoreCalendarEventSheet(
         event: event, store: store,

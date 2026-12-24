@@ -46,7 +46,8 @@ struct MobileTaskFieldEditor: View {
         case .hideUntil:
           dayEditor(has: $draft.hasAvailableFrom, date: $draft.availableFrom, hint: MobileTaskFieldCopy.hideHint)
         case .estimate:
-          MobileTaskLengthEditor(minutesText: $draft.estimatedMinutesText)
+          MobileTaskLengthEditor(
+            minutesText: $draft.estimatedMinutesText, scheduledMinutes: draft.plannedTimeForSave?.count)
         case .priority:
           priorityEditor
         case .list:
@@ -205,75 +206,24 @@ struct MobileTaskTimeRows: View {
   }
 }
 
-/// How long a task takes: a ring that fills toward two hours with the minutes
-/// in its centre, fifteen-minute steps, and the common lengths as one tap.
 struct MobileTaskLengthEditor: View {
   @Binding var minutesText: String
-  @Environment(\.colorScheme) private var colorScheme
-
-  private typealias Choices = LorvexTaskFieldChoices
-
-  private var minutes: Int { Choices.minutes(fromText: minutesText) }
-
-  private func set(_ value: Int) { minutesText = Choices.text(forMinutes: value) }
+  let scheduledMinutes: Int?
 
   var body: some View {
     Section {
-      HStack(spacing: LorvexDesign.Spacing.xl) {
-        Button {
-          set(Choices.length(minutes, steppedBy: -Choices.lengthStep))
-        } label: {
-          Image(systemName: "minus").frame(width: 32, height: 32)
-        }
-        .buttonStyle(.bordered).buttonBorderShape(.circle)
-        .disabled(minutes <= 0)
-        .accessibilityLabel(Choices.lengthStepAccessibilityLabel(delta: -Choices.lengthStep))
-        ZStack {
-          Circle().stroke(
-            LorvexDesign.Palette.accent.opacity(LorvexDesign.Palette.trackOpacity(for: colorScheme)), lineWidth: 7)
-          LorvexProgressArc(
-            fraction: Choices.lengthFraction(minutes), style: LorvexDesign.Palette.accent, lineWidth: 7)
-          Text(minutes > 0 ? LorvexDurationFormat.minutes(minutes) : "–")
-            .font(LorvexDesign.Typography.sectionHeader.monospacedDigit())
-            // The ring keeps its size at every text size, so the minutes shrink
-            // to stay on one line inside it instead of wrapping against its edge.
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
-            .padding(.horizontal, LorvexDesign.Spacing.m)
-        }
-        .frame(width: 112, height: 112)
-        .reduceMotionAnimation(LorvexDesign.Motion.quick, value: minutes)
-        Button {
-          set(Choices.length(minutes, steppedBy: Choices.lengthStep))
-        } label: {
-          Image(systemName: "plus").frame(width: 32, height: 32)
-        }
-        .buttonStyle(.bordered).buttonBorderShape(.circle)
-        .disabled(minutes >= Choices.lengthMax)
-        .accessibilityLabel(Choices.lengthStepAccessibilityLabel(delta: Choices.lengthStep))
+      LorvexEstimateControl(
+        text: $minutesText,
+        scheduledMinutes: scheduledMinutes
+      ) { minutes in
+        minutesText = LorvexTaskFieldChoices.text(forMinutes: minutes)
       }
-      .frame(maxWidth: .infinity)
       .padding(.vertical, LorvexDesign.Spacing.s)
-      // The row's leftmost text is the minutes inside the ring, so the list
-      // would start a separator at the middle of the row; the ring and the
-      // lengths below it read as one control and need no line between them.
-      .listRowSeparator(.hidden, edges: .bottom)
-      LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs) {
-        ForEach(Choices.lengthPresets, id: \.self) { preset in
-          MobileFieldChip(title: LorvexDurationFormat.minutes(preset), isSelected: minutes == preset) {
-            set(preset)
-          }
-        }
-      }
-      // The first chip's text sits inside its capsule, so the separator would
-      // start there; it starts at the row's edge, level with the row below.
       .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
-      if minutes > 0 {
-        Button(MobileTaskFieldCopy.noLength, role: .destructive) { set(0) }
-          .mobileDestructiveRowStyle()
+      if !minutesText.isEmpty {
+        Button(MobileTaskFieldCopy.noLength) { minutesText = "" }
       }
     }
-    .sensoryFeedback(.selection, trigger: minutes)
   }
 }
 
@@ -290,9 +240,7 @@ enum MobileTaskFieldCopy {
         localized: "task_detail.picker.hide_until", defaultValue: "Hide Until", table: "Localizable",
         bundle: MobileL10n.bundle)
     case .estimate:
-      String(
-        localized: "task_detail.picker.length", defaultValue: "How Long", table: "Localizable",
-        bundle: MobileL10n.bundle)
+      LorvexTaskFieldChoices.estimateTitle
     case .priority:
       String(
         localized: "task_detail.picker.priority", defaultValue: "Priority", table: "Localizable",

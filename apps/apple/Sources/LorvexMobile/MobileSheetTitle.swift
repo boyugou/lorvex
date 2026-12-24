@@ -11,6 +11,8 @@ extension View {
   /// style smaller, and otherwise on two lines, so every word stays readable.
   /// The navigation title is still set, so VoiceOver and the app switcher name
   /// the sheet. Off iOS the sheet keeps the plain navigation title.
+  ///
+  /// The sheet also shows the store's errors (``mobileSheetErrorAlert()``).
   func mobileSheetTitle(_ title: String) -> some View {
     #if os(iOS)
       return navigationTitle(title)
@@ -18,6 +20,7 @@ extension View {
         .toolbar {
           ToolbarItem(placement: .principal) { MobileSheetTitleLabel(title: title) }
         }
+        .mobileSheetErrorAlert()
     #else
       return navigationTitle(title)
     #endif

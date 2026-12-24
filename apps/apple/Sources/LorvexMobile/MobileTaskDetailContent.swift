@@ -25,7 +25,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
   let addChecklistItem: ((String) async -> Bool)?
   let removeChecklistItem: ((TaskChecklistItem) async -> Void)?
   let notificationsDenied: Bool
-  let addReminder: ((Date) async -> Bool)?
+  let addReminder: ((Date) async throws -> Void)?
   let removeReminder: ((TaskReminder) async -> Void)?
   let resolveDependencyTasks: (([LorvexTask.ID]) async -> [LorvexTask])?
   /// Changes whenever the store's task data may have changed, which reads
@@ -88,7 +88,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
     addChecklistItem: ((String) async -> Bool)? = nil,
     removeChecklistItem: ((TaskChecklistItem) async -> Void)? = nil,
     notificationsDenied: Bool = false,
-    addReminder: ((Date) async -> Bool)? = nil,
+    addReminder: ((Date) async throws -> Void)? = nil,
     removeReminder: ((TaskReminder) async -> Void)? = nil,
     resolveDependencyTasks: (([LorvexTask.ID]) async -> [LorvexTask])? = nil,
     dependencyRefreshKey: UInt64 = 0,

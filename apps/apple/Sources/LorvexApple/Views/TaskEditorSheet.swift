@@ -55,10 +55,7 @@ struct TaskEditorSheet: View {
       \.lorvexTaskCommandContext,
       LorvexTaskCommandContext(store: store, selectionSurface: nil)
     )
-    .lorvexRecurringCancelDialog(store)
-    .lorvexPermanentDeleteDialog(store)
-    .lorvexSnoozeDaySheet(store)
-    .lorvexErrorAlert(store)
+    .lorvexStoreDialogs(store)
     .task {
       store.startDetachedWindowObserversIfNeeded()
       await load()

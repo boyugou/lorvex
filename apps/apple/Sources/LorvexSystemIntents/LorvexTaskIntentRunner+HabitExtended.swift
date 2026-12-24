@@ -32,7 +32,7 @@ extension LorvexTaskIntentRunner {
     habitIDs: [LorvexHabit.ID],
     date: String? = nil,
     core: any LorvexCoreServicing = LorvexCoreRuntimeFactory.makeForAppIntent()
-  ) async throws -> HabitCatalogSnapshot {
+  ) async throws -> McpHabitBatchCompletionReceipt {
     try await LorvexIntentFailure.rewording(core: core) {
       try await LorvexSystemIntentRunner.batchCompleteHabits(
         habitIDs: habitIDs,

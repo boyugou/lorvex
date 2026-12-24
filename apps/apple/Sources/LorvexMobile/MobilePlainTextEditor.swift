@@ -106,6 +106,7 @@ struct MobileTextViewShield: Layout {
 #if os(iOS)
   /// UIKit owns the live text and selection during a typing session. On iOS 18 a
   /// SwiftUI TextEditor could reapply an older draft between successive keystrokes.
+  /// A change made elsewhere is still shown (``MobileTypingSession``).
   /// Keep publishing on each change so navigating back saves the last character.
   private struct GrowingNotesEditor: UIViewRepresentable {
     @Binding var text: String
@@ -118,20 +119,35 @@ struct MobileTextViewShield: Layout {
     final class Coordinator: NSObject, UITextViewDelegate {
       var parent: GrowingNotesEditor
       private var focusRequest: Task<Void, Never>?
+      private var typing: MobileTypingSession?
 
       init(_ parent: GrowingNotesEditor) { self.parent = parent }
 
       func textViewDidChange(_ view: UITextView) {
+        typing?.typed(view.text)
         parent.text = view.text
         view.invalidateIntrinsicContentSize()
       }
 
       func textViewDidBeginEditing(_ view: UITextView) {
+        typing = MobileTypingSession(showing: view.text)
         parent.editing?.wrappedValue = true
       }
 
       func textViewDidEndEditing(_ view: UITextView) {
+        typing = nil
         if parent.editing?.wrappedValue == true { parent.editing?.wrappedValue = false }
+      }
+
+      /// Shows what the draft holds, unless that is an older one or a word is being composed. A caret
+      /// at the end stays at the end.
+      func followText(_ text: String, in view: UITextView) {
+        guard view.markedTextRange == nil, view.text != text, typing?.takes(text) ?? true else { return }
+        let caret = view.selectedRange.location
+        let wasAtEnd = caret >= view.text.utf16.count
+        view.text = text
+        let end = text.utf16.count
+        view.selectedRange = NSRange(location: wasAtEnd ? end : min(caret, end), length: 0)
       }
 
       func followFocus(_ view: UITextView) {
@@ -165,7 +181,7 @@ struct MobileTextViewShield: Layout {
       context.coordinator.parent = self
       view.accessibilityLabel = label
       if view.isEditable != isEnabled { view.isEditable = isEnabled }
-      if !view.isFirstResponder, view.markedTextRange == nil, view.text != text { view.text = text }
+      context.coordinator.followText(text, in: view)
       context.coordinator.followFocus(view)
     }
 

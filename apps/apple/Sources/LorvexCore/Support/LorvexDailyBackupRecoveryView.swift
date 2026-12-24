@@ -126,6 +126,12 @@
             Text(RecoveryCopy.archivedHeader)
           } footer: {
             Text(RecoveryCopy.archivedFooter)
+              #if os(macOS)
+                // A plain Mac list draws a footer like its bold headers.
+                .font(LorvexDesign.Typography.tertiaryText)
+                .fontWeight(.regular)
+                .listRowSeparator(.hidden)
+              #endif
           }
         }
         if !backups.isEmpty { backupPicker }

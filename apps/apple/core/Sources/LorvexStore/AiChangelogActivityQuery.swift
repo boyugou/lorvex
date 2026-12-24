@@ -36,10 +36,23 @@ public struct AiChangelogComparison: Sendable, Encodable {
   public let keys: [String]
   /// Keys that must be empty before and after: those of an item too entangled to be put back.
   public let empty: [String]
+  /// Keys that must be the same before and after in an item with a value under `having`.
+  public let fixed: Fixed?
 
-  public init(keys: [String], empty: [String] = []) {
+  public struct Fixed: Sendable, Encodable {
+    public let having: String
+    public let keys: [String]
+
+    public init(having: String, keys: [String]) {
+      self.having = having
+      self.keys = keys
+    }
+  }
+
+  public init(keys: [String], empty: [String] = [], fixed: Fixed? = nil) {
     self.keys = keys
     self.empty = empty
+    self.fixed = fixed
   }
 }
 
@@ -88,7 +101,15 @@ extension AiChangelogQueryRepo {
                    AND NOT EXISTS (
                      SELECT 1 FROM json_each(ac_rules.value, '$.empty') k
                      WHERE COALESCE(json_extract(ac.before_json, '$.' || k.value),
-                                    json_extract(ac.after_json, '$.' || k.value)) IS NOT NULL)))
+                                    json_extract(ac.after_json, '$.' || k.value)) IS NOT NULL)
+                   AND NOT EXISTS (
+                     SELECT 1 FROM json_each(ac_rules.value, '$.fixed.keys') k
+                     WHERE COALESCE(
+                         json_extract(ac.before_json, '$.' || json_extract(ac_rules.value, '$.fixed.having')),
+                         json_extract(ac.after_json, '$.' || json_extract(ac_rules.value, '$.fixed.having')))
+                       IS NOT NULL
+                       AND json_extract(ac.before_json, '$.' || k.value)
+                         IS NOT json_extract(ac.after_json, '$.' || k.value))))
                  AS can_compare,
                COALESCE(json_extract(ac.after_json, '$.title'), json_extract(ac.after_json, '$.name'),
                         json_extract(ac.before_json, '$.title'), json_extract(ac.before_json, '$.name'))

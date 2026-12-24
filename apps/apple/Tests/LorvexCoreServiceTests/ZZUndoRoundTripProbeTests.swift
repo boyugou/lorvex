@@ -6,7 +6,7 @@ import XCTest
 
 @testable import LorvexCore
 
-// Persistent probe. Applies random assistant updates to tasks, one-off calendar events, lists, habits and memories, then
+// Persistent probe. Applies random assistant updates to tasks, calendar events, lists, habits and memories, then
 // optionally a person's edit, then undoes the assistant's update, and checks the outcome field by
 // field: a field the update moved and nothing touched since is back to what it was, a field a
 // person changed since keeps the person's value, and a field the update did not move is as it
@@ -285,11 +285,11 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
   // MARK: - Calendar events
 
   private func randomEventUpdate(
-    _ service: SwiftLorvexCoreService, _ id: String, rng: inout SplitMix64
+    _ service: SwiftLorvexCoreService, _ id: String, keepsDay: Bool, rng: inout SplitMix64
   ) async throws {
     let allDay: Bool? = chance(20, &rng) ? chance(50, &rng) : nil
     let timed = allDay.map { !$0 } ?? false
-    let startDate: String? = chance(40, &rng) ? dayString(Int.random(in: 1...20, using: &rng)) : nil
+    let startDate: String? = chance(40, &rng) && !keepsDay ? dayString(Int.random(in: 1...20, using: &rng)) : nil
     var startTime: String?
     var endTime: String?
     if timed || (allDay == nil && chance(35, &rng)) {
@@ -340,9 +340,11 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
   ) async throws {
     let id = pick(pool, &rng)
     let before = try await eventNow(service, id)
+    // Only an update that keeps the first day of a repeating event can be undone.
+    let repeats = before.recurrenceRule != nil
     let countBefore = try changelogCount(service)
     do {
-      try await assistant { try await randomEventUpdate(service, id, rng: &rng) }
+      try await assistant { try await randomEventUpdate(service, id, keepsDay: repeats, rng: &rng) }
     } catch {
       return
     }
@@ -353,7 +355,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
     var since = afterUpdate
     if chance(50, &rng) {
       do {
-        try await randomEventUpdate(service, id, rng: &rng)
+        try await randomEventUpdate(service, id, keepsDay: repeats, rng: &rng)
         since = try await eventNow(service, id)
       } catch {}
     }
@@ -556,10 +558,11 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
       lists.append(try await service.createList(name: name, description: nil).id)
     }
     var events: [String] = []
-    for (index, title) in ["Alpha", "Beta"].enumerated() {
+    for (index, title) in ["Alpha", "Beta", "Weekly"].enumerated() {
       let created = try await service.createCalendarEvent(
         title: title, startDate: dayString(3 + index), endDate: nil, startTime: "09:00",
-        endTime: "10:00", allDay: false, location: "Clinic", notes: "start", recurrence: nil,
+        endTime: "10:00", allDay: false, location: "Clinic", notes: "start",
+        recurrence: title == "Weekly" ? TaskRecurrenceRule(freq: .weekly) : nil,
         timezone: "America/Los_Angeles", url: nil, color: nil, eventType: nil, personName: nil,
         attendees: nil)
       events.append(created.id)

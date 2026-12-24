@@ -3,9 +3,9 @@ import XCTest
 
 @testable import LorvexCore
 
-/// Undoing an assistant's update to a one-off calendar event puts back the fields that change
-/// moved, as long as they still hold what the change set. The date, times, all-day flag, and time
-/// zone go back together; an event that repeats is refused.
+/// Undoing an assistant's update to a calendar event puts back the fields that change moved, as long
+/// as they still hold what the change set. The date, times, all-day flag, and time zone go back
+/// together. An event that repeats is refused once its first day or its pattern changed.
 final class UndoAICalendarEventChangeTests: XCTestCase {
   private func create(
     _ service: SwiftLorvexCoreService, start: String = "2026-11-03", end: String? = nil,
@@ -248,19 +248,40 @@ final class UndoAICalendarEventChangeTests: XCTestCase {
     XCTAssertEqual(try changelogCount(service), afterFirst, "nothing was written")
   }
 
-  func testAnEventThatRepeatsIsRefused() async throws {
+  private func stored(_ service: SwiftLorvexCoreService, _ column: String, _ id: String) throws -> String? {
+    try service.read { db in
+      try String.fetchOne(db, sql: "SELECT \(column) FROM calendar_events WHERE id = ?", arguments: [id])
+    }
+  }
+
+  /// A skipped occurrence stays skipped: the undo starts no new series.
+  func testARepeatingEventGetsItsTitleAndTimesBack() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let event = try await create(service, recurrence: TaskRecurrenceRule(freq: .weekly, byDay: ["TU"]))
-    try await assistantEdit(service, event.id, title: "Dentist (moved)")
-    let id = try latestUpdateID(service, event: event.id)
+    _ = try await service.addCalendarEventException(eventID: event.id, date: "2026-11-10")
+    let series = try stored(service, "recurrence_generation", event.id)
+    try await assistantEdit(service, event.id, title: "Dentist (moved)", startTime: "11:00", endTime: "12:00")
 
-    let message = await refusal(service, id)
+    let result = try await service.undoAIChange(changelogID: try latestUpdateID(service, event: event.id))
 
-    XCTAssertEqual(message?.contains("one-off calendar event"), true, "\(message ?? "")")
-    let stored = try service.read { db in
-      try String.fetchOne(db, sql: "SELECT title FROM calendar_events WHERE id = ?", arguments: [event.id])
-    }
-    XCTAssertEqual(stored, "Dentist (moved)", "nothing was changed")
+    XCTAssertEqual(result.reverted, ["title", "schedule"])
+    XCTAssertEqual(try stored(service, "title", event.id), "Dentist")
+    XCTAssertEqual(try stored(service, "start_time", event.id), "09:00")
+    XCTAssertEqual(try stored(service, "end_time", event.id), "10:00")
+    XCTAssertEqual(try stored(service, "recurrence_generation", event.id), series)
+    let days = try await service.loadCalendarTimeline(from: "2026-11-01", to: "2026-11-30").events.map(\.startDate)
+    XCTAssertEqual(days, ["2026-11-03", "2026-11-17", "2026-11-24"])
+  }
+
+  func testARepeatingEventWithAnotherFirstDayIsRefused() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let event = try await create(service, recurrence: TaskRecurrenceRule(freq: .weekly))
+    try await assistantEdit(service, event.id, title: "Dentist (moved)", startDate: "2026-11-05")
+
+    let message = await refusal(service, try latestUpdateID(service, event: event.id))
+
+    XCTAssertEqual(message?.contains("another first day or pattern"), true, "\(message ?? "")")
+    XCTAssertEqual(try stored(service, "title", event.id), "Dentist (moved)", "nothing was changed")
   }
 
   func testAnEventDeletedSinceIsRefused() async throws {

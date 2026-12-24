@@ -15,7 +15,7 @@ extension SwiftLorvexCoreService {
       case .object(let now)? = try CalendarEventLoad.loadCalendarEventJSON(db, eventId: change.entityID)
     else { throw StoreError.staleVersion(entity: EntityName.calendarEvent, id: change.entityID) }
     let moved = reviewedEventFields.filter { $0.moved(change.before, change.after) }
-    guard !moved.isEmpty, [change.before, change.after, now].allSatisfy(isOneOffEvent) else {
+    guard !moved.isEmpty, canPutBack(change, now: now) else {
       throw LorvexCoreError.unsupportedOperation("That change has nothing to compare.")
     }
     return AssistantEdit(

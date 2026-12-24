@@ -4,7 +4,7 @@ import Testing
 
 @testable import LorvexMCPHost
 
-/// `undo_ai_change` takes back an update an assistant made to a task, a one-off calendar event, a list,
+/// `undo_ai_change` takes back an update an assistant made to a task, a calendar event, a list,
 /// a habit or a memory, from its `get_ai_changelog` entry, without overwriting anything edited since.
 @Suite("MCP undo_ai_change")
 struct MCPUndoAIChangeTests {
@@ -205,7 +205,7 @@ struct MCPUndoAIChangeTests {
     #expect(mcpTextContent(undone).contains("Undid the change"))
   }
 
-  @Test("an event that repeats is refused, and an unchanged event reads as nothing to undo")
+  @Test("another first day of an event that repeats is refused, and an unchanged event reads as nothing to undo")
   func calendarRefusalsAndNoOps() async throws {
     let (registry, _, cleanup) = mcpOnDiskRegistry()
     defer { cleanup() }
@@ -219,14 +219,14 @@ struct MCPUndoAIChangeTests {
     let repeatingID = try #require(repeating.structuredContent?.objectValue?["id"]?.stringValue)
     _ = try await mcpRegistryCall(
       registry, tool: "update_calendar_event",
-      arguments: ["event_id": .string(repeatingID), "title": .string("Standup (renamed)")])
+      arguments: ["event_id": .string(repeatingID), "start_date": .string("2026-11-10")])
     let repeatingEntry = try await changelogEntry(registry)
 
     let refused = try await mcpRegistryCall(
       registry, tool: "undo_ai_change",
       arguments: ["changelog_id": .string(try #require(repeatingEntry["id"]?.stringValue))])
     expectMCPStructuredError(refused, code: "validation", tool: "undo_ai_change")
-    #expect(mcpTextContent(refused).contains("one-off calendar event"))
+    #expect(mcpTextContent(refused).contains("another first day or pattern"))
 
     let single = try await mcpRegistryCall(
       registry, tool: "create_calendar_event",

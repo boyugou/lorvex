@@ -3433,7 +3433,7 @@ window, and **Keep assistant activity** there controls how long the log is
 kept. The log stays on this Mac.
 
 A changed task opens in its row to show the edit, and so does a changed list,
-habit or memory, and an event that does not repeat. To see only one task’s
+habit, memory or event. To see only one task’s
 edits, open its **More** menu and choose **Assistant Task Edits**. The latest
 recorded edit opens first.
 Compare **Before** with **Assistant**. Of long notes you see the part that changed. When several fields can
@@ -3467,9 +3467,13 @@ A task the assistant completed or cancelled opens in its row to **Reopen**. That
 puts back its planned day, the reminders still ahead and the tasks it waited on.
 For several finished at once, reopen one beside its name, or all of them with the
 button below. The row then adds **Reopened**. A repeating task whose next
-occurrence is finished too stays as it is, and the row says why. Other actions, including creating a
-task or changing a repeating event, appear in Assistant Activity without
-**Undo**. Incomplete records can appear as unavailable. Restored data follows
+occurrence is finished too stays as it is, and the row says why.
+
+A change to every occurrence of a repeating event can be undone while the event
+keeps its first day and its pattern. Occurrences that differed from the others
+before the change do not get their differences back. A change to its days, or to
+only some occurrences, appears without **Undo**, and so do other actions, such as
+creating a task. Incomplete records can appear as unavailable. Restored data follows
 your normal sync settings, and a restored event’s copy in Apple Calendar
 follows it.
 

@@ -72,9 +72,8 @@ extension SwiftLorvexCoreService {
 
   // MARK: - A calendar event
 
-  /// A one-off event only. Undoing a change to a repeating event or to one occurrence of a series
-  /// would have to put back the series' bookkeeping with it (its occurrence grid, its decisions),
-  /// which is not a field restore, so those stay refused.
+  /// An event ``canPutBack(_:now:)`` accepts. An edit of a whole series can also have discarded
+  /// occurrences that differed from it; those stay as the edit left them.
   private func undoCalendarEventUpdate(
     _ db: Database, hlc: HlcSession, deviceId: String, change: RecordedUpdate,
     selecting selection: Set<String>?
@@ -85,10 +84,10 @@ extension SwiftLorvexCoreService {
     else {
       throw Self.undoRefusal("The calendar event that change belongs to no longer exists.")
     }
-    guard [change.before, change.after, now].allSatisfy(Self.isOneOffEvent) else {
+    guard Self.canPutBack(change, now: now) else {
       throw Self.undoRefusal(
-        "Only an update to a one-off calendar event can be undone; this event repeats or belongs "
-          + "to a series.")
+        "That change gave a repeating event another first day or pattern, or changed only part of a "
+          + "series, so it cannot be undone.")
     }
 
     var input = CalendarEventUpdateInput(id: change.entityID)
@@ -104,17 +103,30 @@ extension SwiftLorvexCoreService {
     return UndoAIChangeResult(event: restored, reverted: reverted, kept: kept)
   }
 
-  /// Series bookkeeping that makes an event more than a one-off: all of it absent.
-  static let seriesKeys = [
-    "recurrence", "series_id", "series_cutover_id", "recurrence_instance_date", "occurrence_state",
+  /// Whether the earlier values are plain fields: the event is a one-off, or a whole series that kept
+  /// its first day and its pattern. Another first day or pattern gives a series new occurrences and
+  /// drops what was decided for the old ones, and one occurrence or a later part of a series depends on
+  /// the rest of it, so taking those back takes more than its fields.
+  static func canPutBack(_ change: RecordedUpdate, now: [String: JSONValue]) -> Bool {
+    let states = [change.before, change.after, now]
+    guard states.allSatisfy({ event in partOfSeriesKeys.allSatisfy { isAbsent(event[$0]) } }) else { return false }
+    if states.allSatisfy({ isAbsent($0["recurrence"]) }) { return true }
+    return states.allSatisfy { !isAbsent($0["recurrence"]) }
+      && seriesGridKeys.allSatisfy { change.before[$0] == change.after[$0] }
+  }
+
+  /// What only one occurrence or a later part of a series has.
+  static let partOfSeriesKeys = [
+    "series_id", "series_cutover_id", "recurrence_instance_date", "occurrence_state",
   ]
 
-  static func isOneOffEvent(_ event: [String: JSONValue]) -> Bool {
-    seriesKeys.allSatisfy { key in
-      switch event[key] {
-      case nil, .null?: return true
-      default: return false
-      }
+  /// What decides on which days a whole series has occurrences.
+  static let seriesGridKeys = ["recurrence", "start_date"]
+
+  private static func isAbsent(_ value: JSONValue?) -> Bool {
+    switch value {
+    case nil, .null?: return true
+    default: return false
     }
   }
 

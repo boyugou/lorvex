@@ -4054,10 +4054,17 @@ event and a ring marks a task. Larger cells show titles. Tap a day to see its
 agenda, swipe across the dates to change months, or tap **Today** to return.
 Drag a task from the agenda onto another date to move it.
 
-On an upright iPhone, tap the month name to make more room for the agenda.
-The selected week stays visible. Swipe across the dates to change weeks or
-tap the month name again to see the full month. With accessibility text
-sizes, the calendar starts with a single week visible.
+Tap the date above the calendar in any view to go straight to another
+day. Choose the month, year and day, check the date above the picker,
+then tap **Done**. **Cancel** keeps your place. All three views reach ten
+years back and ten years ahead. In **Week**, the date you chose is
+circled. **New Event** starts on that date.
+
+On an upright iPhone, tap the arrow at the right of the **Month** header
+to make more room for the agenda. The selected week stays visible. Swipe
+across the dates to change weeks or tap the arrow again to see the full
+month. With accessibility text sizes, the calendar starts with a single
+week visible.
 
 In Day and Week, scroll partway through a long meeting or task and its
 title stays in view while there's room in the block. The meeting keeps

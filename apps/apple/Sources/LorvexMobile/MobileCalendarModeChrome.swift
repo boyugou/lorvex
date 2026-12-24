@@ -92,6 +92,9 @@ struct MobileCalendarToolbar: ToolbarContent {
 /// appears.
 struct MobileCalendarHeaderRow: View {
   let title: String
+  let selectedDay: Date
+  let today: Date
+  let choose: (Date) -> Void
   /// Whether Today has nothing to do: today is in view, and in Month mode
   /// also chosen.
   let isOnToday: Bool
@@ -102,40 +105,12 @@ struct MobileCalendarHeaderRow: View {
   @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    let largeMonth = showsFullMonth != nil && typeSize.isAccessibilitySize
-    let today = String(
+    let todayTitle = String(
       localized: "calendar.today", defaultValue: "Today", table: "Localizable",
       bundle: MobileL10n.bundle)
-    let heading = Text(title)
-      .font(LorvexDesign.Typography.sectionHeader)
-      .monospacedDigit()
-      .lineLimit(1)
-      .minimumScaleFactor(largeMonth ? 0.5 : 0.8)
-      .contentTransition(.numericText())
-    HStack(spacing: LorvexDesign.Spacing.m) {
-      Group {
-        if let showsFullMonth {
-          let expanded = showsFullMonth.wrappedValue
-          Button {
-            lorvexAnimated(LorvexDesign.Motion.quick) { showsFullMonth.wrappedValue.toggle() }
-          } label: {
-            HStack(spacing: LorvexDesign.Spacing.sm) {
-              heading
-              LorvexDisclosureChevron(isExpanded: expanded)
-                .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
-            }
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-          }
-          .buttonStyle(.plain)
-          .accessibilityValue(
-            (expanded ? MobileCalendarPresentationMode.month : .week).title(gridDayCount: 1))
-        } else {
-          heading
-        }
-      }
-      .accessibilityAddTraits(.isHeader)
-      .accessibilityIdentifier("mobileCalendar.header")
+    HStack(spacing: LorvexDesign.Spacing.xs) {
+      MobileCalendarDateButton(title: title, selectedDay: selectedDay, today: today, choose: choose)
+        .accessibilityIdentifier("mobileCalendar.header")
       Spacer(minLength: 0)
       modePicker?.fixedSize()
       Group {
@@ -144,10 +119,10 @@ struct MobileCalendarHeaderRow: View {
             Image(systemName: "calendar.badge.clock")
               .frame(minWidth: 44, minHeight: 44)
           }
-          .accessibilityLabel(today)
+          .accessibilityLabel(todayTitle)
         } else {
           Button(action: goToToday) {
-            Text(today)
+            Text(todayTitle)
               .font(LorvexDesign.Typography.primaryEmphasis)
               .padding(.horizontal, LorvexDesign.Spacing.m)
               .frame(minHeight: 44)
@@ -164,9 +139,36 @@ struct MobileCalendarHeaderRow: View {
       .disabled(isOnToday)
       .accessibilityHidden(isOnToday)
       .accessibilityIdentifier("mobileCalendar.today")
+      if let showsFullMonth {
+        let expanded = showsFullMonth.wrappedValue
+        Button {
+          lorvexAnimated(LorvexDesign.Motion.quick) { showsFullMonth.wrappedValue.toggle() }
+        } label: {
+          Image(systemName: expanded ? "chevron.up" : "chevron.down")
+            .font(LorvexDesign.Typography.primaryEmphasis)
+            .frame(width: 44, height: 44)
+            .background { Circle().fill(LorvexDesign.Palette.insetFill).padding(LorvexDesign.Spacing.xs) }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(expanded ? Self.fold : Self.expand)
+        .accessibilityValue((expanded ? MobileCalendarPresentationMode.month : .week).title(gridDayCount: 1))
+        .accessibilityIdentifier("mobileCalendar.month.disclosure")
+      }
     }
     .padding(.horizontal, LorvexDesign.Spacing.m)
     .padding(.top, LorvexDesign.Spacing.xs)
     .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isOnToday)
+  }
+
+  private static var fold: String {
+    String(
+      localized: "calendar.month.fold", defaultValue: "Show one week", table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
+  private static var expand: String {
+    String(
+      localized: "calendar.month.expand", defaultValue: "Show full month", table: "Localizable",
+      bundle: MobileL10n.bundle)
   }
 }

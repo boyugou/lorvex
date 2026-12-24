@@ -21,6 +21,21 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Keeping a date when switching calendar views
+
+- December 24, 2026. Selecting October 12, 2031 in Month and switching
+  to Day opened June 2027. The old pager had stopped at 180 days. Use
+  the same ten-year reach on either side of today in all three modes.
+  Keep the rendered window small even when the destination is years away.
+- A date title always opens the system picker. Keep month folding separate
+  at the trailing edge, like the week layout switch. Let people check the
+  full date before leaving the grid. The chosen weekday, its marker, and
+  the date used for New Event must agree. Check CalendarWeekTests for
+  cancellation, year boundaries, text sizes and the complete round trip.
+
+Checked [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers.md)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md).
+
 ### Estimating work separately from booking time
 
 - December 24, 2026. On Mac and iPhone, the two-hour ring looked full
@@ -848,8 +863,8 @@ that hides two items behind an extra hover.
   `MobileCalendarWeekOverlapTests` and run `WeekOverlapTests` with fresh
   simulator sample data. See Apple's [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
   guidance, consulted 2026-12-12.
-- **Month and its agenda.** In a compact, upright layout the month heading
-  folds the grid to one week. Keep the selected date, its marks and actions,
+- **Month and its agenda.** In a compact, upright layout the trailing
+  arrow folds the grid to one week. Keep the selected date, its marks and actions,
   and the agenda's reading position. Start folded at accessibility text sizes.
   Page horizontally on the dates, scroll vertically in the agenda, and reset
   the list to its first entry on a new date. Keep the full grid beside the

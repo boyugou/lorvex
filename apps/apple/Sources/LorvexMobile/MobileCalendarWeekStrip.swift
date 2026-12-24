@@ -21,21 +21,8 @@ struct MobileCalendarWeekStrip: View {
             Text(weekdaySymbol(day))
               .font(LorvexDesign.Typography.tertiaryText)
               .foregroundStyle(.secondary)
-            Text(dayNumber(day))
-              .font(LorvexDesign.Typography.secondaryText.weight(selected ? .bold : .regular))
-              .foregroundStyle(
-                selected
-                  ? AnyShapeStyle(.background)
-                  : (isToday(day) ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-              )
-              .frame(width: 30, height: 30)
-              .background {
-                if selected {
-                  Circle().fill(.tint)
-                } else if isToday(day) {
-                  Circle().stroke(.tint, lineWidth: 1)
-                }
-              }
+            MobileCalendarDayNumber(
+              date: day, calendar: calendar, size: 30, isToday: isToday(day), circled: selected)
           }
           .frame(maxWidth: .infinity)
           .contentShape(Rectangle())
@@ -44,6 +31,7 @@ struct MobileCalendarWeekStrip: View {
         .accessibilityLabel(
           MobileCalendarDayName.spoken(day, isToday: isToday(day), calendar: calendar)
         )
+        .accessibilityIdentifier("mobileCalendar.strip." + MobileCalendarMonthView.keyFormatter.string(from: day))
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
       }
     }
@@ -57,9 +45,6 @@ struct MobileCalendarWeekStrip: View {
     LorvexDateFormatters.string(date, template: "EEE", timeZone: calendar.timeZone)
   }
 
-  private func dayNumber(_ date: Date) -> String {
-    LorvexDateFormatters.dayNumber(date, timeZone: calendar.timeZone)
-  }
 }
 
 /// The week strip as a horizontal pager of weeks. Swiping it follows the finger
@@ -107,7 +92,11 @@ struct MobileCalendarWeekStripPager<Strip: View>: View {
     .onAppear { scrolledWeek = visibleWeek }
     .onChange(of: visibleWeek) { _, week in
       guard scrolledWeek != week else { return }
-      lorvexAnimated(LorvexDesign.Motion.page) { scrolledWeek = week }
+      if let previous = scrolledWeek, abs(previous - week) == 1 {
+        lorvexAnimated(LorvexDesign.Motion.page) { scrolledWeek = week }
+      } else {
+        scrolledWeek = week
+      }
     }
     .onChange(of: scrolledWeek) { previous, week in
       // The first position, which the strip takes as it appears, is no swipe:

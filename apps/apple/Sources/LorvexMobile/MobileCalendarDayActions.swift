@@ -6,31 +6,35 @@ extension MobileCalendarDayView {
   /// that day, Week mode to its week, focused on it. A page within
   /// ``MobileLivePages/keptEachSide`` slides there with the page animation; a
   /// farther one replaces the visible page at once.
-  func jump(to day: Date) {
+  func jump(to requested: Date) {
+    let day = span.day(calendar.startOfDay(for: requested))
     let target = offset(showing: day)
     if MobileLivePages.slides(from: dayOffset, to: target) {
-      lorvexAnimated(LorvexDesign.Motion.page) { dayOffset = target }
+      lorvexAnimated(LorvexDesign.Motion.page) { pages.selection = target }
     } else {
-      dayOffset = target
+      pages.selection = target
     }
     focusWeek(on: day)
     if weekMode { agendaJumpCount &+= 1 }
   }
 
   private func focusWeek(on day: Date) {
-    if weekMode { weekDayIndex = Self.dayIndexInWeek(of: day, calendar: calendar) }
+    if weekMode {
+      weekDayIndex = Self.dayIndexInWeek(of: day, calendar: calendar)
+      chosenWeekDay = day
+    }
   }
 
   /// The pager page that shows `day`, within the pager's range.
   func offset(showing day: Date) -> Int {
-    let target = Self.pageOffset(showing: day, weekMode: weekMode, today: today, calendar: calendar)
-    return min(max(target, pageRange.lowerBound), pageRange.upperBound)
+    Self.pageOffset(showing: day, weekMode: weekMode, today: today, calendar: calendar)
   }
 
   /// The day a mode switch carries to the other mode.
   var modeSwitchDay: Date {
-    Self.modeSwitchDay(
-      weekMode: weekMode, visibleDate: visibleDate, weekDayIndex: weekDayIndex, calendar: calendar)
+    span.day(
+      Self.modeSwitchDay(
+        weekMode: weekMode, visibleDate: visibleDate, weekDayIndex: weekDayIndex, calendar: calendar))
   }
 
   /// The pager page that shows `day`, counted from today's page: its day

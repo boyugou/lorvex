@@ -32,6 +32,7 @@ struct MobileCalendarDayPage: View, Equatable {
     /// The pager's width, which the column's all-day strip reads to go compact
     /// over narrow day columns; 0 until the pager has measured it.
     let pageWidth: CGFloat
+    var chosenDay: Date? = nil
     /// The deletion question open on this page
     /// (``MobileCalendarEventDeletion/Request/id``), or nil. Its dialog
     /// belongs to the event's pill or block, which reads the question only

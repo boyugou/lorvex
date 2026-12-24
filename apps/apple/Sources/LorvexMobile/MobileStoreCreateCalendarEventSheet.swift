@@ -118,6 +118,8 @@ struct MobileStoreCreateCalendarEventSheet: View {
     .interactiveDismissDisabled(busy || selected != nil || store.calendarDraft.hasUnsavedChanges(opening: openingDraft))
     // The event form is a dense form, so it opens at full height.
     .mobileFullEditorSheetPresentation()
+    .onAppear { store.beginCalendarEditing() }
+    .onDisappear { store.endCalendarEditing() }
   }
 
   private func submit() {

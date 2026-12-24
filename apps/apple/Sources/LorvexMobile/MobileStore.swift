@@ -183,6 +183,10 @@ public final class MobileStore {
   var pendingTaskSearch: String?
   /// The event a link opened, shown over the calendar until it is closed.
   var calendarLinkedEvent: CalendarTimelineEvent?
+  var calendarLinkFailure: EventLinkFailure?
+  @ObservationIgnored var calendarLinkRequest: UUID?
+  @ObservationIgnored var calendarEditorOpen = false
+  @ObservationIgnored var deferredEventID: String?
   public var calendarDraft: MobileCalendarDraft
   public internal(set) var isMutatingCalendarEvent = false
   public internal(set) var isExportingCalendarICS = false
@@ -245,7 +249,11 @@ public final class MobileStore {
   /// (``InboundReloadScope/refreshesReviewReads(_:)``).
   public internal(set) var reviewReadRevision: UInt64 = 0
   public var taskDetailRecurrenceDraft = TaskRecurrenceEditorDraft()
-  public var selectedTab: MobileTab
+  public var selectedTab: MobileTab {
+    didSet {
+      if oldValue == .calendar, selectedTab != .calendar { clearEventLink() }
+    }
+  }
   public var routePath: [MobileRoute]
   /// Navigation path for the Tasks tab's `NavigationStack`, so a programmatic
   /// open (e.g. keyboard-driven) pushes detail here without teleporting to the

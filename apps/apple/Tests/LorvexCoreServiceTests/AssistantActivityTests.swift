@@ -69,6 +69,60 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertEqual(Set(entry.items.compactMap(\.name)), ["Call Anna", "Buy milk"])
   }
 
+  func testAFinishedTaskCanBeReopenedUntilItIs() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let first = try await service.createTask(title: "Call Anna", notes: "")
+    let second = try await service.createTask(title: "Buy milk", notes: "")
+    _ = try await assist("batch_complete_tasks") {
+      try await service.batchCompleteTasks(ids: [first.id, second.id])
+    }
+    var entry = try await newest(service)
+    XCTAssertEqual(entry.items.map(entry.canReopen), [true, true])
+    XCTAssertEqual(entry.items.map(entry.wasReopened), [false, false])
+
+    _ = try await service.reopenTask(id: first.id)
+    entry = try await newest(service)
+    XCTAssertEqual(entry.items.filter(entry.canReopen).map(\.id), [second.id])
+    XCTAssertEqual(entry.items.filter(entry.wasReopened).map(\.id), [first.id])
+
+    // In the Trash it comes back first, and once it is deleted there is nothing to reopen.
+    _ = try await service.archiveTask(id: second.id)
+    entry = try await newest(service)
+    XCTAssertFalse(entry.items.contains(where: entry.canReopen))
+    XCTAssertEqual(entry.items.filter(entry.wasReopened).map(\.id), [first.id])
+    _ = try await service.permanentlyDeleteTask(id: first.id)
+    entry = try await newest(service)
+    XCTAssertFalse(entry.items.contains(where: entry.wasReopened))
+  }
+
+  func testATaskFinishedAnewSinceIsNotReadFromTheEarlierWrite() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let task = try await service.createTask(title: "Call Anna", notes: "")
+    _ = try await assist("complete_task") { try await service.completeTask(id: task.id) }
+    let entry = try await newest(service)
+    let finishIDs = entry.items.compactMap(\.finishID)
+    var before = try await service.tasksBeforeAssistantFinished(finishIDs)
+    XCTAssertEqual(before.map(\.id), [task.id])
+    XCTAssertEqual(before.map(\.status), [.open])
+
+    _ = try await service.reopenTask(id: task.id)
+    before = try await service.tasksBeforeAssistantFinished(finishIDs)
+    XCTAssertTrue(before.isEmpty, "it is open")
+    try await Task.sleep(for: .milliseconds(5))
+    _ = try await service.completeTask(id: task.id)
+    before = try await service.tasksBeforeAssistantFinished(finishIDs)
+    XCTAssertTrue(before.isEmpty, "the person finished it this time")
+  }
+
+  func testOnlyAWriteThatFinishedATaskOffersToReopenIt() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let task = try await assist("create_task") { try await service.createTask(title: "Book the room", notes: "") }
+    _ = try await assist("cancel_task") { try await service.cancelTask(id: task.id) }
+    let entries = try await service.loadAssistantActivity(limit: 2).entries
+    XCTAssertEqual(entries.map(\.action), [.cancelled, .created])
+    XCTAssertEqual(entries.map { $0.canReopen($0.items[0]) }, [true, false])
+  }
+
   func testADeletedItemKeepsItsName() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let list = try await service.createList(name: "Garden", description: nil)

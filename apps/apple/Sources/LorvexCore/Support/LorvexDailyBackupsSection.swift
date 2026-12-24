@@ -9,7 +9,8 @@ import SwiftUI
 /// date of the latest backup, and a way to reach the files. On iPhone and iPad
 /// the latest backup row opens the list of backups, each with a share button;
 /// on the Mac it reveals the newest backup in Finder. If a local backup exists,
-/// Recover Deleted Items copies a missing item back into the workspace. Turning backups off while
+/// Recover Deleted Items copies a missing item back into the workspace. It also restores tasks an
+/// assistant archived, which needs no backup. Turning backups off while
 /// some are kept asks first, because it deletes them. The latest backup row
 /// shows while backups are on or any are still kept.
 ///
@@ -31,6 +32,7 @@ public struct LorvexDailyBackupsSection: View {
 
   @State private var isEnabled = true
   @State private var backups: [LorvexDailyBackup] = []
+  @State private var hasArchivedTasks = false
   @State private var isLoaded = false
   @State private var isApplying = false
   @State private var isConfirmingTurnOff = false
@@ -90,7 +92,7 @@ public struct LorvexDailyBackupsSection: View {
 
         if isLoaded, isEnabled || !backups.isEmpty { latestRow }
         #if os(macOS) || os(iOS)
-          if isEnabled, !backups.isEmpty, let recovery {
+          if hasArchivedTasks || (isEnabled && !backups.isEmpty), let recovery {
             Button {
               isShowingRecovery = true
             } label: {
@@ -209,6 +211,7 @@ public struct LorvexDailyBackupsSection: View {
     guard let service else { return }
     if let enabled = try? await service.dailyBackupsEnabled() { isEnabled = enabled }
     backups = (try? service.dailyBackups()) ?? []
+    hasArchivedTasks = ((try? await recovery?.archivedTasks()) ?? []).isEmpty == false
     isLoaded = true
   }
 }

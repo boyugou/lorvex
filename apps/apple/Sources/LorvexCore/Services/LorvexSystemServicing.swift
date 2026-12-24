@@ -21,6 +21,12 @@ public protocol LorvexSystemServicing: Sendable {
   /// The newest things assistants did on this device, at most `limit`, newest first.
   func loadAssistantActivity(limit: Int) async throws -> AssistantActivityPage
 
+  /// Tasks as they were before an assistant completed or cancelled them, for
+  /// `restoreReopenedTasks(_:now:)`. `finishIDs` are the log rows of those writes
+  /// (`AssistantActivity.Item.finishID`). A task that was reopened and finished anew since is left
+  /// out: that finish took other things from it.
+  func tasksBeforeAssistantFinished(_ finishIDs: [String]) async throws -> [LorvexTask]
+
   func previewAssistantEdit(id: String) async throws -> AssistantEdit
   func undoAssistantEdit(_ reviewed: AssistantEdit, fields: Set<String>?) async throws -> UndoAIChangeResult?
 

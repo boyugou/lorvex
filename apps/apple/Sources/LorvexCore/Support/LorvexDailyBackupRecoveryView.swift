@@ -1,7 +1,33 @@
 #if os(macOS) || os(iOS)
   import SwiftUI
 
+  /// The page that brings back what no list shows any more: tasks an assistant archived, as they
+  /// were, and items only a daily backup still has, as copies.
   struct LorvexDailyBackupRecoveryView: View {
+    private enum Selection {
+      case archived(LorvexArchivedTask)
+      case copy(LorvexRecoverableBackupItem)
+
+      var title: String {
+        switch self {
+        case .archived(let task): task.title
+        case .copy(let item): item.title
+        }
+      }
+      var effects: String {
+        switch self {
+        case .archived: RecoveryCopy.archivedEffects
+        case .copy(let item): RecoveryCopy.effects(of: item.kind)
+        }
+      }
+      var action: String {
+        switch self {
+        case .archived: RecoveryCopy.restoreArchived
+        case .copy: RecoveryCopy.restore
+        }
+      }
+    }
+
     let backups: [LorvexDailyBackup]
     let service: any LorvexBackupItemRecovering
     let didRecover: @MainActor () -> Void
@@ -10,10 +36,11 @@
     @Environment(\.dismiss) private var dismiss
     @Environment(\.locale) private var locale
     @State private var selectedDay: String?
+    @State private var archived: [LorvexArchivedTask] = []
     @State private var candidates: [LorvexRecoverableBackupItem] = []
     @State private var loaded = false
     @State private var loadError: String?
-    @State private var selectedItem: LorvexRecoverableBackupItem?
+    @State private var selected: Selection?
     @State private var request: LorvexBackupItemRecoveryRequest?
     @State private var isRecovering = false
     @State private var handledIDs: Set<String> = []
@@ -28,13 +55,18 @@
         .alert(
           RecoveryCopy.confirm,
           isPresented: Binding(
-            get: { selectedItem != nil }, set: { if !$0 { selectedItem = nil } }
-          ), presenting: selectedItem
-        ) { item in
-          Button(RecoveryCopy.restore) { recover(item) }
+            get: { selected != nil }, set: { if !$0 { selected = nil } }
+          ), presenting: selected
+        ) { selection in
+          Button(selection.action) {
+            switch selection {
+            case .archived(let task): restore(task)
+            case .copy(let item): recover(item)
+            }
+          }
           Button(RecoveryCopy.cancel, role: .cancel) {}
-        } message: { item in
-          Text(verbatim: "\(item.title)\n\n\(RecoveryCopy.effects(of: item.kind))")
+        } message: { selection in
+          Text(verbatim: "\(selection.title)\n\n\(selection.effects)")
         }
         .interactiveDismissDisabled(isRecovering)
     }
@@ -82,48 +114,77 @@
 
     private var backupList: some View {
       List {
-        Section {
-          LabeledContent(RecoveryCopy.backup) {
-            Menu {
-              ForEach(backups) { backup in
-                Button {
-                  guard day != backup.day else { return }
-                  selectedDay = backup.day
-                  status = nil
-                  recoveryError = nil
-                } label: {
-                  if backup.day == day {
-                    Label(label(for: backup.day), systemImage: "checkmark")
-                  } else {
-                    Text(verbatim: label(for: backup.day))
-                  }
-                }
-              }
-            } label: {
-              Text(verbatim: day.map(label(for:)) ?? "")
+        if status != nil || recoveryError != nil || isRecovering { Section { result } }
+        if !archived.isEmpty {
+          Section {
+            ForEach(archived) { task in
+              row(
+                task.title, detail: task.archivedAt.map(label(for:)), id: "archived.\(task.id)"
+              ) { selected = .archived(task) }
             }
-            .disabled(isRecovering)
-            .accessibilityIdentifier("dailyBackups.recovery.date")
+          } header: {
+            Text(RecoveryCopy.archivedHeader)
+          } footer: {
+            Text(RecoveryCopy.archivedFooter)
+              #if os(macOS)
+                // A plain Mac list draws a footer like its bold headers.
+                .font(LorvexDesign.Typography.tertiaryText)
+                .fontWeight(.regular)
+                .listRowSeparator(.hidden)
+              #endif
           }
         }
-        if showsProgress { Section { progress } }
+        if !backups.isEmpty { backupPicker }
+        if !loaded || loadError != nil || isEmpty { Section { backupState } }
         if loaded, loadError == nil {
           ForEach(LorvexRecoverableBackupItem.Kind.allCases, id: \.self) { kind in
             let items = visibleCandidates.filter { $0.kind == kind }
             if !items.isEmpty {
-              Section(RecoveryCopy.header(of: kind)) { rows(items) }
+              Section(RecoveryCopy.header(of: kind)) {
+                ForEach(items) { item in
+                  row(
+                    item.title, detail: item.day.map(label(for:)), id: "item.\(item.id)"
+                  ) { selected = .copy(item) }
+                }
+              }
             }
           }
         }
       }
     }
 
-    private var showsProgress: Bool {
-      status != nil || recoveryError != nil || isRecovering || !loaded || loadError != nil
-        || visibleCandidates.isEmpty
+    private var backupPicker: some View {
+      Section {
+        LabeledContent(RecoveryCopy.backup) {
+          Menu {
+            ForEach(backups) { backup in
+              Button {
+                guard day != backup.day else { return }
+                selectedDay = backup.day
+                status = nil
+                recoveryError = nil
+              } label: {
+                if backup.day == day {
+                  Label(label(for: backup.day), systemImage: "checkmark")
+                } else {
+                  Text(verbatim: label(for: backup.day))
+                }
+              }
+            }
+          } label: {
+            Text(verbatim: day.map(label(for:)) ?? "")
+          }
+          .disabled(isRecovering)
+          .accessibilityIdentifier("dailyBackups.recovery.date")
+        }
+      }
     }
 
-    @ViewBuilder private var progress: some View {
+    /// Nothing to bring back from the selected backup, or from anywhere when there is none.
+    private var isEmpty: Bool { visibleCandidates.isEmpty && (!backups.isEmpty || archived.isEmpty) }
+
+    /// What came of the last item that was brought back.
+    @ViewBuilder private var result: some View {
       if let status {
         Label {
           Text(status)
@@ -143,56 +204,56 @@
         Button(RecoveryCopy.retry) { Task { await load() } }
       }
       if isRecovering { ProgressView() }
+    }
+
+    @ViewBuilder private var backupState: some View {
       if !loaded {
         ProgressView()
       } else if let loadError {
         Text(loadError).foregroundStyle(.secondary)
         Button(RecoveryCopy.retry) { Task { await load() } }
-      } else if visibleCandidates.isEmpty {
+      } else if isEmpty {
         Text(RecoveryCopy.empty).foregroundStyle(.secondary)
           .accessibilityIdentifier("dailyBackups.recovery.empty")
       }
     }
 
-    private func rows(_ items: [LorvexRecoverableBackupItem]) -> some View {
-      ForEach(items) { item in
-        Button {
-          selectedItem = item
-        } label: {
-          candidateLabel(item)
-        }
+    private func row(
+      _ title: String, detail: String?, id: String, _ action: @escaping () -> Void
+    ) -> some View {
+      Button(action: action) {
         #if os(macOS)
-          .buttonStyle(.plain)
-        #endif
-        .disabled(isRecovering)
-        .accessibilityIdentifier("dailyBackups.recovery.item.\(item.id)")
-      }
-    }
-
-    private func candidateLabel(_ item: LorvexRecoverableBackupItem) -> some View {
-      #if os(macOS)
-        HStack(spacing: LorvexDesign.Spacing.s) {
-          candidateText(item)
-          Spacer()
-          Image(systemName: "chevron.forward")
-            .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(.secondary)
-            .accessibilityHidden(true)
-        }
-        .contentShape(Rectangle())
-      #else
-        candidateText(item)
-      #endif
-    }
-
-    private func candidateText(_ item: LorvexRecoverableBackupItem) -> some View {
-      Label {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-          Text(userContent: item.title).lineLimit(2)
-          if let day = item.day {
-            Text(verbatim: label(for: day))
+          HStack(spacing: LorvexDesign.Spacing.s) {
+            rowText(title, detail: detail)
+            Spacer()
+            Image(systemName: "chevron.forward")
               .font(LorvexDesign.Typography.tertiaryText)
               .foregroundStyle(.secondary)
+              .accessibilityHidden(true)
+          }
+          .contentShape(Rectangle())
+        #else
+          rowText(title, detail: detail)
+        #endif
+      }
+      #if os(macOS)
+        .buttonStyle(.plain)
+      #endif
+      .disabled(isRecovering)
+      .accessibilityIdentifier("dailyBackups.recovery.\(id)")
+    }
+
+    private func rowText(_ title: String, detail: String?) -> some View {
+      Label {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+          // Named colors: a list row's button tints the hierarchical styles,
+          // and a date in the lighter accent measures 2:1.
+          Text(userContent: title).lineLimit(2)
+            .foregroundStyle(Color.primary)
+          if let detail {
+            Text(verbatim: detail)
+              .font(LorvexDesign.Typography.tertiaryText)
+              .foregroundStyle(Color.secondary)
           }
         }
       } icon: {
@@ -208,7 +269,12 @@
       LorvexDailyBackupDay.label(day, .abbreviated, locale)
     }
 
+    private func label(for date: Date) -> String {
+      date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale))
+    }
+
     private func load() async {
+      if let tasks = try? await service.archivedTasks() { archived = tasks }
       guard let day else {
         loaded = true
         return
@@ -229,6 +295,24 @@
         loadError = message
       }
       loaded = true
+    }
+
+    private func restore(_ task: LorvexArchivedTask) {
+      guard !isRecovering else { return }
+      isRecovering = true
+      status = nil
+      recoveryError = nil
+      Task {
+        defer { isRecovering = false }
+        do {
+          _ = try await service.unarchiveTask(id: task.id)
+          status = RecoveryCopy.archivedRestored
+          didRecover()
+        } catch {
+          recoveryError = await describeError(error)
+        }
+        if let tasks = try? await service.archivedTasks() { archived = tasks }
+      }
     }
 
     private func recover(_ item: LorvexRecoverableBackupItem) {
@@ -334,6 +418,38 @@
       String(
         localized: "settings.daily_backups.recovery.already_present",
         defaultValue: "This item is already in Lorvex.",
+        bundle: CoreL10n.bundle)
+    }
+
+    static var archivedHeader: String {
+      String(
+        localized: "settings.recovery.archived.header", defaultValue: "Archived Tasks",
+        bundle: CoreL10n.bundle)
+    }
+
+    static var archivedFooter: String {
+      String(
+        localized: "settings.recovery.archived.footer",
+        defaultValue: "Archived tasks are not in any list. Nothing about them is lost.",
+        bundle: CoreL10n.bundle)
+    }
+
+    static var archivedEffects: String {
+      String(
+        localized: "settings.recovery.archived.effects",
+        defaultValue: "The task goes back to its list as it was.",
+        bundle: CoreL10n.bundle)
+    }
+
+    static var restoreArchived: String {
+      String(
+        localized: "settings.recovery.archived.restore", defaultValue: "Restore",
+        bundle: CoreL10n.bundle)
+    }
+
+    static var archivedRestored: String {
+      String(
+        localized: "settings.recovery.archived.restored", defaultValue: "Task restored.",
         bundle: CoreL10n.bundle)
     }
 

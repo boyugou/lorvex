@@ -3452,15 +3452,25 @@ Updates of tasks and events and deferrals with recorded snapshots can
 be undone here. The number on **Undo All** counts the tasks that can still be
 put back. Afterwards **Undone** marks each task that has its earlier values
 again, and **Keep Current** each one left as it is, in whole or in part: it changed
-since, or it moved to another list, which **Undo** leaves in place. Other actions, including creating a
+since, or it moved to another list, which **Undo** leaves in place.
+
+A task the assistant completed or cancelled opens in its row to **Reopen**. That
+puts back its planned day, the reminders still ahead and the tasks it waited on.
+For several finished at once, reopen one beside its name, or all of them with the
+button below. The row then adds **Reopened**. A repeating task whose next
+occurrence is finished too stays as it is, and the row says why. Other actions, including creating a
 task or changing a repeating event, appear in Assistant Activity without
 **Undo**. Incomplete records can appear as unavailable. Restored data follows
 your normal sync settings, and a restored event’s copy in Apple Calendar
 follows it.
 
+When an assistant created several tasks at once, **Archive** in the open row puts away
+all of them that are still to be done. **Restore** brings them back, one or all.
+
 An assistant can archive a task, which takes it out of every list without
 deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
-put the task back as it was. The row of a task, habit, or event an assistant
+put the task back as it was. On iPhone and iPad too, **Recover Deleted Items** in
+[Daily Backups](#daily-backups) lists every archived task. The row of a task, habit, or event an assistant
 deleted has a button for **Recover Deleted Items**, which brings back a copy
 from a daily backup.
 
@@ -4742,6 +4752,10 @@ copy with its size, and share one to keep it somewhere else. Turning **Keep
 Daily Backups** off asks first and then deletes every copy on that device. The
 switch belongs to that device alone: it is not synced, and erasing the device
 returns it to on with every other setting.
+
+**Recover Deleted Items** also lists **Archived Tasks**, the ones an assistant
+took out of your lists without deleting them. Choose one, then **Restore**: it
+goes back to its list as it was. This needs no backup.
 
 To get back a task, habit, or event you deleted, choose **Recover Deleted
 Items**, select a backup date, then select the item and confirm **Recover a

@@ -121,6 +121,32 @@ final class BackupItemRecoveryTests: XCTestCase {
     XCTAssertEqual(history.completions.map(\.completedDate), ["2026-11-20"])
   }
 
+  func testAnArchivedTaskIsListedWithoutABackupAndComesBackAsItWas() async throws {
+    let list = try await core.createList(name: "Trip", description: nil)
+    let kept = try await core.createTask(title: "Pack", notes: "")
+    let first = try await core.createTask(title: "Book the ferry", notes: "Window seats")
+    _ = try await core.moveTask(id: first.id, toListID: list.id)
+    let second = try await core.createTask(title: "Renew passport", notes: "")
+    let before = try await core.loadTask(id: first.id)
+    _ = try await core.archiveTask(id: first.id)
+    try await Task.sleep(for: .milliseconds(5))
+    _ = try await core.archiveTask(id: second.id)
+
+    var archived = try await core.archivedTasks()
+    XCTAssertEqual(archived.map(\.id), [second.id, first.id], "the last one archived comes first")
+    XCTAssertEqual(archived.map(\.title), ["Renew passport", "Book the ferry"])
+    XCTAssertTrue(archived.allSatisfy { $0.archivedAt != nil })
+    XCTAssertFalse(archived.contains { $0.id == kept.id })
+
+    _ = try await core.unarchiveTask(id: first.id)
+    archived = try await core.archivedTasks()
+    XCTAssertEqual(archived.map(\.id), [second.id])
+    let after = try await core.loadTask(id: first.id)
+    XCTAssertNil(after.archivedAt)
+    XCTAssertEqual(after.listID, before.listID)
+    XCTAssertEqual(after.notes, before.notes)
+  }
+
   /// Two devices made the habit, and sync keeps the older one.
   func testAHabitThatSyncMergedIsNotMissing() async throws {
     let older = try await core.createHabit(name: "Read", cue: nil, targetCount: 1)

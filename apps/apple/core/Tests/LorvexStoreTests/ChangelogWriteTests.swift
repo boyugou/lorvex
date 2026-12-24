@@ -151,7 +151,11 @@ final class ChangelogWriteTests: XCTestCase {
 
     let undoable = try ChangelogWrite.encodeStateJson(
       before: task("Old", notes), after: task("Old", .string("n")), isUndoable: true)
-    XCTAssertEqual(JSONValue.parse(try XCTUnwrap(undoable.before)), task("Old", notes))
+    XCTAssertEqual(
+      JSONValue.parse(try XCTUnwrap(undoable.before)),
+      .object([
+        "title": .string("Old"), "body": notes, ChangelogWrite.omittedKey: .array([.string("raw_input")]),
+      ]), "what the change moved stays, and the rest is still left out")
     let huge = JSONValue.string(String(repeating: "n", count: ChangelogWrite.maxUndoableStateJsonBytes))
     let tooLong = try ChangelogWrite.encodeStateJson(
       before: task("Old", huge), after: task("Old", .string("n")), isUndoable: true)

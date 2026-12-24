@@ -52,7 +52,7 @@ struct MobileStoreRouteView: View {
                 await store.addChecklistItem(taskID: task.id, text: text)
               },
               removeChecklistItem: { item in await store.removeChecklistItem(item) },
-              addReminder: { date in await store.addReminder(taskID: task.id, date: date) },
+              addReminder: { date in try await store.addReminder(taskID: task.id, date: date) },
               removeReminder: { reminder in
                 await store.removeReminder(taskID: task.id, reminder: reminder)
               },

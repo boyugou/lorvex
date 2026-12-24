@@ -10,6 +10,9 @@ import LorvexCore
 /// Focus-filter revision when the database revision ties, then the logical day
 /// materialized from that exact revision. A different workspace inside one
 /// generation is a replacement and is accepted.
+///
+/// The day only orders days that have come: a snapshot written while the clock
+/// was set ahead (``isDatedAhead(_:now:)``) never holds back the one for today.
 public enum WidgetSnapshotOrdering {
   /// Parses a `generatedAt` wire string. Accepts both the plain
   /// `.withInternetDateTime` shape the projector emits and the fractional-second
@@ -40,21 +43,28 @@ public enum WidgetSnapshotOrdering {
   /// location and therefore dominates workspace/sequence. Different physical
   /// databases inside one generation remain intentionally incomparable.
   public static func isStrictlyOlder(
-    _ candidate: WidgetSnapshot, than reference: WidgetSnapshot
+    _ candidate: WidgetSnapshot, than reference: WidgetSnapshot, now: Date = Date()
   ) -> Bool {
-    if candidate.storageGeneration != reference.storageGeneration {
-      return candidate.storageGeneration < reference.storageGeneration
-    }
-    guard candidate.workspaceInstanceID == reference.workspaceInstanceID else {
-      return false
-    }
-    if candidate.localChangeSequence != reference.localChangeSequence {
-      return candidate.localChangeSequence < reference.localChangeSequence
-    }
-    if candidate.focusFilterRevision != reference.focusFilterRevision {
-      return candidate.focusFilterRevision < reference.focusFilterRevision
-    }
-    return isLogicalDayStrictlyOlder(candidate.logicalDay, than: reference.logicalDay)
+    isStrictlyOlder(orderingKey(of: candidate, now: now), than: orderingKey(of: reference, now: now))
+  }
+
+  /// `snapshot`'s key, without its day while that day is still to come.
+  public static func orderingKey(of snapshot: WidgetSnapshot, now: Date = Date()) -> OrderingKey {
+    OrderingKey(
+      storageGeneration: snapshot.storageGeneration,
+      focusFilterRevision: snapshot.focusFilterRevision,
+      workspaceInstanceID: snapshot.workspaceInstanceID,
+      localChangeSequence: snapshot.localChangeSequence,
+      logicalDay: isDatedAhead(snapshot, now: now) ? nil : snapshot.logicalDay)
+  }
+
+  /// Whether `snapshot` describes a day that has not begun in its own zone,
+  /// which happens once a clock that was set ahead is set back.
+  static func isDatedAhead(_ snapshot: WidgetSnapshot, now: Date = Date()) -> Bool {
+    guard let day = canonicalLogicalDay(snapshot.logicalDay) else { return false }
+    var calendar = Calendar(identifier: .gregorian)
+    if let zone = snapshot.timezone.flatMap(TimeZone.init(identifier:)) { calendar.timeZone = zone }
+    return day > WidgetSnapshotProjector.localDateOnlyString(from: now, calendar: calendar)
   }
 
   /// Reads just the `generated_at` field from encoded `WidgetSnapshot` JSON,

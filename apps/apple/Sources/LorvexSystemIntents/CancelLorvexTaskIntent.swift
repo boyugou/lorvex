@@ -26,12 +26,16 @@ struct CancelLorvexTaskIntent: LorvexAuthenticatedIntent {
   }
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: true)
+    if let reply = LorvexTaskIntentRunner.finishedReply(for: current) {
+      return .result(dialog: IntentDialog(reply))
+    }
     try await requestLorvexDestructiveConfirmation(
       IntentDialog(
         LocalizedStringResource(
           "system.confirm.cancel_task", defaultValue: "Cancel this occurrence?",
           table: "Localizable", bundle: SystemL10n.bundle)))
-    let title = try await LorvexTaskIntentRunner.cancelTask(id: task.id)
+    let title = try await LorvexTaskIntentRunner.cancelTask(id: current.id)
     return .result(
       dialog: IntentDialog(
         LocalizedStringResource(

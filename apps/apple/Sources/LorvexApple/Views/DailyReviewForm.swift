@@ -109,6 +109,7 @@ struct DailyReviewForm: View {
           await store.arrangeReviewTasks(
             tasks, reviewedOn: date, destination: .day(key), undoManager: undoManager, onCommitted: committed)
         }
+        .lorvexSheetErrorAlert(store)
       }
     }
     .onChange(of: tomorrowKey) { planningTomorrow = false }

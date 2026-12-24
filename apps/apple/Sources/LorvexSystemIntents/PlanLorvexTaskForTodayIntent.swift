@@ -28,7 +28,11 @@ struct PlanLorvexTaskForTodayIntent: LorvexAuthenticatedIntent {
   }
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let planned = try await LorvexTaskIntentRunner.planTaskForToday(id: task.id)
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
+    if let reply = LorvexTaskIntentRunner.finishedReply(for: current) {
+      return .result(dialog: IntentDialog(reply))
+    }
+    let planned = try await LorvexTaskIntentRunner.planTaskForToday(id: current.id)
     return .result(
       dialog: IntentDialog(
         LocalizedStringResource(

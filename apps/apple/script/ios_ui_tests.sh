@@ -124,9 +124,11 @@ fi
 ended() { sed -nE "s/^Test Case '-\[[^.]*\.(.*)\]' $1 \(.*/\1/p" "$OUT/tests.log" | sort -u; }
 PASSED="$(ended passed | wc -l | tr -d ' ')"
 FAILED="$(comm -13 <(ended passed) <(ended failed) | wc -l | tr -d ' ')"
+SKIPPED="$(ended skipped | wc -l | tr -d ' ')"
 grep -E "^Test Case .* failed \(|error:" "$OUT/tests.log" | cut -c1-300 | sort -u || true
 comm -12 <(ended passed) <(ended failed) | sed 's/^/::warning title=Interface test passed on its second run::/'
-echo "interface tests: $PASSED passed, $FAILED failed (log and recording: $OUT)"
+ended skipped | sed 's/^/::notice title=Interface test skipped::/'
+echo "interface tests: $PASSED passed, $FAILED failed, $SKIPPED skipped (log and recording: $OUT)"
 # A run that ends before its tests must not read as a pass.
 if [[ "$STATUS" -eq 0 && "$PASSED" -eq 0 ]]; then
   echo "no interface test ran" >&2

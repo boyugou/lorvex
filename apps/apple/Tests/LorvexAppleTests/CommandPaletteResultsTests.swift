@@ -156,6 +156,12 @@ func navigationFiltersByDestinationTitle() {
   #expect(!groups.contains { $0.title == "Tasks" })
 }
 
+@Test(arguments: ["activity", "Assistant Act"])
+func assistantActivityIsFoundByItsName(query: String) {
+  let groups = CommandPaletteResults.groups(query: query, tasks: [])
+  #expect(CommandPaletteResults.flatResults(groups).first == .openWindow(.assistantActivity))
+}
+
 @Test
 func flatResultsConcatenatesEveryGroupInOrder() {
   let task = makeTask(id: "1", title: "Write report")

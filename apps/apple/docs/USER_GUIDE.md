@@ -3226,6 +3226,13 @@ calendar reads their events. **Read Task Dependencies** returns the unfinished
 tasks a task waits on, or every task still waiting on another, and **Find Lists
 with Overdue Tasks** returns the lists that need attention.
 
+A shortcut set up with a repeating task keeps working from one occurrence to
+the next: **Complete Task**, **Start Task**, **Pause Task**, **Defer Task** and
+**Cancel Task** act on the one that is due or started, and **Plan Task for Today**
+and the actions that change a task’s reminders, notes, checklist, list, repeat or
+details on the next one, whatever its day. Once today’s occurrence is done,
+**Complete Task** says so and leaves tomorrow’s open.
+
 The **Open Lorvex** shortcut can jump directly to Today, Tasks, Lists, Calendar,
 Habits, Reviews, or Memory. On iPhone and iPad, destinations
 that do not have a dedicated tab route into the closest native mobile workspace.
@@ -3412,8 +3419,8 @@ Review the result and choose **Add** to create the task. If the update
 already includes all your edits, you can review it without choosing.
 
 To see what an assistant did on your Mac, choose **Workspace → Assistant
-Activity**. The window lists each addition, change, completion and deletion
-by day, newest first, and follows along while an assistant works. The arrow
+Activity**, or type “activity” in the Command Palette (⌘K). The window lists
+each addition, change, completion and deletion by day, newest first, and follows along while an assistant works. The arrow
 at the end of a row shows the item in the main window: a repeating event on
 its next occurrence, a saved schedule as its day in the calendar, and today’s
 briefing in Today. A row for several
@@ -4777,8 +4784,9 @@ Lorvex adds your tasks, lists, habits, and events to the system's search:
 Spotlight on the Mac, and Search on iPhone and iPad. Search for a title, and the
 result opens it in Lorvex. An event opens on its next day, or on its last one
 when it is over. Events of the system's calendars are left to the Calendar app,
-which adds them itself. On the Mac, the day's review can be found too. Only titles, names, dates, and a task's due day are added — never notes,
-checklist text, or other private free text. The index stays on the device.
+which adds them itself. On the Mac, the day's review can be found too. Only
+titles, names, dates, and a task's due day are added, never notes, checklist
+text, or other private free text. The index stays on the device.
 
 The Mac app updates the index after every change. On iPhone and iPad, Lorvex
 updates Search shortly after launch, when you leave the app and after a

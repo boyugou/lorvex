@@ -98,7 +98,7 @@ struct CommandPaletteResultRow: View, Equatable {
       if !preview.words.isEmpty {
         QuickAddPreviewLine(preview: preview).padding(.vertical, LorvexDesign.Spacing.xxs)
       }
-    case .navigate, .openList, .action:
+    case .navigate, .openWindow, .openList, .action:
       EmptyView()
     }
   }
@@ -195,7 +195,7 @@ struct CommandPaletteResultRow: View, Equatable {
     case .openEvent(_, let subtitle): parts.append(subtitle)
     case .createTask(_, let preview): parts += preview.words.map(\.label)
     case .createOriginalTitle(let line): parts.append(LorvexCaptureParser.singleLine(line))
-    case .navigate, .openList, .action: break
+    case .navigate, .openWindow, .openList, .action: break
     }
     return Text(verbatim: parts.joined(separator: ", "))
   }

@@ -21,6 +21,19 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Searching beyond a matching task
+
+A search for “book” in open tasks finds the venue and misses the finished
+dentist appointment. December 24, 2026. Keep the wider search beside the
+scope and count when there are matches. Keep it in the empty state when
+there are none. Carry over the words only on an explicit request. Leave
+selection and filter controls in place while either is active. The mobile
+action wraps below a long list name. On Mac the label yields first and
+the button keeps its tooltip and spoken name.
+
+Checked [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields.md)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md).
+
 ### Keeping a date when switching calendar views
 
 - December 24, 2026. Selecting October 12, 2031 in Month and switching

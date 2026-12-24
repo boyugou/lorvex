@@ -3913,14 +3913,17 @@ checked off by mistake is at the top. A completed task says the day it was
 completed, and its page the time too.
 
 Searching inside a list or collection checks only that view. For example,
-**All** shows open tasks. If nothing matches, tap **Search All Lists and
-History** to keep your words and look across lists and statuses. Finish
+**All** shows open tasks and labels its search results **Open**.
+Tap **Search All Lists and History** beside
+the match count or below an empty search to keep your words and look
+across lists and statuses. For example, a search for “book” can find an
+open hotel booking here and a completed appointment in History. Finish
 selecting tasks first if you're making a batch edit.
 
-On Mac, press **⌘F** in a list to search its tasks. If nothing matches,
-choose **Search All Tasks** to keep the same words and look across lists.
-With a priority filter on, choose **Show All Priorities** to try the current
-list first. **Clear Search** removes just the words. If you started writing a
+On Mac, press **⌘F** in a list to search its tasks. Choose **Search All
+Tasks** in the results header or below an empty search to look across
+lists with the same words. Finish any batch selection and clear the
+priority filter first. **Clear Search** removes just the words. If you started writing a
 task in the list, its draft stays there when you widen the search.
 
 The search field in All Tasks (⌘F on the Mac), the command palette, and the

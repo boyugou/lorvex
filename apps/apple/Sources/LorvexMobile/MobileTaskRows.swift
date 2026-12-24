@@ -145,7 +145,7 @@ struct MobileTaskRowContent: View, Equatable {
     return LorvexTaskFact.row(
       task, plan: plan, words: MobileTaskDisplayText.facts, isBlocked: isBlocked,
       timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, list: searchList,
-      dayInHeading: rowDay, timeZone: timeZone)
+      dayInHeading: rowDay, isFeatured: isFeatured, timeZone: timeZone)
   }
 
   /// The row as VoiceOver reads it, with the priority and a passed deadline
@@ -157,7 +157,7 @@ struct MobileTaskRowContent: View, Equatable {
         + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
         + Self.delegationDetails(for: task)
         + [task.hiddenUntilShortLabel(timeZone: timeZone).map(MobileTaskDisplayText.hiddenUntil)].compactMap { $0 },
-      timeZone: timeZone)
+      timeZone: timeZone, isFeatured: isFeatured)
   }
 
   /// The hand-off marker's words for VoiceOver, when the row shows one.

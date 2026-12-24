@@ -1,12 +1,41 @@
 import SwiftUI
 
+struct TaskChecklistProgress {
+  let done: Int
+  let total: Int
+
+  init(items: [TaskChecklistItem]) {
+    total = items.count
+    done = items.count { $0.completedAt != nil }
+  }
+
+  init?(_ task: LorvexTask, isFeatured: Bool) {
+    guard task.status.isActive, !task.checklistItems.isEmpty else { return nil }
+    self.init(items: task.checklistItems)
+    // Today's running card puts this count beside the next actionable step.
+    if isFeatured && task.status == .inProgress && task.delegation?.state != .returned && done < total {
+      return nil
+    }
+  }
+
+  var fraction: String { "\(done.formatted())/\(total.formatted())" }
+
+  var spoken: String {
+    let completed = done.formatted()
+    let count = total.formatted()
+    return String(
+      localized: "a11y.task.checklist", defaultValue: "Checklist, \(completed) of \(count) completed",
+      table: "Localizable", bundle: CoreL10n.bundle)
+  }
+}
+
 /// One fact under a task's title: a symbol, its words and how much they ask
 /// for. The symbols are those of the task's own fields: the calendar marks the
 /// day it is planned for, the clock a time on the page's own day and the flag
 /// the deadline.
 public struct LorvexTaskFact: Equatable, Sendable {
   public enum Kind: String, Sendable {
-    case started, blocked, handoff, time, finished, planned, hidden, pushed, due, list, repeats
+    case started, blocked, handoff, time, finished, planned, hidden, pushed, due, checklist, list, repeats
   }
 
   public enum Tone: Sendable { case quiet, accent, dueSoon, overdue }
@@ -111,7 +140,7 @@ public struct LorvexTaskFact: Equatable, Sendable {
   public static func row(
     _ task: LorvexTask, plan: LorvexTaskRowPlan?, words: LorvexTaskFactWords, isBlocked: Bool = false,
     timeLabel: String? = nil, timeIsRunning: Bool = false, pushedLabel: String? = nil, list: String? = nil,
-    dayInHeading: String? = nil, now: Date = Date(), timeZone: TimeZone
+    dayInHeading: String? = nil, isFeatured: Bool = false, now: Date = Date(), timeZone: TimeZone
   ) -> [Self] {
     var facts: [Self] = []
     let finishedDay = task.completionDay(timeZone: timeZone).map(LorvexDateFormatters.ymdUTC.string(from:))
@@ -136,6 +165,9 @@ public struct LorvexTaskFact: Equatable, Sendable {
       let due = due(task.dueDate, isActive: task.status.isActive, now: now, timeZone: timeZone)
     {
       facts.append(due)
+    }
+    if let progress = TaskChecklistProgress(task, isFeatured: isFeatured) {
+      facts.append(.init(.checklist, symbol: "checklist", text: progress.fraction))
     }
     if let list { facts.append(.list(list)) }
     if task.recurrence != nil { facts.append(.repeats) }

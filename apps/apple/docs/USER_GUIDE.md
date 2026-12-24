@@ -3482,6 +3482,11 @@ put the task back as it was. On iPhone and iPad too, **Recover Deleted Items** i
 deleted has a button for **Recover Deleted Items**, which brings back a copy
 from a daily backup.
 
+A checklist symbol and **1/3** under a task mean one of its three steps
+is done. You can see the count in **Today**, in task lists and in search
+results. Finishing the last step leaves the task open until you mark the
+task itself complete.
+
 When you return to **Today** on Mac after a meeting, look under the briefing.
 A task scheduled for the current time offers **Start**. An already-started
 task shows its first unfinished checklist item and offers **Continue**, which

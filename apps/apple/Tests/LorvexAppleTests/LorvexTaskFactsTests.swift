@@ -23,6 +23,41 @@ struct LorvexTaskFactsTests {
       plannedDate: planned, estimatedMinutes: nil, tags: [])
   }
 
+  @Test("A checklist stays in step with edits and never impersonates the task's completion")
+  func checklist() throws {
+    let today = try day("2026-12-24")
+    var row = task(due: today)
+    func facts(featured: Bool = false) -> [LorvexTaskFact] {
+      LorvexTaskFact.row(
+        row, plan: nil, words: words, list: "Work", isFeatured: featured, now: today, timeZone: zone)
+    }
+    #expect(facts().map(\.kind) == [.due, .list])
+    row.checklistItems = [
+      .init(id: "a", taskID: row.id, position: 0, text: "Review", completedAt: nil),
+      .init(id: "b", taskID: row.id, position: 1, text: "Send", completedAt: nil),
+    ]
+    #expect(facts(featured: true).map(\.kind) == [.due, .checklist, .list])
+    #expect(facts()[1].text == "0/2")
+    row.checklistItems[0].completedAt = "2026-12-24T10:00:00Z"
+    #expect(facts()[1].text == "1/2")
+    #expect(facts()[1].tone == .quiet)
+    #expect(taskAccessibilityLabel(row, timeZone: zone).contains("Checklist, 1 of 2 completed"))
+    row.status = .inProgress
+    #expect(!facts(featured: true).contains { $0.kind == .checklist })
+    #expect(!taskAccessibilityLabel(row, timeZone: zone, isFeatured: true).contains("Checklist"))
+    #expect(facts().contains { $0.kind == .checklist && $0.text == "1/2" })
+    row.delegation = .init(state: .returned)
+    #expect(facts(featured: true).contains { $0.kind == .checklist && $0.text == "1/2" })
+    row.delegation = nil
+    row.checklistItems[1].completedAt = "2026-12-24T10:01:00Z"
+    #expect(facts(featured: true).contains { $0.kind == .checklist && $0.text == "2/2" })
+    for status in [LorvexTask.Status.completed, .cancelled] {
+      row.status = status
+      #expect(!facts().contains { $0.kind == .checklist })
+      #expect(!taskAccessibilityLabel(row, timeZone: zone).contains("Checklist"))
+    }
+  }
+
   @Test("A deadline counts back for a week, names the days ahead, and is urgent only while work is left")
   func deadlines() throws {
     let today = try day("2026-12-22")
@@ -197,6 +232,22 @@ struct LorvexTaskFactsLineTests {
     let narrow = try measure(line, width: 155)
     #expect(narrow.width <= 155)
     #expect(narrow.height > wide.height * 1.5)
+  }
+
+  @Test("A checklist wraps with its count before the deadline or title has to give up space")
+  func checklistAndDeadline() throws {
+    let progress = LorvexTaskFact(.checklist, symbol: "checklist", text: "19/20")
+    let line = LorvexTaskFactsLine([time, due, progress], labels: ["planning", "work"])
+    let wide = try measure(line, width: 500)
+    let tight = try measure(line, width: 160)
+    // Accessibility text flows as a sentence. Compare like layouts because
+    // the regular layout also includes spacing between whole facts.
+    let sentence = line.environment(\.dynamicTypeSize, .accessibility2)
+    let large = try measure(sentence, width: 160)
+    let largeWide = try measure(sentence, width: 500)
+    #expect(tight.width <= 160 && large.width <= 160)
+    #expect(tight.height > wide.height)
+    #expect(large.height > largeWide.height)
   }
 
   @Test("Tags give way to the deadline")

@@ -21,6 +21,20 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Reading checklist progress without leaving a list
+
+December 24, 2026. A task can have every step checked and still need a
+decision. Keep the completion circle for the task itself. Use a small
+checklist symbol and a quiet fraction after the deadline, ahead of tags.
+On Today, let the next step carry the count while the person works on it.
+At accessibility sizes the count goes below the step so its text can wrap.
+After the last step, move the count back to the row and leave Undo available.
+
+Checked [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md)
+and [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility.md).
+Compared Today and a narrow Mac list with the inspector open, and checked
+that returning from the editor updates the search result on iPhone.
+
 ### Reading an iPad page from its top edge
 
 - December 24, 2026. From the first accessibility audit on iPad (18 screens,

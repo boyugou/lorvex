@@ -222,8 +222,9 @@ class VerifyLocalizationArgumentsTests(unittest.TestCase):
             verify_localization_arguments,
             "catalog_for_token",
             return_value={"LorvexL10n.bundle": catalog_path},
-        ):
+        ), mock.patch.object(json, "loads", wraps=json.loads) as decode:
             failures, checked = verify(strings)
+        self.assertEqual(decode.call_count, 1)
 
         self.assertEqual(
             failures,

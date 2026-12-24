@@ -248,7 +248,9 @@ def verify(strings: list[ExtractedString]) -> tuple[list[str], set[tuple[str, st
         catalog_path = owners.get(token or "")
         if catalog_path is None:
             continue
-        catalog = catalogs.setdefault(catalog_path, json.loads(catalog_path.read_text(encoding="utf-8")))
+        if catalog_path not in catalogs:
+            catalogs[catalog_path] = json.loads(catalog_path.read_text(encoding="utf-8"))
+        catalog = catalogs[catalog_path]
         label = _display_path(catalog_path)
         entry = (catalog.get("strings") or {}).get(call.key)
         if entry is None:

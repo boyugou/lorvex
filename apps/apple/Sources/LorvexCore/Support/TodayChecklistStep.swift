@@ -60,8 +60,7 @@ public struct TodayChecklistStep: View {
   }
 
   private var progress: String {
-    let done = task.checklistItems.filter { $0.completedAt != nil }.count
-    return "\(done)/\(task.checklistItems.count)"
+    TaskChecklistProgress(items: task.checklistItems).fraction
   }
 
   private var target: CGFloat {
@@ -74,19 +73,26 @@ public struct TodayChecklistStep: View {
 
   private func stepLabel(_ step: TaskChecklistItem) -> some View {
     let done = step.completedAt != nil
+    let layout =
+      typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xs))
+      : AnyLayout(HStackLayout(spacing: LorvexDesign.Spacing.s))
     return HStack(spacing: LorvexDesign.Spacing.s) {
       Image(systemName: done ? "checkmark.square.fill" : "square")
         .imageScale(.large)
         .foregroundStyle(done ? LorvexDesign.Palette.done : Color.accentColor)
-      Text(userContent: step.text)
-        .foregroundStyle(done ? Color.secondary : Color.primary)
-        .strikethrough(done)
-        .multilineTextAlignment(.leading)
-        .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-      if !typeSize.isAccessibilitySize {
-        Text(verbatim: progress).monospacedDigit().foregroundStyle(.secondary).fixedSize()
+      layout {
+        Text(userContent: step.text)
+          .foregroundStyle(done ? Color.secondary : Color.primary)
+          .strikethrough(done)
+          .multilineTextAlignment(.leading)
+          .lineLimit(typeSize.isAccessibilitySize ? nil : 3)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        // After the final step the task row shows the total alongside its other facts.
+        if !done {
+          Text(verbatim: progress).monospacedDigit().foregroundStyle(.secondary).fixedSize()
+        }
       }
     }
     .frame(minHeight: target)

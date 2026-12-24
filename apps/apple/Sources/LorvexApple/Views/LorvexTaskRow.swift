@@ -98,6 +98,7 @@ struct LorvexTaskRow: View {
           LorvexTaskFact.row(
             task, plan: plan, words: TaskDisplayText.facts, isBlocked: isBlocked,
             timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, dayInHeading: rowDay,
+            isFeatured: isFeatured,
             timeZone: productTimeZone),
           labels: labels)
       }
@@ -133,7 +134,7 @@ struct LorvexTaskRow: View {
     .accessibilityLabel(
       taskAccessibilityLabel(
         task, timeLabel: timeLabel, details: accessibilityDetails,
-        timeZone: productTimeZone, visiblePlan: plan)
+        timeZone: productTimeZone, visiblePlan: plan, isFeatured: isFeatured)
     )
     .accessibilityAddTraits(.isButton)
     .accessibilityAddTraits(isSelected ? .isSelected : [])

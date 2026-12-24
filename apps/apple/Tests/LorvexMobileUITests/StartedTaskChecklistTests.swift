@@ -1,9 +1,43 @@
 import XCTest
 
 final class StartedTaskChecklistTests: XCTestCase {
-  /// Like the other sample-day scenarios, start on a fresh simulator.
   @MainActor
-  func testTodayChecksOnlyOneStepAndCanUndoWithoutOpeningDetails() {
+  func testChecklistCountUpdatesInSearch() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewDayState", "checklist",
+      "-lorvexOpenURL", "lorvex://tab/tasks/search/agenda", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
+    ]
+    app.launch()
+    let row = offsiteRow(app)
+    XCTAssertTrue(row.waitForExistence(timeout: 25), app.debugDescription)
+    XCTAssertTrue(row.label.contains("Checklist, 0 of 2 completed"), row.label)
+    row.tap()
+    let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm session topics'")).firstMatch
+    XCTAssertTrue(first.waitForExistence(timeout: 8))
+    first.tap()
+    XCTAssertTrue(first.waitForNonExistence(timeout: 8))
+    app.backButton.tap()
+    XCTAssertTrue(row.waitForExistence(timeout: 8))
+    expectation(for: NSPredicate(format: "label CONTAINS 'Checklist, 1 of 2 completed'"), evaluatedWith: row)
+    waitForExpectations(timeout: 8)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Checklist in search"
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
+  @MainActor
+  private func offsiteRow(_ app: XCUIApplication) -> XCUIElement {
+    app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH 'Draft the team offsite'")
+    ).firstMatch
+  }
+
+  @MainActor
+  private func checklistToday(largeText: Bool = false) -> LorvexApp {
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = [
@@ -11,13 +45,54 @@ final class StartedTaskChecklistTests: XCTestCase {
       "-lorvexPreviewNow", "20:00", "-lorvexPreviewDayState", "checklist",
       "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
+    if largeText {
+      app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL"]
+    }
     app.launch()
+    return app
+  }
+
+  @MainActor
+  func testLastStepLeavesTaskOpenAndCanBeUndoneWithLargeText() {
+    let app = checklistToday(largeText: true)
+    let row = offsiteRow(app)
+    let step = app.buttons["today.work.nextStep"]
+    let undo = app.buttons["today.work.undoStep"]
+    XCTAssertTrue(step.waitForExistence(timeout: 35))
+    step.tap()
+    XCTAssertTrue(undo.waitForExistence(timeout: 8))
+    XCTAssertEqual(step.value as? String, "1/2")
+    XCTAssertFalse(step.frame.intersects(undo.frame))
+    let active = XCTAttachment(screenshot: app.screenshot())
+    active.name = "Large next step"
+    active.lifetime = .keepAlways
+    add(active)
+    step.tap()
+    XCTAssertTrue(step.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(row.label.contains("Checklist, 2 of 2 completed"), row.label)
+    let complete = XCTAttachment(screenshot: app.screenshot())
+    complete.name = "Last step checked"
+    complete.lifetime = .keepAlways
+    add(complete)
+    undo.tap()
+    XCTAssertTrue(step.waitForExistence(timeout: 8))
+    XCTAssertEqual(step.value as? String, "1/2")
+    XCTAssertFalse(row.label.contains("Checklist,"))
+  }
+
+  /// Like the other sample-day scenarios, start on a fresh simulator.
+  @MainActor
+  func testTodayChecksOnlyOneStepAndCanUndoWithoutOpeningDetails() {
+    let app = checklistToday()
     let step = app.buttons["today.work.nextStep"]
     let undo = app.buttons["today.work.undoStep"]
     let resume = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'today.work.action.'")).firstMatch
     XCTAssertTrue(step.waitForExistence(timeout: 35), app.debugDescription)
     XCTAssertTrue(step.label.contains("Confirm session topics"))
     XCTAssertEqual(step.value as? String, "0/2")
+    let row = offsiteRow(app)
+    XCTAssertTrue(row.exists)
+    XCTAssertFalse(row.label.contains("Checklist,"))
     XCTAssertGreaterThanOrEqual(step.frame.height, 44)
     XCTAssertLessThanOrEqual(step.frame.maxY, resume.frame.minY)
     step.doubleTap()

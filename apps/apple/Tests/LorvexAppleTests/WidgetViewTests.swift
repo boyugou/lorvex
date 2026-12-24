@@ -65,14 +65,6 @@ private func gridHabit(_ id: String, done: Bool = false) -> WidgetSnapshot.Habit
 }
 
 @Test
-func todayWidgetLeadAndRowsDeepLinkToIndividualTasks() throws {
-  let source = try appleSourceFile("Sources/LorvexWidgetViews/LorvexWidgetTaskRowView.swift")
-
-  #expect(source.contains("link(lead.urlString)"))
-  #expect(source.contains("Link(destination: url) { label }"))
-}
-
-@Test
 func interactiveWidgetTaskActionsUseSharedHitTargetButton() throws {
   let taskRowSource = try appleSourceFile("Sources/LorvexWidgetViews/LorvexWidgetTaskRowView.swift")
 

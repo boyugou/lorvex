@@ -29,21 +29,18 @@ extension LorvexDesign.Typography {
 
 /// A task's circle grown into a timer: the arc fills as its time runs, and the
 /// circle is also the task's completion control. Done fills it green with a
-/// white check. An open ring carries a faint check as the hint that tapping
-/// finishes the task; `showsCheckHint: false` leaves a small ring plain, where
-/// that faint check would read as already done.
+/// white check. Even a faint checkmark makes an unfinished task read as
+/// selected to accessibility clients.
 public struct LorvexTaskRing: View {
   public var progress: Double
   public var isDone: Bool
   public var diameter: CGFloat
-  public var showsCheckHint: Bool
   @Environment(\.colorScheme) private var colorScheme
 
-  public init(progress: Double, isDone: Bool, diameter: CGFloat, showsCheckHint: Bool = true) {
+  public init(progress: Double, isDone: Bool, diameter: CGFloat) {
     self.progress = progress
     self.isDone = isDone
     self.diameter = diameter
-    self.showsCheckHint = showsCheckHint
   }
 
   private var lineWidth: CGFloat { max(2.5, diameter / 20) }
@@ -52,19 +49,19 @@ public struct LorvexTaskRing: View {
     ZStack {
       Circle()
         .stroke(
-          LorvexDesign.Palette.accent.opacity(LorvexDesign.Palette.trackOpacity(for: colorScheme)),
-          lineWidth: lineWidth)
+          progress > 0
+            ? LorvexDesign.Palette.accent.opacity(LorvexDesign.Palette.trackOpacity(for: colorScheme))
+            : Color.secondary,
+          lineWidth: progress > 0 ? lineWidth : lineWidth * 0.75)
       LorvexProgressArc(
         fraction: isDone ? 1 : progress,
         style: isDone ? LorvexDesign.Palette.done : LorvexDesign.Palette.accent,
         lineWidth: lineWidth)
       if isDone {
         Circle().fill(LorvexDesign.Palette.done).padding(lineWidth / 2)
-      }
-      if isDone || showsCheckHint {
         Image(systemName: "checkmark")
           .font(.system(size: diameter * 0.32, weight: .bold))  // lorvex-design-token: allow
-          .foregroundStyle(isDone ? AnyShapeStyle(.white) : AnyShapeStyle(LorvexDesign.Palette.accent.opacity(0.6)))
+          .foregroundStyle(.white)
       }
     }
     .frame(width: diameter, height: diameter)

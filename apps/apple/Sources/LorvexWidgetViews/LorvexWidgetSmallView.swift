@@ -10,9 +10,10 @@ import WidgetKit
 /// follow. The ring and its line lead because the ring draws the task's time
 /// and the line names it. With tasks left but no lead, the widget's title,
 /// what is left of the day, and the top tasks with their circles. Tapping
-/// anywhere else opens the configured list or Today through `widgetURL`.
+/// the title opens that task. The background opens the configured list or Today.
 struct SmallSystemWidgetView: View {
   let model: WidgetRenderModel
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -21,6 +22,15 @@ struct SmallSystemWidgetView: View {
         // reassuring "All clear": counts of 0 here mean "couldn't load", not
         // "everything done". Mirrors the medium/large fallback treatment.
         unavailable
+      } else if typeSize.isAccessibilitySize, let lead = model.lead {
+        focus(title: lead.title, url: URL(string: lead.urlString), detail: lead.shortLine) {
+          WidgetLeadRing(lead: lead, diameter: 36)
+        }
+      } else if typeSize.isAccessibilitySize, let first = model.taskRows.first {
+        focus(title: first.title, url: first.url, detail: model.headline) {
+          SmallTaskCircle(row: first)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        }
       } else if let lead = model.lead {
         content(lead)
       } else if model.remainingCount > 0 {
@@ -33,6 +43,35 @@ struct SmallSystemWidgetView: View {
     // No padding and no opaque fill: the view draws inside WidgetKit's content
     // margins, and the entry view's `.containerBackground` supplies the
     // widget's backing material.
+  }
+
+  /// On the smallest tile, a count can crowd every task out at accessibility
+  /// sizes. Give one task the full width and keep its control on a separate line.
+  private func focus(
+    title: String, url: URL?, detail: String?, @ViewBuilder circle: () -> some View
+  ) -> some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        circle()
+        if let stale = model.staleAgeLabel {
+          WidgetStaleAgeLabel(stale)
+        } else if let detail {
+          ViewThatFits(in: .horizontal) {
+            Text(detail).fixedSize()
+            if typeSize == .accessibility1, let cut = WidgetSpaceWrappedText.cuts(of: detail).first {
+              Text(verbatim: "\(cut.head)\n\(cut.tail)").fixedSize()
+            }
+            Color.clear.frame(width: 0, height: 0)
+          }
+          .font(WidgetType.foot)
+          .foregroundStyle(.secondary)
+          .accessibilityHidden(true)
+        }
+      }
+      WidgetTaskTitle(title: title, url: url, font: WidgetType.label, lines: 3)
+        .minimumScaleFactor(typeSize >= .accessibility3 ? 0.7 : 1)
+        .accessibilityValue(detail ?? "")
+    }
   }
 
   /// The lead's page, with the foot line where the title keeps its lines
@@ -59,13 +98,7 @@ struct SmallSystemWidgetView: View {
             WidgetLeadLine(lead: lead, line: line, wraps: true)
           }
         }
-        Text(userContent: lead.title)
-          .font(WidgetType.title)
-          .foregroundStyle(Color.primary)
-          .lineLimit(3)
-          // The title is the user's private content on a Home Screen / StandBy
-          // surface; redact it when the device locks.
-          .privacySensitive()
+        WidgetTaskTitle(title: lead.title, url: URL(string: lead.urlString), font: WidgetType.title, lines: 3)
       }
       Spacer(minLength: 0)
       if showsFoot {
@@ -144,14 +177,20 @@ struct SmallSystemWidgetView: View {
   private var allClear: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
       Image(systemName: "checkmark.seal.fill")
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .font(.title)
         .foregroundStyle(LorvexDesign.Palette.done)
         .widgetAccentable()
       Text("widget.small.all_clear", bundle: WidgetL10n.bundle)
-        .font(WidgetType.title)
+        .font(typeSize.isAccessibilitySize ? WidgetType.label : WidgetType.title)
+        .minimumScaleFactor(typeSize >= .accessibility3 ? 0.7 : 1)
         .foregroundStyle(Color.primary)
       Spacer(minLength: 0)
-      WidgetFootLine(model: model, showsDone: true)
+      if !typeSize.isAccessibilitySize {
+        WidgetFootLine(model: model, showsDone: true)
+      } else if let stale = model.staleAgeLabel {
+        WidgetStaleAgeLabel(stale)
+      }
     }
   }
 
@@ -176,41 +215,33 @@ struct SmallSystemWidgetView: View {
 private struct SmallTaskRow: View {
   let row: WidgetTaskRenderRow
   let titleLines: Int
+
+  var body: some View {
+    HStack(alignment: .firstTextBaseline, spacing: 0) {
+      SmallTaskCircle(row: row)
+      WidgetTaskTitle(title: row.title, url: row.url, font: WidgetType.row, lines: titleLines)
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+}
+
+private struct SmallTaskCircle: View {
+  let row: WidgetTaskRenderRow
   @LorvexDifferentiateWithoutColor private var differentiateWithoutColor
   @Environment(\.widgetRenderingMode) private var renderingMode
 
   var body: some View {
-    // The circle stands beside the title's first line, as a checkbox does.
-    HStack(alignment: .firstTextBaseline, spacing: 0) {
-      WidgetActionButton(
-        intent: WidgetCompleteTaskIntent(taskID: row.id, title: row.title),
-        systemName: WidgetPriorityMarking.circleGlyph(
-          row.priority, differentiateWithoutColor: differentiateWithoutColor,
-          renderingMode: renderingMode),
-        accessibilityLabel: String(
-          localized: "widget.action.complete.a11y",
-          defaultValue: "Complete \(row.title)",
-          table: "Localizable",
-          bundle: WidgetL10n.bundle),
-        tint: WidgetPriorityMarking.tint(row.priority),
-        alignment: .leading)
-      title
-    }
-  }
-
-  @ViewBuilder
-  private var title: some View {
-    let text = Text(row.title)
-      .font(WidgetType.row)
-      .foregroundStyle(Color.primary)
-      .lineLimit(titleLines)
-      .multilineTextAlignment(.leading)
-      .fixedSize(horizontal: false, vertical: true)
-      .privacySensitive()
-    if let url = row.url {
-      Link(destination: url) { text }
-    } else {
-      text
-    }
+    WidgetActionButton(
+      intent: WidgetCompleteTaskIntent(taskID: row.id, title: row.title),
+      systemName: WidgetPriorityMarking.circleGlyph(
+        row.priority, differentiateWithoutColor: differentiateWithoutColor,
+        renderingMode: renderingMode),
+      accessibilityLabel: String(
+        localized: "widget.action.complete.a11y",
+        defaultValue: "Complete \(row.title)",
+        table: "Localizable",
+        bundle: WidgetL10n.bundle),
+      tint: WidgetPriorityMarking.tint(row.priority),
+      alignment: .leading)
   }
 }

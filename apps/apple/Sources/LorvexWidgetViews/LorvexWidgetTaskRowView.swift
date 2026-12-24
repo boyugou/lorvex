@@ -148,16 +148,7 @@ struct WidgetLeadBlock: View {
     HStack(alignment: .center, spacing: LorvexDesign.Spacing.s) {
       WidgetLeadRing(lead: lead, diameter: ringDiameter)
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        link(lead.urlString) {
-          Text(userContent: lead.title)
-            .font(titleFont)
-            .foregroundStyle(Color.primary)
-            .lineLimit(titleLines)
-            .multilineTextAlignment(.leading)
-            // The title is the user's private content on a Home Screen /
-            // StandBy surface; redact it when the device locks.
-            .privacySensitive()
-        }
+        WidgetTaskTitle(title: lead.title, url: URL(string: lead.urlString), font: titleFont, lines: titleLines)
         if label != nil || lead.line != nil {
           HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
             if let label {
@@ -184,13 +175,27 @@ struct WidgetLeadBlock: View {
       .frame(maxWidth: .infinity, alignment: .leading)
     }
   }
+}
 
-  @ViewBuilder
-  private func link(_ urlString: String, @ViewBuilder _ content: () -> some View) -> some View {
-    if let url = URL(string: urlString) {
-      Link(destination: url) { content() }
+/// A title opens the task. Keep the ring's completion intent and the
+/// widget's background destination out of the title's hit area.
+struct WidgetTaskTitle: View {
+  let title: String
+  let url: URL?
+  let font: Font
+  let lines: Int
+
+  var body: some View {
+    let label = Text(userContent: title)
+      .font(font)
+      .foregroundStyle(Color.primary)
+      .lineLimit(lines)
+      .multilineTextAlignment(.leading)
+      .privacySensitive()
+    if let url {
+      Link(destination: url) { label }
     } else {
-      content()
+      label
     }
   }
 }

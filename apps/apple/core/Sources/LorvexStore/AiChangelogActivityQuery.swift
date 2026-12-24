@@ -65,6 +65,7 @@ extension AiChangelogQueryRepo {
     .habitReminderPolicy: ("habits", "name"),
     .calendarEvent: ("calendar_events", "title"),
     .tag: ("tags", "display_name"),
+    .memory: ("memories", "key"),
   ]
 
   /// Kinds whose identifier is what people know them by: a memory's title or a day.
@@ -156,11 +157,13 @@ extension AiChangelogQueryRepo {
     for (kind, ids) in itemIDs {
       guard let source = activityNames[kind] else { continue }
       let state = kind == .task ? "archived_at IS NOT NULL, status IN ('completed', 'cancelled')" : "0, 0"
+      // The log knows a memory by its title.
+      let id = kind == .memory ? "key" : "id"
       let found = try Row.fetchAll(
         db,
         sql: """
-          SELECT id, \(source.column), \(state) FROM \(source.table)
-          WHERE id IN (SELECT value FROM json_each(?))
+          SELECT \(id), \(source.column), \(state) FROM \(source.table)
+          WHERE \(id) IN (SELECT value FROM json_each(?))
           """,
         arguments: [try json(Array(ids))])
       for item in found { names[kind, default: [:]][item[0]] = (item[1], item[2], item[3]) }
@@ -181,7 +184,9 @@ extension AiChangelogQueryRepo {
           return AiChangelogActivityRow.Item(
             id: id, name: name, isArchived: current?.isArchived ?? false,
             isFinished: current?.isFinished ?? false,
-            isGone: current == nil && !activityKindsNamedByID.contains(kind),
+            // A memory no longer under the title a row has may only have another title since.
+            isGone: current == nil
+              && (kind == .memory ? row["operation"] == "delete" : !activityKindsNamedByID.contains(kind)),
             changeID: ids.count == 1 && row["can_compare"] ? row["id"] : nil)
         }
       }.filter { seen.insert($0.id).inserted }

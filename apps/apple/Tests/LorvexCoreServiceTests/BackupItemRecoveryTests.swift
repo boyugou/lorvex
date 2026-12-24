@@ -4,7 +4,7 @@ import XCTest
 
 @testable import LorvexCore
 
-/// Habits and events a daily backup brings back as copies. ``DailyBackupTests``
+/// Habits, events and memories a daily backup brings back as copies. ``DailyBackupTests``
 /// covers tasks and what invalidates a selection.
 final class BackupItemRecoveryTests: XCTestCase {
   private let day = "2026-11-23"
@@ -165,6 +165,56 @@ final class BackupItemRecoveryTests: XCTestCase {
           merged.id, older.id, hlc.nextVersionString(), SyncTimestampFormat.syncTimestampNow(),
         ])
     }
+    let missing = try await core.recoverableBackupItems(day: day)
+    XCTAssertTrue(missing.isEmpty)
+  }
+
+  private func deletedMemoryID() async throws -> String {
+    let missing = try await core.recoverableBackupItems(day: day)
+    return try XCTUnwrap(missing.first?.id)
+  }
+
+  func testAMemoryComesBackWithItsText() async throws {
+    let text = "Runs before breakfast.\n\nNo meetings on Friday. "
+    _ = try await core.upsertMemory(key: "work_hours", content: text)
+    try await backUp()
+    let nothing = try await core.recoverableBackupItems(day: day)
+    XCTAssertTrue(nothing.isEmpty)
+    _ = try await core.deleteMemory(key: "work_hours")
+
+    let title = try await core.recoverableBackupItems(day: day).first?.title
+    XCTAssertEqual(title, "Work hours")
+    let copyID = try await recoverOnlyItem(.memory, deletedMemoryID())
+    let entries = try await core.loadMemory().entries
+    XCTAssertEqual(entries.map(\.key), ["work_hours"])
+    XCTAssertEqual(entries.map(\.content), [text])
+    let queued = try core.read { db in
+      try Int.fetchOne(
+        db, sql: "SELECT COUNT(*) FROM sync_outbox WHERE entity_type = 'memory' AND entity_id = ?",
+        arguments: [copyID])
+    }
+    XCTAssertEqual(queued, 1, "the copy reaches the other devices")
+  }
+
+  func testAMemoryWhoseKeyIsUsedAgainComesBackBesideTheNewOne() async throws {
+    _ = try await core.upsertMemory(key: "routines", content: "Runs before breakfast.")
+    try await backUp()
+    _ = try await core.deleteMemory(key: "routines")
+    _ = try await core.upsertMemory(key: "routines", content: "Swims on Monday.")
+    _ = try await core.upsertMemory(key: "routines 2", content: "Reads at night.")
+
+    _ = try await recoverOnlyItem(.memory, deletedMemoryID())
+    let entries = try await core.loadMemory().entries
+    XCTAssertEqual(
+      Dictionary(uniqueKeysWithValues: entries.map { ($0.key, $0.content) }),
+      ["routines": "Swims on Monday.", "routines 2": "Reads at night.", "routines 3": "Runs before breakfast."])
+  }
+
+  func testAMemoryWrittenAgainWithTheSameTextIsNotMissing() async throws {
+    _ = try await core.upsertMemory(key: "routines", content: "Runs before breakfast.")
+    try await backUp()
+    _ = try await core.deleteMemory(key: "routines")
+    _ = try await core.upsertMemory(key: "routines", content: "Runs before breakfast.")
     let missing = try await core.recoverableBackupItems(day: day)
     XCTAssertTrue(missing.isEmpty)
   }

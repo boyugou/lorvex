@@ -3489,7 +3489,7 @@ all of them that are still to be done. **Restore** brings them back, one or all.
 An assistant can archive a task, which takes it out of every list without
 deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
 put the task back as it was. On iPhone and iPad too, **Recover Deleted Items** in
-[Daily Backups](#daily-backups) lists every archived task. The row of a task, habit, or event an assistant
+[Daily Backups](#daily-backups) lists every archived task. The row of a task, habit, event, or memory an assistant
 deleted has a button for **Recover Deleted Items**, which brings back a copy
 from a daily backup.
 
@@ -4790,7 +4790,7 @@ returns it to on with every other setting.
 took out of your lists without deleting them. Choose one, then **Restore**: it
 goes back to its list as it was. This needs no backup.
 
-To get back a task, habit, or event you deleted, choose **Recover Deleted
+To get back a task, habit, event, or memory you deleted, choose **Recover Deleted
 Items**, select a backup date, then select the item and confirm **Recover a
 Copy**. The list shows what the backup holds and Lorvex no longer does.
 
@@ -4806,6 +4806,8 @@ Copy**. The list shows what the backup holds and Lorvex no longer does.
   If you had changed the event from one day on, the parts before and after that
   day are two items in the list, as you deleted them. Days you removed from an
   event that is still there are not in the list.
+- A memory comes back with its text. If another memory has its title by now, a
+  number follows the title.
 
 On the Mac, the `list_daily_backups` and `compare_with_daily_backup` MCP tools
 let an assistant find other missing items or see what changed. A backup can

@@ -5,9 +5,10 @@ extension WidgetSnapshot {
   /// list itself as ``scopeList`` (so the widget can name it), no briefing,
   /// since the briefing speaks about the whole day and can name tasks the
   /// narrowing removed, and no events, which belong to no list. A nil
-  /// `listID` returns the snapshot unchanged.
+  /// `listID` returns the snapshot unchanged, and so does a list that no longer
+  /// exists: the widget then titles itself "Today" and must show today.
   public func scoped(toList listID: String?) -> WidgetSnapshot {
-    guard let listID else { return self }
+    guard let listID, lists.contains(where: { $0.id == listID }) else { return self }
     let listTasks = tasks.filter { $0.listID == listID }
     return WidgetSnapshot(
       version: version,

@@ -109,7 +109,13 @@ public struct WidgetSnapshotProjector: Sendable {
     // Production supplies counts bounded by the product timezone. Only the
     // preview fallback needs to interpret timestamps from the day's tasks.
     let fallbackCompletions = statsSource == nil ? today.tasks.filter(completedTodayPredicate) : []
-    let completedTodayCount = statsSource?.completedTodayCount ?? fallbackCompletions.count
+    // Shown beside what is left of the day's list, so a Focus filter narrows it too.
+    let completedTodayCount =
+      statsSource.map { source in
+        focusFilter.isActive
+          ? Set(focusFilter.listIDs).reduce(0) { $0 + source.completedTodayCountsByList[$1, default: 0] }
+          : source.completedTodayCount
+      } ?? Self.focusScoped(fallbackCompletions, focusFilter: focusFilter).count
 
     let habitSummaries: [WidgetSnapshot.HabitSummary] =
       habitCatalog?.habits

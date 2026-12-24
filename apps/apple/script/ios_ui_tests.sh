@@ -115,8 +115,15 @@ run_tests() {
 
 STATUS=0
 run_tests || STATUS=$?
-if [[ "$STATUS" -eq "$STALLED" ]] && ! grep -q "^Test Case .* started" "$OUT/tests.log"; then
-  echo "no test had started; trying once more with a restarted simulator" >&2
+if [[ "$STATUS" -eq "$STALLED" ]] && {
+  ! grep -q "^Test Case .* started" "$OUT/tests.log" ||
+    { [[ "${CI:-}" == true ]] && python3 script/ui_test_startup.py "$OUT/tests.log"; }
+}; then
+  echo "::warning::Simulator stalled before the first interaction. Restarting once." >&2
+  mv "$OUT/tests.log" "$OUT/before-restart.log"
+  if [[ -d "$OUT/tests.xcresult" ]]; then
+    mv "$OUT/tests.xcresult" "$OUT/before-restart.xcresult"
+  fi
   xcrun simctl shutdown "$UDID" || true
   STATUS=0
   run_tests || STATUS=$?

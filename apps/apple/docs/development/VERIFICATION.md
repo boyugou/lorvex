@@ -48,6 +48,10 @@ To skip the initial layout commit in local blame output, run
   A run that prints nothing for eight minutes is stopped, because a simulator
   can leave the test process suspended at its launch; if no test had started,
   the simulator is restarted and the run tried once more.
+  On a hosted machine the same single restart applies if Xcode timed out
+  launching the app and the retry stalled on that launch before any UI
+  interaction. Look for the warning and, on failure, the before-restart
+  log alongside the final test log. A stall after a UI action still fails.
   On this Mac, the scripts that run the iPhone app first start Settings in the
   simulator and stop when it does not start within 90 seconds: the simulator
   service then starts no app at all until it or the Mac restarts.

@@ -75,7 +75,10 @@ extension MobileStore {
   /// A previous publication or a system deletion can stop answering. Bound the
   /// entire preflight, including the wait for old work. Only the caller can
   /// erase storage, so a late reply cannot turn a refusal into an erase.
-  func clearSystemSearch(deadline: Duration = .seconds(10)) async throws {
+  ///
+  /// A busy system has taken half a minute for one answer, and the erase is
+  /// refused at the deadline, so it leaves room for that.
+  func clearSystemSearch(deadline: Duration = .seconds(90)) async throws {
     let (result, completion) = AsyncThrowingStream<Void, Error>.makeStream()
     let cleanup = Task {
       do {

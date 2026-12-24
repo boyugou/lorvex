@@ -172,15 +172,11 @@ private struct HabitRhythmEditor: View {
     return Rhythm(cadence: rhythm.cadence, targetCount: rhythm.targetCount)
   }
 
-  private var countsPerDay: Bool {
-    draft.cadenceMode != .timesPerWeek && draft.cadenceMode != .monthly
-  }
-
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
       InspectorEditorHeader(title: HabitDetailFieldCopy.repeatLabel, hint: nil)
       HabitCadenceEditor(draft: draft, idPrefix: "habit.detail.repeat")
-      if countsPerDay {
+      if draft.countsPerDay {
         Divider()
         timesPerDay
       }

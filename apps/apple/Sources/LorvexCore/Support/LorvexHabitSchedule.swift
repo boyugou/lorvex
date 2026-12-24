@@ -12,6 +12,12 @@ import LorvexDomain
 /// (``isReviewed(on:)``), so a habit whose period has no particular day is
 /// never counted as missed on a day it was not due.
 extension LorvexHabit {
+  /// True for a rhythm by the week or the month whose days also take more than one check-in.
+  public var countsPerDayBesideItsPeriod: Bool {
+    guard targetCount > 1 else { return false }
+    return frequencyType == "monthly" || (frequencyType == "times_per_week" && perPeriodTarget != nil)
+  }
+
   /// Whether the habit's cadence makes `day` (`YYYY-MM-DD`) a day it is for. A
   /// daily habit is for every day; a weekly habit for its pinned weekdays
   /// (every day when none is pinned); a monthly habit for its day of the month

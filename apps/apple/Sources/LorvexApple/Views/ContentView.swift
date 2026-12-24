@@ -166,7 +166,6 @@ struct ContentView: View {
         showSetupWizard = true
       }
     }
-    .lorvexErrorAlert(store)
     .alert(
       String(
         localized: "database.recovery.title",
@@ -206,11 +205,7 @@ struct ContentView: View {
         store.milestoneCelebration = nil
       }
     }
-    // Recurring-cancel scope choice for the main workspace store. Detached
-    // task/list windows mount the same modifier on their per-window stores.
-    .lorvexRecurringCancelDialog(store)
-    .lorvexPermanentDeleteDialog(store)
-    .lorvexSnoozeDaySheet(store)
+    .lorvexStoreDialogs(store)
   }
 
   /// Before attachment the screen is unknown. Applying the uncapped

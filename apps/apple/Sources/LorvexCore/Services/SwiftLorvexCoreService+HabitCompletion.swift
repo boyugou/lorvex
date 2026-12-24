@@ -284,18 +284,18 @@ extension SwiftLorvexCoreService {
   public func batchCompleteHabits(ids: [LorvexHabit.ID], date: String) async throws
     -> HabitCatalogSnapshot
   {
-    try batchCompleteHabitsWithReceipt(ids: ids, date: date).snapshot
+    try await batchCompleteHabitsWithReceipt(ids: ids, date: date).snapshot
   }
 
   public func batchCompleteHabitsForMcp(
     ids: [LorvexHabit.ID], date: String
   ) async throws -> McpHabitBatchCompletionReceipt {
-    try batchCompleteHabitsWithReceipt(ids: ids, date: date)
+    try await batchCompleteHabitsWithReceipt(ids: ids, date: date)
   }
 
-  private func batchCompleteHabitsWithReceipt(
+  public func batchCompleteHabitsWithReceipt(
     ids: [LorvexHabit.ID], date: String
-  ) throws -> McpHabitBatchCompletionReceipt {
+  ) async throws -> McpHabitBatchCompletionReceipt {
     try Self.validateCompletionDate(date)
     return try withWrite { db, hlc, deviceId in
       let now = SyncTimestampFormat.syncTimestampNow()

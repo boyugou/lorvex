@@ -95,6 +95,23 @@ extension SwiftLorvexCoreService {
     return exists != nil
   }
 
+  /// Whether an enabled calendar of this device holds the event `eventID`
+  /// addresses, by its full address when `fields` has one and by its key alone
+  /// otherwise.
+  static func mirrorsProviderEvent(
+    _ db: Database, eventID: CalendarTimelineEvent.ID, fields: ProviderLinkFields?
+  ) throws -> Bool {
+    if let fields { return try providerEventIsLinkable(db, fields: fields) }
+    return try Bool.fetchOne(
+      db,
+      sql: """
+        SELECT EXISTS (
+          SELECT 1 FROM provider_calendar_events pce
+          WHERE pce.provider_event_key = ? AND \(providerScopeEnabledExistsClause))
+        """,
+      arguments: [eventID]) ?? false
+  }
+
   static func linkedTaskIDs(
     _ db: Database,
     eventID: CalendarTimelineEvent.ID,

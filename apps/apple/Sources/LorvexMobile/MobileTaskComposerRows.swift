@@ -87,33 +87,41 @@ struct MobileChecklistComposerRow: View {
   }
 }
 
+/// A reminder that was not added.
+struct MobileReminderRefusal: Error, Equatable {
+  /// Why, in the words an alert would use. Nil when the time has passed or
+  /// another change to the task was still being saved.
+  var reason: String?
+}
+
 /// A failed write leaves the selection editable. Do not let a second tap
 /// send another copy while the first write is still in flight.
 @MainActor @Observable
 final class MobileReminderSubmission {
   private(set) var pending = false
-  private(set) var didFail = false
+  private(set) var refusal: MobileReminderRefusal?
 
   func clearFailure() {
-    didFail = false
+    refusal = nil
   }
 
   func submit(
     _ date: Date, now: Date = Date(),
-    save: (Date) async -> Bool, dismiss: () -> Void
+    save: (Date) async throws -> Void, dismiss: () -> Void
   ) async {
     guard !pending else { return }
-    didFail = false
+    refusal = nil
     guard date > now else {
-      didFail = true
+      refusal = MobileReminderRefusal()
       return
     }
     pending = true
-    if await save(date) {
+    do {
+      try await save(date)
       dismiss()
-    } else {
+    } catch {
       pending = false
-      didFail = true
+      refusal = error as? MobileReminderRefusal ?? MobileReminderRefusal()
     }
   }
 }
@@ -124,7 +132,7 @@ struct MobileReminderComposerRow: View {
   let timeZone: TimeZone
   let submission: MobileReminderSubmission
   let dismiss: () -> Void
-  let addReminder: (Date) async -> Bool
+  let addReminder: (Date) async throws -> Void
 
   @State private var editing = false
   @State private var now = LorvexPreviewClock.now(in: .current)
@@ -230,7 +238,7 @@ struct MobileReminderComposerRow: View {
     .sheet(isPresented: $editing, onDismiss: submission.clearFailure) {
       MobileCustomReminder(timeZone: timeZone, submission: submission, save: save)
     }
-    if !editing && submission.didFail { MobileReminderFailure() }
+    if !editing, let refusal = submission.refusal { MobileReminderFailure(refusal: refusal) }
   }
 
   private func choice<Content: View>(_ symbol: String, @ViewBuilder content: () -> Content) -> some View {
@@ -297,11 +305,14 @@ struct MobileReminderComposerRow: View {
 }
 
 private struct MobileReminderFailure: View {
+  let refusal: MobileReminderRefusal
+
   var body: some View {
     Label(
-      String(
-        localized: "reminder.save_failed", defaultValue: "Couldn’t add the reminder. Check the time and try again.",
-        table: "Localizable", bundle: MobileL10n.bundle),
+      refusal.reason
+        ?? String(
+          localized: "reminder.save_failed", defaultValue: "Couldn’t add the reminder. Check the time and try again.",
+          table: "Localizable", bundle: MobileL10n.bundle),
       systemImage: "exclamationmark.circle"
     )
     .font(.callout)
@@ -339,7 +350,7 @@ private struct MobileCustomReminder: View {
           #else
             picker
           #endif
-          if submission.didFail { MobileReminderFailure() }
+          if let refusal = submission.refusal { MobileReminderFailure(refusal: refusal) }
         }
         .padding(.horizontal, LorvexDesign.Spacing.l)
         .disabled(submission.pending)

@@ -226,7 +226,7 @@ private final class MobileWalk {
       steps.append(
         Step(weight: 2, name: "add-reminder \(brief(task))") { [self] in
           let hours = 2 + Int(rng.next() % 48)
-          _ = await store.addReminder(
+          try? await store.addReminder(
             taskID: task.id, date: Date().addingTimeInterval(Double(hours) * 3600))
         })
     }

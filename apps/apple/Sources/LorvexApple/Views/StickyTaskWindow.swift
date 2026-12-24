@@ -49,6 +49,7 @@ private struct StickyTaskWindowContent: View {
     Group {
       if let windowStore {
         StickyTaskView(store: windowStore, mainStore: store, taskID: taskID)
+          .lorvexStoreDialogs(windowStore)
       } else {
         DetachedWindowLoadingView(
           systemImage: "note.text",

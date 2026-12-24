@@ -45,7 +45,7 @@ struct MobileCalendarMonthView: View {
   private let calendar = Calendar.current
   /// Ten years each way: a bounded page range, so the pager never
   /// materializes an unbounded one.
-  private let pageRange = -120...120
+  private let pageRange = MobileCalendarSpan.months
   /// A grid that fills the available height keeps six rows for consistent cells.
   private static let fillGridWeeks = 6
 
@@ -178,6 +178,7 @@ struct MobileCalendarMonthView: View {
         title: LorvexDateFormatters.string(
           visibleMonth, template: typeSize.isAccessibilitySize ? "yMMM" : "yMMMM",
           timeZone: calendar.timeZone, position: .leading),
+        selectedDay: selectedDay, today: today, choose: choose,
         isOnToday: monthOffset == 0 && selectedKey == store.logicalTodayString,
         goToToday: { choose(today) }, showsFullMonth: disclosure,
         modePicker: horizontalSizeClass == .regular ? modePicker : nil)

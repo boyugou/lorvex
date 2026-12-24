@@ -20776,535 +20776,188 @@
         }
       }
     },
-    "system.habit.batch_complete.dialog_count": {
+    "system.habit.batch_complete.dialog_result": {
+      "comment": "Siri and Shortcuts reply after checking in several habits. 1: how many got a check-in. 2: how many did not, because they were already done, archived or deleted.",
       "extractionState": "manual",
       "localizations": {
         "ar": {
-          "variations": {
-            "plural": {
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "تم إكمال العادات في Lorvex. %lld عادات متاحة."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "تم إكمال العادات في Lorvex. %lld عادة متاحة."
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "تم إكمال العادات في Lorvex. عادة واحدة متاحة."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "تم إكمال العادات في Lorvex. %lld عادة متاحة."
-                }
-              },
-              "two": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "تم إكمال العادات في Lorvex. عادتان متاحتان."
-                }
-              },
-              "zero": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "تم إكمال العادات في Lorvex. لا توجد عادات متاحة."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم التسجيل: %1$lld، متخطّى: %2$lld"
           }
         },
         "bn": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvex-এ অভ্যাস সম্পূর্ণ করা হয়েছে। %lldটি অভ্যাস উপলভ্য আছে।"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvex-এ অভ্যাস সম্পূর্ণ করা হয়েছে। %lldটি অভ্যাস উপলভ্য আছে।"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "চেক-ইন হয়েছে: %1$lld, এড়িয়ে যাওয়া: %2$lld"
           }
         },
         "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Gewohnheiten in Lorvex erledigt. %lld Gewohnheit verfügbar."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Gewohnheiten in Lorvex erledigt. %lld Gewohnheiten verfügbar."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingetragen: %1$lld, übersprungen: %2$lld"
           }
         },
         "el": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Οι συνήθειες ολοκληρώθηκαν στο Lorvex. Διαθέσιμη %lld συνήθεια."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Οι συνήθειες ολοκληρώθηκαν στο Lorvex. Διαθέσιμες %lld συνήθειες."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Καταγράφηκε: %1$lld, παραλείφθηκε: %2$lld"
           }
         },
         "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Completed habits in Lorvex. %lld habit available."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Completed habits in Lorvex. %lld habits available."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checked in: %1$lld, skipped: %2$lld"
           }
         },
         "es": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Se completaron hábitos en Lorvex. Hay %lld hábito disponible."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Se completaron hábitos en Lorvex. Hay %lld hábitos disponibles."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrado: %1$lld, omitido: %2$lld"
           }
         },
         "fa": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "عادت‌ها در Lorvex تکمیل شدند. %lld عادت در دسترس است."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "عادت‌ها در Lorvex تکمیل شدند. %lld عادت در دسترس است."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "ثبت شد: %1$lld، ردشده: %2$lld"
           }
         },
         "fr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Habitudes validées dans Lorvex. %lld habitude disponible."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Habitudes validées dans Lorvex. %lld habitudes disponibles."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Validé : %1$lld, sauté : %2$lld"
           }
         },
         "he": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "ההרגלים הושלמו ב-Lorvex. הרגל אחד זמין."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "ההרגלים הושלמו ב-Lorvex. %lld הרגלים זמינים."
-                }
-              },
-              "two": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "ההרגלים הושלמו ב-Lorvex. שני הרגלים זמינים."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "סומן: %1$lld, דולג: %2$lld"
           }
         },
         "hi": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvex में आदतें पूर्ण की गईं। %lld आदत उपलब्ध है।"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvex में आदतें पूर्ण की गईं। %lld आदतें उपलब्ध हैं।"
-                }
-              },
-              "zero": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvex में आदतें पूर्ण की गईं। %lld आदतें उपलब्ध हैं।"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "चेक-इन किया गया: %1$lld, छोड़ा गया: %2$lld"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kebiasaan telah diselesaikan di Lorvex. %lld kebiasaan tersedia."
+            "value": "Check-in dicatat: %1$lld, dilewati: %2$lld"
           }
         },
         "it": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Abitudini completate in Lorvex. %lld abitudine disponibile."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Abitudini completate in Lorvex. %lld abitudini disponibili."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrato: %1$lld, saltato: %2$lld"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvexで習慣を完了しました。利用可能な習慣は%lld件です。"
+            "value": "チェックイン：%1$lld、スキップ：%2$lld"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lorvex에서 습관을 완료했습니다. 사용 가능한 습관은 %lld개입니다."
+            "value": "체크인됨: %1$lld, 건너뜀: %2$lld"
           }
         },
         "mr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvex मध्ये सवयी पूर्ण केल्या. %lld सवय उपलब्ध आहे."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvex मध्ये सवयी पूर्ण केल्या. %lld सवयी उपलब्ध आहेत."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "चेक-इन केले: %1$lld, वगळले: %2$lld"
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tabiat telah diselesaikan dalam Lorvex. %lld tabiat tersedia."
+            "value": "Check-in direkodkan: %1$lld, dilangkau: %2$lld"
           }
         },
         "nl": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Gewoontes voltooid in Lorvex. %lld gewoonte beschikbaar."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Gewoontes voltooid in Lorvex. %lld gewoontes beschikbaar."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afgevinkt: %1$lld, overgeslagen: %2$lld"
           }
         },
         "pl": {
-          "variations": {
-            "plural": {
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Wykonano nawyki w Lorvex. Dostępne: %lld."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Wykonano nawyki w Lorvex. Dostępne: %lld."
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Wykonano nawyki w Lorvex. Dostępne: %lld."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Wykonano nawyki w Lorvex. Dostępne: %lld."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odhaczono: %1$lld, pominięto: %2$lld"
           }
         },
         "pt-BR": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Hábitos concluídos no Lorvex. %lld hábito disponível."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Hábitos concluídos no Lorvex. %lld hábitos disponíveis."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registrado: %1$lld, pulado: %2$lld"
           }
         },
         "ro": {
-          "variations": {
-            "plural": {
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Obiceiurile au fost finalizate în Lorvex. %lld obiceiuri disponibile."
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Obiceiurile au fost finalizate în Lorvex. %lld obicei disponibil."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Obiceiurile au fost finalizate în Lorvex. %lld de obiceiuri disponibile."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bifat: %1$lld, omis: %2$lld"
           }
         },
         "ru": {
-          "variations": {
-            "plural": {
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Привычки выполнены в Lorvex. Доступно: %lld."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Привычки выполнены в Lorvex. Доступно: %lld."
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Привычки выполнены в Lorvex. Доступно: %lld."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Привычки выполнены в Lorvex. Доступно: %lld."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмечено: %1$lld, пропущено: %2$lld"
           }
         },
         "ta": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvexஇல் பழக்கங்கள் நிறைவுசெய்யப்பட்டன. %lld பழக்கம் கிடைக்கிறது."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvexஇல் பழக்கங்கள் நிறைவுசெய்யப்பட்டன. %lld பழக்கங்கள் கிடைக்கின்றன."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "செக்-இன் செய்யப்பட்டது: %1$lld, தவிர்க்கப்பட்டது: %2$lld"
           }
         },
         "te": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvexలో అలవాట్లు పూర్తి చేయబడ్డాయి. %lld అలవాటు అందుబాటులో ఉంది."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvexలో అలవాట్లు పూర్తి చేయబడ్డాయి. %lld అలవాట్లు అందుబాటులో ఉన్నాయి."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "చెక్ ఇన్ చేయబడింది: %1$lld, దాటవేయబడింది: %2$lld"
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ทำนิสัยใน Lorvex เสร็จแล้ว มีนิสัยที่ใช้ได้ %lld รายการ"
+            "value": "เช็คอินแล้ว: %1$lld, ข้ามแล้ว: %2$lld"
           }
         },
         "tr": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvex’te alışkanlıklar tamamlandı. %lld alışkanlık kullanılabilir."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Lorvex’te alışkanlıklar tamamlandı. %lld alışkanlık kullanılabilir."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "İşaretlendi: %1$lld, atlandı: %2$lld"
           }
         },
         "uk": {
-          "variations": {
-            "plural": {
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Звички виконано в Lorvex. Доступно: %lld."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Звички виконано в Lorvex. Доступно: %lld."
-                }
-              },
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Звички виконано в Lorvex. Доступно: %lld."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Звички виконано в Lorvex. Доступно: %lld."
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "Позначено: %1$lld, пропущено: %2$lld"
           }
         },
         "ur": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "عادات Lorvex میں مکمل کر دی گئیں۔ %lld عادت دستیاب ہے۔"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "عادات Lorvex میں مکمل کر دی گئیں۔ %lld عادات دستیاب ہیں۔"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "چیک اِن کیا گیا: %1$lld، چھوڑا گیا: %2$lld"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Đã hoàn thành các thói quen trong Lorvex. Có %lld thói quen khả dụng."
+            "value": "Đã điểm danh: %1$lld, đã bỏ qua: %2$lld"
           }
         },
         "zh-Hans": {
-          "variations": {
-            "plural": {
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "已在 Lorvex 中完成习惯。当前有 %lld 个习惯。"
-                }
-              }
-            }
+          "stringUnit": {
+            "state": "translated",
+            "value": "已打卡：%1$lld，已跳过：%2$lld。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "已在 Lorvex 中完成習慣。可用的習慣有 %lld 個。"
+            "value": "已打卡：%1$lld，已略過：%2$lld。"
           }
         }
       }
@@ -65891,6 +65544,378 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新命名 Lorvex 標籤"
+          }
+        }
+      }
+    },
+    "system.task.already_canceled.dialog": {
+      "comment": "Siri and Shortcuts reply when the task to act on was canceled; %@ is the task title",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تم إلغاء المهمة “%@”."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” বাতিল করা হয়েছে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ wurde abgebrochen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η εργασία «%@» ακυρώθηκε."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” was cancelled."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” se canceló."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کار «%@» لغو شده است."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » a été annulée."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המשימה \"%@\" בוטלה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” रद्द कर दिया गया है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” telah dibatalkan."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” è stata annullata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」はキャンセルされています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” 할 일은 취소되었습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य ‘%@’ रद्द केले होते."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” telah dibatalkan."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ is geannuleerd."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie „%@” zostało anulowane."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” foi cancelada."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarcina „%@” a fost anulată."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задача «%@» отменена."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” ரத்துசெய்யப்பட்டது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” రద్దు చేయబడింది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” ถูกยกเลิก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” iptal edildi."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завдання «%@» скасовано."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کام \"%@\" منسوخ کر دیا گیا تھا۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” đã bị hủy."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”已取消。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」已取消。"
+          }
+        }
+      }
+    },
+    "system.task.already_done.dialog": {
+      "comment": "Siri and Shortcuts reply when the task to act on is already completed; %@ is the task title",
+      "extractionState": "manual",
+      "localizations": {
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "المهمة “%@” مكتملة بالفعل."
+          }
+        },
+        "bn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” ইতিমধ্যেই সম্পন্ন হয়েছে।"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„%@“ ist bereits erledigt."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η εργασία «%@» έχει ήδη ολοκληρωθεί."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” is already done."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” ya está completada."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کار «%@» از قبل تکمیل شده است."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "« %@ » est déjà terminée."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המשימה \"%@\" כבר הושלמה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” पहले ही पूरा हो चुका है।"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” sudah selesai."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” è già completata."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」はすでに完了しています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” 할 일은 이미 완료되었습니다."
+          }
+        },
+        "mr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "कार्य ‘%@’ आधीच पूर्ण झाले आहे."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” sudah selesai."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "‘%@’ is al voltooid."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zadanie „%@” jest już ukończone."
+          }
+        },
+        "pt-BR": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” já foi concluída."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sarcina „%@” este deja finalizată."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Задача «%@» уже выполнена."
+          }
+        },
+        "ta": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” ஏற்கெனவே முடிந்துவிட்டது."
+          }
+        },
+        "te": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” ఇప్పటికే పూర్తయింది."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” เสร็จแล้ว"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” zaten tamamlandı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Завдання «%@» вже виконано."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کام \"%@\" پہلے ہی مکمل ہو چکا ہے۔"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@” đã xong."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“%@”已经完成。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「%@」已經完成。"
           }
         }
       }

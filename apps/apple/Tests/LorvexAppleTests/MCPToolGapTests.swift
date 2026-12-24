@@ -120,6 +120,7 @@ struct MCPToolGapTests {
       ("get_dependency_graph", ["list_id": "Work"], "list"),
       ("get_dependency_graph", ["task_id": "Report"], "task"),
       ("get_linked_events_for_task", ["task_id": "Report"], "task"),
+      ("get_linked_tasks_for_event", ["event_id": "Standup"], "event"),
       ("get_habit_completions", ["habit_id": "Walk"], "habit"),
       ("get_habit_reminder_policies", ["habit_id": "Walk"], "habit"),
       ("create_task", ["title": "Report", "due_date": "tomorrow"], "due_date"),

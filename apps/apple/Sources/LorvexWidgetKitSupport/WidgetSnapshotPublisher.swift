@@ -75,13 +75,7 @@ actor WidgetSnapshotWriteSerializer {
       let existingSnapshot = try? JSONDecoder().decode(WidgetSnapshot.self, from: existing),
       existingSnapshot.version == WidgetSnapshot.supportedVersion,
       WidgetSnapshotOrdering.isStrictlyOlder(
-        orderingKey,
-        than: .init(
-          storageGeneration: existingSnapshot.storageGeneration,
-          focusFilterRevision: existingSnapshot.focusFilterRevision,
-          workspaceInstanceID: existingSnapshot.workspaceInstanceID,
-          localChangeSequence: existingSnapshot.localChangeSequence,
-          logicalDay: existingSnapshot.logicalDay))
+        orderingKey, than: WidgetSnapshotOrdering.orderingKey(of: existingSnapshot))
     {
       return .rejected(currentData: existing)
     }

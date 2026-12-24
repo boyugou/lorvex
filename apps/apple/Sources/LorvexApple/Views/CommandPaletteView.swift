@@ -13,6 +13,7 @@ import SwiftUI
 /// size, clear around the panel, and only the panel's lower edge moves.
 struct CommandPaletteView: View {
   @Environment(\.dismiss) private var dismiss
+  @Environment(\.openWindow) private var openWindow
   @State private var model: CommandPaletteModel
 
   /// `initialQuery` opens the palette already filtered; the preview tour uses
@@ -54,6 +55,7 @@ struct CommandPaletteView: View {
     .onExitCommand { model.cancel() }
     .task {
       model.close = { dismiss() }
+      model.openWindow = { openWindow($0) }
       model.start()
     }
   }

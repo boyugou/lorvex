@@ -21,6 +21,47 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Searching beyond a matching task
+
+A search for “book” in open tasks finds the venue and misses the finished
+dentist appointment. December 24, 2026. Keep the wider search beside the
+scope and count when there are matches. Keep it in the empty state when
+there are none. Carry over the words only on an explicit request. Leave
+selection and filter controls in place while either is active. The mobile
+action wraps below a long list name. On Mac the label yields first and
+the button keeps its tooltip and spoken name.
+
+Checked [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields.md)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md).
+
+### Keeping a date when switching calendar views
+
+- December 24, 2026. Selecting October 12, 2031 in Month and switching
+  to Day opened June 2027. The old pager had stopped at 180 days. Use
+  the same ten-year reach on either side of today in all three modes.
+  Keep the rendered window small even when the destination is years away.
+- A date title always opens the system picker. Keep month folding separate
+  at the trailing edge, like the week layout switch. Let people check the
+  full date before leaving the grid. The chosen weekday, its marker, and
+  the date used for New Event must agree. Check CalendarWeekTests for
+  cancellation, year boundaries, text sizes and the complete round trip.
+
+Checked [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers.md)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md).
+
+### Estimating work separately from booking time
+
+- December 24, 2026. On Mac and iPhone, the two-hour ring looked full
+  for every longer estimate. The steps could take 45 minutes to 30 or
+  60 but never to 25. Make the number editable and keep the presets in
+  reading order. Compare a task with a 45-minute block before and after
+  entering 25 in TaskPlanningTests. Show the reservation independently
+  and name the estimate in a row when the times differ. Read the same
+  distinction aloud. Keep **When** in charge of the reservation.
+
+Checked [Steppers](https://developer.apple.com/design/human-interface-guidelines/steppers.md)
+and [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields.md).
+
 ### Showing the scope of an erase
 
 - December 24, 2026. Both recordings of the local erase in run 51569549739
@@ -835,8 +876,8 @@ that hides two items behind an extra hover.
   `MobileCalendarWeekOverlapTests` and run `WeekOverlapTests` with fresh
   simulator sample data. See Apple's [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets)
   guidance, consulted 2026-12-12.
-- **Month and its agenda.** In a compact, upright layout the month heading
-  folds the grid to one week. Keep the selected date, its marks and actions,
+- **Month and its agenda.** In a compact, upright layout the trailing
+  arrow folds the grid to one week. Keep the selected date, its marks and actions,
   and the agenda's reading position. Start folded at accessibility text sizes.
   Page horizontally on the dates, scroll vertically in the agenda, and reset
   the list to its first entry on a new date. Keep the full grid beside the

@@ -11,18 +11,19 @@
     case reviews = "lorvex.reviews"
     case calendarEvents = "lorvex.calendar-events"
 
-    /// How many groups take turns. More than two, so that what several broken-off writes left behind
-    /// is not in the group that comes next.
+    /// How many groups take turns.
     static let groupCount = 8
 
     /// The name the system knows a group of this domain by. No name is the beginning of another,
     /// because the system deletes everything below a name with it.
     func name(ofGroup group: Int) -> String { "\(group).\(rawValue)" }
 
-    /// Every name items of this domain may have except the given group's. The plain one is from before there
-    /// were groups.
-    func names(exceptGroup group: Int) -> [String] {
-      [rawValue] + (0..<Self.groupCount).filter { $0 != group }.map(name(ofGroup:))
+    /// The names of what was written before the given group: the groups that had their turn, and the
+    /// plain name from before there were groups. The next two groups are left out. The system may
+    /// delete so late that the app has already written to them.
+    func names(beforeGroup group: Int) -> [String] {
+      let turns = 1..<(Self.groupCount - 2)
+      return [rawValue] + turns.map { name(ofGroup: (group - $0 + Self.groupCount) % Self.groupCount) }
     }
   }
 

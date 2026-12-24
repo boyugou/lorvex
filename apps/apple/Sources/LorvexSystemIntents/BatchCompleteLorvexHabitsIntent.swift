@@ -35,15 +35,18 @@ struct BatchCompleteLorvexHabitsIntent: LorvexAuthenticatedIntent {
   }
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
-    let snapshot = try await LorvexTaskIntentRunner.batchCompleteHabits(
+    let receipt = try await LorvexTaskIntentRunner.batchCompleteHabits(
       habitIDs: habits.map(\.id),
       date: date.map(IntentDateText.day)
     )
+    let checkedIn = receipt.completedIDs.count
+    let skipped =
+      receipt.alreadyCompleteIDs.count + receipt.archivedIDs.count + receipt.notFoundIDs.count
     return .result(
       dialog: IntentDialog(
         LocalizedStringResource(
-          "system.habit.batch_complete.dialog_count",
-          defaultValue: "Completed habits in Lorvex. \(snapshot.habits.count) habits available.",
+          "system.habit.batch_complete.dialog_result",
+          defaultValue: "Checked in: \(checkedIn), skipped: \(skipped)",
           table: "Localizable", bundle: SystemL10n.bundle)))
   }
 }

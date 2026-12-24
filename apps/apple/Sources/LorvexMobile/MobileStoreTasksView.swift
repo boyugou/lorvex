@@ -247,6 +247,23 @@ public struct MobileStoreTasksView: View {
     }
   }
 
+  // “All” here only covers active work. In search it could otherwise
+  // suggest the count already includes completed and cancelled tasks.
+  private var searchScopeTitle: String {
+    scope == .all ? LorvexTask.Status.open.localizedName : scopeTitle
+  }
+
+  private var searchOutsideScope: (() -> Void)? {
+    guard !query.isEmpty, !isBatchSelecting, !results.failed, results.loadedKey == loadKey,
+      let broadenSearch
+    else { return nil }
+    let words = query
+    return {
+      guard !isBatchSelecting, query == words else { return }
+      broadenSearch(words)
+    }
+  }
+
   private var ungroupedSection: some View {
     Section {
       if !page.tasks.isEmpty {
@@ -255,25 +272,29 @@ public struct MobileStoreTasksView: View {
         if results.loadedKey == nil {
           MobileSkeletonRows(count: query.isEmpty ? 5 : 3)
         } else if !query.isEmpty {
-          MobileTaskSearchMiss(query: query, broaden: isBatchSelecting ? nil : broadenSearch)
+          MobileTaskSearchMiss(query: query, broaden: searchOutsideScope)
         } else {
           MobileStoreTaskEmptyState(store: store, title: scope.emptyTitle, message: scope.emptyMessage)
         }
       }
     } header: {
       if !query.isEmpty {
-        HStack {
-          Text(verbatim: scopeTitle)
-          Spacer(minLength: LorvexDesign.Spacing.s)
-          if isBatchSelecting && !results.selection.isEmpty {
-            Text(batchSelectionTitle)
-          } else if !page.tasks.isEmpty {
-            Text(page.totalMatching, format: .number).monospacedDigit()
+        if !page.tasks.isEmpty, let broaden = searchOutsideScope {
+          MobileTaskSearchHeader(scope: searchScopeTitle, count: page.totalMatching, broaden: broaden)
+        } else {
+          HStack {
+            Text(verbatim: searchScopeTitle)
+            Spacer(minLength: LorvexDesign.Spacing.s)
+            if isBatchSelecting && !results.selection.isEmpty {
+              Text(batchSelectionTitle)
+            } else if !page.tasks.isEmpty {
+              Text(page.totalMatching, format: .number).monospacedDigit()
+            }
           }
+          .textCase(nil)
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+          .accessibilityElement(children: .combine)
         }
-        .textCase(nil)
-        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
-        .accessibilityElement(children: .combine)
       }
     } footer: {
       if !results.failed, page.nextOffset != nil { loadingMore }

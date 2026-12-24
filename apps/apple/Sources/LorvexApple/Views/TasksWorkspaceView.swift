@@ -65,15 +65,20 @@ struct TasksView: View {
         && (store.todayStorage.hasSuggestions || !suggestionSession.added.isEmpty))
   }
 
+  var workspaceHeader: TasksWorkspaceHeader {
+    TasksWorkspaceHeader(
+      store: store,
+      searchAllTasks: store.hasActiveSearch && !allSectionsEmpty ? searchAllTasks : nil,
+      title: headerTitle,
+      subtitle: headerSubtitle,
+      icon: headerIcon,
+      iconTint: headerIconTint
+    )
+  }
+
   var body: some View {
     VStack(spacing: 0) {
-      TasksWorkspaceHeader(
-        store: store,
-        title: headerTitle,
-        subtitle: headerSubtitle,
-        icon: headerIcon,
-        iconTint: headerIconTint
-      )
+      workspaceHeader
 
       WorkspaceReviewLane {
         quickAdd

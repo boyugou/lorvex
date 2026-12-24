@@ -14,6 +14,10 @@ public enum ChangelogWrite {
   /// part of the sync payload contract; a raw prefix plus `…` is not JSON.
   public static let maxChangelogStateJsonBytes = 4000
 
+  /// The cap for a change that can be undone. It has room for the longest notes a task can hold, since
+  /// the log is the only place that keeps what an assistant wrote over.
+  public static let maxUndoableStateJsonBytes = 250_000
+
   /// Maximum character count for an `ai_changelog.summary` cell after
   /// sanitization.
   public static let maxChangelogSummaryLen = 512
@@ -169,9 +173,10 @@ public enum ChangelogWrite {
   ///
   /// An undo and a comparison need only what the change moved. When the pair is over the budget, the
   /// longest of the values the change left alone are taken out of both, and named under
-  /// ``omittedKey``. Only a pair that is still too large is cut to sentinels.
+  /// ``omittedKey``. A pair that is still too large is kept up to ``maxUndoableStateJsonBytes`` when
+  /// the change can be undone, and cut to sentinels otherwise.
   public static func encodeStateJson(
-    before: JSONValue?, after: JSONValue?
+    before: JSONValue?, after: JSONValue?, isUndoable: Bool = false
   ) throws -> (before: String?, after: String?) {
     guard case .object(var old)? = before, case .object(var new)? = after else {
       return (try encodeStateJson(before), try encodeStateJson(after))
@@ -186,8 +191,12 @@ public enum ChangelogWrite {
     var omitted: [JSONValue] = []
     while true {
       let state = (before: try canonicalizeJSON(.object(old)), after: try canonicalizeJSON(.object(new)))
-      if max(state.before.utf8.count, state.after.utf8.count) <= maxChangelogStateJsonBytes { return state }
-      guard omitted.count < unmoved.count else { break }
+      let bytes = max(state.before.utf8.count, state.after.utf8.count)
+      if bytes <= maxChangelogStateJsonBytes { return state }
+      guard omitted.count < unmoved.count else {
+        if isUndoable, bytes <= maxUndoableStateJsonBytes { return state }
+        break
+      }
       let key = unmoved[omitted.count].key
       omitted.append(.string(key))
       (old[key], new[key]) = (nil, nil)

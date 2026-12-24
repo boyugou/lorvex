@@ -148,6 +148,14 @@ final class ChangelogWriteTests: XCTestCase {
       before: task("Old", notes), after: task("Old", .string("n")))
     XCTAssertTrue(try XCTUnwrap(rewritten.before).contains("_lorvex_truncated"), "the change moved it")
     XCTAssertEqual(JSONValue.parse(try XCTUnwrap(rewritten.after)), task("Old", .string("n")))
+
+    let undoable = try ChangelogWrite.encodeStateJson(
+      before: task("Old", notes), after: task("Old", .string("n")), isUndoable: true)
+    XCTAssertEqual(JSONValue.parse(try XCTUnwrap(undoable.before)), task("Old", notes))
+    let huge = JSONValue.string(String(repeating: "n", count: ChangelogWrite.maxUndoableStateJsonBytes))
+    let tooLong = try ChangelogWrite.encodeStateJson(
+      before: task("Old", huge), after: task("Old", .string("n")), isUndoable: true)
+    XCTAssertTrue(try XCTUnwrap(tooLong.before).contains("_lorvex_truncated"))
   }
 
   func testAShortenedSnapshotKeepsTheReasonOfADeferral() throws {

@@ -128,6 +128,12 @@ extension SwiftLorvexCoreService {
         }
       }
     }
+
+    /// What an assistant did stays undoable; what a person did is theirs.
+    static func isUndoable(operation: String, entityType: String, initiatedBy: String?) -> Bool {
+      initiatedBy == ChangelogInitiator.assistant && Kind(operation: operation, entityType: entityType) != nil
+    }
+
     var kind: Kind
     var entityID: String
     var before: [String: JSONValue]
@@ -366,7 +372,7 @@ extension AIChangelogEntry {
   /// True for a change `undoAIChange(changelogID:)` can take back, as far as the entry tells. The undo
   /// itself still refuses one whose record is incomplete.
   public var isUndoable: Bool {
-    SwiftLorvexCoreService.RecordedUpdate.Kind(operation: operation, entityType: entityType) != nil
-      && initiatedBy == SwiftLorvexCoreService.ChangelogInitiator.assistant && hasBefore && hasAfter
+    SwiftLorvexCoreService.RecordedUpdate.isUndoable(
+      operation: operation, entityType: entityType, initiatedBy: initiatedBy) && hasBefore && hasAfter
   }
 }

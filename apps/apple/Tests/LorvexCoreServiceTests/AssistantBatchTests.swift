@@ -128,14 +128,25 @@ final class AssistantBatchTests: XCTestCase {
     XCTAssertEqual(undone.task?.notes, long.notes)
   }
 
-  func testRewrittenLongNotesAreTooLongForAnUndo() async throws {
+  func testLongNotesAnAssistantWroteOverComeBack() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
-    let long = try await service.createTask(title: "Read the contract", notes: String(repeating: "clause ", count: 900))
+    let notes = String(repeating: "条", count: 50_000)
+    let long = try await service.createTask(title: "Read the contract", notes: notes)
     _ = try await assist("update_task") {
       try await service.updateTask(.init(id: long.id, notes: "Read it"))
     }
-    let entry = try await service.loadAssistantActivity(limit: 1).entries.first
-    XCTAssertEqual(entry?.items, [.init(id: long.id, name: "Read the contract")])
+    let change = try await service.loadAssistantActivity(limit: 1).entries.first?.items.first?.changeID
+    let undone = try await service.undoAIChange(changelogID: XCTUnwrap(change))
+    XCTAssertEqual(undone.reverted, ["notes"])
+    XCTAssertEqual(undone.task?.notes, notes)
+
+    // What a person types is saved often and never undone from the log, so it stays small there.
+    _ = try await service.updateTask(.init(id: long.id, notes: "Mine"))
+    let largest = try service.read { db in
+      try Int.fetchOne(
+        db, sql: "SELECT max(length(before_json)) FROM ai_changelog WHERE initiated_by IS NOT 'assistant'")
+    }
+    XCTAssertLessThanOrEqual(try XCTUnwrap(largest), 4_000)
   }
 
   func testATaskMadeWithAChecklistIsOneItem() async throws {

@@ -708,8 +708,8 @@ person living with the app, and then a decision.
   repeating events and series edits (their occurrence bookkeeping is not a field
   restore), and habits and lists. A record over
   the 4000-byte log cap leaves out long notes and checklists the change did not
-  touch (2026-12-24), so only an edit of the long text itself cannot be undone
-  from the log.
+  touch, and one an undo can use keeps the long text it did change
+  (2026-12-24).
 - Locale follow-ups. Lists of names are joined the way the system does, and the
   calendar starts its week as the system does. A habit's week starts on Monday
   everywhere, so that its count is the same on every device.

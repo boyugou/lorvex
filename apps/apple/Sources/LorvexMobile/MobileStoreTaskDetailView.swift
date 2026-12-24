@@ -79,6 +79,7 @@ struct MobileStoreTaskDetailView: View {
         request, committed in
         await store.handOffReviewedTask(reviewed, request: request, onCommitted: committed)
       }
+      .mobileSheetErrorAlert()
       .mobileCompactEditorSheetPresentation(cardHeight: 310, allowsExpansion: false)
     }
     .sheet(item: $editingField) { field in

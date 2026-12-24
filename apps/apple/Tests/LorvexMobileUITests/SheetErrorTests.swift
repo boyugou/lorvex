@@ -1,10 +1,9 @@
 import XCTest
 
 final class SheetErrorTests: XCTestCase {
-  /// The alert belongs to the page under the sheet. The sheet stays open after a refused save, so
-  /// the reason has to appear over it.
+  /// An alert of the page under the sheet closed the sheet, and the words went with it.
   @MainActor
-  func testARefusedSaveSaysWhyOverItsSheet() {
+  func testARefusedSaveKeepsTheSheetAndSaysWhy() {
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = [

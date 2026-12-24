@@ -39,8 +39,9 @@ From `apps/apple`:
 | Each push to `next` | The whole gate: both test suites, the static checks, the packaged Mac app, the iOS Release link and the iPhone interface tests | Hosted, by itself |
 | Before a release build | `script/verify_swift.sh --core`, the whole gate on that commit, and [the release steps](../../apps/apple/docs/release.md) | Both |
 
-- **Push in batches.** One push for one finished piece of work; a new push to `next` stops
-  the run of the one before it.
+- **Push in batches.** Send one finished piece of work at a time. On `next` the running
+  gate finishes. Only the newest waiting revision runs after it. Check which commit
+  passed before relying on a result, especially when preparing a release.
 - **Go on while the gate runs.** Read its result before the next merge. When it fails,
   fix that before anything else.
 - **Do not repeat here what the hosted gate does.** The whole suite on this Mac is for a

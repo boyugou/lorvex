@@ -8,9 +8,8 @@ import Synchronization
   import UIKit
 #endif
 
-/// Renders up to three lines of a compact calendar title. It keeps a short
-/// title when its actual glyphs fit, and shortens an overwide word without
-/// spending the next line on the rest of that word. A lane too narrow for any
+/// A tall lane can wrap a title across more lines. Where the whole word
+/// would crowd out the next one, keep a short prefix instead. A lane too narrow for any
 /// meaningful text shows a more indicator. Its owning block still opens and
 /// exposes the complete title to VoiceOver.
 public struct LorvexCalendarCompactBlockTitle: View {
@@ -18,11 +17,15 @@ public struct LorvexCalendarCompactBlockTitle: View {
   private let isDone: Bool
   private let handoff: ScheduleHandoff?
   private let width: CGFloat
+  private let inStack: Bool
   /// ``LorvexDesign/CalendarMetrics/compactBlockText``'s size, scaled with
   /// the text.
   @ScaledMetric(relativeTo: .caption2) private var baseSize: CGFloat = 11
 
-  public init(_ title: String, width: CGFloat, isDone: Bool = false, handoff: ScheduleHandoff? = nil) {
+  public init(
+    _ title: String, width: CGFloat, isDone: Bool = false, handoff: ScheduleHandoff? = nil, inStack: Bool = false
+  ) {
+    self.inStack = inStack
     self.handoff = handoff
     self.title = title
     self.width = width
@@ -48,6 +51,7 @@ public struct LorvexCalendarCompactBlockTitle: View {
     return Group {
       if let text = fit.text {
         Text(userContent: text)
+          .lineLimit(inStack || fit.lineLimit == 1 ? fit.lineLimit : 5)
           .font(
             .system(  // lorvex-design-token: allow
               size: fit.size,
@@ -57,7 +61,6 @@ public struct LorvexCalendarCompactBlockTitle: View {
           )
           .strikethrough(isDone)
           .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
-          .lineLimit(fit.lineLimit)
       } else {
         Image(systemName: "ellipsis")
           .font(LorvexDesign.Typography.tertiaryText)

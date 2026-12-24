@@ -45,7 +45,7 @@ public struct MobileCalendarDayView: View {
   @State var loadedAnchor: Date?
   @State var isShowingCreateEvent = false
   @State var editingEvent: CalendarTimelineEvent?
-  @State private var weekTasks: MobileCalendarWeekTasks?
+  @State private var weekItems: MobileCalendarWeekItems?
   @State private var overlap: MobileCalendarWeekOverlap?
   @State private var pendingSelection: MobileCalendarWeekSelection?
   /// The deletion the grid is asking about, shared by every block and pill so
@@ -211,10 +211,10 @@ public struct MobileCalendarDayView: View {
     .sheet(isPresented: $isShowingCreateEvent) {
       MobileStoreCreateCalendarEventSheet(store: store, isPresented: $isShowingCreateEvent)
     }
-    .sheet(item: $weekTasks, onDismiss: openSelection) { day in
-      MobileCalendarWeekTaskSheet(store: store, day: day, calendar: calendar) { task in
-        pendingSelection = .task(task)
-        weekTasks = nil
+    .sheet(item: $weekItems, onDismiss: openSelection) { day in
+      MobileCalendarWeekItemSheet(store: store, day: day, calendar: calendar) { selection in
+        pendingSelection = selection
+        weekItems = nil
       }
     }
     .sheet(item: $overlap, onDismiss: openSelection) { group in
@@ -371,7 +371,7 @@ public struct MobileCalendarDayView: View {
         deleteEvent: { await store.deleteCalendarEvent($0) },
         deleteScoped: { await store.deleteScopedCalendarEvent($0, scope: $1) },
         scope: pageScope(startingOn: startDate)),
-      onOpenWeekTasks: { weekTasks = $0 },
+      onOpenWeekItems: { weekItems = $0 },
       onOpenOverlap: { overlap = $0 },
       onTapTask: openTask,
       onDropTask: { ref, day in

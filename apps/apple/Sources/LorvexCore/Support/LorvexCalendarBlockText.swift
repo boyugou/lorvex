@@ -6,7 +6,7 @@ import SwiftUI
 /// a narrow lane still fits. The first arrangement that fits the block is
 /// drawn:
 ///
-/// 1. the title on up to two lines, with the time on its own line under it;
+/// 1. up to five title lines, keeping the time and any handoff below them;
 /// 2. the title on one line, with the time under it;
 /// 3. one line: the title with the time beside it when both fit whole,
 ///    otherwise the title alone;
@@ -78,15 +78,16 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
     ViewThatFits(in: .vertical) {
       if let time {
         if let handoff {
-          padded(
-            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-              stacked(titleLines: 2, time: time)
-              handoff.calendarCaption
-            })
+          padded(withHandoff(handoff, time: time, lines: 5))
+          padded(withHandoff(handoff, time: time, lines: 2))
         }
+        padded(stacked(titleLines: 5, time: time))
+        padded(stacked(titleLines: 3, time: time))
         padded(stacked(titleLines: 2, time: time))
         padded(stacked(titleLines: 1, time: time))
       } else {
+        padded(titleText.lineLimit(5))
+        padded(titleText.lineLimit(3))
         padded(titleText.lineLimit(2))
       }
       padded(oneLine)
@@ -131,6 +132,13 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
     HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
       titleText.lineLimit(1)
       timeText(label)
+    }
+  }
+
+  private func withHandoff(_ marker: ScheduleHandoff, time: String, lines: Int) -> some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+      stacked(titleLines: lines, time: time)
+      marker.calendarCaption
     }
   }
 

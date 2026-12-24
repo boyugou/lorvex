@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import LorvexApple
@@ -48,6 +49,15 @@ struct AssistantEditExcerptTests {
     #expect(found.map(\.count).allSatisfy { $0 < 140 })
     #expect(found[0].hasPrefix("…before ") && found[0].contains("before Monday after") && found[0].hasSuffix("…"))
     #expect(found[1].contains("before Friday after"))
+  }
+
+  @Test("leaves a dangling line number out of the context after an edit")
+  func endsWithWholeLine() {
+    let before = (1...40).map { "\($0). Prefers mornings for deep work." }.joined(separator: "\n")
+    let after = before.replacingOccurrences(of: "20. Prefers mornings", with: "20. Prefers evenings")
+    for passage in excerpts([before, after]) {
+      #expect(passage.hasSuffix("21. Prefers mornings for deep work.…"))
+    }
   }
 
   @Test("cuts a long text that was written over, by whole characters")

@@ -27,7 +27,14 @@ enum AssistantEditExcerpt {
     let rest = text.utf8.index(text.startIndex, offsetBy: bytes.count - sameAtEnd)
     let start = start(before: difference, in: text)
     let wanted = text.index(rest, offsetBy: context, limitedBy: text.endIndex) ?? text.endIndex
-    let end = text.index(start, offsetBy: maxCharacters, limitedBy: wanted) ?? wanted
+    // Leave the next line's number or opening words out of a clipped passage.
+    let limit = text.index(start, offsetBy: maxCharacters, limitedBy: wanted) ?? wanted
+    var end = limit
+    if rest < limit, limit < text.endIndex, let half = text.index(rest, offsetBy: context / 2, limitedBy: limit),
+      let newline = text[half..<limit].lastIndex(where: \.isNewline)
+    {
+      end = newline
+    }
     return (start > text.startIndex ? "…" : "") + text[start..<end] + (end < text.endIndex ? "…" : "")
   }
 

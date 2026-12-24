@@ -14,7 +14,7 @@ struct LorvexColorField: View {
     "#EF4444", "#EC4899", "#8B5CF6", "#6366F1",
   ]
 
-  static func swatchName(_ hex: String?) -> String {
+  nonisolated static func swatchName(_ hex: String?) -> String {
     switch hex?.uppercased() {
     case nil:
       String(

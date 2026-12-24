@@ -52,9 +52,10 @@ struct TaskDetailView: View {
         request, committed in
         await store.handOffReviewedTask(reviewed, request: request, onCommitted: committed)
       }
+      .lorvexSheetErrorAlert(store)
     }
     .sheet(item: $editHistoryTask) { task in
-      AssistantTaskEdits(store: store, taskID: task.id)
+      AssistantTaskEdits(store: store, taskID: task.id).lorvexSheetErrorAlert(store)
     }
     .onAppear {
       store.syncSelectedTaskDraft()

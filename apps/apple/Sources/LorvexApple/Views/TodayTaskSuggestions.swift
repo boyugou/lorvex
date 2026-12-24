@@ -52,6 +52,7 @@ struct TaskSuggestionsEntry: View {
       )
       .suggestionSheetSize()
       .presentationSizing(.fitted)
+      .lorvexSheetErrorAlert(store)
     }
   }
 

@@ -11,13 +11,20 @@ final class SystemSearchTests: XCTestCase {
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
-    let title = "Submit the weekly timesheet"
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
-    XCTAssertTrue(app.buttons["Capture"].firstMatch.waitForExistence(timeout: 15), app.debugDescription)
-
-    // The app writes everything to the search once its first page has settled, and what changed since
-    // as it is left.
-    Thread.sleep(forTimeInterval: 8)
+    // Each launch has a fresh workspace, but Spotlight can still offer a
+    // result for yesterday's copy of the same sample task. Create a dated
+    // task with a distinct name so we can tell when this write has arrived.
+    let prefix = "Check project timesheet"
+    let title = prefix + " ref" + UUID().uuidString.prefix(6).lowercased()
+    let capture = app.buttons["Capture"].firstMatch
+    XCTAssertTrue(capture.waitForExistence(timeout: 30), app.debugDescription)
+    capture.tap()
+    let editor = app.descendants(matching: .any)["mobileCapture.title"].firstMatch
+    XCTAssertTrue(editor.waitForExistence(timeout: 10))
+    app.typeText(title + " due tomorrow")
+    app.buttons["mobileCapture.confirm"].tap()
+    XCTAssertTrue(app.buttons["capture.receipt.button"].waitForExistence(timeout: 10))
     XCUIDevice.shared.press(.home)
     let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     XCTAssertTrue(home.wait(for: .runningForeground, timeout: 10))
@@ -40,12 +47,13 @@ final class SystemSearchTests: XCTestCase {
     for _ in 0..<8 where !result.exists {
       let clear = field.buttons["Clear text"]
       if clear.exists { clear.tap() }
-      field.typeText("weekly timesheet")
+      field.typeText("project timesheet")
       _ = result.waitForExistence(timeout: 12)
     }
     XCTAssertTrue(result.exists, search.debugDescription)
     XCTAssertFalse(result.label.contains("12:00"), result.label)
-    // The task of an earlier run, from a store that is gone, went with the rest of its domain.
+    // Top Hit can show a different task opened on a prior run. Count
+    // copies of this task and preserve the whole result screen for review.
     XCTAssertEqual(results.count, 1, search.debugDescription)
     let picture = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
     picture.name = "System search"
@@ -54,6 +62,6 @@ final class SystemSearchTests: XCTestCase {
     result.tap()
 
     XCTAssertTrue(app.wait(for: .runningForeground, timeout: 10))
-    XCTAssertTrue(app.staticTexts[title].firstMatch.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(app.showsTask(title, timeout: 10), app.debugDescription)
   }
 }

@@ -6,6 +6,9 @@
 struct MobileInlineText: Equatable {
   private(set) var stored: String
   var text: String
+  /// Only an accepted change from outside may replace a focused editor's
+  /// buffer. A local undo can make that change equal to an earlier draft.
+  private(set) var externalRevision = 0
   /// Words handed over to be saved, so leaving the field and then the page
   /// saves them once.
   private var saving: String?
@@ -22,7 +25,10 @@ struct MobileInlineText: Equatable {
     let isEdited = hasEdit
     stored = newValue
     saving = nil
-    if !isEdited { text = newValue }
+    if !isEdited && text != newValue {
+      text = newValue
+      externalRevision += 1
+    }
   }
 
   /// The words to save when the person leaves the field, or nil when there is

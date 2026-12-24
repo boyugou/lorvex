@@ -9,7 +9,8 @@ struct MobileStoreRouteView: View {
   @Bindable var store: MobileStore
   /// Only the Tasks stack can return a scoped search to its own home.
   var broadenSearch: (@MainActor (String) -> Void)? = nil
-  @State private var failedRouteTaskIDs: Set<LorvexTask.ID> = []
+  @State private var taskFailure: (id: LorvexTask.ID, missing: Bool)?
+  @State private var retryCount = 0
   @State private var failedRouteHabitIDs: Set<LorvexHabit.ID> = []
   @State private var editingHabit: LorvexHabit?
   @State private var editingMemoryEntry: MemoryEntry?
@@ -20,6 +21,7 @@ struct MobileStoreRouteView: View {
     let taskID: LorvexTask.ID
     let revision: UInt64
     let isActive: Bool
+    let retry: Int
   }
 
   var body: some View {
@@ -71,14 +73,8 @@ struct MobileStoreRouteView: View {
             .onAppear {
               store.selectTask(task.id)
             }
-          } else if failedRouteTaskIDs.contains(id) {
-            MobileEmptyState(
-              icon: "questionmark.circle",
-              title: String(
-                localized: "route.task_not_found", defaultValue: "Task Not Found",
-                table: "Localizable", bundle: MobileL10n.bundle)
-            )
-            .detailPlaceholder()
+          } else if let taskFailure, taskFailure.id == id {
+            taskRecovery(id, missing: taskFailure.missing)
           } else {
             List {
               MobileDetailSkeleton()
@@ -89,7 +85,10 @@ struct MobileStoreRouteView: View {
         // not-found branch. A transient read failure or later peer recreation
         // therefore retries when the canonical task revision advances instead
         // of leaving this route permanently stuck on its error placeholder.
-        .task(id: TaskReadKey(taskID: id, revision: store.taskWorkspaceRevision, isActive: scenePhase == .active)) {
+        .task(
+          id: TaskReadKey(
+            taskID: id, revision: store.taskWorkspaceRevision, isActive: scenePhase == .active, retry: retryCount)
+        ) {
           // Incoming links can push the route before the scene resumes its
           // database. Becoming active retries from any visible route state.
           guard scenePhase == .active, !DatabaseSuspension.isSuspended else { return }
@@ -211,13 +210,60 @@ struct MobileStoreRouteView: View {
   }
 
   private func loadRouteTask(_ id: LorvexTask.ID) async {
-    let isAvailable = await store.refreshTaskForRoute(id)
+    let result = await store.readRoutedTask(id)
     guard !Task.isCancelled, !DatabaseSuspension.isSuspended else { return }
-    if isAvailable {
-      failedRouteTaskIDs.remove(id)
-    } else {
-      failedRouteTaskIDs.insert(id)
+    switch result {
+    case .loaded: taskFailure = nil
+    case .interrupted: break
+    case .failed: taskFailure = (id, false)
+    case .missing: taskFailure = (id, true)
     }
+  }
+
+  private func taskRecovery(_ id: LorvexTask.ID, missing: Bool) -> some View {
+    let title =
+      missing
+      ? String(
+        localized: "route.task_not_found", defaultValue: "Task Not Found",
+        table: "Localizable", bundle: MobileL10n.bundle)
+      : String(
+        localized: "route.task_load_failed", defaultValue: "Couldn’t Load Task",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    return ScrollView {
+      VStack(spacing: LorvexDesign.Spacing.l) {
+        if missing {
+          LorvexSearchIllustration()
+        } else {
+          MobileIconTile(symbol: "exclamationmark.triangle", tint: LorvexDesign.Palette.warning, size: 48)
+        }
+        Text(title, serifVoice: .panelSentence)
+          .accessibilityAddTraits(.isHeader)
+        if missing {
+          MissingTaskSearch { words in
+            store.searchInsteadOfMissingTask(id, for: words)
+          }
+          .id(id)
+        } else {
+          Button {
+            taskFailure = nil
+            retryCount += 1
+          } label: {
+            Label(
+              String(
+                localized: "common.try_again", defaultValue: "Try Again",
+                table: "Localizable", bundle: MobileL10n.bundle), systemImage: "arrow.clockwise"
+            )
+            .fixedSize(horizontal: false, vertical: true)
+          }
+          .buttonStyle(LorvexWorkButtonStyle())
+          .accessibilityIdentifier("mobileRoute.retryTask")
+        }
+      }
+      .multilineTextAlignment(.center)
+      .padding(LorvexDesign.Spacing.l)
+      .frame(maxWidth: .infinity)
+    }
+    .defaultScrollAnchor(.center, for: .alignment)
   }
 
   /// The bar's title until the habit is there to give its name.
@@ -239,5 +285,48 @@ struct MobileStoreRouteView: View {
       // skeleton; the next refresh repopulates `habits` and re-resolves here.
       failedRouteHabitIDs.insert(id)
     }
+  }
+}
+
+private struct MissingTaskSearch: View {
+  let search: (String) -> Void
+  @State private var text = ""
+
+  var body: some View {
+    let prompt = String(
+      localized: "tasks.search.prompt", defaultValue: "Search tasks",
+      table: "Localizable", bundle: MobileL10n.bundle)
+    let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    HStack(spacing: LorvexDesign.Spacing.s) {
+      Image(systemName: "magnifyingglass").foregroundStyle(.secondary).accessibilityHidden(true)
+      TextField(prompt, text: $text)
+        .textFieldStyle(.plain)
+        .multilineTextAlignment(.leading)
+        .autocorrectionDisabled()
+        #if os(iOS)
+          .textInputAutocapitalization(.never)
+        #endif
+        .submitLabel(.search)
+        .onSubmit { if !query.isEmpty { search(query) } }
+        .accessibilityAddTraits(.isSearchField)
+        .accessibilityIdentifier("mobileRoute.searchTasks")
+        .frame(minHeight: 44)
+      Button {
+        search(query)
+      } label: {
+        Image(systemName: "arrow.forward.circle.fill")
+          .font(.title2)
+          .frame(width: 44, height: 44)
+          .contentShape(Rectangle())
+      }
+      .buttonStyle(.borderless)
+      .accessibilityLabel(prompt)
+      .accessibilityIdentifier("mobileRoute.submitSearch")
+      .disabled(query.isEmpty)
+    }
+    .padding(.leading, LorvexDesign.Spacing.m)
+    .padding(.trailing, LorvexDesign.Spacing.xs)
+    .frame(maxWidth: 360)
+    .background(.quaternary, in: Capsule())
   }
 }

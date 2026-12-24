@@ -4715,10 +4715,13 @@ when it is over. Events of the system's calendars are left to the Calendar app,
 which adds them itself. On the Mac, the day's review can be found too. Only titles, names, dates, and a task's due day are added — never notes,
 checklist text, or other private free text. The index stays on the device.
 
-The Mac app updates the index after every change. The iPhone and iPad app does
-so when you leave it, and after a sync in the background. To leave Lorvex out of
-the search, turn it off in the system's settings for Siri and search. Erasing
-this device's data in Lorvex empties the index too.
+The Mac app updates the index after every change. On iPhone and iPad, Lorvex
+updates Search shortly after launch, when you leave the app and after a
+background sync. Tasks, lists, habits and events update independently. If you
+need a new task before it appears on the Home Screen, search in **Tasks**.
+
+To exclude Lorvex from system search, turn it off in the system settings for
+Siri and search. Erasing this device's data in Lorvex clears the app's index.
 
 ---
 
@@ -4881,8 +4884,11 @@ under the app's name, and choosing one opens the task in the app. Lists,
 habits, and events work the same way. **Search in App** goes on with the same words
 in the app's Tasks search.
 
-Spotlight results carry `lorvex://task/<escaped-id>` links. If the app is not
-installed or the database is unavailable, the link cannot resolve.
+Spotlight opens a task by its ID, even if two tasks have the same title. On
+iPhone and iPad, if a link no longer points to a task on this device, enter a
+few words on the **Task Not Found** screen. Submit the search and choose the
+task you want. If Lorvex couldn’t read the task, tap **Try Again** to reopen
+the original link.
 
 ---
 

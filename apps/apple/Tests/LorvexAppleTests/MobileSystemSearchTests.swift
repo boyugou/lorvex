@@ -13,6 +13,13 @@ private struct SilentSearch: TaskSearchIndexing {
 }
 
 private actor SearchRecorder: TaskSearchIndexing, ContentSearchIndexing {
+  private let eventGate: ReviewGate?
+  private(set) var eventWrites = 0
+
+  init(eventGate: ReviewGate? = nil) {
+    self.eventGate = eventGate
+  }
+
   private(set) var tasks: [String] = []
   private(set) var lists: [String] = []
   private(set) var habits: [String] = []
@@ -22,7 +29,19 @@ private actor SearchRecorder: TaskSearchIndexing, ContentSearchIndexing {
   func replaceIndexedLists(_ lists: [LorvexList]) { self.lists = lists.map(\.name) }
   func replaceIndexedHabits(_ habits: [LorvexHabit]) { self.habits = habits.map(\.name) }
   func replaceIndexedDailyReview(_ review: DailyReviewEntry?) {}
-  func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) { self.events = events.map(\.title) }
+  func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) async {
+    eventWrites += 1
+    await eventGate?.hold()
+    self.events = events.map(\.title)
+  }
+
+  func sawTasks(_ expected: [String]) async throws -> Bool {
+    let deadline = ContinuousClock.now + .seconds(3)
+    while tasks != expected && ContinuousClock.now < deadline {
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    return tasks == expected
+  }
 }
 
 @Suite("The iPhone app in the system's search")
@@ -57,6 +76,57 @@ struct MobileSystemSearchTests {
     #expect(await recorder.events == ["Dentist"])
     #expect(await recorder.habits == ["Stretch"])
     #expect(await !recorder.lists.isEmpty)
+  }
+
+  @Test(
+    "Leaving the app replaces a cancelled task while the launch calendar write is still pending",
+    .timeLimit(.minutes(1)))
+  func slowCalendar() async throws {
+    let gate = ReviewGate()
+    let index = SearchRecorder(eventGate: gate)
+    let store = MobileStore(
+      core: try SwiftLorvexCoreService.inMemory(), taskSearchIndexer: index, contentSearchIndexer: index)
+    let old = try await store.core.createTask(TaskCreateDraft(title: "Book the ferry"))
+    _ = try await addDentist(store)
+    let launch = Task { await store.updateSystemSearch() }
+    await gate.waitUntilHeld()
+    try #require(await index.sawTasks(["Book the ferry"]))
+
+    _ = try await store.core.cancelTask(id: old.id)
+    _ = try await store.core.createTask(TaskCreateDraft(title: "Book the train"))
+    let leaving = Task { await store.updateSystemSearch() }
+    #expect(try await index.sawTasks(["Book the train"]))
+    #expect(await index.eventWrites == 1)
+
+    await gate.release()
+    await launch.value
+    await leaving.value
+    #expect(await index.tasks == ["Book the train"])
+    #expect(await index.events == ["Dentist"])
+    #expect(await index.eventWrites == 2)
+  }
+
+  @Test("Erase waits for outstanding calendar writes even after the tasks are current", .timeLimit(.minutes(1)))
+  func outstandingCalendarAtReset() async throws {
+    let gate = ReviewGate()
+    let index = SearchRecorder(eventGate: gate)
+    let store = MobileStore(
+      core: try SwiftLorvexCoreService.inMemory(), taskSearchIndexer: index, contentSearchIndexer: index)
+    _ = try await store.core.createTask(TaskCreateDraft(title: "Book the ferry"))
+    _ = try await addDentist(store)
+    let launch = Task { await store.updateSystemSearch() }
+    await gate.waitUntilHeld()
+    try #require(await index.sawTasks(["Book the ferry"]))
+    store.isLocalDataResetRunning = true
+    await #expect(throws: MobileStore.SearchCleanupFailure.unresponsive) {
+      try await store.clearSystemSearch(deadline: .milliseconds(50))
+    }
+    #expect(await index.tasks == ["Book the ferry"])
+    await gate.release()
+    await launch.value
+    try await store.clearSystemSearch()
+    #expect(await index.tasks.isEmpty)
+    #expect(await index.events.isEmpty)
   }
 
   @Test("A change shows without waiting for the system's search", .timeLimit(.minutes(1)))

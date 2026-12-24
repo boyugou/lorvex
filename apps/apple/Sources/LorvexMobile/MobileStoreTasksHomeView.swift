@@ -19,6 +19,9 @@ public struct MobileStoreTasksHomeView: View {
     @State private var previewOpened = false
   #endif
   @State private var searchQuery = ""
+  // A query submitted outside this tab can arrive while its search field
+  // is collapsed. Keep the words and an exit visible without reopening the keyboard.
+  @State private var submittedQuery: String?
   @State private var presentingSearch = false
   @State private var search = MobileHomeTaskSearch()
   @State private var expandedListQuery: String?
@@ -47,6 +50,8 @@ public struct MobileStoreTasksHomeView: View {
 
   private var hasQuery: Bool { !trimmedQuery.isEmpty }
 
+  private var showsSubmittedQuery: Bool { hasQuery && submittedQuery == trimmedQuery && !presentingSearch }
+
   private var searchKey: MobileHomeTaskSearch.Key {
     .init(query: trimmedQuery, revision: store.taskWorkspaceRevision)
   }
@@ -60,26 +65,43 @@ public struct MobileStoreTasksHomeView: View {
         overview
       }
     }
-    .navigationTitle(MobileDestination.tasks.title)
+    .navigationTitle(showsSubmittedQuery ? trimmedQuery : MobileDestination.tasks.title)
     #if os(iOS)
       // A large title can linger at the leading screen edge behind the
       // search toolbar, or reserve a blank line after returning from a list.
       .navigationBarTitleDisplayMode(hasQuery || horizontalSizeClass == .regular ? .inline : .automatic)
       // At regular width the tab bar names the page, and a large title would
       // sit at the window's edge beside the centered column.
-      .toolbar(removing: horizontalSizeClass == .regular ? .title : nil)
+      .toolbar(removing: horizontalSizeClass == .regular && !showsSubmittedQuery ? .title : nil)
+      .toolbar {
+        if showsSubmittedQuery {
+          ToolbarItem(placement: .cancellationAction) {
+            Button {
+              searchQuery = ""
+            } label: {
+              Image(systemName: "xmark")
+            }
+            .accessibilityLabel(
+              String(
+                localized: "common.clear_search", defaultValue: "Clear Search", table: "Localizable",
+                bundle: MobileL10n.bundle)
+            )
+            .accessibilityIdentifier("mobileTasks.search.clearSubmitted")
+          }
+        }
+      }
     #endif
     .mobileTaskSearch(text: $searchQuery, presentHomeSearch: $presentingSearch)
     .onChange(of: store.pendingTaskSearch, initial: true) { _, words in
       guard let words else { return }
       searchQuery = words
-      presentingSearch = true
+      submittedQuery = words.trimmingCharacters(in: .whitespacesAndNewlines)
       store.pendingTaskSearch = nil
     }
     .onAppear {
       // The outgoing list can dismiss its own search controller as we pop.
       // Restore the field on return so a visible result always has a query.
-      if hasQuery { presentingSearch = true }
+      if hasQuery && !showsSubmittedQuery { presentingSearch = true }
     }
     #if DEBUG
       .onAppear {
@@ -128,6 +150,7 @@ public struct MobileStoreTasksHomeView: View {
       await store.loadArchivedLists()
     }
     .onChange(of: trimmedQuery) { _, query in
+      if query != submittedQuery { submittedQuery = nil }
       expandedListQuery = nil
       if query.isEmpty { search = MobileHomeTaskSearch() }
     }

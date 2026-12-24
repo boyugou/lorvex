@@ -301,7 +301,7 @@ public final class MobileStore {
   /// Serializes reminder reads, notification replacement, and delivery receipts.
   @ObservationIgnored let reminderReplanFlight = RefreshSingleFlight<Void>()
 
-  @ObservationIgnored let systemSearchFlight = RefreshSingleFlight<Void>()
+  @ObservationIgnored let searchUpdates = MobileSearchUpdates()
 
   /// Coalesces the best-effort surfaces a habit write refreshes once it has
   /// committed: the widget snapshot and the reminder plan. A write that lands

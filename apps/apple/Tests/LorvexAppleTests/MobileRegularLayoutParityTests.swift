@@ -85,7 +85,7 @@ struct MobileRegularLayoutParityTests {
     let root = try mobileSource("LorvexMobileStoreRootView.swift")
     let page = try mobileSource("MobileTodayPage.swift")
     #expect(!root.contains(".navigationSubtitle("))
-    #expect(page.contains("MobileTodayCalmCopy.dateLine(logicalDay: store.logicalTodayString)"))
+    #expect(page.components(separatedBy: "logicalDay: store.logicalTodayString,").count == 2)
   }
 
   @Test("The first-load skeleton is shaped like Today: a header, then one untitled list")

@@ -8,6 +8,19 @@ import Testing
 
 @Suite("Today work disclosure")
 struct TodayWorkloadTests {
+  @Test("The phone gives the weekday and the calendar date their own localized lines")
+  func dayLines() throws {
+    for (identifier, weekday, date) in [
+      ("en_US", "Tuesday", "September 22"), ("es_ES", "Martes", "22 de septiembre"),
+      ("zh_CN", "星期二", "9月22日"),
+    ] {
+      let lines = try #require(TodayDateLines(logicalDay: "2026-09-22", locale: Locale(identifier: identifier)))
+      #expect(lines.weekday == weekday)
+      #expect(lines.monthDay == date)
+    }
+    #expect(TodayDateLines(logicalDay: "unavailable") == nil)
+  }
+
   @Test("Only the last calendar count is outside the work control on both platforms")
   func separatesCalendar() {
     for work in [120, nil] as [Int?] {

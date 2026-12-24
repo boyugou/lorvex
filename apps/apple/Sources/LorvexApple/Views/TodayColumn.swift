@@ -135,7 +135,7 @@ struct TodayColumn: View {
   private var header: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       LorvexDayHeading(
-        date: TodayCalmCopy.dateLine(logicalDay: store.logicalTodayDateString),
+        logicalDay: store.logicalTodayDateString,
         page: page, facts: TodayCalmCopy.facts(page.facts, workIsStated: page.overbooked != nil),
         nowMinutes: nowMinutes,
         missingEstimate: String(

@@ -202,7 +202,7 @@ struct MobileTodayPage: View {
   private var header: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       LorvexDayHeading(
-        date: MobileTodayCalmCopy.dateLine(logicalDay: store.logicalTodayString),
+        logicalDay: store.logicalTodayString,
         page: page,
         facts: MobileTodayCalmCopy.facts(
           page.facts, workIsStated: page.overbooked != nil,
@@ -214,11 +214,11 @@ struct MobileTodayPage: View {
         delegated: MobileTaskDisplayText.delegation(.withAssistant),
         done: MobileTodayCalmCopy.done,
         shortEvents: MobileCalendarCounts.label(events: page.remainingMeetings, tasks: 0),
-        open: { id in store.openTaskRouteOnCurrentStack(id) })
+        openSchedule: openSchedule, open: { id in store.openTaskRouteOnCurrentStack(id) })
       let briefing = LorvexCalmToday.briefing(from: store.snapshot.today.briefing)
       if briefing != nil || !store.reviewCards.isEmpty {
         briefingView(briefing)
-          .padding(.top, LorvexDesign.Spacing.s)
+          .padding(.top, page.items.isEmpty && page.remainingMeetings == 0 ? LorvexDesign.Spacing.s : 0)
       }
     }
     .padding(.top, LorvexDesign.Spacing.xs)

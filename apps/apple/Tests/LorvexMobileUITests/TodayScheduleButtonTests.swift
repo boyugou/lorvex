@@ -685,7 +685,8 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(summary.waitForExistence(timeout: 12))
     XCTAssertGreaterThanOrEqual(summary.frame.height, 44)
     XCTAssertTrue(summary.label.contains("No Estimate"))
-    let events = app.staticTexts["today.headline.events"]
+    let standing = app.descendants(matching: .any)["today.schedulePane"].firstMatch.exists
+    let events = (standing ? app.staticTexts : app.buttons)["today.headline.events"]
     XCTAssertTrue(events.waitForExistence(timeout: 10))
     XCTAssertTrue(events.label.contains("timed events left"))
     if app.frame.width >= 400 {
@@ -706,6 +707,30 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertFalse(app.descendants(matching: .any)["today.strip"].exists)
   }
 
+  @MainActor func testEventCountOpensScheduleWithoutAnyTasksLeft() throws {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "11:20",
+      "-lorvexPreviewDayState", "allDone", "-lorvexOpenURL", "lorvex://tab/today",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    XCTAssertTrue(app.staticTexts["today.date"].waitForExistence(timeout: 25), app.debugDescription)
+    if app.descendants(matching: .any)["today.schedulePane"].firstMatch.exists {
+      XCTAssertFalse(app.buttons["today.headline.events"].exists)
+      return
+    }
+    let events = app.buttons["today.headline.events"]
+    XCTAssertTrue(events.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertTrue(events.label.contains("timed events left"))
+    XCTAssertGreaterThanOrEqual(events.frame.height, 44)
+    XCTAssertFalse(app.buttons["today.workload"].exists)
+    captureSchedule("No tasks left with events ahead")
+    events.tap()
+    XCTAssertTrue(app.navigationBars["Schedule"].waitForExistence(timeout: 8))
+  }
+
   @MainActor func testOpenScheduleFromSummary() {
     checkSchedule()
   }
@@ -719,7 +744,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     let app = LorvexApp()
     app.launchArguments =
       [
-        "-setupCompleted", "YES", "-lorvexSeedSampleData",
+        "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "11:20",
         "-lorvexOpenURL", "lorvex://tab/today", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
       ] + arguments
     app.launch()

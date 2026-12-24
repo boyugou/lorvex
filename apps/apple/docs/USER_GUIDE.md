@@ -3264,7 +3264,9 @@ day's schedule beside it where the window has room:
   when it wrote one. Choose the task count below the date to see how much
   time each task contributes. For a 9–10 AM task at 9:40 AM, that is 20
   minutes. Tasks without an estimate or a time still appear. Choose any
-  row to open the task and adjust its plan.
+  row to open the task and adjust its plan. On iPhone and narrower iPad
+  layouts, tap the event count to open **Schedule**, even after finishing
+  the last task. On larger screens the schedule is already alongside.
 - When today holds more estimated work than the free working time you have
   left, one line says so and offers to move the least urgent tasks that do not
   fit to tomorrow

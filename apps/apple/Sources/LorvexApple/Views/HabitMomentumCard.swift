@@ -156,6 +156,7 @@ struct HabitMomentumCard: View {
   private func rhythmCells(at now: Date, timeZone: TimeZone) -> [HabitRhythmStrip.Cell] {
     HabitRhythmStrip.cells(
       completions: Set(stats?.recentCompletions ?? []),
+      dailyCounts: stats?.recentDailyCounts ?? [:],
       skips: Set(stats?.recentSkips ?? []),
       habit: habit,
       today: now,
@@ -437,17 +438,17 @@ struct HabitMomentumCard: View {
   }
 
   private func historyLabel(_ day: String, cell: HabitRhythmStrip.Cell) -> String {
-    if cell.progress.required > 1 || cell.progress.completed > 1 {
-      return String(
-        localized: "habit_detail.history.cell.count",
-        defaultValue: "\(day) · \(cell.progress.completed) of \(cell.progress.required)",
-        table: "Localizable", bundle: LorvexL10n.bundle)
-    }
     if cell.isSkipped {
       return String(
         format: String(
           localized: "habit_detail.history.cell.skipped", defaultValue: "%@ · Skipped",
           table: "Localizable", bundle: LorvexL10n.bundle), day)
+    }
+    if cell.progress.required > 1 || cell.progress.completed > 1 {
+      return String(
+        localized: "habit_detail.history.cell.count",
+        defaultValue: "\(day) · \(cell.progress.completed) of \(cell.progress.required)",
+        table: "Localizable", bundle: LorvexL10n.bundle)
     }
     let status =
       cell.filled
@@ -615,15 +616,15 @@ struct HabitRhythmMark: View {
       .fill(cell.filled ? identity.opacity(0.16) : LorvexDesign.Palette.insetFill)
       .frame(height: label == nil ? 16 : 28)
       .overlay {
-        if cell.isPartial {
-          HabitWeekCount(cell: cell)
-        } else if let label {
+        if let label {
           Text(label)
             .font(LorvexDesign.Typography.tertiaryText)
             .fontWeight(cell.isCurrent ? .bold : .regular)
             .foregroundStyle(cell.isCurrent || cell.filled ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
             .lineLimit(1)
             .padding(.bottom, LorvexDesign.Spacing.xxs)
+        } else if cell.isPartial {
+          HabitPeriodCount(cell: cell)
         }
         if cell.isSkipped {
           tile.strokeBorder(.secondary, style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
@@ -632,25 +633,35 @@ struct HabitRhythmMark: View {
         }
       }
       .overlay(alignment: .bottom) {
-        if cell.filled {
-          Capsule()
-            .fill(identity.mix(with: .primary, by: 0.32))
-            .frame(height: 3)
-            .padding(.horizontal, LorvexDesign.Spacing.xs)
-            .padding(.bottom, LorvexDesign.Spacing.xxs)
+        if cell.filled || (label != nil && cell.isPartial) {
+          let fraction = CGFloat(cell.progress.completed) / CGFloat(max(1, cell.progress.required))
+          GeometryReader { geometry in
+            let width = geometry.size.width
+            let partial = min(width - 3, max(3, width * fraction))
+            Capsule()
+              .fill(identity.mix(with: .primary, by: 0.45))
+              .frame(width: cell.filled ? width : max(0, partial))
+          }
+          .frame(height: 3)
+          .padding(.horizontal, LorvexDesign.Spacing.xs)
+          .padding(.bottom, LorvexDesign.Spacing.xxs)
         }
       }
   }
 }
 
-private struct HabitWeekCount: View {
+private struct HabitPeriodCount: View {
   let cell: HabitRhythmStrip.Cell
 
   var body: some View {
-    Text(verbatim: "\(cell.progress.completed.formatted())/\(cell.progress.required.formatted())")
-      .font(LorvexDesign.Typography.tertiaryText.monospacedDigit().weight(.medium))
-      .lineLimit(1)
-      .minimumScaleFactor(0.8)
+    ViewThatFits(in: .horizontal) {
+      Text(verbatim: "\(cell.progress.completed.formatted())/\(cell.progress.required.formatted())")
+        .fixedSize()
+      Text(verbatim: cell.progress.completed.formatted())
+        .minimumScaleFactor(0.8)
+    }
+    .font(LorvexDesign.Typography.tertiaryText.monospacedDigit().weight(.medium))
+    .lineLimit(1)
   }
 }
 
@@ -674,7 +685,7 @@ struct HabitBoardMark: View {
           .foregroundStyle(ink.mix(with: .primary, by: 0.28))
       } else if loaded && cell.isPartial {
         tile.fill(ink.opacity(0.08))
-        HabitWeekCount(cell: cell)
+        HabitPeriodCount(cell: cell)
       } else if loaded && cell.isSkipped {
         Image(systemName: "minus")
           .font(LorvexDesign.Typography.primaryEmphasis)

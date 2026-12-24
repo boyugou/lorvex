@@ -3637,7 +3637,10 @@ Click a habit’s ring to check in today. Click the name to open the inspector,
 or choose **Edit** from the shortcut menu to rename it.
 
 Read down a date column to see which habits you kept. A check means you met
-the goal, a dash marks a skipped day, and a dot means no day has counted yet.
+the goal, a dash marks a skipped day, and a dot means no check-ins.
+For a daily habit, **2/3** means you checked in twice that day toward a goal
+of three. In a narrow window, a short line under the weekday grows as you
+check in. Hover over the weekday for the exact count.
 For a weekly goal, **2/3** means two days counted toward a goal of three.
 A skipped scheduled day reduces that week’s target. A flexible goal of three
 times a week stays at three.

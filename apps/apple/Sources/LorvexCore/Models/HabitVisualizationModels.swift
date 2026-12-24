@@ -241,6 +241,7 @@ public enum HabitRhythmStrip {
   /// is in `skips` (`YYYY-MM-DD`) and not filled is a skipped cell.
   public static func cells(
     completions: Set<String>,
+    dailyCounts: [String: Int] = [:],
     skips: Set<String> = [],
     habit: LorvexHabit,
     today: Date,
@@ -258,8 +259,11 @@ public enum HabitRhythmStrip {
           return Cell(filled: false, isCurrent: current)
         }
         let key = ymd(day, calendar)
-        let filled = completions.contains(key)
-        return Cell(filled: filled, isCurrent: current, isSkipped: !filled && skips.contains(key))
+        let required = max(1, habit.targetCount)
+        let value = dailyCounts[key] ?? (completions.contains(key) ? required : 0)
+        return Cell(
+          progress: .init(completed: value, required: required), isCurrent: current,
+          isSkipped: value == 0 && skips.contains(key))
       case .week:
         guard let monday = weekStart(periodsAgo, today: today, calendar: calendar) else {
           return Cell(filled: false, isCurrent: current)

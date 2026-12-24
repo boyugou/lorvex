@@ -272,6 +272,9 @@ public struct HabitStats: Equatable, Sendable {
   /// Completed-day strings (YYYY-MM-DD) within the trailing window, ascending.
   /// Lets a habit card render a real recent-activity strip without a second read.
   public var recentCompletions: [String]
+  /// Raw check-ins for the seven visible days of a counted daily habit.
+  /// Only met days belong in recentCompletions or contribute to streaks.
+  public var recentDailyCounts: [String: Int]
   /// Excused-day strings (YYYY-MM-DD) over the trailing year, ascending: the
   /// days the user set the habit aside, for the activity strip and the history
   /// grid to draw as skipped rather than missed. A day that also holds a
@@ -299,6 +302,7 @@ public struct HabitStats: Equatable, Sendable {
     completionRate30d: Double,
     progressKind: String,
     recentCompletions: [String] = [],
+    recentDailyCounts: [String: Int] = [:],
     recentSkips: [String] = [],
     milestoneTarget: Int? = nil,
     metric: String = "streak",
@@ -316,6 +320,7 @@ public struct HabitStats: Equatable, Sendable {
     self.completionRate30d = adherence30d?.rate ?? completionRate30d
     self.progressKind = progressKind
     self.recentCompletions = recentCompletions
+    self.recentDailyCounts = recentDailyCounts
     self.recentSkips = recentSkips
     self.milestoneTarget = milestoneTarget
     self.metric = metric

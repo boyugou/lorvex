@@ -47,6 +47,23 @@ struct HabitRhythmStripTests {
     #expect(cells.filter(\.isCurrent).count == 1)
   }
 
+  @Test("Daily counts keep partial days, skips and full days distinct through New Year")
+  func dailyCounts() throws {
+    var daily = habit(frequencyType: "daily")
+    daily.targetCount = 8
+    let cells = HabitRhythmStrip.cells(
+      completions: ["2026-12-31"],
+      dailyCounts: ["2026-12-29": 2, "2026-12-31": 9, "2027-01-01": 1],
+      skips: ["2026-12-29", "2026-12-30"], habit: daily,
+      today: date("2027-01-01"), timeZone: .gmt)
+    #expect(cells.map(\.progress.completed) == [0, 0, 0, 2, 0, 9, 1])
+    #expect(cells.allSatisfy { $0.progress.required == 8 })
+    #expect(cells.filter(\.filled).count == 1)
+    #expect(cells.filter(\.isSkipped).count == 1)
+    #expect(cells[4].isSkipped)
+    #expect(cells[3].isPartial && cells[6].isPartial)
+  }
+
   /// 23:30 UTC on Wednesday, June 24 is already Thursday morning in Tokyo, so
   /// the Tokyo strip is the UTC strip moved on by one day. A strip that read
   /// the device's zone would label both the same.

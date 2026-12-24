@@ -104,6 +104,7 @@ jobs:
             TaskPlanningTests/testCaptureCancelProtectsTheDraftAndCanDiscardIt
             TaskPlanningTests/testWriteTheTitleAndNotesOnTheTaskPage
             TaskPlanningTests/testAnEmptiedTitleKeepsTheTasksName
+            GrowingFieldTests
             HabitDayTests/testBackfillDoesNotChangeToday
             TodayScheduleButtonTests/testOpenTaskFromWorkload
             TodayScheduleButtonTests/testTaskReturnsToExpandedSchedule

@@ -693,6 +693,14 @@ Contents: [Crashes and isolation](#crashes-and-isolation) ·
 - A Mac view with only `.onTapGesture` has no Tab stop. Add
   `lorvexKeyboardActivation(_:)` (hygiene rule `paired`); VoiceOver still needs
   an `accessibilityAction`.
+- **A page does not follow a field that grows.** On iOS 26 a list or a form
+  scrolls to a `TextEditor` or a `TextField(axis: .vertical)` when it gets the
+  keyboard, and not again, so the lines after that are written behind the
+  keyboard. `MobileCaretFollower` follows every text view of the iPhone and iPad
+  app, so a new field needs nothing of its own; `GrowingFieldTests` writes in
+  three of them. Take the room from the scroll view's `adjustedContentInset`,
+  which has the keyboard in it. The window's `keyboardLayoutGuide` stayed at
+  zero when nothing was laid out against it.
 - **A custom keyboard ring must not add another `.focused` binding.** Task
   rows already bind through `workspaceTaskRowFocusTarget`; read `isFocused`
   from a child overlay placed before `.focusable(true)` instead. Disabling the

@@ -1,3 +1,5 @@
+import CoreGraphics
+
 #if os(iOS)
   import LorvexCore
   import UIKit

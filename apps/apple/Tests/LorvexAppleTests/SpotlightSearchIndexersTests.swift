@@ -18,8 +18,8 @@ private actor FakeSystemIndex {
   private(set) var deleted: [[String]] = []
   private(set) var clearedDomains: [SpotlightDomain] = []
   private var refusesDeletes = false
-  /// The names whose items are still to be deleted, while the system takes its time.
-  private var waiting: [[String]]?
+  /// The deletions the system has not come to, while it takes its time.
+  private var waiting: [(names: [String], done: CheckedContinuation<Void, Never>)]?
   /// What the device remembers, apart from the index.
   private nonisolated let groups = Mutex<[SpotlightDomain: Int]>([:])
 
@@ -39,10 +39,10 @@ private actor FakeSystemIndex {
     summaries[domain] = batch.summary?.stored
   }
 
-  func deleteOtherGroups(of domain: SpotlightDomain, than group: Int) {
+  func deleteGroups(of domain: SpotlightDomain, before group: Int) async {
     clearedDomains.append(domain)
-    let names = domain.names(exceptGroup: group)
-    if waiting == nil { delete(names) } else { waiting?.append(names) }
+    let names = domain.names(beforeGroup: group)
+    if waiting == nil { delete(names) } else { await withCheckedContinuation { waiting?.append((names, $0)) } }
   }
 
   private func delete(_ names: [String]) {
@@ -55,7 +55,10 @@ private actor FakeSystemIndex {
   func fallBehind() { waiting = [] }
 
   func catchUp() {
-    for names in waiting ?? [] { delete(names) }
+    for (names, done) in waiting ?? [] {
+      delete(names)
+      done.resume()
+    }
     waiting = nil
   }
 
@@ -83,7 +86,7 @@ private actor FakeSystemIndex {
     SpotlightIndexBackend(
       loadSummary: loadSummary,
       write: { try await self.write($1, to: $0) },
-      deleteOtherGroups: { await self.deleteOtherGroups(of: $0, than: $1) },
+      deleteEarlierGroups: { await self.deleteGroups(of: $0, before: $1) },
       lastGroup: { domain in self.groups.withLock { $0[domain] } },
       rememberGroup: { domain, group in self.groups.withLock { $0[domain] = group } })
   }
@@ -96,6 +99,13 @@ struct SpotlightSearchIndexersTests {
   /// An indexer as a new run of the app makes one: it knows only what the index says.
   private func newRun() -> SpotlightIndexer { SpotlightIndexer(backend: system.backend) }
 
+  /// A run of the app that lasts until the system has deleted what it was asked to.
+  private func wholeRun(_ domain: SpotlightDomain, _ documents: [SpotlightDocument]) async throws {
+    let indexer = newRun()
+    try await indexer.replace(domain, with: documents)
+    await indexer.settle()
+  }
+
   private func task(_ id: String, _ title: String, due: String? = nil) -> SpotlightDocument {
     SpotlightDocument(
       task: TaskSearchIndexEntry(
@@ -107,6 +117,7 @@ struct SpotlightSearchIndexersTests {
     let indexer = newRun()
     try await indexer.replace(.tasks, with: [])
     try await indexer.replace(.tasks, with: [])
+    await indexer.settle()
     #expect(await system.clearedDomains == [.tasks])
     #expect(await system.deleted.isEmpty)
     #expect(await system.added.isEmpty)
@@ -129,15 +140,15 @@ struct SpotlightSearchIndexersTests {
   @Test("A new run of the app writes nothing when nothing changed")
   func newRunWritesNothing() async throws {
     let tasks = [task("a", "One"), task("b", "Two", due: "2026-12-24")]
-    try await newRun().replace(.tasks, with: tasks)
-    try await newRun().replace(.tasks, with: tasks.reversed())
+    try await wholeRun(.tasks, tasks)
+    try await wholeRun(.tasks, tasks.reversed())
     #expect(await system.added.count == 1)
   }
 
   @Test("A new run deletes what went away while the app was closed")
   func newRunDeletes() async throws {
-    try await newRun().replace(.tasks, with: [task("a", "One"), task("b", "Two")])
-    try await newRun().replace(.tasks, with: [task("a", "One")])
+    try await wholeRun(.tasks, [task("a", "One"), task("b", "Two")])
+    try await wholeRun(.tasks, [task("a", "One")])
     #expect(await system.titles == ["lorvex-task:a": "One"])
   }
 
@@ -147,11 +158,11 @@ struct SpotlightSearchIndexersTests {
   func forgottenItems() async throws {
     let home = LorvexList(
       id: "home", name: "Home", color: nil, icon: nil, description: nil, openCount: 0, totalCount: 0, updatedAt: "")
-    try await newRun().replace(.lists, with: [SpotlightDocument(list: home)])
-    try await newRun().replace(.tasks, with: [task("a", "One"), task("b", "Two")])
+    try await wholeRun(.lists, [SpotlightDocument(list: home)])
+    try await wholeRun(.tasks, [task("a", "One"), task("b", "Two")])
     await system.addFromBeforeGroups(task("old", "Written by an earlier version"))
     system.forgetGroups()
-    try await newRun().replace(.tasks, with: [task("c", "Three")])
+    try await wholeRun(.tasks, [task("c", "Three")])
     #expect(await system.titles == ["lorvex-list:home": "Home", "lorvex-task:c": "Three"])
   }
 
@@ -160,6 +171,7 @@ struct SpotlightSearchIndexersTests {
     let before = [task("a", "One"), task("b", "Two")]
     let indexer = newRun()
     try await indexer.replace(.tasks, with: before)
+    await indexer.settle()
     await system.refuseDeletes(true)
     await #expect(throws: FakeSystemIndex.Refused.self) {
       try await indexer.replace(.tasks, with: [task("a", "One, edited")])
@@ -168,6 +180,7 @@ struct SpotlightSearchIndexersTests {
     // The person took the edit back, in the same run or in the next.
     for run in [indexer, newRun()] {
       try await run.replace(.tasks, with: before)
+      await run.settle()
       #expect(await system.titles == ["lorvex-task:a": "One", "lorvex-task:b": "Two"])
     }
   }
@@ -175,9 +188,9 @@ struct SpotlightSearchIndexersTests {
   @Test("An index the system lost is written again")
   func lostIndex() async throws {
     let tasks = [task("a", "One")]
-    try await newRun().replace(.tasks, with: tasks)
+    try await wholeRun(.tasks, tasks)
     await system.lose()
-    try await newRun().replace(.tasks, with: tasks)
+    try await wholeRun(.tasks, tasks)
     #expect(await system.titles == ["lorvex-task:a": "One"])
   }
 
@@ -201,24 +214,48 @@ struct SpotlightSearchIndexersTests {
       try? await Task.sleep(for: .seconds(600))
       return nil
     }
-    try await newRun().replace(.tasks, with: [task("gone", "Gone")])
+    try await wholeRun(.tasks, [task("gone", "Gone")])
     let indexer = SpotlightIndexer(backend: backend, answerLimit: .milliseconds(10))
     try await indexer.replace(.tasks, with: [task("a", "One")])
+    await indexer.settle()
     #expect(await system.titles == ["lorvex-task:a": "One"])
   }
 
-  /// A simulator deleted by domain after it had taken in the items written later, and nothing the
-  /// app had just written could be found.
-  @Test("What the system deletes late does not take what was written since")
+  /// A busy simulator had not deleted by domain when the app was left half a minute later. Everything
+  /// written after that waited, and nothing of it could be found.
+  @Test("A deletion the system has not come to holds nothing up and takes nothing new", .timeLimit(.minutes(1)))
   func lateDeletion() async throws {
-    try await newRun().replace(.tasks, with: [task("a", "One"), task("gone", "Gone")])
-    for title in ["One, edited", "One, edited again"] {
-      await system.fallBehind()
-      try await newRun().replace(.tasks, with: [task("a", title), task("b", "Two")])
-      #expect(await system.titles["lorvex-task:a"] == title)
-      await system.catchUp()
-      #expect(await system.titles == ["lorvex-task:a": title, "lorvex-task:b": "Two"])
-    }
+    try await wholeRun(.tasks, [task("a", "One"), task("gone", "Gone")])
+    await system.fallBehind()
+    let second = newRun()
+    try await second.replace(.tasks, with: [task("a", "One, edited"), task("b", "Two")])
+    try await second.replace(.tasks, with: [task("a", "One, edited"), task("b", "Two"), task("c", "Three")])
+    #expect(await system.titles["lorvex-task:c"] == "Three")
+
+    // The app ended and was opened again, and the system is still behind.
+    let third = newRun()
+    let last = [task("a", "One, edited again"), task("c", "Three")]
+    try await third.replace(.tasks, with: last)
+    #expect(await system.titles["lorvex-task:a"] == "One, edited again")
+
+    await system.catchUp()
+    for run in [second, third] { await run.settle() }
+    #expect(await system.titles == ["lorvex-task:a": "One, edited again", "lorvex-task:c": "Three"])
+  }
+
+  @Test("A run that ended before the deletion leaves everything to the next")
+  func endedBeforeDeletion() async throws {
+    let tasks = [task("a", "One")]
+    await system.fallBehind()
+    let first = newRun()
+    try await first.replace(.tasks, with: tasks)
+    let second = newRun()
+    try await second.replace(.tasks, with: tasks)
+    #expect(await system.added.count == 2)
+    await system.catchUp()
+    for run in [first, second] { await run.settle() }
+    try await wholeRun(.tasks, tasks)
+    #expect(await system.titles == ["lorvex-task:a": "One"])
   }
 
   @Test("No name of a group is deleted with another's")
@@ -227,7 +264,13 @@ struct SpotlightSearchIndexersTests {
       [domain.rawValue] + (0..<SpotlightDomain.groupCount).map(domain.name(ofGroup:))
     }
     for name in names { #expect(names.filter { $0.hasPrefix(name) } == [name]) }
-    for domain in SpotlightDomain.allCases { #expect(!domain.names(exceptGroup: 2).contains(domain.name(ofGroup: 2))) }
+    // A group is written in its turn, and the deletions of the two turns before it leave it alone.
+    for group in 0..<SpotlightDomain.groupCount {
+      for later in 0...2 {
+        let name = SpotlightDomain.tasks.name(ofGroup: (group + later) % SpotlightDomain.groupCount)
+        #expect(!SpotlightDomain.tasks.names(beforeGroup: group).contains(name))
+      }
+    }
   }
 
   @Test("Two replaces at once leave what the later one asked for")

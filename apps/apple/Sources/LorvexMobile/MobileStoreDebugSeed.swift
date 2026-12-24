@@ -212,6 +212,10 @@
       for draft in drafts {
         if let task = try? await core.createTask(draft) { created.append(task) }
       }
+      // One in the Trash, as an assistant leaves it, for Recover Deleted Items.
+      if let copy = try? await core.createTask(title: text("Renew passport"), notes: "") {
+        _ = try? await core.archiveTask(id: copy.id)
+      }
       // Write the day's briefing, give two of today's tasks times, and defer
       // one task, all as the assistant, so the changelog under Settings has
       // assistant rows and the schedule and the calendar have timed tasks to

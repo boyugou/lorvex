@@ -3462,7 +3462,8 @@ all of them that are still to be done. **Restore** brings them back, one or all.
 
 An assistant can archive a task, which takes it out of every list without
 deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
-put the task back as it was. The row of a task, habit, or event an assistant
+put the task back as it was. On iPhone and iPad too, **Recover Deleted Items** in
+[Daily Backups](#daily-backups) lists every archived task. The row of a task, habit, or event an assistant
 deleted has a button for **Recover Deleted Items**, which brings back a copy
 from a daily backup.
 
@@ -4723,6 +4724,10 @@ copy with its size, and share one to keep it somewhere else. Turning **Keep
 Daily Backups** off asks first and then deletes every copy on that device. The
 switch belongs to that device alone: it is not synced, and erasing the device
 returns it to on with every other setting.
+
+**Recover Deleted Items** also lists **Archived Tasks**, the ones an assistant
+took out of your lists without deleting them. Choose one, then **Restore**: it
+goes back to its list as it was. This needs no backup.
 
 To get back a task, habit, or event you deleted, choose **Recover Deleted
 Items**, select a backup date, then select the item and confirm **Recover a

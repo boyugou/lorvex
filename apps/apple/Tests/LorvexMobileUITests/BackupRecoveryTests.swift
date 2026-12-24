@@ -42,11 +42,11 @@ final class BackupRecoveryTests: XCTestCase {
     let turnOff = app.buttons["Turn Off"].firstMatch
     XCTAssertTrue(turnOff.waitForExistence(timeout: 5), app.debugDescription)
     turnOff.tap()
-    let recoverItems = app.buttons["mobileSettings.dailyBackups.recover"]
-    XCTAssertTrue(recoverItems.waitForNonExistence(timeout: 10))
+    let latest = app.buttons["mobileSettings.dailyBackups.latest"]
+    XCTAssertTrue(latest.waitForNonExistence(timeout: 10))
     XCTAssertTrue(keep.wait(for: \.isEnabled, toEqual: true, timeout: 5))
     keep.switches.firstMatch.tap()
-    XCTAssertTrue(recoverItems.waitForExistence(timeout: 30))
+    XCTAssertTrue(latest.waitForExistence(timeout: 30))
 
     launch("lorvex://tab/habits")
     let habit = app.staticTexts["Meditate"].firstMatch
@@ -77,5 +77,26 @@ final class BackupRecoveryTests: XCTestCase {
 
     launch("lorvex://tab/habits")
     XCTAssertTrue(habit.waitForExistence(timeout: 30), app.debugDescription)
+  }
+
+  /// The sample data has a task the assistant archived, which no list shows.
+  func testAnArchivedTaskGoesBackToItsList() {
+    continueAfterFailure = false
+    launch("lorvex://dest/settings", seeding: true)
+    openBackups()
+    app.buttons["mobileSettings.dailyBackups.recover"].tap()
+    let archived = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'dailyBackups.recovery.archived.'")
+    ).firstMatch
+    XCTAssertTrue(archived.waitForExistence(timeout: 10), app.debugDescription)
+    picture("Archived tasks")
+    archived.tap()
+    let restore = app.alerts.buttons["Restore"]
+    XCTAssertTrue(restore.waitForExistence(timeout: 5), app.debugDescription)
+    picture("Restore a task")
+    restore.tap()
+    XCTAssertTrue(app.staticTexts["Task restored."].waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(archived.waitForNonExistence(timeout: 5), app.debugDescription)
+    picture("Restored")
   }
 }

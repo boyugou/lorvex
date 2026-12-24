@@ -344,7 +344,7 @@ public struct MobileHabitDraft: Equatable, Sendable {
   /// Cancel leaves a changed rhythm, goal or appearance in one tap and asks
   /// before losing a changed name or encouragement.
   var requiresDiscardConfirmation: Bool {
-    trimmedName != baseline?.name ?? "" || trimmedCue ?? "" != baseline?.cue ?? ""
+    trimmedName != (baseline?.name ?? "") || trimmedCue != (baseline?.cue ?? "")
   }
 
   /// The wire `frequency_type` the current editor selections resolve to — used

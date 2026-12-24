@@ -200,6 +200,60 @@
       }
     }
 
+    @Test("A long task keeps the completion target with its label and inside its own interval")
+    func scrolledTaskLabel() async throws {
+      var completions = 0
+      var nextBlock = 0
+      let grid = LorvexScrollView {
+        VStack(spacing: 0) {
+          LorvexCalendarBlockText(title: "Prepare the proposal", time: "09:00") {
+            Button {
+              completions += 1
+            } label: {
+              Image(systemName: "circle").frame(width: 18, height: 18).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+          }
+          .lorvexCalendarScrollingLabel(blockHeight: 240)
+          .frame(width: 220, height: 240, alignment: .topLeading)
+          .clipped()
+          .background(Color.blue.opacity(0.12))
+          Color.gray.opacity(0.2).frame(height: 240).onTapGesture { nextBlock += 1 }
+        }
+      }
+      .frame(width: 220, height: 120)
+      let host = Host(rootView: grid)
+      let window = NSPanel(
+        contentRect: NSRect(x: -16000, y: -16000, width: 220, height: 120),
+        styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+      window.contentView = host
+      window.orderBack(nil)
+      defer { window.orderOut(nil); window.contentView = nil }
+      host.layoutSubtreeIfNeeded()
+      let scroll = try #require(scrollView(in: host))
+      for distance in [0, 120, 240] {
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: distance))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        try await Task.sleep(for: .milliseconds(150))
+        host.layoutSubtreeIfNeeded()
+        if let path = ProcessInfo.processInfo.environment["LORVEX_STRIP_CAPTURES"] {
+          try capture(host, "long-task-\(distance)", path)
+        }
+        let frame = scroll.convert(scroll.bounds, to: nil)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+          let click = try #require(
+            NSEvent.mouseEvent(
+              with: type, location: CGPoint(x: frame.minX + 9, y: frame.maxY - 11), modifierFlags: [],
+              timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+              context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+          window.sendEvent(click)
+          await Task.yield()
+        }
+        #expect(completions == (distance == 0 ? 1 : 2), "Scrolled by \(distance)")
+      }
+      #expect(nextBlock == 1)
+    }
+
     private func scrollView(in node: NSView) -> NSScrollView? {
       if let scroll = node as? NSScrollView { return scroll }
       for child in node.subviews {

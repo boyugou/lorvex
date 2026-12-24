@@ -76,3 +76,20 @@ struct MobileDestructiveConfirmationSheet: View {
     .presentationDetents(dynamicTypeSize > .large ? [.large] : [.medium, .large])
   }
 }
+
+/// While a confirmed erase runs, the row is a status, with space for the
+/// spinner in the same leading column as the destructive action's icon.
+struct MobileErasureProgress: View {
+  let message: String
+
+  var body: some View {
+    Label {
+      Text(message).fixedSize(horizontal: false, vertical: true)
+    } icon: {
+      ProgressView().controlSize(.small)
+    }
+    .foregroundStyle(.primary)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(message)
+  }
+}

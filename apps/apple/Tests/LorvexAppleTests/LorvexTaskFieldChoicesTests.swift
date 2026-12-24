@@ -135,18 +135,19 @@ struct LorvexTaskFieldChoicesTests {
     #expect(LorvexTaskFieldChoices.time(1430..<1440, settingEndTo: 1430) == 1430..<1440)
   }
 
-  @Test("length text and the length ring")
-  func lengthTextAndRing() {
-    #expect(LorvexTaskFieldChoices.minutes(fromText: " 45 ") == 45)
-    #expect(LorvexTaskFieldChoices.minutes(fromText: "soon") == 0)
-    #expect(LorvexTaskFieldChoices.text(forMinutes: 30, locale: Locale(identifier: "en_US")) == "30")
-    #expect(LorvexTaskFieldChoices.text(forMinutes: 30, locale: Locale(identifier: "ar_SA")) == "٣٠")
-    #expect(LorvexTaskFieldChoices.text(forMinutes: 0) == "")
-    // The Arabic number pad types Arabic-Indic digits.
-    #expect(LorvexTaskFieldChoices.minutes(fromText: "٤٥") == 45)
-    #expect(LorvexTaskFieldChoices.lengthFraction(60) == 0.5)
-    #expect(LorvexTaskFieldChoices.lengthFraction(-5) == 0)
-    #expect(LorvexTaskFieldChoices.lengthFraction(500) == 1)
+  @Test("Exact minutes accept the keyboard’s digits and validate before stepping")
+  func exactEstimates() {
+    typealias Choices = LorvexTaskFieldChoices
+    #expect(Choices.text(forMinutes: 30, locale: Locale(identifier: "en_US")) == "30")
+    #expect(Choices.text(forMinutes: 30, locale: Locale(identifier: "ar_SA")) == "٣٠")
+    #expect(Choices.text(forMinutes: 0) == "")
+    #expect(Choices.estimate(from: " 25 ") == 25)
+    #expect(Choices.estimate(from: "٤٥") == 45)
+    #expect(Choices.estimate(from: "１２") == 12)
+    #expect(Choices.estimate(from: "1440") == 1440)
+    for text in ["", "0", "-1", "1441", "soon", "1.5", String(Int.max), String(repeating: "9", count: 200)] {
+      #expect(Choices.estimate(from: text) == nil)
+    }
   }
 
   @Test("stepping the length stays between no estimate and a full day")

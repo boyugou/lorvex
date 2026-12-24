@@ -2,12 +2,8 @@ import SwiftUI
 
 extension View {
   /// Presents `AppStore.errorMessage` as a modal error alert on the window that
-  /// mounts it. Like ``lorvexRecurringCancelDialog(_:)``, a SwiftUI `alert`
-  /// only presents on its host window, so every scene root that drives a store
-  /// must mount this: the main/workspace store for shared windows, and each
-  /// per-window store for detached task/list windows. Without it, a failed
-  /// mutation in a detached window sets `errorMessage` with no visible
-  /// feedback.
+  /// mounts it. The root of a window mounts it through
+  /// ``lorvexStoreDialogs(_:)``.
   func lorvexErrorAlert(_ store: AppStore) -> some View {
     modifier(LorvexErrorAlertModifier(store: store, isSheet: false))
   }

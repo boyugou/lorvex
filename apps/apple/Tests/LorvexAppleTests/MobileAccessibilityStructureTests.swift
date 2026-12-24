@@ -234,8 +234,12 @@ struct MobileAccessibilityStructureTests {
 
   @Test("detail pages mark their titles and their section titles as headings")
   func detailTitlesAreHeadings() throws {
+    let writing = try Self.source("Sources/LorvexMobile/MobileTaskWritingFields.swift")
+    let field = try #require(writing.range(of: "TextField("))
+    let title = try #require(writing[field.upperBound...].range(of: #".accessibilityIdentifier("task.detail.title")"#))
+    #expect(writing[field.upperBound..<title.lowerBound].contains(".accessibilityAddTraits(.isHeader)"))
+
     let titles = [
-      ("MobileTaskWritingFields.swift", "onChange(of: focus.wrappedValue)"),
       ("MobileHabitDetailPanel.swift", "Text(userContent: habit.name)"),
       ("MobileMemoryDetailPanel.swift", "Text(userContent: entry.displayTitle)"),
       ("MobileHabitVisualizationSection.swift", "habits.detail.visualization.title"),

@@ -8,14 +8,26 @@ import LorvexWorkflow
 
 extension SwiftLorvexCoreService {
   public func setTaskAINotes(taskID: LorvexTask.ID, notes: String) async throws -> LorvexTask {
+    try writeTaskAINotes(taskID: taskID, notes: notes, reviewing: nil)
+  }
+
+  public func clearReviewedTaskAINotes(_ reviewed: LorvexTask) async throws -> LorvexTask {
+    try writeTaskAINotes(taskID: reviewed.id, notes: "", reviewing: reviewed)
+  }
+
+  private func writeTaskAINotes(
+    taskID: LorvexTask.ID, notes: String, reviewing reviewed: LorvexTask?
+  ) throws -> LorvexTask {
     try withWrite { db, hlc, deviceId in
       let normalized = try TaskAiNotes.prepareAiNotes(notes)
       let before = try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: taskID))
-      let current = try String.fetchOne(
-        db, sql: "SELECT ai_notes FROM tasks WHERE id = ?", arguments: [taskID])
-      guard normalized != current else {
-        return try SwiftLorvexTaskDeserializers.task(before)
+      let current = try SwiftLorvexTaskDeserializers.task(before)
+      if let reviewed {
+        guard current.aiNotes == reviewed.aiNotes, current.delegation == reviewed.delegation,
+          current.archivedAt == reviewed.archivedAt
+        else { throw LorvexCoreError.handoffChanged }
       }
+      guard normalized != current.aiNotes else { return current }
 
       let version = hlc.nextVersionString()
       try TaskAiNotes.setAiNotesOp(

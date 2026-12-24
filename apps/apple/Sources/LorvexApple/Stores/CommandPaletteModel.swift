@@ -49,6 +49,7 @@ final class CommandPaletteModel {
   private(set) var searchError: String?
 
   @ObservationIgnored var close: @MainActor () -> Void = {}
+  @ObservationIgnored var openWindow: @MainActor (LorvexWindowID) -> Void = { _ in }
 
   /// How many matching events the palette reads. It lists the first few from
   /// today on (``CommandPaletteResults/eventResultLimit``), so the read has to
@@ -206,6 +207,8 @@ final class CommandPaletteModel {
     switch result {
     case .navigate(let selection):
       store.navigateToWorkspace(selection)
+    case .openWindow(let window):
+      openWindow(window)
     case .openTask(let task, _, _, _, _):
       if let load = store.applyRouteNavigation(.task(task.id)) {
         Task { await load() }

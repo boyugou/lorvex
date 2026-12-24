@@ -273,6 +273,8 @@ public final class MobileStore {
   /// failure it reports recovers (``clearRefreshFailure()``): another action's
   /// success never clears it, so an alert is not dismissed before it is read.
   public var errorMessage: String?
+  /// The open sheets that show ``errorMessage`` themselves, the topmost last.
+  var sheetsShowingErrors: [UUID] = []
 
   /// The message of the refresh failure already shown in the root alert. A
   /// refresh runs on its own (foreground, sync, push), so the same failure is

@@ -188,3 +188,16 @@ extension LorvexCalendarBlockText where Accessory == EmptyView {
     ) { EmptyView() }
   }
 }
+
+extension View {
+  /// Keep the label inside the visible part of a long appointment. Apply this
+  /// before the fixed block frame so only the label and its accessory move.
+  /// The time axis, hit area, resize grips and drag coordinates stay put.
+  public func lorvexCalendarScrollingLabel(blockHeight: CGFloat) -> some View {
+    visualEffect { content, proxy in
+      let top = proxy.frame(in: .scrollView(axis: .vertical)).minY
+      let room = max(0, blockHeight - proxy.size.height)
+      return content.offset(y: min(room, max(0, -top)))
+    }
+  }
+}

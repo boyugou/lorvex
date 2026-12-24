@@ -227,122 +227,144 @@ extension SwiftLorvexCoreService {
       _ = try Self.normalizedMilestoneTarget(value)
     }
     return try withWrite { db, hlc, deviceId in
-      let domainCadence = try cadence.map {
-        try SwiftLorvexHabitDeserializers.cadence(from: $0)
-      }
-      let validated = try validateHabitUpdateDraft(
-        HabitUpdateDraft(
-          name: name,
-          icon: icon.map { Patch.set($0) } ?? .unset,
-          color: color.map { Patch.set($0) } ?? .unset,
-          cue: cue,
-          frequency: domainCadence,
-          targetCount: targetCount.map { Int64($0) },
-          archived: ArchiveAction.fromOptionalBool(archived)))
-
-      var setClauses: [String] = []
-      var args: [DatabaseValueConvertible?] = []
-      if let name = validated.name {
-        setClauses.append("name = ?")
-        args.append(name)
-        setClauses.append("lookup_key = ?")
-        args.append(validated.lookupKey)
-      }
-      Self.appendPatch(&setClauses, &args, column: "icon", patch: validated.icon)
-      Self.appendPatch(&setClauses, &args, column: "color", patch: validated.color)
-      Self.appendPatch(&setClauses, &args, column: "cue", patch: validated.cue)
-      if let target = validated.targetCount {
-        setClauses.append("target_count = ?")
-        args.append(target)
-      }
-      if let archivedValue = validated.archived.targetValue {
-        setClauses.append("archived = ?")
-        args.append(archivedValue ? 1 : 0)
-      }
-      // A supplied cadence replaces the whole rhythm atomically: rewrite every
-      // cadence column so switching e.g. weekly → monthly clears the stale
-      // per_period_target, and rebuild `habit_weekdays` (empty for a non-weekly
-      // cadence, so the child ends up correctly cleared).
-      if let frequency = validated.frequency {
-        let fields = frequency.toFields()
-        setClauses.append("frequency_type = ?")
-        args.append(fields.frequencyType)
-        setClauses.append("per_period_target = ?")
-        args.append(fields.perPeriodTarget)
-        setClauses.append("day_of_month = ?")
-        args.append(fields.dayOfMonth.map { Int64($0) })
-      }
-      // Three-state milestone patch: `.unset` skips, `.clear` writes SQL NULL,
-      // `.set` writes the (already validated) positive goal.
-      switch milestoneTarget {
-      case .unset:
-        break
-      case .clear:
-        setClauses.append("milestone_target = ?")
-        args.append(nil as Int64?)
-      case .set(let value):
-        setClauses.append("milestone_target = ?")
-        args.append(Int64(value))
-      }
-      // Nothing to write when no field was supplied, or when every supplied value
-      // is the one the habit already has: no new version, no sync upsert, and no
-      // changelog row for a change that did not happen.
-      if let row = try Self.habitColumnRow(db, id: id) {
-        let columnsUnchanged = zip(setClauses, args).allSatisfy { clause, value in
-          let column = String(clause.dropLast(" = ?".count))
-          // `lookup_key` is the name's own derivation, compared through `name`.
-          if column == "lookup_key" { return true }
-          // A column the row does not carry cannot be shown unchanged.
-          guard row.hasColumn(column) else { return false }
-          return (row[column] as DatabaseValue) == (value?.databaseValue ?? .null)
-        }
-        var weekdaysUnchanged = true
-        if let frequency = validated.frequency {
-          let current = Set(try Self.loadHabitWeekdayInts(db, habitId: id))
-          let requested = Set((frequency.toFields().weekdays ?? []).map { Int($0.rawValue) })
-          weekdaysUnchanged = current == requested
-        }
-        if columnsUnchanged && weekdaysUnchanged {
-          let today = try WorkflowTimezone.todayYmdForConn(db)
-          return try Self.mapHabitRow(db, row: row, date: today)
-        }
-      } else if setClauses.isEmpty {
-        throw LorvexCoreError.notFound(entity: .habit, id: id)
-      }
-
-      let version = hlc.nextVersionString()
-      let now = SyncTimestampFormat.syncTimestampNow()
-      setClauses.append("version = ?")
-      args.append(version)
-      setClauses.append("updated_at = ?")
-      args.append(now)
-      args.append(id)
-      args.append(version)
-      try db.execute(
-        sql: "UPDATE habits SET \(setClauses.joined(separator: ", ")) WHERE id = ? AND ? > version",
-        arguments: StatementArguments(args))
-      // An unknown id changed no row above; it must be refused here, before the
-      // weekday rebuild inserts child rows that name a habit that does not exist.
-      guard let row = try Self.habitColumnRow(db, id: id) else {
-        throw LorvexCoreError.notFound(entity: .habit, id: id)
-      }
-      // Rebuild the weekday materialization when the cadence changed. Local
-      // mutations always win the LWW gate above, so the rebuild tracks the new
-      // cadence; a non-weekly cadence yields an empty set that clears the child.
-      if let frequency = validated.frequency {
-        try Self.replaceHabitWeekdays(
-          db, habitId: id, weekdays: frequency.toFields().weekdays ?? [])
-      }
-      try self.enqueueUpsert(db, hlc: hlc, deviceId: deviceId, kind: .habit, entityId: id)
-      try self.writeChangelogRow(
-        db,
-        ChangelogEntry(
-          operation: "update", entityType: EntityName.habit, entityId: id,
-          summary: "Updated habit '\(row["name"] as String)'"),
-        deviceId: deviceId)
-      let today = try WorkflowTimezone.todayYmdForConn(db)
-      return try Self.mapHabitRow(db, row: row, date: today)
+      try self.performHabitUpdate(
+        db, hlc: hlc, deviceId: deviceId, id: id,
+        input: HabitUpdateInput(
+          name: name, cue: cue, color: color.map(Patch.set) ?? .unset, icon: icon.map(Patch.set) ?? .unset,
+          targetCount: targetCount, archived: archived, cadence: cadence, milestoneTarget: milestoneTarget),
+        summary: { "Updated habit '\($0)'" })
     }
+  }
+
+  /// The fields a change to a habit writes. What it leaves out stays as it is.
+  struct HabitUpdateInput {
+    var name: String?
+    var cue = Patch<String>.unset
+    var color = Patch<String>.unset
+    var icon = Patch<String>.unset
+    var targetCount: Int?
+    var archived: Bool?
+    var cadence: HabitCadenceInput?
+    var milestoneTarget = Patch<Int>.unset
+  }
+
+  /// Writes a change to a habit and records it, with the habit as it was before and after.
+  func performHabitUpdate(
+    _ db: Database, hlc: HlcSession, deviceId: String, id: LorvexHabit.ID, input: HabitUpdateInput,
+    summary: (String) -> String
+  ) throws -> LorvexHabit {
+    let domainCadence = try input.cadence.map {
+      try SwiftLorvexHabitDeserializers.cadence(from: $0)
+    }
+    let validated = try validateHabitUpdateDraft(
+      HabitUpdateDraft(
+        name: input.name, icon: input.icon, color: input.color, cue: input.cue, frequency: domainCadence,
+        targetCount: input.targetCount.map { Int64($0) },
+        archived: ArchiveAction.fromOptionalBool(input.archived)))
+
+    var setClauses: [String] = []
+    var args: [DatabaseValueConvertible?] = []
+    if let name = validated.name {
+      setClauses.append("name = ?")
+      args.append(name)
+      setClauses.append("lookup_key = ?")
+      args.append(validated.lookupKey)
+    }
+    Self.appendPatch(&setClauses, &args, column: "icon", patch: validated.icon)
+    Self.appendPatch(&setClauses, &args, column: "color", patch: validated.color)
+    Self.appendPatch(&setClauses, &args, column: "cue", patch: validated.cue)
+    if let target = validated.targetCount {
+      setClauses.append("target_count = ?")
+      args.append(target)
+    }
+    if let archivedValue = validated.archived.targetValue {
+      setClauses.append("archived = ?")
+      args.append(archivedValue ? 1 : 0)
+    }
+    // A supplied cadence replaces the whole rhythm atomically: rewrite every
+    // cadence column so switching e.g. weekly → monthly clears the stale
+    // per_period_target, and rebuild `habit_weekdays` (empty for a non-weekly
+    // cadence, so the child ends up correctly cleared).
+    if let frequency = validated.frequency {
+      let fields = frequency.toFields()
+      setClauses.append("frequency_type = ?")
+      args.append(fields.frequencyType)
+      setClauses.append("per_period_target = ?")
+      args.append(fields.perPeriodTarget)
+      setClauses.append("day_of_month = ?")
+      args.append(fields.dayOfMonth.map { Int64($0) })
+    }
+    // Three-state milestone patch: `.unset` skips, `.clear` writes SQL NULL,
+    // `.set` writes the (already validated) positive goal.
+    switch input.milestoneTarget {
+    case .unset:
+      break
+    case .clear:
+      setClauses.append("milestone_target = ?")
+      args.append(nil as Int64?)
+    case .set(let value):
+      setClauses.append("milestone_target = ?")
+      args.append(Int64(value))
+    }
+    // Nothing to write when no field was supplied, or when every supplied value
+    // is the one the habit already has: no new version, no sync upsert, and no
+    // changelog row for a change that did not happen.
+    if let row = try Self.habitColumnRow(db, id: id) {
+      let columnsUnchanged = zip(setClauses, args).allSatisfy { clause, value in
+        let column = String(clause.dropLast(" = ?".count))
+        // `lookup_key` is the name's own derivation, compared through `name`.
+        if column == "lookup_key" { return true }
+        // A column the row does not carry cannot be shown unchanged.
+        guard row.hasColumn(column) else { return false }
+        return (row[column] as DatabaseValue) == (value?.databaseValue ?? .null)
+      }
+      var weekdaysUnchanged = true
+      if let frequency = validated.frequency {
+        let current = Set(try Self.loadHabitWeekdayInts(db, habitId: id))
+        let requested = Set((frequency.toFields().weekdays ?? []).map { Int($0.rawValue) })
+        weekdaysUnchanged = current == requested
+      }
+      if columnsUnchanged && weekdaysUnchanged {
+        let today = try WorkflowTimezone.todayYmdForConn(db)
+        return try Self.mapHabitRow(db, row: row, date: today)
+      }
+    } else if setClauses.isEmpty {
+      throw LorvexCoreError.notFound(entity: .habit, id: id)
+    }
+    let before = try Self.recordedHabit(db, id: id)
+
+    let version = hlc.nextVersionString()
+    let now = SyncTimestampFormat.syncTimestampNow()
+    setClauses.append("version = ?")
+    args.append(version)
+    setClauses.append("updated_at = ?")
+    args.append(now)
+    args.append(id)
+    args.append(version)
+    try db.execute(
+      sql: "UPDATE habits SET \(setClauses.joined(separator: ", ")) WHERE id = ? AND ? > version",
+      arguments: StatementArguments(args))
+    // An unknown id changed no row above; it must be refused here, before the
+    // weekday rebuild inserts child rows that name a habit that does not exist.
+    guard let row = try Self.habitColumnRow(db, id: id) else {
+      throw LorvexCoreError.notFound(entity: .habit, id: id)
+    }
+    // Rebuild the weekday materialization when the cadence changed. Local
+    // mutations always win the LWW gate above, so the rebuild tracks the new
+    // cadence; a non-weekly cadence yields an empty set that clears the child.
+    if let frequency = validated.frequency {
+      try Self.replaceHabitWeekdays(
+        db, habitId: id, weekdays: frequency.toFields().weekdays ?? [])
+    }
+    try self.enqueueUpsert(db, hlc: hlc, deviceId: deviceId, kind: .habit, entityId: id)
+    try self.writeChangelogRow(
+      db,
+      ChangelogEntry(
+        operation: "update", entityType: EntityName.habit, entityId: id, summary: summary(row["name"]),
+        before: before, after: try Self.recordedHabit(db, id: id)),
+      deviceId: deviceId)
+    let today = try WorkflowTimezone.todayYmdForConn(db)
+    return try Self.mapHabitRow(db, row: row, date: today)
   }
 
   /// Validate a caller-supplied milestone goal: nil passes through, a positive

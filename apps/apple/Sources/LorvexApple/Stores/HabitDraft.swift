@@ -41,6 +41,9 @@ final class HabitDraft: Identifiable {
   /// The habit whose rhythm the Repeat editor is changing; nil for a new
   /// habit.
   let rhythmHabit: LorvexHabit?
+  /// An assistant can give a rhythm by the week or the month a count per day, which the forms do not
+  /// offer. The editor of such a habit shows the count in every rhythm, so a save keeps it.
+  private let hasCountInEveryRhythm: Bool
   /// How far the draft's save has come. The store creates a habit from a
   /// draft only while it is `.editing`; a failed create returns it there.
   var saveState = DraftSaveState.editing
@@ -48,12 +51,14 @@ final class HabitDraft: Identifiable {
   /// An empty draft for a new habit: daily, once a day.
   init() {
     rhythmHabit = nil
+    hasCountInEveryRhythm = false
   }
 
   /// A draft holding `habit`'s rhythm (its cadence and per-day count), for
   /// the inspector's Repeat editor. The other fields keep their defaults.
   init(rhythmOf habit: LorvexHabit) {
     rhythmHabit = habit
+    hasCountInEveryRhythm = habit.countsPerDayBesideItsPeriod
     targetCountText = "\(habit.targetCount)"
     switch habit.frequencyType {
     case "weekly":
@@ -86,13 +91,16 @@ final class HabitDraft: Identifiable {
     return value
   }
 
-  /// Whether an invalid per-day count blocks the save. Only the daily and
-  /// weekly cadences show and use that count; `timesPerWeek` and `monthly`
-  /// pin it to 1, so a stale invalid value there blocks nothing.
-  var targetCountBlocksConfirm: Bool {
-    guard cadenceMode != .timesPerWeek, cadenceMode != .monthly else { return false }
-    return parsedTargetCount == nil
+  /// Whether the chosen rhythm shows and uses the per-day count. "Times a
+  /// week" owns its count in its own stepper, and monthly is one check-in on a
+  /// chosen day, unless the habit came with a count of its own.
+  var countsPerDay: Bool {
+    hasCountInEveryRhythm || (cadenceMode != .timesPerWeek && cadenceMode != .monthly)
   }
+
+  /// Whether an invalid per-day count blocks the save. A rhythm without one
+  /// pins it to 1, so a stale invalid value there blocks nothing.
+  var targetCountBlocksConfirm: Bool { countsPerDay && parsedTargetCount == nil }
 
   /// The milestone goal: a positive integer, or nil when the field is empty
   /// or not a positive number (the goal is optional, so either means none).
@@ -102,11 +110,10 @@ final class HabitDraft: Identifiable {
   }
 
   /// The chosen rhythm as the core takes it: a typed cadence and the per-day
-  /// `targetCount`. `timesPerWeek` (its count is the cadence's
-  /// `perPeriodTarget`) and `monthly` (one check-in on a chosen day) pin
-  /// `targetCount` to 1; an empty weekday set is every day.
+  /// `targetCount`, which is 1 unless the rhythm ``countsPerDay``. An empty
+  /// weekday set is every day.
   func cadenceInput() -> (cadence: HabitCadenceInput, targetCount: Int) {
-    let target = parsedTargetCount ?? 1
+    let target = countsPerDay ? parsedTargetCount ?? 1 : 1
     switch cadenceMode {
     case .weekly:
       let days = weekdays.filter { (0...6).contains($0) }.sorted()
@@ -115,9 +122,9 @@ final class HabitDraft: Identifiable {
       }
       return (HabitCadenceInput(frequencyType: "weekly", weekdays: days), target)
     case .timesPerWeek:
-      return (HabitCadenceInput(frequencyType: "times_per_week", perPeriodTarget: min(max(timesPerWeek, 1), 7)), 1)
+      return (HabitCadenceInput(frequencyType: "times_per_week", perPeriodTarget: min(max(timesPerWeek, 1), 7)), target)
     case .monthly:
-      return (HabitCadenceInput(frequencyType: "monthly", dayOfMonth: min(max(dayOfMonth, 1), 31)), 1)
+      return (HabitCadenceInput(frequencyType: "monthly", dayOfMonth: min(max(dayOfMonth, 1), 31)), target)
     case .daily:
       return (HabitCadenceInput(frequencyType: "daily"), target)
     }

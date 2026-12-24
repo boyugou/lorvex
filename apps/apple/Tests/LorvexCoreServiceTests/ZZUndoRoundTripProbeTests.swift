@@ -1,11 +1,12 @@
 import Foundation
 import GRDB
+import LorvexDomain
 import LorvexStore
 import XCTest
 
 @testable import LorvexCore
 
-// Persistent probe. Applies random assistant updates to tasks and one-off calendar events, then
+// Persistent probe. Applies random assistant updates to tasks, calendar events, lists, habits and memories, then
 // optionally a person's edit, then undoes the assistant's update, and checks the outcome field by
 // field: a field the update moved and nothing touched since is back to what it was, a field a
 // person changed since keeps the person's value, and a field the update did not move is as it
@@ -53,6 +54,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
   /// run that exercised nothing shows as such in the summary.
   private var counts = [
     "task": 0, "task restored": 0, "task kept": 0, "event": 0, "event restored": 0, "event kept": 0,
+    "catalog": 0, "catalog restored": 0, "catalog kept": 0,
   ]
 
   private func assistant<T>(_ body: () async throws -> T) async throws -> T {
@@ -283,11 +285,11 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
   // MARK: - Calendar events
 
   private func randomEventUpdate(
-    _ service: SwiftLorvexCoreService, _ id: String, rng: inout SplitMix64
+    _ service: SwiftLorvexCoreService, _ id: String, keepsDay: Bool, rng: inout SplitMix64
   ) async throws {
     let allDay: Bool? = chance(20, &rng) ? chance(50, &rng) : nil
     let timed = allDay.map { !$0 } ?? false
-    let startDate: String? = chance(40, &rng) ? dayString(Int.random(in: 1...20, using: &rng)) : nil
+    let startDate: String? = chance(40, &rng) && !keepsDay ? dayString(Int.random(in: 1...20, using: &rng)) : nil
     var startTime: String?
     var endTime: String?
     if timed || (allDay == nil && chance(35, &rng)) {
@@ -338,9 +340,11 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
   ) async throws {
     let id = pick(pool, &rng)
     let before = try await eventNow(service, id)
+    // Only an update that keeps the first day of a repeating event can be undone.
+    let repeats = before.recurrenceRule != nil
     let countBefore = try changelogCount(service)
     do {
-      try await assistant { try await randomEventUpdate(service, id, rng: &rng) }
+      try await assistant { try await randomEventUpdate(service, id, keepsDay: repeats, rng: &rng) }
     } catch {
       return
     }
@@ -351,7 +355,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
     var since = afterUpdate
     if chance(50, &rng) {
       do {
-        try await randomEventUpdate(service, id, rng: &rng)
+        try await randomEventUpdate(service, id, keepsDay: repeats, rng: &rng)
         since = try await eventNow(service, id)
       } catch {}
     }
@@ -402,6 +406,139 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
     return SwiftLorvexCalendarDeserializers.event(try XCTUnwrap(row))
   }
 
+  // MARK: - Lists, habits and memories
+
+  private enum CatalogItem {
+    case list(String), habit(String), memory(String)
+  }
+
+  /// The values of an item an undo restores, each under the name the undo reports.
+  private func catalogState(
+    _ service: SwiftLorvexCoreService, _ item: CatalogItem
+  ) async throws -> [(name: String, value: AnyHashable)] {
+    switch item {
+    case .list(let id):
+      let list = try await service.getList(id: id)
+      return [
+        ("name", list.name), ("description", list.description), ("color", list.color), ("icon", list.icon),
+      ]
+    case .habit(let id):
+      let day = dayString(3)
+      let active = try await service.loadHabits(date: day).habits
+      let archived = try await service.loadArchivedHabits(date: day).habits
+      let habit = try XCTUnwrap((active + archived).first { $0.id == id })
+      return [
+        ("name", habit.name), ("cue", habit.cue), ("color", habit.color), ("icon", habit.icon),
+        ("milestone_target", habit.milestoneTarget), ("archived", habit.archived),
+        (
+          "rhythm",
+          "\(habit.frequencyType) \(habit.weekdays ?? []) \(habit.perPeriodTarget ?? 0) "
+            + "\(habit.dayOfMonth ?? 0) \(habit.targetCount)"
+        ),
+      ]
+    case .memory(let id):
+      let memory = try service.read { db in
+        try Row.fetchOne(db, sql: "SELECT key, content FROM memories WHERE id = ?", arguments: [id])
+      }
+      let row = try XCTUnwrap(memory)
+      return [("key", row["key"] as String), ("content", row["content"] as String)]
+    }
+  }
+
+  private func randomCatalogUpdate(
+    _ service: SwiftLorvexCoreService, _ item: CatalogItem, rng: inout SplitMix64
+  ) async throws {
+    let color: String? = chance(35, &rng) ? pick(["", "#3B82F6", "#22C55E"], &rng) : nil
+    let icon: String? = chance(35, &rng) ? pick(["", "leaf", "star"], &rng) : nil
+    let text: Patch<String> = chance(45, &rng) ? pick([.clear, .set("One"), .set("Two")], &rng) : .unset
+    let name: String? = chance(45, &rng) ? pick(["Red", "Green", "Blue"], &rng) : nil
+    switch item {
+    case .list(let id):
+      _ = try await service.updateList(
+        id: id, name: name, description: text, color: color, icon: icon, aiNotes: chance(10, &rng) ? "ai" : nil)
+    case .habit(let id):
+      let cadence: HabitCadenceInput? =
+        chance(45, &rng)
+        ? pick(
+          [
+            .daily, HabitCadenceInput(frequencyType: "weekly", weekdays: [0, 3]),
+            HabitCadenceInput(frequencyType: "weekly"),
+            HabitCadenceInput(frequencyType: "times_per_week", perPeriodTarget: 3),
+            HabitCadenceInput(frequencyType: "monthly", dayOfMonth: 31),
+            HabitCadenceInput(frequencyType: "monthly"),
+          ], &rng) : nil
+      _ = try await service.updateHabit(
+        id: id, name: name, cue: text, color: color, icon: icon,
+        targetCount: chance(35, &rng) ? Int.random(in: 1...4, using: &rng) : nil,
+        archived: chance(20, &rng) ? chance(50, &rng) : nil, cadence: cadence,
+        milestoneTarget: chance(30, &rng) ? pick([.clear, .set(30), .set(50)], &rng) : .unset)
+    case .memory(let id):
+      let stored = try service.read { db in
+        try String.fetchOne(db, sql: "SELECT key FROM memories WHERE id = ?", arguments: [id])
+      }
+      let key = try XCTUnwrap(stored)
+      let content = pick(["Morning", "Evening", String(repeating: "Long ", count: 2_000)], &rng)
+      if chance(50, &rng) {
+        _ = try await service.upsertMemory(key: key, content: content)
+      } else {
+        _ = try await service.renameMemory(
+          oldKey: key, newKey: pick([key, "\(id.prefix(6))_a", "\(id.prefix(6))_b"], &rng),
+          content: chance(50, &rng) ? content : nil)
+      }
+    }
+  }
+
+  private func runCatalogRound(
+    _ service: SwiftLorvexCoreService, pool: [CatalogItem], seed: UInt64, round: Int, rng: inout SplitMix64
+  ) async throws {
+    let item = pick(pool, &rng)
+    let s0 = try await catalogState(service, item)
+    let countBefore = try changelogCount(service)
+    let write = rng
+    try await assistant {
+      var draws = write
+      try await randomCatalogUpdate(service, item, rng: &draws)
+    }
+    _ = rng.next()
+    let s1 = try await catalogState(service, item)
+    // An update that changed nothing leaves nothing to take back.
+    guard try changelogCount(service) == countBefore + 1 else { return }
+    let recorded = try service.read { db in
+      try String.fetchOne(
+        db,
+        sql: "SELECT id FROM ai_changelog WHERE operation NOT LIKE 'sync.%' ORDER BY timestamp DESC, id DESC")
+    }
+    let changelogID = try XCTUnwrap(recorded)
+    if chance(50, &rng) { try await randomCatalogUpdate(service, item, rng: &rng) }
+    let s2 = try await catalogState(service, item)
+    let countBeforeUndo = try changelogCount(service)
+    let context = "\(item)"
+    guard let result = await undo(service, changelogID, seed: seed, round: round, context: context) else { return }
+    counts["catalog", default: 0] += 1
+    if !result.reverted.isEmpty { counts["catalog restored", default: 0] += 1 }
+    if !result.kept.isEmpty { counts["catalog kept", default: 0] += 1 }
+    let s3 = try await catalogState(service, item)
+    for (index, group) in s0.enumerated() {
+      let holds = group.value != s1[index].value && s1[index].value == s2[index].value
+      let expected = holds ? group.value : s2[index].value
+      if s3[index].value != expected || result.reverted.contains(group.name) != holds {
+        note(
+          seed, round,
+          "\(item) \(group.name): expected \(expected), got \(s3[index].value) (before \(group.value), "
+            + "update \(s1[index].value), since \(s2[index].value)); reverted \(result.reverted) kept \(result.kept)")
+      }
+    }
+    if let again = await undo(service, changelogID, seed: seed, round: round, context: context),
+      !again.reverted.isEmpty
+    {
+      note(seed, round, "\(item): a second undo restored \(again.reverted)")
+    }
+    let written = try changelogCount(service) - countBeforeUndo
+    if written != (result.reverted.isEmpty ? 0 : 1) {
+      note(seed, round, "\(item): undo wrote \(written) changelog rows for reverted \(result.reverted)")
+    }
+  }
+
   // MARK: - The run
 
   func testUndoRoundTrips() async throws {
@@ -421,17 +558,30 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
       lists.append(try await service.createList(name: name, description: nil).id)
     }
     var events: [String] = []
-    for (index, title) in ["Alpha", "Beta"].enumerated() {
+    for (index, title) in ["Alpha", "Beta", "Weekly"].enumerated() {
       let created = try await service.createCalendarEvent(
         title: title, startDate: dayString(3 + index), endDate: nil, startTime: "09:00",
-        endTime: "10:00", allDay: false, location: "Clinic", notes: "start", recurrence: nil,
+        endTime: "10:00", allDay: false, location: "Clinic", notes: "start",
+        recurrence: title == "Weekly" ? TaskRecurrenceRule(freq: .weekly) : nil,
         timezone: "America/Los_Angeles", url: nil, color: nil, eventType: nil, personName: nil,
         attendees: nil)
       events.append(created.id)
     }
+    var catalog: [CatalogItem] = [
+      .list(try await service.createList(name: "Trips", description: "start").id),
+      .habit(
+        try await service.createHabit(
+          name: "Run", cue: "start", icon: nil, color: nil, targetCount: 1, cadence: .daily, milestoneTarget: nil
+        ).id),
+    ]
+    _ = try await service.upsertMemory(key: "start", content: "start")
+    let memory = try service.read { db in try String.fetchOne(db, sql: "SELECT id FROM memories") }
+    catalog.append(.memory(try XCTUnwrap(memory)))
 
     for round in 0..<rounds {
-      if chance(55, &rng) {
+      if chance(35, &rng) {
+        try await runCatalogRound(service, pool: catalog, seed: seed, round: round, rng: &rng)
+      } else if chance(55, &rng) {
         try await runTaskRound(service, pool: tasks, lists: lists, seed: seed, round: round, rng: &rng)
       } else {
         try await runEventRound(service, pool: events, seed: seed, round: round, rng: &rng)

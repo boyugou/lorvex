@@ -171,8 +171,11 @@ struct AssistantEditComparison: View {
       if field == "color" {
         Image(systemName: "circle.fill")
           .imageScale(.small)
-          .foregroundStyle(LorvexDesign.Palette.eventTint(item.event?.color))
+          .foregroundStyle(LorvexDesign.Palette.eventTint(item.color))
           .accessibilityHidden(true)
+      }
+      if let icon = AssistantEditFields.icon(field, of: item) {
+        Image(systemName: icon).imageScale(.small).foregroundStyle(.secondary).accessibilityHidden(true)
       }
       Text(userContent: text.isEmpty ? "—" : text)
         .frame(maxWidth: .infinity, alignment: .leading)

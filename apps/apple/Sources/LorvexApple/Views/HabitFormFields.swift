@@ -53,9 +53,7 @@ struct HabitFormSections: View {
   var body: some View {
     Section {
       HabitCadenceEditor(draft: draft, idPrefix: idPrefix)
-      // "Times a week" owns its count in its own stepper, and monthly is one
-      // check-in on a chosen day, so neither shows a per-day count.
-      if draft.cadenceMode != .timesPerWeek && draft.cadenceMode != .monthly {
+      if draft.countsPerDay {
         LabeledContent(
           String(
             localized: "habits.sheet.field.target_times_per_day", defaultValue: "Times per day",

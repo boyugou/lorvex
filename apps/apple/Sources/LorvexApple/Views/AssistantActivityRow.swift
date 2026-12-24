@@ -11,7 +11,8 @@ struct AssistantActivityRow: View {
   @Binding var isSaving: Bool
   let toggle: () -> Void
   let show: (LorvexDeepLinkRoute) -> Void
-  let restore: (AssistantActivity.Item) -> Void
+  let restore: ([AssistantActivity.Item]) -> Void
+  let archive: ([AssistantActivity.Item]) -> Void
   /// Opens the page that brings back deleted items.
   let recover: () -> Void
   /// Called once a task was reopened.
@@ -91,7 +92,7 @@ struct AssistantActivityRow: View {
       AssistantEditReview(store: store, entryID: changeID, isSaving: $isSaving)
       if let item = entry.items.first {
         if item.isArchived {
-          Button(Self.restoreLabel) { restore(item) }
+          Button(Self.restoreLabel) { restore([item]) }
         } else if let route = route(to: item) {
           Button(Self.showLabel) { show(route) }
         }
@@ -108,7 +109,8 @@ struct AssistantActivityRow: View {
       refusal
     } else {
       AssistantActivityItems(
-        store: store, entry: entry, isSaving: $isSaving, reopen: reopen, action: itemButton)
+        store: store, entry: entry, isSaving: $isSaving, reopen: reopen, restore: restore,
+        archive: archive, action: itemButton)
       refusal
     }
   }
@@ -137,7 +139,7 @@ struct AssistantActivityRow: View {
       LorvexIconButton(
         systemImage: "arrow.uturn.backward", label: Self.restoreLabel,
         accessibilityIdentifier: "assistant.activity.restore"
-      ) { restore(item) }
+      ) { restore([item]) }
     } else if entry.isRecoverable(item) {
       LorvexIconButton(
         systemImage: "arrow.uturn.backward.circle", label: LorvexDeletedItemRecovery.title,
@@ -154,7 +156,11 @@ struct AssistantActivityRow: View {
     String(localized: "common.reopen", defaultValue: "Reopen", table: "Localizable", bundle: LorvexL10n.bundle)
   }
 
-  private static var restoreLabel: String {
+  static var archiveLabel: String {
+    String(localized: "habits.row.archive", defaultValue: "Archive", table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
+  static var restoreLabel: String {
     String(
       localized: "habits.row.restore", defaultValue: "Restore", table: "Localizable", bundle: LorvexL10n.bundle)
   }

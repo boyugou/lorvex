@@ -7,7 +7,7 @@ import SwiftUI
 /// A recorded edit of a task or an event opens in place with its values before and after and an undo.
 /// A batch opens to the items it covered, and each of those to its own edit. A task an assistant
 /// archived is in no list, so its row brings it back, and the row of one it completed or cancelled
-/// reopens it. The row of a deleted item leads to the daily backups.
+/// reopens it. Several tasks it created can be archived together. The row of a deleted item leads to the daily backups.
 struct AssistantActivityView: View {
   let store: AppStore
   /// Which entry the window comes up with opened, for a capture.
@@ -84,11 +84,10 @@ struct AssistantActivityView: View {
               lorvexAnimated(LorvexDesign.Motion.quick) { openedID = openedID == entry.id ? nil : entry.id }
             } show: { route in
               show(route)
-            } restore: { item in
-              Task {
-                await store.restoreArchivedTask(item.id)
-                reading.changes += 1
-              }
+            } restore: { items in
+              save { await store.restoreArchivedTasks(items.map(\.id)) }
+            } archive: { items in
+              save { await store.archiveTasks(items.map(\.id)) }
             } recover: {
               isRecovering = true
             } changed: {
@@ -107,6 +106,16 @@ struct AssistantActivityView: View {
         }
       }
       .padding(LorvexDesign.Spacing.l)
+    }
+  }
+
+  private func save(_ write: @escaping () async -> Void) {
+    guard !isSaving else { return }
+    isSaving = true
+    Task {
+      await write()
+      isSaving = false
+      reading.changes += 1
     }
   }
 

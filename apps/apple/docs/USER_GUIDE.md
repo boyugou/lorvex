@@ -3457,6 +3457,9 @@ task or changing a repeating event, appear in Assistant Activity without
 your normal sync settings, and a restored event’s copy in Apple Calendar
 follows it.
 
+When an assistant created several tasks at once, **Archive** in the open row puts away
+all of them that are still to be done. **Restore** brings them back, one or all.
+
 An assistant can archive a task, which takes it out of every list without
 deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
 put the task back as it was. The row of a task, habit, or event an assistant

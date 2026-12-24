@@ -702,10 +702,11 @@ person living with the app, and then a decision.
   Assistant Task Edits those of one task. A batch update or deferral logs each
   of its tasks (2026-12-23), so each can be taken back, or all of them. A task
   it completed or cancelled reopens from its row with its plan, future reminders
-  and dependencies, one or a whole batch (2026-12-24). Still open: a batch that
-  moved tasks to another list, repeating events and series edits (their
-  occurrence bookkeeping is not a field restore), and habits and lists. A record whose snapshot exceeds the 4000-byte log cap (long notes)
-  cannot be undone from the log alone.
+  and dependencies, one or a whole batch (2026-12-24), and tasks it created
+  together can be archived and restored. Still open: a batch that moved tasks to
+  another list, repeating events and series edits (their occurrence bookkeeping
+  is not a field restore), and habits and lists. A record whose snapshot exceeds
+  the 4000-byte log cap (long notes) cannot be undone from the log alone.
 - Locale follow-ups. Lists of names are joined the way the system does, and the
   calendar starts its week as the system does. A habit's week starts on Monday
   everywhere, so that its count is the same on every device.

@@ -2,13 +2,16 @@ import LorvexCore
 import SwiftUI
 
 /// The items of one batch. One whose change the log kept opens to its own comparison, and all of them
-/// can be put back at once. Tasks the batch finished can be reopened, one by one or together.
+/// can be put back at once. Tasks the batch finished can be reopened, one by one or together, and
+/// those it created can be put away and brought back.
 struct AssistantActivityItems<Action: View>: View {
   let store: AppStore
   let entry: AssistantActivity
   /// True while an undo is being saved.
   @Binding var isSaving: Bool
   let reopen: ([AssistantActivity.Item]) -> Void
+  let restore: ([AssistantActivity.Item]) -> Void
+  let archive: ([AssistantActivity.Item]) -> Void
   @ViewBuilder let action: (AssistantActivity.Item) -> Action
 
   @State private var openedID: String?
@@ -23,7 +26,6 @@ struct AssistantActivityItems<Action: View>: View {
 
   private var changeIDs: [String] { entry.items.compactMap(\.changeID) }
   private var undoable: Int { undo.undoableCount(of: changeIDs) }
-  private var finished: [AssistantActivity.Item] { entry.items.filter(entry.canReopen) }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
@@ -54,32 +56,7 @@ struct AssistantActivityItems<Action: View>: View {
             .padding(.vertical, LorvexDesign.Spacing.xs)
         }
       }
-      if changeIDs.count > 1 && undoable > 0 {
-        Button(action: undoAll) {
-          Label {
-            Text(verbatim: "\(Self.undoAllTitle) (\(undoable.formatted()))").monospacedDigit()
-          } icon: {
-            Image(systemName: "arrow.uturn.backward")
-          }
-        }
-        .disabled(isSaving || undo.states == nil)
-        .padding(.top, LorvexDesign.Spacing.s)
-        .accessibilityIdentifier("assistant.activity.undo_all")
-      }
-      if finished.count > 1 {
-        Button {
-          reopen(finished)
-        } label: {
-          Label {
-            Text(verbatim: "\(AssistantActivityRow.reopenLabel) (\(finished.count.formatted()))").monospacedDigit()
-          } icon: {
-            Image(systemName: "arrow.counterclockwise")
-          }
-        }
-        .disabled(isSaving)
-        .padding(.top, LorvexDesign.Spacing.s)
-        .accessibilityIdentifier("assistant.activity.reopen_all")
-      }
+      wholeBatchActions
     }
     .task(id: Reading(isSaving: isSaving, changes: changes)) { await readStates() }
     .task {
@@ -89,6 +66,47 @@ struct AssistantActivityItems<Action: View>: View {
         changes += 1
       }
     }
+  }
+
+  @ViewBuilder private var wholeBatchActions: some View {
+    if changeIDs.count > 1 && undoable > 0 {
+      wholeBatchButton(Self.undoAllTitle, undoable, systemImage: "arrow.uturn.backward", id: "undo_all", undoAll)
+        .disabled(undo.states == nil)
+    }
+    let finished = entry.items.filter(entry.canReopen)
+    if finished.count > 1 {
+      wholeBatchButton(
+        AssistantActivityRow.reopenLabel, finished.count, systemImage: "arrow.counterclockwise", id: "reopen_all"
+      ) { reopen(finished) }
+    }
+    let created = entry.items.filter(entry.canArchive)
+    if created.count > 1 {
+      wholeBatchButton(
+        AssistantActivityRow.archiveLabel, created.count, systemImage: "archivebox", id: "archive_all"
+      ) { archive(created) }
+    }
+    let archived = entry.items.filter(\.isArchived)
+    if archived.count > 1 {
+      wholeBatchButton(
+        AssistantActivityRow.restoreLabel, archived.count, systemImage: "arrow.uturn.backward", id: "restore_all"
+      ) { restore(archived) }
+    }
+  }
+
+  /// Does one thing to `count` items of the batch.
+  private func wholeBatchButton(
+    _ title: String, _ count: Int, systemImage: String, id: String, _ action: @escaping () -> Void
+  ) -> some View {
+    Button(action: action) {
+      Label {
+        Text(verbatim: "\(title) (\(count.formatted()))").monospacedDigit()
+      } icon: {
+        Image(systemName: systemImage)
+      }
+    }
+    .disabled(isSaving)
+    .padding(.top, LorvexDesign.Spacing.s)
+    .accessibilityIdentifier("assistant.activity.\(id)")
   }
 
   private func readStates() async {

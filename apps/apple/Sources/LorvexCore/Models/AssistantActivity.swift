@@ -113,6 +113,11 @@ extension AssistantActivity {
     finishedTasks && !item.isFinished && !item.isArchived && !item.isGone
   }
 
+  /// True for a task this write created that is still to be done, which can be put away again.
+  public func canArchive(_ item: Item) -> Bool {
+    subject == .task && action == .created && !item.isArchived && !item.isGone && !item.isFinished
+  }
+
   private var finishedTasks: Bool { subject == .task && action.finishes }
 
   /// True for an item a daily backup can bring back.

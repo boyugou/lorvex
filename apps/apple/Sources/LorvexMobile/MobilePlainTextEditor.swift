@@ -36,12 +36,14 @@ public struct MobilePlainTextEditor: View {
 
   public var body: some View {
     ZStack(alignment: .topLeading) {
-      TextEditor(text: $text)
-        .font(LorvexDesign.Typography.primaryText)
-        .frame(minHeight: minHeight)
-        .scrollContentBackground(.hidden)
-        .padding(.horizontal, -Self.textInset)
-        .accessibilityLabel(accessibilityLabel ?? placeholder)
+      MobileTextViewShield {
+        TextEditor(text: $text)
+          .font(LorvexDesign.Typography.primaryText)
+          .frame(minHeight: minHeight)
+          .scrollContentBackground(.hidden)
+          .padding(.horizontal, -Self.textInset)
+          .accessibilityLabel(accessibilityLabel ?? placeholder)
+      }
       if text.isEmpty && !placeholder.isEmpty {
         Text(placeholder)
           .font(LorvexDesign.Typography.primaryText)
@@ -52,4 +54,29 @@ public struct MobilePlainTextEditor: View {
       }
     }
   }
+}
+
+/// Keeps questions about alignment away from the text view inside.
+///
+/// A container asks its children where their text baselines are. While something animates, SwiftUI
+/// lays out on a thread of its own, and on iOS 18 a text view answers there by resizing its text and
+/// back again. That marks it for a layout, which the same thread then runs, and UIKit ends the app
+/// because its views belong to the main thread. The first typed character was enough: it takes the
+/// placeholder away.
+struct MobileTextViewShield: Layout {
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    subviews.first?.sizeThatFits(proposal) ?? .zero
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+  }
+
+  func explicitAlignment(
+    of guide: HorizontalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) -> CGFloat? { nil }
+
+  func explicitAlignment(
+    of guide: VerticalAlignment, in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) -> CGFloat? { nil }
 }

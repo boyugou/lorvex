@@ -37,7 +37,7 @@ struct MobileShareTextTests {
         Coordinate with QA.
 
         When: Mon, Sep 28, 2026
-        How long: 45 min
+        Estimate: 45 min
         Due: Tue, Sep 29, 2026
         List: Work
         Priority: High

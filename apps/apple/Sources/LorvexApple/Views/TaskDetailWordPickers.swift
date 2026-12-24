@@ -192,93 +192,51 @@ struct TaskPlanTimeRow: View {
   }
 }
 
-/// The picker behind the length field: a ring that fills toward two hours
-/// with the minutes in its center ("Not set" while there is no estimate),
-/// steppers of fifteen minutes, and the common lengths as one-click choices
-/// that wrap onto a second line when the language's labels run long.
+/// Presets apply immediately. Keep free typing out of autosave until Done
+/// or Return so replacing 90 with 25 cannot briefly publish 2 or a blank.
 struct TaskDetailLengthPicker: View {
   @Binding var minutesText: String
-  @Environment(\.colorScheme) private var colorScheme
-
+  let scheduledMinutes: Int?
+  @State private var pending: String?
+  @Environment(\.dismiss) private var dismiss
   private typealias Choices = LorvexTaskFieldChoices
 
-  private var minutes: Int { Choices.minutes(fromText: minutesText) }
+  private func set(_ minutes: Int) {
+    pending = nil
+    minutesText = Choices.text(forMinutes: minutes)
+  }
 
-  private func set(_ value: Int) { minutesText = Choices.text(forMinutes: value) }
+  private func apply() {
+    guard let pending, let minutes = Choices.estimate(from: pending) else { return }
+    set(minutes)
+    dismiss()
+  }
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
-      InspectorEditorHeader(
-        title: String(
-          localized: "task_detail.picker.length", defaultValue: "How Long", table: "Localizable",
-          bundle: LorvexL10n.bundle),
-        hint: nil)
-      HStack(spacing: LorvexDesign.Spacing.l) {
-        stepButton(systemImage: "minus", delta: -Choices.lengthStep)
-        ZStack {
-          Circle()
-            .stroke(
-              LorvexDesign.Palette.accent.opacity(LorvexDesign.Palette.trackOpacity(for: colorScheme)),
-              lineWidth: 6)
-          LorvexProgressArc(
-            fraction: Choices.lengthFraction(minutes), style: LorvexDesign.Palette.accent, lineWidth: 6)
-          if minutes > 0 {
-            VStack(spacing: 0) {
-              Text(minutes, format: .number)
-                .font(LorvexDesign.Typography.screenTitle.monospacedDigit())
-              Text(
-                LocalizedStringResource(
-                  "task_detail.metadata.minutes_unit", defaultValue: "min", table: "Localizable",
-                  bundle: LorvexL10n.bundle)
-              )
-              .font(LorvexDesign.Typography.tertiaryText)
-              .foregroundStyle(.secondary)
-            }
-          } else {
-            Text(
-              LocalizedStringResource(
-                "task_detail.picker.length_unset", defaultValue: "Not set", table: "Localizable",
-                bundle: LorvexL10n.bundle)
-            )
-            .font(LorvexDesign.Typography.secondaryText)
-            .foregroundStyle(.secondary)
-          }
-        }
-        .frame(width: 96, height: 96)
-        .reduceMotionAnimation(LorvexDesign.Motion.quick, value: minutes)
-        stepButton(systemImage: "plus", delta: Choices.lengthStep)
-      }
-      .frame(maxWidth: .infinity)
-      LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs) {
-        ForEach(Choices.lengthPresets, id: \.self) { preset in
-          InspectorEditorPill(label: LorvexDurationFormat.minutes(preset), isOn: minutes == preset) {
-            set(preset)
-          }
-        }
-      }
-      if minutes > 0 {
+      InspectorEditorHeader(title: TaskDetailSentenceCopy.addLength, hint: nil)
+      LorvexEstimateControl(
+        text: Binding(get: { pending ?? minutesText }, set: { pending = $0 }),
+        scheduledMinutes: scheduledMinutes, select: set
+      )
+      .onSubmit(apply)
+      HStack {
         Button(
           String(
             localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable",
-            bundle: LorvexL10n.bundle),
-          role: .destructive
+            bundle: LorvexL10n.bundle)
         ) { set(0) }
         .buttonStyle(.borderless)
+        .disabled(minutesText.isEmpty && pending == nil)
+        Spacer()
+        Button(String(localized: "common.done", defaultValue: "Done", table: "Localizable", bundle: LorvexL10n.bundle))
+        {
+          if pending == nil { dismiss() } else { apply() }
+        }
+        .disabled(pending.map { Choices.estimate(from: $0) == nil } ?? false)
+        .keyboardShortcut(.defaultAction)
       }
     }
-    .frame(width: 280)
-  }
-
-  private func stepButton(systemImage: String, delta: Int) -> some View {
-    Button {
-      set(Choices.length(minutes, steppedBy: delta))
-    } label: {
-      Image(systemName: systemImage)
-        .frame(width: 28, height: 28)
-    }
-    .buttonStyle(.bordered)
-    .buttonBorderShape(.circle)
-    .disabled(delta < 0 ? minutes <= 0 : minutes >= Choices.lengthMax)
-    .accessibilityLabel(Choices.lengthStepAccessibilityLabel(delta: delta))
+    .frame(width: 300)
   }
 }

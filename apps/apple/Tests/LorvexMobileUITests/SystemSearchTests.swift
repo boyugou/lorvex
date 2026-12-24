@@ -1,3 +1,4 @@
+import CoreSpotlight
 import XCTest
 
 /// The app's tasks in the system's own search, reached the way a person reaches it: by leaving the
@@ -100,9 +101,36 @@ final class SystemSearchTests: XCTestCase {
     XCTAssertTrue(result.waitForExistence(timeout: 8))
   }
 
+  /// Finds an item of the test's own, or skips the test. The search of a simulator that has just
+  /// started can take minutes to answer anything at all, whoever wrote it: 3 and 12 minutes in two
+  /// runs on a hosted machine. Nothing the app does is to be learned from that.
   @MainActor
-  func testTaskIsFoundInSystemSearchAndOpens() {
+  private func requireAnsweringSystemSearch(within limit: TimeInterval = 240) async throws {
+    let word = "Quenfold" + UUID().uuidString.prefix(6).lowercased()
+    let attributes = CSSearchableItemAttributeSet(contentType: .text)
+    attributes.title = word
+    let item = CSSearchableItem(uniqueIdentifier: word, domainIdentifier: "control", attributeSet: attributes)
+    let answered = XCTestExpectation(description: "The system's search answers")
+    try await CSSearchableIndex.default().indexSearchableItems([item])
+    let asking = Task.detached {
+      while !Task.isCancelled {
+        let query = CSSearchQuery(queryString: "title == '\(word)'", queryContext: CSSearchQueryContext())
+        for try await _ in query.results { return answered.fulfill() }
+        try await Task.sleep(for: .seconds(2))
+      }
+    }
+    let start = Date()
+    let result = await XCTWaiter().fulfillment(of: [answered], timeout: limit)
+    asking.cancel()
+    print("the system's search answered: \(result == .completed), after \(Int(Date().timeIntervalSince(start))) s")
+    CSSearchableIndex.default().deleteSearchableItems(withIdentifiers: [word]) { _ in }
+    if result != .completed { throw XCTSkip("The system's search did not answer within \(Int(limit)) s") }
+  }
+
+  @MainActor
+  func testTaskIsFoundInSystemSearchAndOpens() async throws {
     continueAfterFailure = false
+    try await requireAnsweringSystemSearch()
     let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",

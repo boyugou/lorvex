@@ -45,10 +45,7 @@ private struct DetachedListWindowContent: View {
     Group {
       if let windowStore, hasLoaded {
         ListDetailPane(store: windowStore)
-          .lorvexRecurringCancelDialog(windowStore)
-          .lorvexPermanentDeleteDialog(windowStore)
-          .lorvexSnoozeDaySheet(windowStore)
-          .lorvexErrorAlert(windowStore)
+          .lorvexStoreDialogs(windowStore)
       } else {
         DetachedWindowLoadingView(
           systemImage: "tray",

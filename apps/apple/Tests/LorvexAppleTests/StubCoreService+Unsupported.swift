@@ -55,6 +55,9 @@ extension StubCoreService {
   {
     try await preview.removeTaskReminder(taskID: taskID, reminderID: reminderID)
   }
+  func clearReviewedTaskAINotes(_ reviewed: LorvexTask) async throws -> LorvexTask {
+    try await preview.clearReviewedTaskAINotes(reviewed)
+  }
   func setTaskAINotes(taskID: LorvexTask.ID, notes: String) async throws -> LorvexTask {
     throw unsupportedStubCoreOperation()
   }

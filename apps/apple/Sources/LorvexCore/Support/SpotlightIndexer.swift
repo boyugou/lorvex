@@ -45,9 +45,9 @@
     /// Hands over a batch at once and returns when the system has taken it in. The domain has no
     /// summary until then, so a write that breaks off is not taken for a whole one.
     let write: @Sendable (SpotlightDomain, SpotlightIndexBatch) async throws -> Void
-    /// Deletes every item of the domain outside the group. The system does this at a time of its own
-    /// choosing, also after a batch that was handed over later.
-    let deleteOtherGroups: @Sendable (SpotlightDomain, Int) async throws -> Void
+    /// Deletes the items of the groups before the given one. The system does this at a time of its
+    /// own choosing: after a batch that was handed over later, or minutes from now.
+    let deleteEarlierGroups: @Sendable (SpotlightDomain, Int) async throws -> Void
     /// The group last written to, as this device remembers it.
     let lastGroup: @Sendable (SpotlightDomain) -> Int?
     let rememberGroup: @Sendable (SpotlightDomain, Int) -> Void
@@ -86,8 +86,8 @@
           }
         }
       },
-      deleteOtherGroups: { domain, group in
-        try await index(domain).deleteSearchableItems(withDomainIdentifiers: domain.names(exceptGroup: group))
+      deleteEarlierGroups: { domain, group in
+        try await index(domain).deleteSearchableItems(withDomainIdentifiers: domain.names(beforeGroup: group))
         // The Mac app kept the identifiers of its items here up to version 1.0.8.
         UserDefaults.standard.removeObject(forKey: "spotlight.indexedIdentifiers.\(domain.rawValue)")
       },
@@ -103,16 +103,18 @@
   /// Every later replace of the run writes what changed.
   ///
   /// iPhone and iPad write as the app is left, and have about half a minute for it. A busy system took
-  /// that long to answer a single question. So the question for the summary has a limit, and a whole
-  /// domain is written before the old items are deleted: the deletion can take as long.
-  ///
-  /// The system may delete by domain after it took in what was written later. A whole domain is
-  /// therefore written to another group than the last one, and only the other groups are deleted.
+  /// that long to answer a single question, and longer to delete by domain. So the question for the
+  /// summary has a limit, and nothing waits for the deletion: a whole domain is written to another
+  /// group than the last one, can be found and added to from then on, and gets its summary when the
+  /// earlier groups are gone.
   actor SpotlightIndexer {
     private struct Holding {
       /// The fingerprint of every item.
-      let items: [String: UInt64]
+      var items: [String: UInt64]
       let group: Int
+      /// Whether the earlier groups are gone. Until then the index gets no summary, so that a run
+      /// that ends before leaves it to the next one to write everything again.
+      var isAlone: Bool
     }
 
     private let backend: SpotlightIndexBackend
@@ -121,22 +123,46 @@
     private var indexed: [SpotlightDomain: Holding] = [:]
     /// The domains whose last write did not come to its end.
     private var failed: Set<SpotlightDomain> = []
-    /// The last replace of each domain. Two of one domain at once would leave the index with one's
+    /// The last step of each domain. Two of one domain at once would leave the index with one's
     /// items and the other's record of them.
-    private var lastReplace: [SpotlightDomain: Task<Void, Never>] = [:]
+    private var lastStep: [SpotlightDomain: Task<Void, Never>] = [:]
+    /// The deletions under way.
+    private var deletions: [SpotlightDomain: Task<Void, Never>] = [:]
 
     init(backend: SpotlightIndexBackend = .live, answerLimit: Duration = .seconds(1)) {
       self.backend = backend
       self.answerLimit = answerLimit
     }
 
+    /// Returns when the documents can be found.
     func replace(_ domain: SpotlightDomain, with documents: [SpotlightDocument]) async throws {
-      let earlier = lastReplace[domain]
+      try await inTurn(domain) { try await self.write(domain, documents) }
+    }
+
+    /// Returns when nothing can be found any more in the domains last replaced without documents. An
+    /// erase relies on that, and goes no further when this throws.
+    func waitUntilErased() async throws {
+      for domain in indexed.filter({ $0.value.items.isEmpty }).keys {
+        await deletions[domain]?.value
+        guard let holding = indexed[domain], holding.items.isEmpty, !holding.isAlone else { continue }
+        // The deletion failed.
+        try await backend.deleteEarlierGroups(domain, holding.group)
+        try await inTurn(domain) { try await self.finish(domain, holding.group) }
+      }
+    }
+
+    /// Returns when no deletion is under way.
+    func settle() async {
+      for deletion in deletions.values { await deletion.value }
+    }
+
+    private func inTurn(_ domain: SpotlightDomain, _ step: @escaping @Sendable () async throws -> Void) async throws {
+      let earlier = lastStep[domain]
       let work = Task {
         await earlier?.value
-        try await write(domain, documents)
+        try await step()
       }
-      lastReplace[domain] = Task { _ = await work.result }
+      lastStep[domain] = Task { _ = await work.result }
       try await work.value
     }
 
@@ -147,32 +173,41 @@
       // After a write that failed in this run nobody knows what the index holds.
       let stored = known == nil && !failed.contains(domain) ? await storedSummary(domain) : nil
       if let stored, stored == SpotlightSummary(of: next, group: stored.group) {
-        indexed[domain] = Holding(items: next, group: stored.group)
+        indexed[domain] = Holding(items: next, group: stored.group, isAlone: true)
         return
       }
 
       indexed[domain] = nil
       failed.insert(domain)
-      let group: Int
-      if let known {
-        group = known.group
+      if var holding = known {
         try await backend.write(
           domain,
           SpotlightIndexBatch(
-            group: group, items: documents.filter { known.items[$0.identifier] != next[$0.identifier] },
-            gone: Set(known.items.keys).subtracting(next.keys).sorted(),
-            summary: SpotlightSummary(of: next, group: group)))
+            group: holding.group, items: documents.filter { holding.items[$0.identifier] != next[$0.identifier] },
+            gone: Set(holding.items.keys).subtracting(next.keys).sorted(),
+            summary: holding.isAlone ? SpotlightSummary(of: next, group: holding.group) : nil))
+        holding.items = next
+        indexed[domain] = holding
       } else {
         let last = stored?.group ?? backend.lastGroup(domain)
-        group = last.map { ($0 + 1) % SpotlightDomain.groupCount } ?? 0
+        let group = last.map { ($0 + 1) % SpotlightDomain.groupCount } ?? 0
         backend.rememberGroup(domain, group)
         try await backend.write(domain, SpotlightIndexBatch(group: group, items: documents))
-        try await backend.deleteOtherGroups(domain, group)
-        try await backend.write(
-          domain, SpotlightIndexBatch(group: group, summary: SpotlightSummary(of: next, group: group)))
+        indexed[domain] = Holding(items: next, group: group, isAlone: false)
+        deletions[domain] = Task {
+          guard (try? await backend.deleteEarlierGroups(domain, group)) != nil else { return }
+          try? await inTurn(domain) { try await self.finish(domain, group) }
+        }
       }
       failed.remove(domain)
-      indexed[domain] = Holding(items: next, group: group)
+    }
+
+    /// Gives the domain its summary once the groups before `group` are gone.
+    private func finish(_ domain: SpotlightDomain, _ group: Int) async throws {
+      guard let holding = indexed[domain], holding.group == group else { return }
+      try await backend.write(
+        domain, SpotlightIndexBatch(group: group, summary: SpotlightSummary(of: holding.items, group: group)))
+      indexed[domain]?.isAlone = true
     }
 
     /// The summary the index keeps, or nil when it does not answer in time.
@@ -199,6 +234,8 @@
     public func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
       try await indexer.replace(.tasks, with: tasks.map(SpotlightDocument.init(task:)))
     }
+
+    public func waitUntilErased() async throws { try await indexer.waitUntilErased() }
   }
 
   public struct SpotlightContentSearchIndexer: ContentSearchIndexing {
@@ -221,5 +258,7 @@
     public func replaceIndexedCalendarEvents(_ events: [CalendarSearchIndexEntry]) async throws {
       try await indexer.replace(.calendarEvents, with: events.map(SpotlightDocument.init(event:)))
     }
+
+    public func waitUntilErased() async throws { try await indexer.waitUntilErased() }
   }
 #endif

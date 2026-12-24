@@ -35,7 +35,7 @@ extension SwiftLorvexCoreService {
 
   /// What the review of an edit compares (`previewAssistantEdit(id:)`).
   private static let comparedChanges: [EntityKind: AiChangelogComparison] = [
-    .task: .init(keys: undoableTaskFields.flatMap(\.keys) + ["list_id"]),
+    .task: .init(keys: undoableTaskFields.flatMap(\.keys)),
     .calendarEvent: .init(keys: reviewedEventFields.flatMap(\.keys), empty: seriesKeys),
   ]
 }

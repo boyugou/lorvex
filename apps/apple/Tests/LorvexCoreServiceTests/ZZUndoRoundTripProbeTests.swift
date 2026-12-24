@@ -132,6 +132,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
     var availableFrom: Date?
     var tags: [String]
     var dependsOn: [String]
+    var listID: String?
 
     /// `rawPriority` is the stored value: an unset priority reads as P2 in the model.
     init(_ task: LorvexTask, rawPriority: Int?) {
@@ -145,6 +146,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
       availableFrom = task.availableFrom
       tags = task.tags.sorted()
       dependsOn = task.dependsOn.sorted()
+      listID = task.listID
     }
 
     /// The fields an undo restores, as groups: name and value. The planned day and its time are
@@ -160,7 +162,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
             + (plannedTime.map { "\($0.lowerBound)-\($0.upperBound)" } ?? "none")
         ),
         ("available_from", availableFrom ?? .distantPast),
-        ("tags", tags), ("depends_on", dependsOn),
+        ("tags", tags), ("depends_on", dependsOn), ("list_id", listID ?? "none"),
       ]
     }
   }
@@ -174,7 +176,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
   }
 
   private func randomTaskDraft(
-    _ id: String, others: [String], rng: inout SplitMix64
+    _ id: String, others: [String], lists: [String], rng: inout SplitMix64
   ) -> TaskUpdateDraft {
     var draft = TaskUpdateDraft(id: id)
     if chance(40, &rng) { draft.title = pick(["Report", "Taxes", "Call Ana", "Plan trip"], &rng) }
@@ -210,11 +212,12 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
     }
     if chance(30, &rng) { draft.tags = ["a", "b", "c"].filter { _ in chance(50, &rng) } }
     if chance(25, &rng) { draft.dependsOn = others.filter { _ in chance(40, &rng) } }
+    if chance(25, &rng) { draft.listID = pick(lists, &rng) }
     return draft
   }
 
   private func runTaskRound(
-    _ service: SwiftLorvexCoreService, pool: [String], seed: UInt64, round: Int,
+    _ service: SwiftLorvexCoreService, pool: [String], lists: [String], seed: UInt64, round: Int,
     rng: inout SplitMix64
   ) async throws {
     let id = pick(pool, &rng)
@@ -222,7 +225,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
     let later = Array(pool[(pool.firstIndex(of: id)! + 1)...])
     let s0 = try await taskState(service, id)
     let countBefore = try changelogCount(service)
-    let update = randomTaskDraft(id, others: later, rng: &rng)
+    let update = randomTaskDraft(id, others: later, lists: lists, rng: &rng)
     do {
       _ = try await assistant { try await service.updateTask(update) }
     } catch {
@@ -235,7 +238,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
     // Sometimes a person edits afterwards.
     var s2 = s1
     if chance(50, &rng) {
-      let edit = randomTaskDraft(id, others: later, rng: &rng)
+      let edit = randomTaskDraft(id, others: later, lists: lists, rng: &rng)
       do {
         _ = try await service.updateTask(edit)
         s2 = try await taskState(service, id)
@@ -413,6 +416,10 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
     for title in ["One", "Two", "Three", "Four"] {
       tasks.append(try await service.createTask(title: title, notes: "start").id)
     }
+    var lists: [String] = []
+    for name in ["Home", "Work"] {
+      lists.append(try await service.createList(name: name, description: nil).id)
+    }
     var events: [String] = []
     for (index, title) in ["Alpha", "Beta"].enumerated() {
       let created = try await service.createCalendarEvent(
@@ -425,7 +432,7 @@ final class ZZUndoRoundTripProbeTests: XCTestCase {
 
     for round in 0..<rounds {
       if chance(55, &rng) {
-        try await runTaskRound(service, pool: tasks, seed: seed, round: round, rng: &rng)
+        try await runTaskRound(service, pool: tasks, lists: lists, seed: seed, round: round, rng: &rng)
       } else {
         try await runEventRound(service, pool: events, seed: seed, round: round, rng: &rng)
       }

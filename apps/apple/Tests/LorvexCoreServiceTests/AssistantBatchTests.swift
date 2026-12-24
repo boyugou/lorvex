@@ -78,6 +78,38 @@ final class AssistantBatchTests: XCTestCase {
     XCTAssertEqual(other.plannedDate, later)
   }
 
+  func testEachTaskOfABatchMoveGoesBackToItsList() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let home = try await service.createList(name: "Home", description: nil)
+    let work = try await service.createList(name: "Work", description: nil)
+    let first = try await service.createTask(title: "Call Anna", notes: "")
+    let second = try await service.createTask(title: "Buy milk", notes: "")
+    let there = try await service.createTask(title: "Send invoice", notes: "")
+    _ = try await service.moveTask(id: second.id, toListID: home.id)
+    _ = try await service.moveTask(id: there.id, toListID: work.id)
+    let result = try await assist("batch_move_tasks") {
+      try await service.batchMoveTasks(ids: [second.id, there.id, "missing", first.id], toListID: work.id)
+    }
+    XCTAssertEqual(result.moved.map(\.id), [second.id, first.id])
+    XCTAssertEqual(result.skipped, ["missing"])
+
+    let entries = try await service.loadAssistantActivity(limit: 10).entries
+    XCTAssertEqual(entries.map(\.action), [.movedToList])
+    let items = try XCTUnwrap(entries.first).items
+    XCTAssertEqual(items.map(\.id), [second.id, first.id])
+    for item in items {
+      let review = try await service.previewAssistantEdit(id: XCTUnwrap(item.changeID))
+      XCTAssertEqual(review.fields, ["list_id"])
+      XCTAssertEqual(review.listNames[work.id], "Work")
+      _ = try await service.undoAssistantEdit(review)
+    }
+    let lists = try await [service.loadTask(id: first.id).listID, service.loadTask(id: second.id).listID]
+    XCTAssertEqual(lists, [first.listID, home.id])
+    let edits = try await service.recentAssistantTaskEdits(taskID: first.id)
+    XCTAssertEqual(edits.map(\.id), [try XCTUnwrap(items[1].changeID)])
+    XCTAssertEqual(edits.first?.summary, "Moved task 'Call Anna' to list 'Work'")
+  }
+
   func testADeferralOfATaskWithLongNotesKeepsItsReason() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let long = try await service.createTask(title: "Read the contract", notes: String(repeating: "clause ", count: 900))
@@ -112,6 +144,7 @@ final class AssistantBatchTests: XCTestCase {
   func testSaysWhereEachChangeStands() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let list = try await service.createList(name: "Errands", description: "", color: nil, icon: nil)
+    let elsewhere = try await service.createList(name: "Garden", description: "", color: nil, icon: nil)
     var ids: [LorvexTask.ID] = []
     for title in ["Call Anna", "Buy milk", "Water plants"] {
       ids.append(try await service.createTask(title: title, notes: "").id)
@@ -128,9 +161,10 @@ final class AssistantBatchTests: XCTestCase {
     let changes = try XCTUnwrap(entries.first).items.compactMap(\.changeID)
 
     var states = await service.assistantEditStates(ids: changes + ["gone"])
-    XCTAssertEqual(states, [changes[0]: .undoable, changes[1]: .kept, changes[2]: .kept])
+    XCTAssertEqual(states, [changes[0]: .undoable, changes[1]: .kept, changes[2]: .undoable])
     _ = try await service.undoAssistantEdit(service.previewAssistantEdit(id: changes[0]))
     _ = try await service.updateTask(.init(id: all[1], title: "Buy milk"))
+    _ = try await service.moveTask(id: all[2], toListID: elsewhere.id)
     states = await service.assistantEditStates(ids: changes)
     XCTAssertEqual(states, [changes[0]: .undone, changes[1]: .undone, changes[2]: .kept])
   }

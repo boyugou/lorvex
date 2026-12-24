@@ -22,7 +22,7 @@ struct AssistantEditFields {
       String(
         localized: "tasks.column.status", defaultValue: "Status",
         table: "Localizable", bundle: LorvexL10n.bundle)
-    case "list": TaskDetailSentenceCopy.addList
+    case "list_id": TaskDetailSentenceCopy.addList
     case "priority": TaskDetailSentenceCopy.addPriority
     case "estimated_minutes": TaskDetailSentenceCopy.addLength
     case "due_date": TaskDetailSentenceCopy.addDue
@@ -69,7 +69,7 @@ struct AssistantEditFields {
     case "title": return task.title
     case "notes": return task.notes
     case "status": return task.status.localizedName
-    case "list": return task.listID.flatMap { edit.listNames[$0] } ?? AssistantEditCopy.unavailable
+    case "list_id": return task.listID.flatMap { edit.listNames[$0] } ?? AssistantEditCopy.unavailable
     case "priority": return task.priority.localizedName
     case "estimated_minutes": return task.estimatedMinutes.map { LorvexDurationFormat.minutes($0) } ?? ""
     case "due_date": return day(task.dueDate)

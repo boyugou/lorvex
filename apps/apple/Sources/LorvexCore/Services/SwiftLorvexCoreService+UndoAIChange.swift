@@ -45,8 +45,9 @@ extension SwiftLorvexCoreService {
     }
 
     var input = TaskUpdateInput(id: change.entityID)
+    let blocked: Set<String> = try Self.earlierListIsGone(db, change) ? ["list_id"] : []
     let (reverted, kept) = Self.putBack(
-      Self.undoableTaskFields, change, now: now, selecting: selection, into: &input)
+      Self.undoableTaskFields, change, now: now, selecting: selection, except: blocked, into: &input)
     guard !reverted.isEmpty else {
       return UndoAIChangeResult(
         task: try SwiftLorvexTaskDeserializers.task(current), reverted: [], kept: kept)
@@ -55,6 +56,13 @@ extension SwiftLorvexCoreService {
       db, hlc: hlc, deviceId: deviceId, input: input,
       summary: { "Took back an earlier change to task '\($0)'" })
     return UndoAIChangeResult(task: restored, reverted: reverted, kept: kept)
+  }
+
+  /// True when the change moved the task out of a list that has been deleted since, so there is
+  /// nowhere to move it back to.
+  static func earlierListIsGone(_ db: Database, _ change: RecordedUpdate) throws -> Bool {
+    guard let earlier = text(change.before["list_id"]) else { return true }
+    return try ListRepo.getList(db, id: ListId(trusted: earlier)) == nil
   }
 
   // MARK: - A calendar event
@@ -113,7 +121,7 @@ extension SwiftLorvexCoreService {
 
       init?(operation: String, entityType: String) {
         switch (operation, entityType) {
-        case ("update", EntityName.task): self = .task
+        case ("update", EntityName.task), ("move", EntityName.task): self = .task
         case ("defer", EntityName.task): self = .taskDeferral
         case ("update", EntityName.calendarEvent): self = .calendarEvent
         default: return nil
@@ -146,7 +154,9 @@ extension SwiftLorvexCoreService {
     guard let kind = RecordedUpdate.Kind(operation: operation, entityType: entityType),
       let entityID: String = row["entity_id"]
     else {
-      throw undoRefusal("Only an update to a task or a calendar event, or a task deferral, can be undone.")
+      throw undoRefusal(
+        "Only an update to a task or a calendar event, a move of a task to another list, or a task "
+          + "deferral can be undone.")
     }
     // What a person did stays theirs: an assistant never undoes it.
     let initiator: String? = row["initiated_by"]
@@ -206,17 +216,20 @@ extension SwiftLorvexCoreService {
   }
 
   /// Writes the earlier value of every field the change moved and `now` still holds as the change
-  /// set it into `input`. A field edited since is not touched; both lists carry wire names.
+  /// set it into `input`. A field edited since is not touched, nor is one of `blocked`, whose earlier
+  /// value can no longer be stored; both lists carry wire names.
   private static func putBack<Input>(
     _ fields: [UndoableField<Input>], _ change: RecordedUpdate, now: [String: JSONValue],
-    selecting selection: Set<String>? = nil, into input: inout Input
+    selecting selection: Set<String>? = nil, except blocked: Set<String> = [], into input: inout Input
   ) -> (reverted: [String], kept: [String]) {
     var reverted: [String] = []
     var kept: [String] = []
     for field in fields where field.moved(change.before, change.after) {
       // Only what the change set is put back: a field that holds something else now was
       // edited since, by a person or another assistant, and stays as it is.
-      if selection?.contains(field.name) != false, field.holds(now, matching: change.after) {
+      if selection?.contains(field.name) != false, !blocked.contains(field.name),
+        field.holds(now, matching: change.after)
+      {
         field.restore(change.before, &input)
         reverted.append(field.name)
       } else {
@@ -292,6 +305,9 @@ extension SwiftLorvexCoreService {
     UndoableField(name: "depends_on", keys: ["depends_on"]) { before, input in
       input.dependsOn = names(before["depends_on"]) ?? []
     },
+    UndoableField(name: "list_id", keys: ["list_id"]) { before, input in
+      if let list = text(before["list_id"]) { input.listId = .set(list) }
+    },
   ]
 
   static let undoableEventFields: [UndoableField<CalendarEventUpdateInput>] = [
@@ -344,4 +360,13 @@ extension SwiftLorvexCoreService {
         })
     },
   ]
+}
+
+extension AIChangelogEntry {
+  /// True for a change `undoAIChange(changelogID:)` can take back, as far as the entry tells. The undo
+  /// itself still refuses one whose record is incomplete.
+  public var isUndoable: Bool {
+    SwiftLorvexCoreService.RecordedUpdate.Kind(operation: operation, entityType: entityType) != nil
+      && initiatedBy == SwiftLorvexCoreService.ChangelogInitiator.assistant && hasBefore && hasAfter
+  }
 }

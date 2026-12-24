@@ -17,6 +17,7 @@ struct SetupWizardSheet: View {
   let onDismiss: () -> Void
 
   @Environment(\.openSettings) private var openSettings
+  @State private var draft = LorvexWelcomeDraft()
   @State private var step: SetupWizardStep
 
   /// The DEBUG preview tour opens it on each `step`.
@@ -46,6 +47,13 @@ struct SetupWizardSheet: View {
       LorvexScrollView {
         LorvexTodayTaskForm(
           welcome: .init(
+            draft: $draft,
+            discardTitle: String(
+              localized: "memory.composer.discard_title", defaultValue: "Discard unsaved changes?",
+              table: "Localizable", bundle: LorvexL10n.bundle),
+            discard: String(
+              localized: "memory.composer.discard", defaultValue: "Discard", table: "Localizable",
+              bundle: LorvexL10n.bundle),
             context: TodayCalmCopy.dateLine(logicalDay: store.logicalTodayDateString),
             assistant: (Self.connectAssistantTitle, connectAssistant), sync: { show(.cloudSync) }, skip: finish)
         ) { title in
@@ -57,7 +65,7 @@ struct SetupWizardSheet: View {
         .frame(maxWidth: 484)
       }
     case .cloudSync:
-      CloudSyncStep(store: store, settings: settings, onDecline: { show(.welcome) }, onSync: finish)
+      CloudSyncStep(store: store, settings: settings, onDecline: { show(.welcome) }, onSync: didRequestSync)
     }
   }
 
@@ -76,6 +84,13 @@ struct SetupWizardSheet: View {
   private func finish() {
     settings.setupCompleted = true
     onDismiss()
+  }
+
+  private func didRequestSync() {
+    switch draft.didRequestSync() {
+    case .resumeDraft: show(.welcome)
+    case .finish: finish()
+    }
   }
 
   private func show(_ step: SetupWizardStep) {

@@ -28,4 +28,73 @@ final class FirstRunTests: XCTestCase {
     decline.tap()
     XCTAssertTrue(decline.waitForNonExistence(timeout: 5))
   }
+
+  @MainActor
+  func testFirstTaskSurvivesCheckingSyncOptions() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "NO", "-lorvexSeedSampleData",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let field = app.textFields["today.firstTask.title"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 25), app.debugDescription)
+    func capture(_ name: String) {
+      let image = XCTAttachment(screenshot: app.screenshot())
+      image.name = name
+      image.lifetime = .keepAlways
+      add(image)
+    }
+    capture("Welcome")
+    let title = "Book the reading room"
+    field.tap()
+    field.typeText(title)
+    capture("Writing the first task")
+    let sync = app.buttons["Sync with iCloud"].firstMatch
+    for _ in 0..<3 where !sync.isHittable { app.swipeUp() }
+    XCTAssertTrue(sync.isHittable, app.debugDescription)
+    sync.tap()
+    let notNow = app.buttons["setup.sync.notNow"]
+    XCTAssertTrue(notNow.waitForExistence(timeout: 8))
+    capture("iCloud choice")
+    notNow.tap()
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    capture("Back to the first task")
+    XCTAssertEqual(field.value as? String, title)
+
+    let skip = app.buttons["setup.firstTask.skip"]
+    skip.tap()
+    let alert = app.alerts.firstMatch
+    XCTAssertTrue(alert.waitForExistence(timeout: 5))
+    capture("Confirm before leaving")
+    alert.buttons["Cancel"].tap()
+    XCTAssertEqual(field.value as? String, title)
+    app.buttons["today.firstTask.add"].firstMatch.tap()
+    XCTAssertTrue(skip.waitForNonExistence(timeout: 8))
+    let tasks = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS %@", title))
+    XCTAssertTrue(tasks.firstMatch.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertEqual(tasks.count, 1)
+  }
+
+  @MainActor
+  func testDiscardingTheWelcomeDraftLeavesTodayEmpty() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = ["-setupCompleted", "NO", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let field = app.textFields["today.firstTask.title"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 20))
+    field.tap()
+    field.typeText("Unfinished task")
+    let skip = app.buttons["setup.firstTask.skip"]
+    skip.tap()
+    let discard = app.alerts.firstMatch.buttons["Discard"]
+    XCTAssertTrue(discard.waitForExistence(timeout: 5))
+    discard.tap()
+    XCTAssertTrue(skip.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    XCTAssertFalse(app.buttons["today.firstTask.add"].firstMatch.isEnabled)
+  }
 }

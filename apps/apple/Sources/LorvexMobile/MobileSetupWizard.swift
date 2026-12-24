@@ -18,6 +18,7 @@ public struct MobileSetupWizard: View {
     case welcome, cloudSync
   }
 
+  @State private var draft = LorvexWelcomeDraft()
   @State private var step: Step
   /// The height of the welcome page's content, which its card fits.
   @State private var welcomeHeight: CGFloat = 380
@@ -86,6 +87,12 @@ public struct MobileSetupWizard: View {
     ScrollView {
       LorvexTodayTaskForm(
         welcome: .init(
+          draft: $draft,
+          discardTitle: String(
+            localized: "capture.discard_title", defaultValue: "Discard unsaved changes?", table: "Localizable",
+            bundle: MobileL10n.bundle),
+          discard: String(
+            localized: "capture.discard", defaultValue: "Discard", table: "Localizable", bundle: MobileL10n.bundle),
           context: LorvexProductMetadata.mobileAppDisplayName,
           sync: { show(.cloudSync) }, skip: finish)
       ) { title in
@@ -178,7 +185,7 @@ public struct MobileSetupWizard: View {
       VStack(spacing: LorvexDesign.Spacing.xs) {
         Button {
           turnOnCloudSync()
-          finish()
+          didRequestSync()
         } label: {
           Text(
             String(
@@ -205,6 +212,13 @@ public struct MobileSetupWizard: View {
       .controlSize(.large)
       .padding(.horizontal)
       .padding(.vertical, LorvexDesign.Spacing.m)
+    }
+  }
+
+  private func didRequestSync() {
+    switch draft.didRequestSync() {
+    case .resumeDraft: show(.welcome)
+    case .finish: finish()
     }
   }
 

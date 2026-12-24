@@ -26,9 +26,10 @@ and schedule work. Open Today to see what it scheduled and adjust it there.
    page, you can enter the task there as well.
 4. On Mac, **Connect an Assistant…** opens **Settings → Assistant** directly from Welcome. Copy the setup prompt there to connect your client.
 5. To bring over an existing plan, choose **Sync with iCloud** on Welcome,
-   then **Turn On iCloud Sync**. Setup closes and the sync starts. You can
-   also enable sync later in **Settings → Cloud Sync**. **Not Now** returns to
-   Welcome.
+   then **Turn On iCloud Sync**. Sync starts and setup closes unless you
+   have a task in progress. In that case, you return to Welcome with your
+   draft intact. **Not Now** takes you back with sync off. Only **Add to Today**
+   saves the task. You can also enable sync later in **Settings → Cloud Sync**.
 6. The Calendar page offers to show the events of your system calendar. **Turn
    On** asks for access and brings them in. **Not Now** hides the offer, and
    **Settings → Calendar** turns it on later. Lorvex asks to send notifications

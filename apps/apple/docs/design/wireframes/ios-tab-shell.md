@@ -55,8 +55,8 @@ The Habits catalog (`MobileStoreHabitsView`: searchable, with Select and ＋ in
 the toolbar) opens as `.workspace(.habits)` on the Tasks stack or on Today's.
 
 Two sheets belong to the shell itself: `MobileSetupWizard` on first run
-(full-height, not dismissible; the welcome page takes a first task, and
-"Sync with iCloud" opens the one other page, with Turn On and Not Now)
+(a fitted welcome card that expands for iCloud or accessibility text,
+with swipe dismissal disabled and one in-memory task draft across both pages)
 and `MobileStoreCaptureSheet`, raised by `store.isPresentingCapture` from any
 tab's ＋.
 

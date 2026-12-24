@@ -18,6 +18,7 @@ public struct MobilePlainTextEditor: View {
   private let placeholder: String
   private let accessibilityLabel: String?
   private let minHeight: CGFloat
+  private let externalRevision: Int
   private let editing: Binding<Bool>?
   #if !os(iOS)
     @FocusState private var focused: Bool
@@ -35,12 +36,14 @@ public struct MobilePlainTextEditor: View {
     placeholder: String = "",
     accessibilityLabel: String? = nil,
     minHeight: CGFloat = 80,
-    editing: Binding<Bool>? = nil
+    editing: Binding<Bool>? = nil,
+    externalRevision: Int = 0
   ) {
     self._text = text
     self.placeholder = placeholder
     self.accessibilityLabel = accessibilityLabel
     self.minHeight = minHeight
+    self.externalRevision = externalRevision
     self.editing = editing
   }
 
@@ -49,7 +52,8 @@ public struct MobilePlainTextEditor: View {
       MobileTextViewShield {
         #if os(iOS)
           GrowingNotesEditor(
-            text: $text, label: accessibilityLabel ?? placeholder, editing: editing, minHeight: minHeight
+            text: $text, label: accessibilityLabel ?? placeholder, editing: editing, minHeight: minHeight,
+            externalRevision: externalRevision
           )
           .frame(minHeight: minHeight)
         #else
@@ -113,36 +117,37 @@ struct MobileTextViewShield: Layout {
     let label: String
     let editing: Binding<Bool>?
     let minHeight: CGFloat
+    let externalRevision: Int
     @Environment(\.isEnabled) private var isEnabled
 
     @MainActor
     final class Coordinator: NSObject, UITextViewDelegate {
       var parent: GrowingNotesEditor
       private var focusRequest: Task<Void, Never>?
-      private var typing: MobileTypingSession?
+      private var typing = MobileTypingSession()
 
       init(_ parent: GrowingNotesEditor) { self.parent = parent }
 
       func textViewDidChange(_ view: UITextView) {
-        typing?.typed(view.text)
         parent.text = view.text
         view.invalidateIntrinsicContentSize()
       }
 
       func textViewDidBeginEditing(_ view: UITextView) {
-        typing = MobileTypingSession(showing: view.text)
         parent.editing?.wrappedValue = true
       }
 
       func textViewDidEndEditing(_ view: UITextView) {
-        typing = nil
         if parent.editing?.wrappedValue == true { parent.editing?.wrappedValue = false }
       }
 
       /// Shows what the draft holds, unless that is an older one or a word is being composed. A caret
       /// at the end stays at the end.
       func followText(_ text: String, in view: UITextView) {
-        guard view.markedTextRange == nil, view.text != text, typing?.takes(text) ?? true else { return }
+        guard view.markedTextRange == nil,
+          typing.takes(revision: parent.externalRevision, focused: view.isFirstResponder),
+          view.text != text
+        else { return }
         let caret = view.selectedRange.location
         let wasAtEnd = caret >= view.text.utf16.count
         view.text = text

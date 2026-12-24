@@ -384,6 +384,10 @@ extension MobileStore {
   /// typing debounce hasn't fired. A second flush on background entry joins
   /// an in-flight save and persists any newer text before syncing.
   public func flushAutosaveDraftsBeforeSuspension() async {
+    await openWriting.save()
     _ = await finishDailyReviewEdits()
   }
+
+  /// Whether ``flushAutosaveDraftsBeforeSuspension()`` has something to save.
+  public var hasUnsavedDrafts: Bool { !dailyReviewDraftMatchesLoaded || openWriting.hasEdits }
 }

@@ -35,8 +35,11 @@ extension MobileStore {
       })
   }
 
+  /// The next occurrence of a repeating task takes over its title and notes, so words still being
+  /// written are saved first. ``cancelTask(_:)`` and the others that finish a task do the same.
   @discardableResult
   public func completeTask(_ id: LorvexTask.ID) async -> Bool {
+    await openWriting.save(for: id)
     var before: [LorvexTask] = []
     let didMutate = await mutateTaskReturningToday(id: id) {
       before = await core.tasksBeforeFinishing([id])
@@ -51,6 +54,7 @@ extension MobileStore {
 
   @discardableResult
   public func cancelTask(_ id: LorvexTask.ID) async -> Bool {
+    await openWriting.save(for: id)
     var before: [LorvexTask] = []
     let result = await mutateTaskReturningToday(id: id) {
       before = await core.tasksBeforeFinishing([id])
@@ -154,6 +158,7 @@ extension MobileStore {
   public func completeTasks(_ ids: [LorvexTask.ID]) async -> Bool {
     let uniqueIDs = stableUniqueTaskIDs(ids)
     guard !uniqueIDs.isEmpty else { return false }
+    for id in uniqueIDs { await openWriting.save(for: id) }
     var before: [LorvexTask] = []
     let didMutate = await mutateTaskReturningToday(affectedIDs: uniqueIDs) {
       before = await core.tasksBeforeFinishing(uniqueIDs)
@@ -271,6 +276,7 @@ extension MobileStore {
   /// spawned, then cancels.
   @discardableResult
   public func cancelRecurringTask(id: LorvexTask.ID, scope: RecurringTaskCancelScope) async -> Bool {
+    await openWriting.save(for: id)
     let result = await mutateTaskReturningToday(id: id) {
       var snapshot: TodaySnapshot?
       for operation in scope.coreOperations {

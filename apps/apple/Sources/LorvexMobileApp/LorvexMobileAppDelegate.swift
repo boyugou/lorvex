@@ -315,7 +315,7 @@ import LorvexSystemIntents
       // the draft write at UIKit's first interruption signal. The background
       // flush joins this write and picks up any remaining keyboard changes.
       guard let store = LorvexMobileAppDelegate.launchStore,
-        !store.dailyReviewDraftMatchesLoaded, !DatabaseSuspension.isSuspended
+        store.hasUnsavedDrafts, !DatabaseSuspension.isSuspended
       else { return }
       BackgroundDatabaseWork.begin()
       Task(priority: .userInitiated) {

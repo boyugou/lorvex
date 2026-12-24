@@ -2,38 +2,33 @@ import Foundation
 
 /// The part of an erase that empties the system's search.
 public enum SystemSearchCleanup {
-  public enum Failure: Error { case unresponsive }
-
-  /// Runs `clear`, and refuses when it has not finished by the deadline. The
-  /// system can stop answering, also to work that was sent before. Only the
-  /// caller can erase storage, so a late reply cannot turn a refusal into an
-  /// erase.
+  /// Runs `clear` and says whether it finished by the deadline.
   ///
-  /// A busy system has taken half a minute for one answer, and the erase is
-  /// refused at the deadline, so it leaves room for that.
+  /// An erase never depends on the answer. The system can take minutes, answer nothing, or have its
+  /// search turned off, and a person who asked for their data to be erased gets that. The next write to
+  /// the search removes what an erase left there (``SpotlightIndexer``).
   @MainActor
   public static func run(
-    deadline: Duration = .seconds(90), _ clear: @escaping @MainActor () async throws -> Void
-  ) async throws {
-    let (result, completion) = AsyncThrowingStream<Void, Error>.makeStream()
+    deadline: Duration, _ clear: @escaping @MainActor () async throws -> Void
+  ) async -> Bool {
+    let (results, result) = AsyncStream.makeStream(of: Bool.self)
     let cleanup = Task {
       do {
         try await clear()
-        completion.finish()
+        result.yield(true)
       } catch {
-        completion.finish(throwing: error)
+        result.yield(false)
       }
     }
     let timer = Task {
-      do { try await Task.sleep(for: deadline) } catch { return }
-      completion.finish(throwing: Failure.unresponsive)
+      try? await Task.sleep(for: deadline)
+      result.yield(false)
     }
     defer {
       timer.cancel()
       cleanup.cancel()
     }
-    var iterator = result.makeAsyncIterator()
-    _ = try await iterator.next()
-    try Task.checkCancellation()
+    var answers = results.makeAsyncIterator()
+    return await answers.next() ?? false
   }
 }

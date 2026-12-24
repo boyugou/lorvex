@@ -201,7 +201,7 @@ struct AppStoreFactoryResetTests {
   }
 
   @MainActor
-  @Test("pre-reset derived cleanup failure rebuilds surfaces from the intact database")
+  @Test("reminders that cannot be cleared rebuild the surfaces from the intact database")
   func cleanupFailureRestoresClearedSurfaces() async throws {
     let fm = FileManager.default
     let dir = try makeTempDir()
@@ -213,7 +213,8 @@ struct AppStoreFactoryResetTests {
     let store = AppStore(
       core: core,
       taskSearchIndexer: taskIndexer,
-      contentSearchIndexer: FactoryResetFailingContentIndexer(),
+      contentSearchIndexer: FactoryResetContentIndexer(),
+      taskReminderScheduler: FactoryResetTaskReminderScheduler(status: .failed),
       cloudSyncMode: .live)
     let suite = "lorvex.factory-reset.cleanup-failure.\(UUID().uuidString)"
     let defaults = try #require(UserDefaults(suiteName: suite))
@@ -258,7 +259,7 @@ struct AppStoreFactoryResetTests {
       },
       setBadge: { await badge.record($0) })
 
-    try await store.clearDerivedSurfacesForFactoryReset()
+    #expect(try await store.clearDerivedSurfacesForFactoryReset())
 
     #expect(await taskIndexer.replacements == [[]])
     #expect(await contentIndexer.listReplacements == [[]])
@@ -273,8 +274,8 @@ struct AppStoreFactoryResetTests {
   }
 
   @MainActor
-  @Test("a search that never answers refuses the erase before anything else is cleared", .timeLimit(.minutes(1)))
-  func searchThatNeverAnswersRefusesTheErase() async throws {
+  @Test("a search that never answers leaves the rest of the erase to go on", .timeLimit(.minutes(1)))
+  func searchThatNeverAnswersDoesNotStopTheErase() async throws {
     struct SilentTaskIndexer: TaskSearchIndexing {
       func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {}
       func waitUntilErased() async throws { try await Task.sleep(for: .seconds(3600)) }
@@ -283,10 +284,40 @@ struct AppStoreFactoryResetTests {
     let store = AppStore(
       core: try makeInMemoryCore(), taskSearchIndexer: SilentTaskIndexer(),
       contentSearchIndexer: FactoryResetContentIndexer(), taskReminderScheduler: taskReminders)
-    await #expect(throws: SystemSearchCleanup.Failure.unresponsive) {
-      try await store.clearDerivedSurfacesForFactoryReset(searchDeadline: .milliseconds(50))
+    #expect(try await !store.clearDerivedSurfacesForFactoryReset(searchDeadline: .milliseconds(50)))
+    #expect(await taskReminders.replacements == [[]])
+  }
+
+  @MainActor
+  @Test("a search that refuses to be emptied does not stop the erase and is written again after it")
+  func searchThatRefusesDoesNotStopTheErase() async throws {
+    let fm = FileManager.default
+    let dir = try makeTempDir()
+    defer { try? fm.removeItem(at: dir) }
+    let db = dir.appendingPathComponent("db.sqlite")
+    let core = SwiftLorvexCoreService(databasePath: db.path)
+    _ = try await core.createTask(title: "Return a book", notes: "")
+    let taskIndexer = FactoryResetTaskIndexer()
+    let store = AppStore(
+      core: core, taskSearchIndexer: taskIndexer, contentSearchIndexer: FactoryResetFailingContentIndexer(),
+      cloudSyncMode: .off)
+    let suite = "lorvex.factory-reset.search-refuses.\(UUID().uuidString)"
+    let defaults = try #require(UserDefaults(suiteName: suite))
+    defer { defaults.removePersistentDomain(forName: suite) }
+    let settings = AppSettingsStore(defaults: defaults, environment: [:])
+    settings.setupCompleted = true
+
+    await AppStore.$factoryResetDependencies.withValue(
+      .init(databaseURL: db, makeReplacementCore: { SwiftLorvexCoreService(databasePath: db.path) })
+    ) {
+      await store.performFactoryReset(settings: settings)
     }
-    #expect(await taskReminders.replacements.isEmpty)
+
+    #expect(!settings.setupCompleted)
+    #expect(try await store.core.loadSearchIndexTasks().isEmpty)
+    #expect(store.errorMessage?.contains("system search") == true)
+    await store.systemSearchUpdate?.value
+    #expect(await taskIndexer.replacements.last == [])
   }
 
   @Test("a missing main file is not an erase failure, but still cuts over")
@@ -441,12 +472,17 @@ private actor FactoryResetFailingContentIndexer: ContentSearchIndexing {
 private actor FactoryResetTaskReminderScheduler: TaskReminderScheduling {
   private(set) var replacements: [[String]] = []
   private(set) var cancelAllSnoozesCount = 0
+  private let status: TaskReminderScheduleReport.Status
+
+  init(status: TaskReminderScheduleReport.Status = .scheduled) { self.status = status }
 
   func scheduleReminders(_ reminders: [ScheduledTaskReminder]) async
     -> TaskReminderScheduleReport
   {
     replacements.append(reminders.map(\.identifier))
-    return .scheduled(reminders.count)
+    var report = TaskReminderScheduleReport.scheduled(reminders.count)
+    report.status = status
+    return report
   }
 
   func cancelAllSnoozes() async {

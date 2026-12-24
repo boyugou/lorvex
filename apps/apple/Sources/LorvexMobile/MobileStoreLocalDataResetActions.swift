@@ -79,13 +79,15 @@ extension MobileStore {
       return try SwiftLorvexCoreService.resetManagedStorage(at: url)
     }
 
+    let searchIsEmpty: Bool
     let widgetReset: WidgetSnapshotFactoryResetOutcome?
     do {
       let target = widgetSnapshotPublisher.factoryResetTarget
       if let target, target.managedDatabasePath != url.path {
         throw ResetFailure.widgetDestinationMismatch
       }
-      try await clearSystemSearch()
+      searchIsEmpty = await clearSystemSearch()
+      try Task.checkCancellation()
       try await clearNotificationSurfacesForLocalDataReset()
       if let target {
         // The first refresh replaces this empty barrier with the new workspace.
@@ -102,7 +104,7 @@ extension MobileStore {
       cloudSyncMode = previousCloudSyncMode
       isLocalDataResetRunning = false
       _ = await refresh()
-      // The index may be what failed, so the message does not wait for it.
+      // The message does not wait for the index.
       Task { await self.updateSystemSearch() }
       return String(
         localized: "settings.reset_device.error.failed",
@@ -127,6 +129,14 @@ extension MobileStore {
     isSetupCompleted = false
     isLocalDataResetRunning = false
     _ = await refresh()
+    if !searchIsEmpty {
+      // The first write for the new workspace also removes what is left of the old one.
+      Task { await self.updateSystemSearch() }
+      errorMessage = String(
+        localized: "settings.reset.search_warning",
+        defaultValue: "Local data was erased. Some titles may still appear in system search for a while.",
+        table: "Localizable", bundle: MobileL10n.bundle)
+    }
     if widgetReset?.publicationSucceeded == false, (try? await publishWidgetSnapshot()) == nil {
       errorMessage = String(
         localized: "settings.reset.widget_cache_warning",

@@ -491,8 +491,8 @@ extension SwiftLorvexCoreService {
   {
     try withWrite { db, hlc, deviceId in
       try TaskClassification.validateTaskListExists(db, listId: ListId(trusted: listID))
+      let listName = try ListRepo.getList(db, id: ListId(trusted: listID))?.name ?? listID
       let now = SyncTimestampFormat.syncTimestampNow()
-      var movedIds: [LorvexTask.ID] = []
       var moved: [JSONValue] = []
       var unchanged: [JSONValue] = []
       var skipped: [LorvexTask.ID] = []
@@ -506,6 +506,7 @@ extension SwiftLorvexCoreService {
           unchanged.append(try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: id)))
           continue
         }
+        let before = try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: id))
         let version = hlc.nextVersionString()
         try db.execute(
           sql: """
@@ -519,18 +520,17 @@ extension SwiftLorvexCoreService {
           continue
         }
         let after = try TaskResponse.loadEnrichedTaskJSON(db, taskId: TaskId(trusted: id))
-        movedIds.append(id)
         moved.append(after)
         try self.enqueueUpsert(
           db, deviceId: deviceId, kind: .task, entityId: id, version: version,
           registerIntent: .task(.content))
-      }
-      if !movedIds.isEmpty {
+        // One row for each task with the task before and after, so each can be put back alone.
         try self.writeChangelogRow(
           db,
           ChangelogEntry(
-            operation: "batch_move", entityId: movedIds.first, entityIds: movedIds,
-            summary: "Moved \(movedIds.count) task\(movedIds.count == 1 ? "" : "s") to list \(listID)"),
+            operation: "move", entityId: id,
+            summary: "Moved task '\(TaskResponse.taskTitle(after))' to list '\(listName)'",
+            before: before, after: after),
           deviceId: deviceId)
       }
       return TaskBatchMoveResult(

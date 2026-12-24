@@ -3436,7 +3436,7 @@ A changed task opens in its row to show the edit, and so does a changed
 event that does not repeat. To see only one task’s
 edits, open its **More** menu and choose **Assistant Task Edits**. The latest
 recorded edit opens first.
-Compare **Before** with **Assistant**. When several fields can
+Compare **Before** with **Assistant**. Of long notes you see the part that changed. When several fields can
 be restored, clear the checkboxes for changes you want to keep. The
 number on **Undo** counts the fields you’ll restore. A planned day and
 its times count as one field, and so do an event’s days and times. A
@@ -3450,11 +3450,11 @@ again with the current values. What you cleared stays cleared.
 A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 
-Updates of tasks and events and deferrals with recorded snapshots can
+Updates of tasks and events, moves to another list and deferrals with recorded snapshots can
 be undone here. The number on **Undo All** counts the tasks that can still be
 put back. Afterwards **Undone** marks each task that has its earlier values
 again, and **Keep Current** each one left as it is, in whole or in part: it changed
-since, or it moved to another list, which **Undo** leaves in place.
+since, or the list it came from was deleted.
 
 A task the assistant completed or cancelled opens in its row to **Reopen**. That
 puts back its planned day, the reminders still ahead and the tasks it waited on.

@@ -165,6 +165,34 @@ final class AuditRetentionTests: XCTestCase {
     }
   }
 
+  func testOnlyTheNewestLongRecordsStayWhole() throws {
+    try withDB { db in
+      let ids = (1...4).map(self.uuid)
+      for (index, id) in ids.enumerated() { try self.insertEntry(db, id: id, daysAgo: index) }
+      let long = #"{"body":"\#(String(repeating: "条", count: 3_000))"}"#
+      let short = #"{"body":"short"}"#
+      // The third is short, so it neither counts nor changes.
+      for id in [ids[0], ids[1], ids[3]] {
+        try db.execute(
+          sql: "UPDATE ai_changelog SET before_json = ?, after_json = ? WHERE id = ?", arguments: [long, short, id])
+      }
+      try db.execute(sql: "UPDATE ai_changelog SET before_json = ? WHERE id = ?", arguments: [short, ids[2]])
+
+      try AuditRetention.cutOldLongRecords(db, keeping: 2 * (long.utf8.count + short.utf8.count))
+      let kept = try ids.map {
+        try String.fetchOne(db, sql: "SELECT before_json FROM ai_changelog WHERE id = ?", arguments: [$0])
+      }
+      XCTAssertEqual(Array(kept.prefix(3)), [long, long, short])
+      let cut = try XCTUnwrap(kept[3])
+      XCTAssertLessThanOrEqual(cut.utf8.count, ChangelogWrite.maxChangelogStateJsonBytes)
+      guard case .object(let sentinel)? = JSONValue.parse(cut) else { return XCTFail("must stay JSON") }
+      XCTAssertEqual(sentinel["_lorvex_truncated"], .bool(true))
+      XCTAssertEqual(sentinel["original_bytes"], .int(Int64(long.utf8.count)))
+      XCTAssertEqual(
+        try String.fetchOne(db, sql: "SELECT after_json FROM ai_changelog WHERE id = ?", arguments: [ids[3]]), short)
+    }
+  }
+
   func testDaysPolicyCreatesNoSyncStateForPrunedRows() throws {
     try withDB { db in
       let old = self.uuid(1)

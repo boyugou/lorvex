@@ -151,12 +151,13 @@ func mobileDayEditorMarksNoDayWhileTheFieldIsEmpty() throws {
 @MainActor
 @Test
 func mobileFieldEditorsDrawTheirQuickChoicesAsSelectableChips() throws {
-  // The quick days and the length presets are one-tap choices that read as a
-  // set: the current one is filled with the accent and the rest stay neutral
-  // with primary text, instead of gray text on a gray capsule.
+  // The quick days are one-tap choices that read as a set: the current one is
+  // filled with the accent and the rest stay neutral with primary text, instead
+  // of gray text on a gray capsule.
   let editor = try mobileSourceFile("Sources/LorvexMobile/MobileTaskFieldEditor.swift")
   let uses = editor.components(separatedBy: "MobileFieldChip(").count - 1
-  #expect(uses == 2, "the day editor and the length editor each draw their choices as chips")
+  #expect(uses == 1, "the day editor draws its choices as chips")
+  #expect(editor.contains("LorvexEstimateControl("), "the length presets are shared with the Mac")
   #expect(!editor.contains(".tint(.secondary)"))
 
   let chip = try mobileSourceFile("Sources/LorvexMobile/MobileFieldChip.swift")

@@ -1028,7 +1028,9 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertEqual(minutes.value as? String, "25")
     let hour = app.buttons["task.estimate.preset.60"]
     for _ in 0..<4 where !hour.isHittable { app.swipeUp() }
+    XCTAssertFalse(hour.isSelected)
     hour.tap()
+    XCTAssertTrue(hour.isSelected)
     XCTAssertEqual(minutes.value as? String, "60")
     done.tap()
     XCTAssertTrue(done.waitForNonExistence(timeout: 8))

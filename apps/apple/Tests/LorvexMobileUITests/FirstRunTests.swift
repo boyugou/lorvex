@@ -149,6 +149,18 @@ final class FirstRunTests: XCTestCase {
       XCTAssertTrue(confirm.waitForExistence(timeout: 5))
       confirm.tap()
       let welcome = app.buttons["setup.firstTask.skip"]
+      // A busy search service has a bounded cleanup window. Only allow
+      // the longer wait while the user can actually see the status.
+      let progress = app.descendants(matching: .any)["mobileSettings.resetDevice.progress"].firstMatch
+      let failure = app.staticTexts["mobileSettings.resetDevice.error"]
+      if progress.exists {
+        let working = XCTAttachment(screenshot: app.screenshot())
+        working.name = "Clearing local data"
+        working.lifetime = .keepAlways
+        add(working)
+        XCTAssertTrue(progress.waitForNonExistence(timeout: 100))
+      }
+      XCTAssertFalse(failure.exists, failure.exists ? failure.label : "")
       XCTAssertTrue(welcome.waitForExistence(timeout: 20))
       let reset = XCTAttachment(screenshot: app.screenshot())
       reset.name = "Welcome after local reset"

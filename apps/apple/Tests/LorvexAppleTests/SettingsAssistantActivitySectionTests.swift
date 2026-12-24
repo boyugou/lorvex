@@ -96,7 +96,11 @@
     ]
     try await SwiftLorvexCoreService.$currentInitiator.withValue(
       SwiftLorvexCoreService.ChangelogInitiator.assistant
-    ) { _ = try await core.batchCompleteTasks(ids: ids) }
+    ) {
+      try await SwiftLorvexCoreService.$currentMCPTool.withValue("batch_complete_tasks") {
+        _ = try await core.batchCompleteTasks(ids: ids)
+      }
+    }
     let store = AppStore(core: core)
     await store.loadTaskWorkspace()
     var entry = try #require(try await core.loadAssistantActivity(limit: 1).entries.first)

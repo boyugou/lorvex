@@ -51,6 +51,9 @@ struct TodayWidgetConfigurationTests {
     #expect(scoped.briefing == nil, "the briefing speaks about the whole day, hidden tasks included")
     #expect(scoped.scopeList?.name == "Work")
     #expect(Self.snapshot.scoped(toList: nil) == Self.snapshot)
+    #expect(
+      Self.snapshot.scoped(toList: "deleted") == Self.snapshot,
+      "titled Today, the widget must not say that nothing is left")
   }
 
   private func render(_ snapshot: WidgetSnapshot, _ family: WidgetFamilyKind) -> WidgetRenderModel {

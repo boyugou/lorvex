@@ -28,7 +28,8 @@ import UserNotifications
 /// 4. Each scheduler replaces its kind's pending notifications with its share,
 ///    and the core records which reminders the OS accepted: `last_armed_at`
 ///    per task reminder, an armed-through instant per habit reminder policy.
-/// 5. Pending snoozes of tasks that have since resolved are cancelled.
+/// 5. Pending snoozes of tasks that have since resolved are cancelled, and
+///    their fired reminders leave Notification Center.
 ///
 /// A failed read never clears notifications. When the task read fails, the
 /// pass stops before replacing either kind, because the shared budget cannot
@@ -198,9 +199,10 @@ public enum ReminderReplan {
       }
     }
 
-    // The replace above leaves snoozes alone; drop the ones whose task resolved
-    // (done, parked, trashed, or deleted, here or through sync).
-    await taskScheduler.cancelSnoozesOfResolvedTasks(core: core)
+    // The replace above leaves snoozes and fired reminders alone; drop the ones
+    // whose task resolved (done, parked, trashed, or deleted, here or through
+    // sync).
+    await taskScheduler.clearRemindersOfResolvedTasks(core: core)
 
     if taskReport.status == .failed {
       await log(

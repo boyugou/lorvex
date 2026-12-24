@@ -19,7 +19,7 @@ public protocol TaskReminderScheduling: Sendable {
 
   /// Task IDs that currently have a pending one-shot snooze notification.
   /// `scheduleReminders` deliberately leaves snoozes alone (they are not stored
-  /// reminders), so ``cancelSnoozesOfResolvedTasks(core:)`` reads these to find
+  /// reminders), so ``clearRemindersOfResolvedTasks(core:)`` reads these to find
   /// the snoozes whose task has resolved. Default: none.
   func pendingSnoozeTaskIDs() async -> Set<LorvexTask.ID>
 
@@ -28,8 +28,16 @@ public protocol TaskReminderScheduling: Sendable {
   /// never swept. Default: no-op.
   func cancelSnoozes(forResolvedTaskIDs taskIDs: Set<LorvexTask.ID>) async
 
-  /// Cancel every pending one-shot snooze, for a reset that removes every
-  /// task. Default: no-op.
+  /// Task IDs whose reminder or snooze has fired and still waits in
+  /// Notification Center. Default: none.
+  func deliveredReminderTaskIDs() async -> Set<LorvexTask.ID>
+
+  /// Take the fired reminders and snoozes of `taskIDs` out of Notification
+  /// Center. Default: no-op.
+  func removeDeliveredReminders(forResolvedTaskIDs taskIDs: Set<LorvexTask.ID>) async
+
+  /// Cancel every pending one-shot snooze and take every fired reminder out of
+  /// Notification Center, for a reset that removes every task. Default: no-op.
   func cancelAllSnoozes() async
 }
 
@@ -46,25 +54,33 @@ extension TaskReminderScheduling {
   /// Default no-op; the live scheduler overrides it.
   public func cancelSnoozes(forResolvedTaskIDs taskIDs: Set<LorvexTask.ID>) async {}
 
+  /// Default: no scheduler-managed notifications, so none delivered.
+  public func deliveredReminderTaskIDs() async -> Set<LorvexTask.ID> { [] }
+
+  /// Default no-op; the live scheduler overrides it.
+  public func removeDeliveredReminders(forResolvedTaskIDs taskIDs: Set<LorvexTask.ID>) async {}
+
   /// Default no-op: preview/test/no-op schedulers manage no real notifications.
   /// The live `UserNotificationTaskReminderScheduler` overrides this.
   public func cancelAllSnoozes() async {}
 
-  /// Cancel the pending one-shot snoozes whose task no longer wants one: a task
-  /// that is not actionable (completed, cancelled, or parked as someday), one
-  /// in the Trash, or one deleted outright, here or on another device.
+  /// Cancel the pending one-shot snoozes, and take out of Notification Center
+  /// the fired reminders, whose task no longer wants them: a task that is not
+  /// actionable (completed, cancelled, or parked as someday), one in the
+  /// Trash, or one deleted outright, here or on another device. A reminder
+  /// left there offers Complete and Snooze for a task that is done.
   ///
-  /// Only the tasks that have a pending snooze are read, one at a time, so the
-  /// cost follows the (usually zero) number of snoozes rather than the size of
+  /// Only the tasks that have such a notification are read, one at a time, so
+  /// the cost follows their (usually zero) number rather than the size of
   /// the task list, and no task is judged by its absence from a capped page. A
   /// read that fails for any reason other than a missing task (for example
-  /// SQLITE_BUSY under a concurrent sync write) keeps that snooze for the next
-  /// pass instead of cancelling a reminder the user still wants.
-  public func cancelSnoozesOfResolvedTasks(core: any LorvexTaskServicing) async {
-    let snoozeTaskIDs = await pendingSnoozeTaskIDs()
-    guard !snoozeTaskIDs.isEmpty else { return }
+  /// SQLITE_BUSY under a concurrent sync write) keeps the notification for the
+  /// next pass instead of removing a reminder the user still wants.
+  public func clearRemindersOfResolvedTasks(core: any LorvexTaskServicing) async {
+    let snoozed = await pendingSnoozeTaskIDs()
+    let delivered = await deliveredReminderTaskIDs()
     var resolved: Set<LorvexTask.ID> = []
-    for id in snoozeTaskIDs {
+    for id in snoozed.union(delivered) {
       do {
         let task = try await core.loadTask(id: id)
         if !task.status.isActionable || task.archivedAt != nil { resolved.insert(id) }
@@ -74,7 +90,10 @@ extension TaskReminderScheduling {
         continue
       }
     }
-    await cancelSnoozes(forResolvedTaskIDs: resolved)
+    let snoozes = resolved.intersection(snoozed)
+    if !snoozes.isEmpty { await cancelSnoozes(forResolvedTaskIDs: snoozes) }
+    let reminders = resolved.intersection(delivered)
+    if !reminders.isEmpty { await removeDeliveredReminders(forResolvedTaskIDs: reminders) }
   }
 }
 
@@ -300,7 +319,32 @@ public struct UserNotificationTaskReminderScheduler: TaskReminderScheduling {
       withIdentifiers: taskIDs.map { prefix + $0 })
   }
 
+  public func deliveredReminderTaskIDs() async -> Set<LorvexTask.ID> {
+    Set(await Self.deliveredReminders().map(\.taskID))
+  }
+
+  public func removeDeliveredReminders(forResolvedTaskIDs taskIDs: Set<LorvexTask.ID>) async {
+    let identifiers = await Self.deliveredReminders()
+      .filter { taskIDs.contains($0.taskID) }.map(\.identifier)
+    guard !identifiers.isEmpty else { return }
+    UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: identifiers)
+  }
+
+  /// The task reminders and snoozes that wait in Notification Center.
+  private static func deliveredReminders() async -> [(identifier: String, taskID: LorvexTask.ID)] {
+    await UNUserNotificationCenter.current().deliveredNotifications().compactMap { notification in
+      let request = notification.request
+      guard
+        request.identifier.hasPrefix(ScheduledTaskReminder.identifierPrefix)
+          || request.identifier.hasPrefix(ScheduledTaskReminder.snoozeIdentifierPrefix),
+        let taskID = request.content.userInfo[LorvexNotificationRoute.taskIDUserInfoKey] as? String
+      else { return nil }
+      return (request.identifier, taskID)
+    }
+  }
+
   public func cancelAllSnoozes() async {
     await cancelSnoozes(forResolvedTaskIDs: pendingSnoozeTaskIDs())
+    await removeDeliveredReminders(forResolvedTaskIDs: deliveredReminderTaskIDs())
   }
 }

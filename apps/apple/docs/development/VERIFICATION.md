@@ -588,7 +588,9 @@ sample day, through the `AccessibilityAuditTests` UI test. It writes
 `findings-<appearance>.txt`, one line per finding, and a screenshot of each
 screen; the test's header lists the fields and the screen names. Seventeen
 screens take about five minutes. `LORVEX_AUDIT_TEXT_SIZE` launches the app at
-a text size, for example `UICTContentSizeCategoryAccessibilityXL`.
+a text size, for example `UICTContentSizeCategoryAccessibilityXL`,
+`LORVEX_AUDIT_LANGUAGE` in one of its languages, for example `de`, and
+`LORVEX_AUDIT_LANDSCAPE=1` turns the device on its side.
 
 The audit reports and never fails: each finding is judged beside the
 screenshot of its screen.

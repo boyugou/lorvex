@@ -4,6 +4,17 @@ import Testing
 
 @testable import LorvexMobile
 
+/// The page says next to the choices that the reminder was not added, so no alert says it again.
+@MainActor
+@Test
+func aRefusedReminderRaisesNoAlert() async throws {
+  let store = MobileStore(core: try SwiftLorvexCoreService.inMemory())
+  let added = await store.addReminder(
+    taskID: "01966a3f-7c8b-7d4e-8f3a-00000000ffff", date: Date().addingTimeInterval(3_600))
+  #expect(!added)
+  #expect(store.errorMessage == nil)
+}
+
 @MainActor
 @Test
 func mobileStoreAddsAndRemovesRemindersThroughCore() async throws {

@@ -29,9 +29,10 @@ extension MobileStore {
     }
   }
 
+  /// The controls that add a reminder say themselves that it failed, so this raises no alert.
   public func addReminder(taskID: LorvexTask.ID, date: Date) async -> Bool {
     let reminderAt = LorvexDateFormatters.iso8601.string(from: date)
-    return await mutateTaskReturningTask(id: taskID) {
+    return await mutateTaskReturningTask(id: taskID, showsFailure: false) {
       try await core.addTaskReminder(taskID: taskID, reminderAt: reminderAt)
     }
   }

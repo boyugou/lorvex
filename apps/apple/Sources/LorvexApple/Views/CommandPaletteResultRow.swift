@@ -169,7 +169,7 @@ struct CommandPaletteResultRow: View, Equatable {
     switch result {
     case .navigate(let selection): selection.navigationShortcut.map { "⌘\($0.character)" }
     case .action(let command): command.keyboardShortcut.symbols
-    case .createTask: isHighlighted ? nil : "⌘↩"
+    case .createTask: isHighlighted && !model.showsProgress ? nil : "⌘↩"
     default: nil
     }
   }
@@ -180,7 +180,7 @@ struct CommandPaletteResultRow: View, Equatable {
     Image(systemName: "return")
       .font(LorvexDesign.Typography.secondaryText.weight(.medium))
       .foregroundStyle(.secondary)
-      .opacity(isHighlighted ? 1 : 0)
+      .opacity(isHighlighted && !model.showsProgress ? 1 : 0)
       .accessibilityHidden(true)
   }
 

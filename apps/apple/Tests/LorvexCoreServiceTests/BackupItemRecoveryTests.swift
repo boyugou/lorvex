@@ -210,6 +210,23 @@ final class BackupItemRecoveryTests: XCTestCase {
       ["routines": "Swims on Monday.", "routines 2": "Reads at night.", "routines 3": "Runs before breakfast."])
   }
 
+  func testNumberedRecoveryMakesRoomWithoutSplittingACharacter() async throws {
+    let stem = String(repeating: "a", count: ValidationLimits.kvKeyMaxChars - 3)
+    let key = stem + "🇨🇦X"
+    XCTAssertEqual(key.unicodeScalars.count, ValidationLimits.kvKeyMaxChars)
+    _ = try await core.upsertMemory(key: key, content: "Earlier notes")
+    try await backUp()
+    _ = try await core.deleteMemory(key: key)
+    _ = try await core.upsertMemory(key: key, content: "New notes")
+    _ = try await core.upsertMemory(key: stem + " 2", content: "Another copy")
+
+    _ = try await recoverOnlyItem(.memory, deletedMemoryID())
+    let entries = try await core.loadMemory().entries
+    XCTAssertEqual(
+      Dictionary(uniqueKeysWithValues: entries.map { ($0.key, $0.content) }),
+      [key: "New notes", stem + " 2": "Another copy", stem + " 3": "Earlier notes"])
+  }
+
   func testAMemoryWrittenAgainWithTheSameTextIsNotMissing() async throws {
     _ = try await core.upsertMemory(key: "routines", content: "Runs before breakfast.")
     try await backUp()

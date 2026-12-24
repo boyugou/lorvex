@@ -4806,8 +4806,9 @@ Copy**. The list shows what the backup holds and Lorvex no longer does.
   If you had changed the event from one day on, the parts before and after that
   day are two items in the list, as you deleted them. Days you removed from an
   event that is still there are not in the list.
-- A memory comes back with its text. If another memory has its title by now, a
-  number follows the title.
+- A memory comes back with its text. If another memory already has that title,
+  the copy gets a number. Lorvex shortens the copy’s title only as much as
+  needed to fit the number.
 
 On the Mac, the `list_daily_backups` and `compare_with_daily_backup` MCP tools
 let an assistant find other missing items or see what changed. A backup can

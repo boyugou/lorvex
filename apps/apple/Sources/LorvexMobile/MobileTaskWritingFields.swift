@@ -7,11 +7,18 @@ struct MobileTaskTitleField: View {
   let task: LorvexTask
   let focus: FocusState<Bool>.Binding
   let save: (String) async -> Bool
+  let writing: MobileOpenWriting
   @State private var draft: MobileInlineText
+  @State private var id = UUID()
+  @State private var saving: Task<Bool, Never>?
 
-  init(task: LorvexTask, focus: FocusState<Bool>.Binding, save: @escaping (String) async -> Bool) {
+  init(
+    task: LorvexTask, focus: FocusState<Bool>.Binding, writing: MobileOpenWriting,
+    save: @escaping (String) async -> Bool
+  ) {
     self.task = task
     self.focus = focus
+    self.writing = writing
     self.save = save
     _draft = State(initialValue: MobileInlineText(task.title))
   }
@@ -33,19 +40,33 @@ struct MobileTaskTitleField: View {
       }
       .onChange(of: task.title) { _, title in draft.follow(title) }
       .onChange(of: focus.wrappedValue) { old, _ in
-        if old { finish() }
+        if old { store(draft.finish(allowsEmpty: false)) }
       }
-      .onDisappear(perform: finish)
+      .onAppear {
+        writing.open(id, of: task.id, hasEdit: { draft.hasEdit }) {
+          guard draft.hasEdit else { return true }
+          let submitted = draft.text
+          store(draft.pause(allowsEmpty: false))
+          let saved = await saving?.value ?? true
+          return saved && (draft.text == submitted || !draft.hasEdit)
+        }
+      }
+      .onDisappear {
+        store(draft.finish(allowsEmpty: false))
+        writing.close(id)
+      }
       .mobileDetailHeadline()
       .accessibilityLabel(name)
       .accessibilityAddTraits(.isHeader)
       .accessibilityIdentifier("task.detail.title")
   }
 
-  private func finish() {
-    guard let title = draft.finish(allowsEmpty: false) else { return }
-    Task {
-      if await !save(title.trimmingCharacters(in: .whitespacesAndNewlines)) { draft.saveFailed() }
+  private func store(_ title: String?) {
+    guard let title else { return }
+    saving = Task {
+      let saved = await save(title.trimmingCharacters(in: .whitespacesAndNewlines))
+      if !saved { draft.saveFailed() }
+      return saved
     }
   }
 }
@@ -59,13 +80,19 @@ struct MobileTaskNotesSection: View {
   @Binding var isWriting: Bool
   let focus: Binding<Bool>
   let save: (String) async -> Bool
+  let taskID: LorvexTask.ID
+  let writing: MobileOpenWriting
   @State private var draft: MobileInlineText
+  @State private var id = UUID()
+  @State private var saving: Task<Bool, Never>?
 
   init(
-    notes: String, isWriting: Binding<Bool>, focus: Binding<Bool>,
-    save: @escaping (String) async -> Bool
+    notes: String, of taskID: LorvexTask.ID, isWriting: Binding<Bool>, focus: Binding<Bool>,
+    writing: MobileOpenWriting, save: @escaping (String) async -> Bool
   ) {
     self.notes = notes
+    self.taskID = taskID
+    self.writing = writing
     _isWriting = isWriting
     self.focus = focus
     self.save = save
@@ -101,22 +128,36 @@ struct MobileTaskNotesSection: View {
     }
     .onChange(of: notes) { _, notes in draft.follow(notes) }
     .onChange(of: focus.wrappedValue) { old, _ in
-      if old { finish() }
+      if old { store(draft.finish(allowsEmpty: true)) }
     }
     .onChange(of: draft.hasEdit || focus.wrappedValue) { _, needsEditor in
       if !needsEditor { isWriting = false }
     }
-    .onDisappear(perform: finish)
+    .onAppear {
+      writing.open(id, of: taskID, hasEdit: { draft.hasEdit }) {
+        guard draft.hasEdit else { return true }
+        let submitted = draft.text
+        store(draft.pause(allowsEmpty: true))
+        let saved = await saving?.value ?? true
+        return saved && (draft.text == submitted || !draft.hasEdit)
+      }
+    }
+    .onDisappear {
+      store(draft.finish(allowsEmpty: true))
+      writing.close(id)
+    }
   }
 
   private var editLabel: String {
     String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle)
   }
 
-  private func finish() {
-    guard let notes = draft.finish(allowsEmpty: true) else { return }
-    Task {
-      if await !save(notes) { draft.saveFailed() }
+  private func store(_ notes: String?) {
+    guard let notes else { return }
+    saving = Task {
+      let saved = await save(notes)
+      if !saved { draft.saveFailed() }
+      return saved
     }
   }
 }

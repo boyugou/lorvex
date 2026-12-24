@@ -44,6 +44,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
   let reopen: () async -> Void
   let saveTitle: (String) async -> Bool
   let saveNotes: (String) async -> Bool
+  let writing: MobileOpenWriting
   let cancel: () async -> Void
   let cancelRecurring: (RecurringTaskCancelScope) async -> Void
   let deleteTask: () async -> Void
@@ -102,6 +103,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
     reopen: @escaping () async -> Void,
     saveTitle: @escaping (String) async -> Bool,
     saveNotes: @escaping (String) async -> Bool,
+    writing: MobileOpenWriting,
     cancel: @escaping () async -> Void,
     cancelRecurring: @escaping (RecurringTaskCancelScope) async -> Void,
     deleteTask: @escaping () async -> Void,
@@ -129,6 +131,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
     self.reopen = reopen
     self.saveTitle = saveTitle
     self.saveNotes = saveNotes
+    self.writing = writing
     self.cancel = cancel
     self.cancelRecurring = cancelRecurring
     self.deleteTask = deleteTask
@@ -184,7 +187,8 @@ struct MobileTaskDetailContent<Actions: View>: View {
       if checklistLeads { checklistSection }
       if !task.notes.isEmpty || isWritingNotes {
         MobileTaskNotesSection(
-          notes: task.notes, isWriting: $isWritingNotes, focus: $writingNotes, save: saveNotes)
+          notes: task.notes, of: task.id, isWriting: $isWritingNotes, focus: $writingNotes, writing: writing,
+          save: saveNotes)
       }
       MobileTaskPropertiesSection(
         properties: properties,
@@ -307,7 +311,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
       )
       .accessibilityIdentifier(task.status.isResolved ? "task.detail.reopen" : "task.detail.complete")
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        MobileTaskTitleField(task: task, focus: $writingTitle, save: saveTitle)
+        MobileTaskTitleField(task: task, focus: $writingTitle, writing: writing, save: saveTitle)
         if let statusChip {
           detailChip(statusChip.text, systemImage: statusChip.icon, tint: statusChip.tint)
         }

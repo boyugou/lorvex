@@ -35,6 +35,9 @@ struct AddLorvexTaskRecurrenceExceptionIntent: LorvexAuthenticatedIntent {
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
+    if let reply = LorvexTaskIntentRunner.finishedReply(for: current) {
+      return .result(dialog: IntentDialog(reply))
+    }
     let updated = try await LorvexTaskIntentRunner.addTaskRecurrenceException(
       taskID: current.id,
       exceptionDate: IntentDateText.day(exceptionDate)

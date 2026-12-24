@@ -82,6 +82,7 @@ struct MobileTaskFieldEditor: View {
         if field != .list {
           ToolbarItem(placement: .confirmationAction) {
             Button(MobileTaskFieldCopy.done) { Task { await commitPendingTagAndSave() } }
+              .mobileConfirmShortcut()
               .disabled(isSaving || !draft.canSave)
               .accessibilityIdentifier("task.field.done")
           }

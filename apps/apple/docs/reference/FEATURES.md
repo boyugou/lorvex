@@ -51,7 +51,7 @@ MCP tool count: 126. Scoped calendar edit/delete tools are Apple-specific. Apple
 | iPad — Calendar agenda workspace | [SHIPPED] | Time grid of one, two, or three day columns by width, with the agenda pane beside it from 860pt wide and quick create/edit affordances; Month mode names each day's events and tasks in the grid, beside (from 860pt) or above the chosen day's agenda |
 | iPad — Habits split workspace | [SHIPPED] | Active habit catalog pinned beside progress metrics and completion/edit/delete controls on regular width |
 | iPad — Memory split workspace | [SHIPPED] | Save controls and full memory catalog pinned beside selected content, metadata, and delete controls on regular width |
-| iPad — hardware keyboard shortcuts | [SHIPPED] | ⌘R, ⌘N, ⌘1-⌘4 for the tabs in bar order, ⌘5 Habits, ⌘6 Memory, ⌘, Settings (the Mac's numbering) |
+| iPad — hardware keyboard shortcuts | [SHIPPED] | ⌘R, ⌘N, ⌘1-⌘4 for the tabs in bar order, ⌘5 Habits, ⌘6 Memory, ⌘, Settings (the Mac's numbering); in a sheet, ⌘Return saves and Esc cancels, asking first over unsaved text |
 | Apple Watch — root view (Today lead task + list, habits, capture) | [SHIPPED] | Snapshot-backed on device with WatchConnectivity write forwarding to iPhone |
 | Apple Watch — Digital Crown page navigation | [SHIPPED] | Crown moves through the watch's pages (Today, habits, capture) and scrolls each page's list |
 | Apple Watch — complications | [SHIPPED] | |

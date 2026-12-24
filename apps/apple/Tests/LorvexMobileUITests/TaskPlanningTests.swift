@@ -810,6 +810,28 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testAHardwareKeyboardAsksOverADraftAndSavesIt() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let capture = app.buttons["Capture"].firstMatch
+    XCTAssertTrue(capture.waitForExistence(timeout: 15))
+    capture.tap()
+    let title = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 10))
+    app.typeText("Read the guide")
+    app.typeKey(.escape, modifierFlags: [])
+    let confirmation = app.alerts["Discard unsaved changes?"]
+    XCTAssertTrue(confirmation.waitForExistence(timeout: 5))
+    confirmation.buttons["Keep Editing"].tap()
+    XCTAssertEqual(title.value as? String, "Read the guide")
+    app.typeKey(.return, modifierFlags: .command)
+    XCTAssertTrue(title.waitForNonExistence(timeout: 10))
+    XCTAssertTrue(app.staticTexts["Read the guide"].firstMatch.waitForExistence(timeout: 10))
+  }
+
+  @MainActor
   func testSavedTasksWithTheSameTitleKeepTheirOwnTimes() {
     continueAfterFailure = false
     let app = LorvexApp()

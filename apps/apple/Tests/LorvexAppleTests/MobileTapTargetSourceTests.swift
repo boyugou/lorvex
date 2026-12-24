@@ -19,7 +19,8 @@ private func occurrences(of needle: String, in text: String) -> Int {
   "A small icon control on the phone grows its tap target past its glyph and gives the layout the glyph's size back",
   arguments: [
     ("MobileTodayScheduleTimelineSection.swift", "Self.completionTapOutset", 1),
-    ("MobileTaskComposerRows.swift", "composerAddTapOutset", 2),
+    // Only checklist items still use an icon. Other Time is now a full row.
+    ("MobileTaskComposerRows.swift", "composerAddTapOutset", 1),
     ("MobileHabitReminderList.swift", "Self.menuTapOutset", 1),
     ("MobileHabitMilestoneGoalField.swift", "Self.clearTapOutset", 1),
   ])

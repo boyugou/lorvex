@@ -21,6 +21,21 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Choosing a task reminder on iPhone and iPad
+
+- December 24, 2026. In the task detail, Other Time repeated the morning
+  preset and a small plus saved the adjacent value. Give that row a chevron
+  and put Add with the calendar and clock. Compare the “Reminder choices”
+  and “Custom reminder” attachments in StartedTaskChecklistTests.
+- December 24, 2026. The first pass tinted every name like a link. Keep the
+  icons accented and let a long time wrap under its name. A denied permission
+  leaves saved times intact. Put the device notice and Settings link with
+  those times (the “Saved reminders” attachment on a fresh simulator).
+
+Checked [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers.md),
+[Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets.md)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md).
+
 ### Adjusting a suggestion before accepting
 
 Show the proposed day and clock range together. Keep the deadline, the first

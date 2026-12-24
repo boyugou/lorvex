@@ -3712,7 +3712,11 @@ than normal after the task's title.
   When, How long, Due, List, Priority, Repeat, Tags, Hide until — each with its
   value; tap a row to change only that field. For an open task, choose **When → Set Date** to pick a work day. The deadline stays on its own **Due** row. **Add Detail** lists the other fields
   the task does not have yet, plus a checklist and a reminder when it has
-  none. Choosing either brings the input or reminder times into view.
+  none. Tap a reminder preset to save it immediately. For a different date
+  or time, choose **Other Time**, set the date and clock, then tap **Add**.
+  **Cancel** returns to the choices without adding a reminder. If notifications
+  are off on this device, the saved time stays on the task. Tap **Open Settings**
+  below the reminders to enable notifications.
   Tap **Edit** to change the title and notes. Swipe a checklist item or
   a reminder to delete it, or tap a checklist item's circle to mark it
   complete. **More → Share** sends the task as plain text in your language: its

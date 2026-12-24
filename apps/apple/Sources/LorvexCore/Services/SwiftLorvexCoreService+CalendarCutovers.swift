@@ -63,154 +63,163 @@ extension SwiftLorvexCoreService {
     cutovers: [ExportCalendarSeriesCutover], events: [ExportCalendarEvent]
   ) async throws -> NativeCalendarImportResult {
     try withWrite { db, hlc, deviceId in
-      var eventsByID: [String: ExportCalendarEvent] = [:]
-      for event in events {
-        guard eventsByID.updateValue(event, forKey: event.id) == nil else {
-          throw LorvexCoreError.validation(
-            field: "calendarEvents",
-            message: "The calendar backup repeats event id '\(event.id)'.")
-        }
-      }
-
-      var requestedByID: [String: (ExportCalendarSeriesCutover, CalendarSeriesCutoverState)] = [:]
-      for cutover in cutovers {
-        let state = try Self.validateNativeCalendarCutover(cutover)
-        guard requestedByID.updateValue((cutover, state), forKey: cutover.id) == nil else {
-          throw LorvexCoreError.validation(
-            field: "calendarSeriesCutovers",
-            message: "The calendar backup repeats boundary id '\(cutover.id)'.")
-        }
-      }
-
-      // Validate the payload's topology before applying even a deletion. This
-      // makes malformed active-without-segment archives fail closed instead of
-      // appearing to restore successfully only because this target had already
-      // deleted the segment.
-      for (cutover, state) in requestedByID.values where state == .active {
-        guard let segment = eventsByID[cutover.id] else {
-          throw LorvexCoreError.validation(
-            field: "calendarEvents",
-            message: "Active boundary '\(cutover.id)' is missing its segment event.")
-        }
-        try Self.validateNativeCalendarSegment(segment, for: cutover)
-      }
-
-      // A segment marker is meaningful only together with the corresponding
-      // boundary carried by this same backup. Deleted boundaries may carry a
-      // stale segment row; validate identity but let remove-wins skip content.
-      for event in events {
-        guard let marker = event.seriesCutoverId else { continue }
-        guard requestedByID[marker] != nil else {
-          throw LorvexCoreError.validation(
-            field: "seriesCutoverId",
-            message: "Calendar segment '\(event.id)' references a boundary absent from the backup.")
-        }
-        guard event.id == marker else {
-          throw LorvexCoreError.validation(
-            field: "seriesCutoverId",
-            message: "A calendar segment id must equal its deterministic boundary id.")
-        }
-      }
-
-      var effectiveByID: [String: CalendarSeriesCutoverState] = [:]
-      for (cutover, requestedState) in requestedByID.values {
-        let existing = try CalendarSeriesCutoverRepo.fetch(db, id: cutover.id)
-        if let existing,
-          existing.lineageRootId != cutover.lineageRootId
-            || existing.cutoverDate != cutover.cutoverDate
-        {
-          throw LorvexCoreError.validation(
-            field: "calendarSeriesCutovers",
-            message: "Boundary '\(cutover.id)' conflicts with immutable local identity fields.")
-        }
-        let segmentTombstoned = try Tombstone.isTombstoned(
-          db, entityType: EntityName.calendarEvent, entityId: cutover.id)
-        let effective: CalendarSeriesCutoverState =
-          requestedState == .deleted || existing?.state == .deleted || segmentTombstoned
-          ? .deleted : .active
-        effectiveByID[cutover.id] = effective
-
-        if effective == .active,
-          let local = try Row.fetchOne(
-            db,
-            sql: """
-              SELECT series_cutover_id, series_id
-              FROM calendar_events WHERE id = ?
-              """,
-            arguments: [cutover.id])
-        {
-          let localMarker: String? = local["series_cutover_id"]
-          let localSeriesID: String? = local["series_id"]
-          guard localMarker == cutover.id, localSeriesID == nil else {
-            throw LorvexCoreError.validation(
-              field: "calendarEvents",
-              message: "Boundary '\(cutover.id)' conflicts with an unrelated local event.")
-          }
-        }
-      }
-
-      // Boundaries first, but still inside this transaction: if any subsequent
-      // event validation/write fails, GRDB rolls these joins and cleanups back.
-      for (cutover, _) in requestedByID.values.sorted(by: {
-        if $0.0.cutoverDate == $1.0.cutoverDate { return $0.0.id < $1.0.id }
-        return $0.0.cutoverDate < $1.0.cutoverDate
-      }) {
-        try self.applyNativeCalendarCutover(
-          cutover, state: effectiveByID[cutover.id]!,
-          db: db, hlc: hlc, deviceId: deviceId)
-      }
-
-      // Base rows precede occurrence decisions so a valid backup never creates
-      // a temporary orphan. Stable id ordering makes repeated restores produce
-      // deterministic changelog/outbox order.
-      let orderedEvents = events.sorted {
-        let lhsDecision = $0.seriesId != nil
-        let rhsDecision = $1.seriesId != nil
-        if lhsDecision != rhsDecision { return !lhsDecision }
-        return $0.id < $1.id
-      }
-      var imported = 0
-      var skipped = 0
-      for event in orderedEvents {
-        if let marker = event.seriesCutoverId,
-          effectiveByID[marker] == .deleted
-        {
-          skipped += 1
-          continue
-        }
-        if let seriesID = event.seriesId {
-          let masterTombstoned = try Tombstone.isTombstoned(
-            db, entityType: EntityName.calendarEvent, entityId: seriesID)
-          if effectiveByID[seriesID] == .deleted || masterTombstoned {
-            skipped += 1
-            continue
-          }
-          let masterExists =
-            try Int.fetchOne(
-              db, sql: "SELECT 1 FROM calendar_events WHERE id = ?", arguments: [seriesID]) != nil
-          if !masterExists {
-            skipped += 1
-            continue
-          }
-        }
-        if try Int.fetchOne(
-          db, sql: "SELECT 1 FROM calendar_events WHERE id = ?", arguments: [event.id]) != nil
-        {
-          skipped += 1
-          continue
-        }
-        if try Tombstone.isTombstoned(
-          db, entityType: EntityName.calendarEvent, entityId: event.id)
-        {
-          skipped += 1
-          continue
-        }
-        _ = try self.writeNativeCalendarEvent(
-          event, db: db, hlc: hlc, deviceId: deviceId)
-        imported += 1
-      }
-      return NativeCalendarImportResult(importedEvents: imported, skippedEvents: skipped)
+      try self.importCalendarBundleInTx(
+        db, hlc: hlc, deviceId: deviceId, cutovers: cutovers, events: events)
     }
+  }
+
+  /// ``importCalendarBundle(cutovers:events:)`` inside an open write transaction.
+  func importCalendarBundleInTx(
+    _ db: Database, hlc: HlcSession, deviceId: String,
+    cutovers: [ExportCalendarSeriesCutover], events: [ExportCalendarEvent]
+  ) throws -> NativeCalendarImportResult {
+    var eventsByID: [String: ExportCalendarEvent] = [:]
+    for event in events {
+      guard eventsByID.updateValue(event, forKey: event.id) == nil else {
+        throw LorvexCoreError.validation(
+          field: "calendarEvents",
+          message: "The calendar backup repeats event id '\(event.id)'.")
+      }
+    }
+
+    var requestedByID: [String: (ExportCalendarSeriesCutover, CalendarSeriesCutoverState)] = [:]
+    for cutover in cutovers {
+      let state = try Self.validateNativeCalendarCutover(cutover)
+      guard requestedByID.updateValue((cutover, state), forKey: cutover.id) == nil else {
+        throw LorvexCoreError.validation(
+          field: "calendarSeriesCutovers",
+          message: "The calendar backup repeats boundary id '\(cutover.id)'.")
+      }
+    }
+
+    // Validate the payload's topology before applying even a deletion. This
+    // makes malformed active-without-segment archives fail closed instead of
+    // appearing to restore successfully only because this target had already
+    // deleted the segment.
+    for (cutover, state) in requestedByID.values where state == .active {
+      guard let segment = eventsByID[cutover.id] else {
+        throw LorvexCoreError.validation(
+          field: "calendarEvents",
+          message: "Active boundary '\(cutover.id)' is missing its segment event.")
+      }
+      try Self.validateNativeCalendarSegment(segment, for: cutover)
+    }
+
+    // A segment marker is meaningful only together with the corresponding
+    // boundary carried by this same backup. Deleted boundaries may carry a
+    // stale segment row; validate identity but let remove-wins skip content.
+    for event in events {
+      guard let marker = event.seriesCutoverId else { continue }
+      guard requestedByID[marker] != nil else {
+        throw LorvexCoreError.validation(
+          field: "seriesCutoverId",
+          message: "Calendar segment '\(event.id)' references a boundary absent from the backup.")
+      }
+      guard event.id == marker else {
+        throw LorvexCoreError.validation(
+          field: "seriesCutoverId",
+          message: "A calendar segment id must equal its deterministic boundary id.")
+      }
+    }
+
+    var effectiveByID: [String: CalendarSeriesCutoverState] = [:]
+    for (cutover, requestedState) in requestedByID.values {
+      let existing = try CalendarSeriesCutoverRepo.fetch(db, id: cutover.id)
+      if let existing,
+        existing.lineageRootId != cutover.lineageRootId
+          || existing.cutoverDate != cutover.cutoverDate
+      {
+        throw LorvexCoreError.validation(
+          field: "calendarSeriesCutovers",
+          message: "Boundary '\(cutover.id)' conflicts with immutable local identity fields.")
+      }
+      let segmentTombstoned = try Tombstone.isTombstoned(
+        db, entityType: EntityName.calendarEvent, entityId: cutover.id)
+      let effective: CalendarSeriesCutoverState =
+        requestedState == .deleted || existing?.state == .deleted || segmentTombstoned
+        ? .deleted : .active
+      effectiveByID[cutover.id] = effective
+
+      if effective == .active,
+        let local = try Row.fetchOne(
+          db,
+          sql: """
+            SELECT series_cutover_id, series_id
+            FROM calendar_events WHERE id = ?
+            """,
+          arguments: [cutover.id])
+      {
+        let localMarker: String? = local["series_cutover_id"]
+        let localSeriesID: String? = local["series_id"]
+        guard localMarker == cutover.id, localSeriesID == nil else {
+          throw LorvexCoreError.validation(
+            field: "calendarEvents",
+            message: "Boundary '\(cutover.id)' conflicts with an unrelated local event.")
+        }
+      }
+    }
+
+    // Boundaries first, but still inside this transaction: if any subsequent
+    // event validation/write fails, GRDB rolls these joins and cleanups back.
+    for (cutover, _) in requestedByID.values.sorted(by: {
+      if $0.0.cutoverDate == $1.0.cutoverDate { return $0.0.id < $1.0.id }
+      return $0.0.cutoverDate < $1.0.cutoverDate
+    }) {
+      try self.applyNativeCalendarCutover(
+        cutover, state: effectiveByID[cutover.id]!,
+        db: db, hlc: hlc, deviceId: deviceId)
+    }
+
+    // Base rows precede occurrence decisions so a valid backup never creates
+    // a temporary orphan. Stable id ordering makes repeated restores produce
+    // deterministic changelog/outbox order.
+    let orderedEvents = events.sorted {
+      let lhsDecision = $0.seriesId != nil
+      let rhsDecision = $1.seriesId != nil
+      if lhsDecision != rhsDecision { return !lhsDecision }
+      return $0.id < $1.id
+    }
+    var imported = 0
+    var skipped = 0
+    for event in orderedEvents {
+      if let marker = event.seriesCutoverId,
+        effectiveByID[marker] == .deleted
+      {
+        skipped += 1
+        continue
+      }
+      if let seriesID = event.seriesId {
+        let masterTombstoned = try Tombstone.isTombstoned(
+          db, entityType: EntityName.calendarEvent, entityId: seriesID)
+        if effectiveByID[seriesID] == .deleted || masterTombstoned {
+          skipped += 1
+          continue
+        }
+        let masterExists =
+          try Int.fetchOne(
+            db, sql: "SELECT 1 FROM calendar_events WHERE id = ?", arguments: [seriesID]) != nil
+        if !masterExists {
+          skipped += 1
+          continue
+        }
+      }
+      if try Int.fetchOne(
+        db, sql: "SELECT 1 FROM calendar_events WHERE id = ?", arguments: [event.id]) != nil
+      {
+        skipped += 1
+        continue
+      }
+      if try Tombstone.isTombstoned(
+        db, entityType: EntityName.calendarEvent, entityId: event.id)
+      {
+        skipped += 1
+        continue
+      }
+      _ = try self.writeNativeCalendarEvent(
+        event, db: db, hlc: hlc, deviceId: deviceId)
+      imported += 1
+    }
+    return NativeCalendarImportResult(importedEvents: imported, skippedEvents: skipped)
   }
 
   private static func validateNativeCalendarCutover(
@@ -297,6 +306,6 @@ extension SwiftLorvexCoreService {
       recurrenceInstanceDate: event.recurrenceInstanceDate,
       occurrenceState: event.occurrenceState,
       recurrenceGeneration: event.recurrenceGeneration,
-      seriesCutoverId: event.seriesCutoverId)
+      seriesCutoverId: event.seriesCutoverId, keepingStart: true)
   }
 }

@@ -5,8 +5,9 @@ import SwiftUI
 /// stay beside the main window while an assistant works; the list follows each write.
 ///
 /// A recorded edit of a task or an event opens in place with its values before and after and an undo.
-/// A batch opens to the items it covered, and each of those to its own edit. A task an assistant archived is in no list, so its row brings it
-/// back.
+/// A batch opens to the items it covered, and each of those to its own edit. A task an assistant
+/// archived is in no list, so its row brings it back. The row of a deleted item leads to the daily
+/// backups.
 struct AssistantActivityView: View {
   let store: AppStore
   /// Which entry the window comes up with opened, for a capture.
@@ -20,6 +21,7 @@ struct AssistantActivityView: View {
   @State private var reading = Reading(limit: pageSize)
   @State private var openedID: AssistantActivity.ID?
   @State private var isSaving = false
+  @State private var isRecovering = false
 
   private struct Reading: Equatable {
     var limit: Int
@@ -48,6 +50,13 @@ struct AssistantActivityView: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity)
     .lorvexMinimumWindowSize(.assistantActivity)
     .navigationTitle(LorvexWindowID.assistantActivity.title)
+    .sheet(isPresented: $isRecovering) {
+      LorvexDeletedItemRecovery(
+        core: store.core, didRecover: { Task { await store.refresh() } },
+        describeError: {
+          await store.userFacingBannerMessage(for: $0, source: "macos.ui.daily_backups_failed")
+        })
+    }
     .task(id: reading) { await load() }
     .task {
       for await _ in NotificationCenter.default.notifications(named: DatabaseChangeSignal.didChangeNotification)
@@ -80,6 +89,8 @@ struct AssistantActivityView: View {
                 await store.restoreArchivedTask(item.id)
                 reading.changes += 1
               }
+            } recover: {
+              isRecovering = true
             }
           }
         }

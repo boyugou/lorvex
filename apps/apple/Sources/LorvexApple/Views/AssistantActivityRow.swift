@@ -12,6 +12,8 @@ struct AssistantActivityRow: View {
   let toggle: () -> Void
   let show: (LorvexDeepLinkRoute) -> Void
   let restore: (AssistantActivity.Item) -> Void
+  /// Opens the page that brings back deleted items.
+  let recover: () -> Void
 
   /// The recorded change of a write to one item.
   private var changeID: String? { entry.items.count == 1 ? entry.items[0].changeID : nil }
@@ -40,7 +42,9 @@ struct AssistantActivityRow: View {
       } else {
         HStack(spacing: LorvexDesign.Spacing.s) {
           summary.accessibilityElement(children: .combine)
-          if let item = entry.items.first, item.isArchived || route(to: item) != nil {
+          if let item = entry.items.first,
+            item.isArchived || entry.isRecoverable(item) || route(to: item) != nil
+          {
             itemButton(item)
           } else {
             Color.clear.frame(width: AssistantActivityLayout.trailingWidth, height: 1)
@@ -96,6 +100,10 @@ struct AssistantActivityRow: View {
         systemImage: "arrow.uturn.backward", label: Self.restoreLabel,
         accessibilityIdentifier: "assistant.activity.restore"
       ) { restore(item) }
+    } else if entry.isRecoverable(item) {
+      LorvexIconButton(
+        systemImage: "arrow.uturn.backward.circle", label: LorvexDeletedItemRecovery.title,
+        accessibilityIdentifier: "assistant.activity.recover", action: recover)
     } else if let route = route(to: item) {
       LorvexIconButton(
         systemImage: "arrow.up.forward.app", label: Self.showLabel,

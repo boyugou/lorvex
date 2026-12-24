@@ -830,11 +830,12 @@ noticed.
   control sizes), other languages, and screens the sample day's routes do
   not reach (batch selection, onboarding, the editors other than the task
   editor).
-- Selective backup recovery for other item types and edited fields.
-  Recover Tasks in Settings already copies individual missing tasks from
-  a device's own backups. On the Mac, assistants can compare every
-  category with `compare_with_daily_backup` and recreate missing items
-  or update changed fields.
+- Selective backup recovery for lists, memories and edited fields. Recover
+  Deleted Items in Settings copies missing tasks, habits and events from a
+  device's own backups. A task that was edited or emptied by mistake is not
+  found there. On the Mac, assistants can compare every category with
+  `compare_with_daily_backup` and recreate missing items or update changed
+  fields.
 - Slow launches on the owner's Mac. MetricKit reported launches of about 1 s on
   most days, a few days with a mean above 2 s, and one launch of 52.9 s in which
   the app used 1 s of processor time. No version is the cause: on 2026-12-23

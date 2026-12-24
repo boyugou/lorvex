@@ -14,6 +14,7 @@ public struct MobileStoreCalendarView: View {
   @Bindable var store: MobileStore
   @State private var searchQuery = ""
   @AppStorage(LorvexCalendarOffer.dismissedKey) private var offerDismissed = false
+  @State private var pageHeight: CGFloat = 0
   @State private var systemHasNotAsked = false
 
   public init(store: MobileStore) {
@@ -62,6 +63,11 @@ public struct MobileStoreCalendarView: View {
       } else if offersSystemCalendar {
         offer
       }
+    }
+    .onGeometryChange(for: CGFloat.self) {
+      $0.size.height
+    } action: {
+      pageHeight = $0
     }
     .onAppear { systemHasNotAsked = LorvexCalendarOffer.systemHasNotAsked }
     // The grid stays in the hierarchy under the results, so the day it shows
@@ -113,13 +119,15 @@ public struct MobileStoreCalendarView: View {
 
   private var offer: some View {
     let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
-    return LorvexCalendarOffer(
-      turnOn: {
-        await store.setEventKitEnabledFromSettings(true)
-        systemHasNotAsked = LorvexCalendarOffer.systemHasNotAsked
-      },
-      dismiss: { lorvexAnimated(LorvexDesign.Motion.quick) { offerDismissed = true } }
-    )
+    return MobileScrollCapLayout(maxHeight: pageHeight * 0.6) {
+      LorvexCalendarOffer(
+        turnOn: {
+          await store.setEventKitEnabledFromSettings(true)
+          systemHasNotAsked = LorvexCalendarOffer.systemHasNotAsked
+        },
+        dismiss: { lorvexAnimated(LorvexDesign.Motion.quick) { offerDismissed = true } }
+      )
+    }
     .padding(LorvexDesign.Spacing.l)
     .frame(maxWidth: 560)
     .background(.regularMaterial, in: shape)

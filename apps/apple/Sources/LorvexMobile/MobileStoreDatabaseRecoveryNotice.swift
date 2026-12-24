@@ -30,6 +30,13 @@ extension MobileStore {
     ].joined(separator: "\n\n")
   }
 
+  /// Whether the notice is on screen. Its alert closes with every button, Restore Backup too, so
+  /// closing it does not count as having read it: the other buttons say that themselves.
+  var showsDatabaseRecoveryNotice: Bool {
+    get { databaseRecoveryMessage != nil }
+    set { if !newValue { databaseRecoveryMessage = nil } }
+  }
+
   /// Restores the backup the notice offered into the fresh database. The
   /// notice counts as read once the backup is in: after a failure it is there
   /// again at the next launch.
@@ -50,7 +57,7 @@ extension MobileStore {
   /// The user has read the quarantine notice: close it and stop the fresh
   /// database from raising it again.
   public func dismissDatabaseRecoveryNotice() {
-    guard databaseRecoveryMessage != nil, let notice = presentedDatabaseRecoveryNotice else { return }
+    guard let notice = presentedDatabaseRecoveryNotice else { return }
     databaseRecoveryMessage = nil
     let core = core
     Task { await core.acknowledgeDatabaseRecoveryNotice(notice) }

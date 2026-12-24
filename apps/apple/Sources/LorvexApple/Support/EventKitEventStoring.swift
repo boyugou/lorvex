@@ -13,6 +13,8 @@ protocol EventKitEventStoring: EventKitImportSource, Sendable {
   func requestFullAccessToEvents() async throws -> Bool
   func save(_ event: EKEvent, span: EKSpan, commit: Bool) throws
   func remove(_ event: EKEvent, span: EKSpan, commit: Bool) throws
+  /// Writes the changes made with `commit: false` as one.
+  func commit() throws
   func calendarItem(withIdentifier identifier: String) -> EKCalendarItem?
   var defaultCalendarForNewEvents: EKCalendar? { get }
   func makeEvent() -> EKEvent

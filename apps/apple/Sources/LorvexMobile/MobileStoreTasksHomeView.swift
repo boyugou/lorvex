@@ -75,7 +75,7 @@ public struct MobileStoreTasksHomeView: View {
       .toolbar(removing: horizontalSizeClass == .regular && !showsSubmittedQuery ? .title : nil)
       .toolbar {
         if showsSubmittedQuery {
-          ToolbarItem(placement: .cancellationAction) {
+          ToolbarItem(placement: .topBarLeading) {
             Button {
               searchQuery = ""
             } label: {

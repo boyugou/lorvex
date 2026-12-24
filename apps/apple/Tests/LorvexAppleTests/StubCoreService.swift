@@ -109,7 +109,7 @@ final class StubCoreService: @unchecked Sendable, LorvexCoreServicing, EnvelopeS
   var createTaskGate: (@Sendable () async -> Void)?
   /// Optional async barrier invoked inside `updateTask(_:)` (the draft form)
   /// before the delegated write, so a test can hold a task write mid-flight.
-  var updateTaskGate: (@Sendable () async -> Void)?
+  var updateTaskGate: (@Sendable () async throws -> Void)?
   /// Optional async barrier invoked inside `addTaskChecklistItem` before the
   /// delegated write, and an error it throws in place of the write.
   var addTaskChecklistItemGate: (@Sendable () async -> Void)?

@@ -215,6 +215,7 @@ actor FakeEventKitAccess: EventKitAccessing {
   private(set) var writeRecurrences: [String?] = []
   private(set) var writeNotesPatches: [EventKitNotesPatch] = []
   private(set) var writeTargets: [EventKitWriteTarget] = []
+  private(set) var writePreviousDays: [[String]] = []
   private(set) var futureSeriesReplacements: [FakeEventKitFutureSeriesReplacement] = []
   private(set) var calendarIDLookups: [String] = []
   private(set) var eventSourceLookups: [String] = []
@@ -296,6 +297,7 @@ actor FakeEventKitAccess: EventKitAccessing {
     writeRecurrences.append(recurrence)
     writeNotesPatches.append(notesPatch)
     writeTargets.append(target)
+    writePreviousDays.append(previousDays)
     copies.insert(lorvexEventID)
     let key =
       existingKey
@@ -339,11 +341,41 @@ actor FakeEventKitAccess: EventKitAccessing {
     copies.insert(lorvexEventID)
   }
 
-  func copiedLorvexEventIDs(
+  func copiedLorvexEvents(
     near days: [String: [String]], searchedEverywhere: Set<String>
-  ) async -> Set<String> {
+  ) async -> [String: String] {
     copySearches.append(searchedEverywhere)
-    return copies.intersection(Set(days.keys).union(searchedEverywhere))
+    let found = copies.intersection(Set(days.keys).union(searchedEverywhere))
+    return Dictionary(uniqueKeysWithValues: found.map { ($0, foundCopyDays[$0] ?? "2026-01-01") })
+  }
+
+  /// The days on which a search finds a copy, when a test cares.
+  private(set) var foundCopyDays: [String: String] = [:]
+  func setFoundCopyDays(_ days: [String: String]) { foundCopyDays = days }
+
+  /// The days the copies leave out, as every write leaves them.
+  private(set) var skippedCopyDays: [String: Set<String>] = [:]
+  private(set) var rewrites: [(lorvexID: String, notes: EventKitNotesPatch)] = []
+  private(set) var extraCopyChecks: [[String: EventCopyWrite]] = []
+  func setSkippedCopyDays(_ days: Set<String>, of id: String) { skippedCopyDays[id] = days }
+
+  func missingOccurrences(of lorvexEventID: String, on days: [String]) async -> [String] {
+    days.filter { skippedCopyDays[lorvexEventID]?.contains($0) == true }
+  }
+
+  func rewriteLorvexEvent(
+    _ export: CalendarEventExport, notesPatch: EventKitNotesPatch, lorvexEventID: String,
+    dayHints: [String]
+  ) async throws -> Bool {
+    if let upsertError { throw upsertError }
+    guard copies.contains(lorvexEventID) else { return false }
+    rewrites.append((lorvexID: lorvexEventID, notes: notesPatch))
+    skippedCopyDays[lorvexEventID] = []
+    return true
+  }
+
+  func removeExtraLorvexEvents(_ writes: [String: EventCopyWrite]) async throws {
+    extraCopyChecks.append(writes)
   }
 
   func deleteLorvexEvent(providerEventKey: String) async throws { deletes.append(providerEventKey) }
@@ -355,6 +387,7 @@ actor FakeEventKitAccess: EventKitAccessing {
     lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String?
   ) async throws {
     occurrenceRemovals.append((lorvexID: lorvexEventID, occurrenceDate: occurrenceDate))
+    if let occurrenceDay { skippedCopyDays[lorvexEventID, default: []].insert(occurrenceDay) }
   }
   func removeFutureLorvexEventSeries(
     lorvexEventID: String, occurrenceDate: Date, occurrenceDay: String?
@@ -433,7 +466,7 @@ final class FakeEventKitProvider: EventKitProviderServicing, @unchecked Sendable
   }
   func eventCopyPlan() throws -> EventCopyPlan { EventCopyPlan() }
   func recordEventCopies(_ records: [String: EventCopyRecord], forgetting forgotten: Set<String>) {}
-  func settleEventCopies(_ eventIDs: Set<String>) {}
+  func settleEventCopies(_ eventIDs: Set<String>, skipping skippedDay: String?) {}
   func forgetEventCopies() {}
   func setEventKitScopeEnabled(_ enabled: Bool) throws { lock.withLock { scopeEnabled = enabled } }
   func clearEventKitMirror() throws -> Int { lock.withLock { clearCount += 1 }; return 0 }

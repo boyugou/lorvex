@@ -40,7 +40,13 @@ struct MobileInlineText: Equatable {
       text = stored
       return nil
     }
-    guard saving != text else { return nil }
+    return pause(allowsEmpty: allowsEmpty)
+  }
+
+  /// The words to save while the person may go on writing. The text stays as it is, also when it
+  /// is one the field cannot keep.
+  mutating func pause(allowsEmpty: Bool) -> String? {
+    guard hasEdit, allowsEmpty || !Self.trimmed(text).isEmpty, saving != text else { return nil }
     saving = text
     return text
   }

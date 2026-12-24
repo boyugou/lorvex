@@ -113,6 +113,8 @@ struct DatabaseRecoveryRestoreTests {
     await store.refresh()
     let backup = try #require(store.databaseRecoveryBackup)
     try Data("not a zip".utf8).write(to: backup.url)
+    // The alert closes as its button is pressed, before the restore begins.
+    store.showsDatabaseRecoveryNotice = false
     await store.restoreDatabaseRecoveryBackup()
     #expect(store.errorMessage != nil)
     #expect(await replaced.core.pendingDatabaseRecoveryNotice() != nil)

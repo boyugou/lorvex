@@ -113,7 +113,9 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(title.waitForExistence(timeout: 5), app.debugDescription)
     title.tap()
     // A task's title holds 1,000 characters.
-    title.typeText(String(repeating: "word ", count: 210) + "\n")
+    title.typeText(String(repeating: "word ", count: 210))
+    // On its own: a Return inside a burst of letters arrives as part of a paste.
+    title.typeText("\n")
     let alert = app.alerts.firstMatch
     let shown = alert.waitForExistence(timeout: 8)
     captureSchedule("Refused title")

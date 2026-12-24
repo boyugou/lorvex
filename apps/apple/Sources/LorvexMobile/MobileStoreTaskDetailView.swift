@@ -45,7 +45,7 @@ struct MobileStoreTaskDetailView: View {
       properties: MobileTaskProperties(task: task, listName: listName, logicalDay: store.logicalTodayString),
       delegate: { action in
         // The assistant is handed what the page says, and the review checks it against the task.
-        await store.openWriting.save(for: task.id)
+        guard await store.openWriting.save(for: task.id) else { return }
         let task = store.resolveTask(task.id) ?? task
         if action == .handToAssistant {
           handoffTask = task

@@ -13,15 +13,17 @@ struct MobileOpenWritingTests {
   @MainActor
   private final class NotesField {
     var draft = MobileInlineText("")
-    var saving: Task<Void, Never>?
+    var saving: Task<Bool, Never>?
 
     func open(in store: MobileStore, for task: LorvexTask) {
       draft = MobileInlineText(task.notes)
       store.openWriting.open(UUID(), of: task.id, hasEdit: { self.draft.hasEdit }) {
         if let notes = self.draft.pause(allowsEmpty: true) {
-          self.saving = Task { _ = await store.saveTaskWriting(task) { $0.notes = notes } }
+          self.saving = Task { await store.saveTaskWriting(task) { $0.notes = notes } }
         }
-        await self.saving?.value
+        let saved = await self.saving?.value ?? true
+        if !saved { self.draft.saveFailed() }
+        return saved
       }
     }
   }
@@ -65,6 +67,34 @@ struct MobileOpenWritingTests {
     let next = try #require(
       try await core.loadSearchIndexTasks().first { $0.title == "Water the plants" && $0.id != task.id })
     #expect(try await core.loadTask(id: next.id).notes == "The fern needs less")
+  }
+
+  @Test("A failed note write leaves the task open and a retry saves the draft before finishing")
+  func failedSave() async throws {
+    let preview = try makeInMemoryCore()
+    let task = try await preview.createTask(title: "Pack supplies", notes: "Adapter")
+    let core = StubCoreService(preview: preview)
+    let store = MobileStore(core: core)
+    await store.refresh()
+    let field = NotesField()
+    field.open(in: store, for: task)
+    field.draft.text = "Adapter and cable"
+    core.updateTaskGate = { throw LorvexCoreError.validation(field: "notes", message: "Write failed") }
+    let finished = await store.completeTask(task.id)
+    #expect(!finished)
+    let unchanged = try await preview.loadTask(id: task.id)
+    #expect(!unchanged.status.isResolved)
+    #expect(unchanged.notes == "Adapter")
+    #expect(field.draft.text == "Adapter and cable")
+    #expect(await !store.cancelTask(task.id))
+    #expect(await !store.completeTasks([task.id]))
+    #expect(core.batchCompleteTaskCallCount == 0)
+    #expect(await !store.cancelRecurringTask(id: task.id, scope: .thisOccurrence))
+    #expect(store.hasUnsavedDrafts)
+    core.updateTaskGate = nil
+    #expect(await store.completeTask(task.id))
+    let saved = try await preview.loadTask(id: task.id)
+    #expect(saved.status.isResolved && saved.notes == "Adapter and cable")
   }
 
   @Test("A title emptied for a moment stays empty on the page and is not saved")

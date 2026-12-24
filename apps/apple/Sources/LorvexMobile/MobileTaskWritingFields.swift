@@ -10,7 +10,7 @@ struct MobileTaskTitleField: View {
   let writing: MobileOpenWriting
   @State private var draft: MobileInlineText
   @State private var id = UUID()
-  @State private var saving: Task<Void, Never>?
+  @State private var saving: Task<Bool, Never>?
 
   init(
     task: LorvexTask, focus: FocusState<Bool>.Binding, writing: MobileOpenWriting,
@@ -44,8 +44,11 @@ struct MobileTaskTitleField: View {
       }
       .onAppear {
         writing.open(id, of: task.id, hasEdit: { draft.hasEdit }) {
+          guard draft.hasEdit else { return true }
+          let submitted = draft.text
           store(draft.pause(allowsEmpty: false))
-          await saving?.value
+          let saved = await saving?.value ?? true
+          return saved && (draft.text == submitted || !draft.hasEdit)
         }
       }
       .onDisappear {
@@ -61,7 +64,9 @@ struct MobileTaskTitleField: View {
   private func store(_ title: String?) {
     guard let title else { return }
     saving = Task {
-      if await !save(title.trimmingCharacters(in: .whitespacesAndNewlines)) { draft.saveFailed() }
+      let saved = await save(title.trimmingCharacters(in: .whitespacesAndNewlines))
+      if !saved { draft.saveFailed() }
+      return saved
     }
   }
 }
@@ -79,7 +84,7 @@ struct MobileTaskNotesSection: View {
   let writing: MobileOpenWriting
   @State private var draft: MobileInlineText
   @State private var id = UUID()
-  @State private var saving: Task<Void, Never>?
+  @State private var saving: Task<Bool, Never>?
 
   init(
     notes: String, of taskID: LorvexTask.ID, isWriting: Binding<Bool>, focus: Binding<Bool>,
@@ -130,8 +135,11 @@ struct MobileTaskNotesSection: View {
     }
     .onAppear {
       writing.open(id, of: taskID, hasEdit: { draft.hasEdit }) {
+        guard draft.hasEdit else { return true }
+        let submitted = draft.text
         store(draft.pause(allowsEmpty: true))
-        await saving?.value
+        let saved = await saving?.value ?? true
+        return saved && (draft.text == submitted || !draft.hasEdit)
       }
     }
     .onDisappear {
@@ -147,7 +155,9 @@ struct MobileTaskNotesSection: View {
   private func store(_ notes: String?) {
     guard let notes else { return }
     saving = Task {
-      if await !save(notes) { draft.saveFailed() }
+      let saved = await save(notes)
+      if !saved { draft.saveFailed() }
+      return saved
     }
   }
 }

@@ -11,7 +11,7 @@ final class MobileOpenWriting {
   private struct Field {
     let taskID: LorvexTask.ID
     let hasEdit: () -> Bool
-    let save: () async -> Void
+    let save: () async -> Bool
   }
 
   private var fields: [UUID: Field] = [:]
@@ -19,14 +19,20 @@ final class MobileOpenWriting {
   /// Whether some field holds words its task does not.
   var hasEdits: Bool { fields.values.contains { $0.hasEdit() } }
 
-  func open(_ id: UUID, of taskID: LorvexTask.ID, hasEdit: @escaping () -> Bool, save: @escaping () async -> Void) {
+  func open(_ id: UUID, of taskID: LorvexTask.ID, hasEdit: @escaping () -> Bool, save: @escaping () async -> Bool) {
     fields[id] = Field(taskID: taskID, hasEdit: hasEdit, save: save)
   }
 
   func close(_ id: UUID) { fields[id] = nil }
 
-  /// Saves what is written for `taskID`, or for every task, and returns when the tasks hold it.
-  func save(for taskID: LorvexTask.ID? = nil) async {
-    for field in fields.values where taskID == nil || field.taskID == taskID { await field.save() }
+  /// A task must not advance, or be sent to an assistant, with stale
+  /// words. Still try the other fields when a background flush fails.
+  @discardableResult
+  func save(for taskID: LorvexTask.ID? = nil) async -> Bool {
+    var saved = true
+    for field in fields.values where taskID == nil || field.taskID == taskID {
+      if await !field.save() { saved = false }
+    }
+    return saved
   }
 }

@@ -29,7 +29,7 @@
 #         habits review
 #         review-week calendar-offer setup-welcome setup-cloudSync
 #         settings settings-bottom settings-export settings-end settings-backups
-#         settings-backups-list memory lists task-detail
+#         settings-backups-list memory lists task-detail task-missing
 #         habit-detail
 #         habit-detail-middle habit-detail-end habit-editor review-end review-week-end
 #         memory-detail task-detail-checklist task-detail-reminder capture
@@ -169,6 +169,7 @@ url_for() {
     today-suggestion|today-workload) echo "lorvex://tab/today" ;;
     tasks-search-empty) echo "lorvex://tab/tasks/search/quokka" ;;
     habits-search-empty) echo "lorvex://tab/habits/search/quokka" ;;
+    task-missing) echo "lorvex://task/removed-sample" ;;
     task-detail) echo "lorvex://firsttask" ;;
     habit-detail|habit-detail-end|habit-detail-middle|habit-editor) echo "lorvex://firsthabit" ;;
     memory-detail) echo "lorvex://firstmemory/push" ;;

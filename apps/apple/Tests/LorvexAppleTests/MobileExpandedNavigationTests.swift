@@ -506,6 +506,40 @@ struct MobileStoreWorkspaceViewsTests {
     #expect(store.selectedTaskID == nil)
   }
 
+  @Test("A temporary task read failure is distinct from a missing link, and a retry can recover")
+  func routeReadFailure() async throws {
+    let core = StubCoreService(preview: try SwiftLorvexCoreService.inMemory())
+    let task = try await core.preview.createTask(TaskCreateDraft(title: "Book the ferry"))
+    let store = MobileStore(core: core)
+    core.loadTaskError = unsupportedStubCoreOperation()
+    #expect(await store.readRoutedTask(task.id) == .failed)
+    #expect(store.resolveTask(task.id) == nil)
+    core.loadTaskError = nil
+    #expect(await store.readRoutedTask(task.id) == .loaded)
+    #expect(store.resolveTask(task.id)?.title == task.title)
+    core.loadTaskError = unsupportedStubCoreOperation()
+    #expect(await store.refreshTaskForRoute(task.id))
+    #expect(store.resolveTask(task.id)?.title == task.title)
+    core.loadTaskError = nil
+    #expect(await store.readRoutedTask("removed-sample") == .missing)
+  }
+
+  @Test("A broken link can start a fresh search without opening a different task")
+  func missingTaskRecovery() async throws {
+    let store = MobileStore(core: try SwiftLorvexCoreService.inMemory())
+    store.reviewRoutePath = [.task("elsewhere")]
+    store.openNavigationTarget(MobileNavigationTarget(route: .task("removed-sample")))
+    store.searchInsteadOfMissingTask("removed-sample", for: "  ")
+    #expect(store.routePath == [.task("removed-sample")])
+    store.searchInsteadOfMissingTask("removed-sample", for: "ferry")
+    #expect(store.routePath.isEmpty)
+    #expect(store.selectedTaskID == nil)
+    #expect(store.selectedTab == .tasks)
+    #expect(store.tasksRoutePath.isEmpty)
+    #expect(store.pendingTaskSearch == "ferry")
+    #expect(store.reviewRoutePath == [.task("elsewhere")])
+  }
+
   @Test("Mobile task route retries loading from every visible state")
   func mobileTaskRouteReloadModifierWrapsNotFoundState() throws {
     let source = try appleSourceFile("Sources/LorvexMobile/MobileRouteViews.swift")
@@ -514,9 +548,11 @@ struct MobileStoreWorkspaceViewsTests {
         .split(separator: "case .task(let id):", maxSplits: 1).last)
 
     #expect(taskCase.contains("Group {"))
+    let compact = taskCase.filter { !$0.isWhitespace }
     #expect(
-      taskCase.contains(
-        ".task(id: TaskReadKey(taskID: id, revision: store.taskWorkspaceRevision, isActive: scenePhase == .active))"),
+      compact.contains(
+        ".task(id:TaskReadKey(taskID:id,revision:store.taskWorkspaceRevision,isActive:scenePhase==.active,retry:retryCount))"
+      ),
       "the revision-keyed reload must wrap loading, content, and not-found branches")
     #expect(
       String(taskCase).components(separatedBy: "taskWorkspaceRevision").count == 2,

@@ -36,6 +36,23 @@ extension MobileStore {
     pendingTaskSearch = words
   }
 
+  /// Retire only the missing link. Leave the other tabs and their paths
+  /// alone, and never guess a replacement from the previous task's title.
+  func searchInsteadOfMissingTask(_ id: LorvexTask.ID, for words: String) {
+    guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+    switch selectedTab {
+    case .today:
+      if routePath.last == .task(id) { routePath.removeLast() }
+    case .review:
+      if reviewRoutePath.last == .task(id) { reviewRoutePath.removeLast() }
+    case .calendar:
+      if calendarRoutePath.last == .task(id) { calendarRoutePath.removeLast() }
+    case .tasks: break
+    }
+    if selectedTaskID == id { selectedTaskID = nil }
+    openTaskSearch(for: words)
+  }
+
   /// Sets the synchronous navigation state for `route` and returns the async
   /// load the route still needs, or nil. Two routes need one: a review day,
   /// whose switch awaits the daily-review read, and an event, whose day and

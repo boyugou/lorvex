@@ -4,6 +4,47 @@ import XCTest
 /// app and swiping down on the Home Screen.
 final class SystemSearchTests: XCTestCase {
   @MainActor
+  func testMissingTaskLetsTheUserFindAndChooseAnotherTask() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexOpenURL", "lorvex://task/removed-sample",
+    ]
+    app.launch()
+    let search = app.descendants(matching: .any)["mobileRoute.searchTasks"].firstMatch
+    XCTAssertTrue(search.waitForExistence(timeout: 20))
+    XCTAssertTrue(app.staticTexts["Task Not Found"].exists)
+    let image = XCTAttachment(screenshot: app.screenshot())
+    image.name = "Missing task"
+    image.lifetime = .keepAlways
+    add(image)
+    let submit = app.buttons["mobileRoute.submitSearch"]
+    XCTAssertFalse(submit.isEnabled)
+    search.tap()
+    app.typeText("dentist")
+    XCTAssertTrue(submit.isEnabled)
+    submit.tap()
+    let result = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS 'dentist'")
+    ).firstMatch
+    XCTAssertTrue(result.waitForExistence(timeout: 8))
+    XCTAssertTrue(app.navigationBars["dentist"].waitForExistence(timeout: 5), app.debugDescription)
+    let clear = app.buttons["mobileTasks.search.clearSubmitted"]
+    XCTAssertTrue(clear.isHittable)
+    let results = XCTAttachment(screenshot: app.screenshot())
+    results.name = "Matching tasks"
+    results.lifetime = .keepAlways
+    add(results)
+    result.tap()
+    XCTAssertTrue(app.showsTask("Book the dentist appointment", timeout: 8))
+    app.backButton.tap()
+    XCTAssertTrue(clear.waitForExistence(timeout: 8))
+    clear.tap()
+    XCTAssertTrue(app.buttons["mobileTasks.collection.All"].waitForExistence(timeout: 8))
+  }
+
+  @MainActor
   func testTaskIsFoundInSystemSearchAndOpens() {
     continueAfterFailure = false
     let app = LorvexApp()

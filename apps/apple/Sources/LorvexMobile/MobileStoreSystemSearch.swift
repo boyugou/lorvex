@@ -1,5 +1,24 @@
 import LorvexCore
 
+/// A second pass should queue only behind writes to the same index. In
+/// particular, the calendar may still be publishing at launch when a person
+/// saves a task and leaves the app to look for it on the Home Screen.
+@MainActor
+struct MobileSearchUpdates {
+  let tasks = RefreshSingleFlight<Void>()
+  let lists = RefreshSingleFlight<Void>()
+  let habits = RefreshSingleFlight<Void>()
+  let events = RefreshSingleFlight<Void>()
+
+  /// Reset has already stopped new publishers. Let all old writes finish
+  /// before clearing even the first index.
+  func waitForCurrentUpdates() async {
+    for update in [tasks, lists, habits, events] {
+      await update.waitForCurrentRun()
+    }
+  }
+}
+
 extension MobileStore {
   /// Brings the system's search up to date with this device's tasks, lists, habits and events.
   ///
@@ -10,16 +29,19 @@ extension MobileStore {
   /// waits for it. A read that fails keeps what was findable before.
   public func updateSystemSearch() async {
     guard !isLocalDataResetRunning else { return }
-    await systemSearchFlight.run {
+    let signpost = LorvexSignpost.begin(.spotlightReplace)
+    defer { LorvexSignpost.end(signpost) }
+    async let tasks: Void = publish(searchUpdates.tasks, indexTasks)
+    async let lists: Void = publish(searchUpdates.lists, indexLists)
+    async let habits: Void = publish(searchUpdates.habits, indexHabits)
+    async let events: Void = publish(searchUpdates.events, indexEvents)
+    _ = await (tasks, lists, habits, events)
+  }
+
+  private func publish(_ update: RefreshSingleFlight<Void>, _ write: @MainActor () async -> Void) async {
+    await update.run {
       guard !isLocalDataResetRunning else { return }
-      let signpost = LorvexSignpost.begin(.spotlightReplace)
-      defer { LorvexSignpost.end(signpost) }
-      // At once: the system can be slow to take each of them in, and the time after leaving is short.
-      async let tasks: Void = indexTasks()
-      async let lists: Void = indexLists()
-      async let habits: Void = indexHabits()
-      async let events: Void = indexEvents()
-      _ = await (tasks, lists, habits, events)
+      await write()
     }
   }
 
@@ -57,7 +79,7 @@ extension MobileStore {
     let (result, completion) = AsyncThrowingStream<Void, Error>.makeStream()
     let cleanup = Task {
       do {
-        await systemSearchFlight.waitForCurrentRun()
+        await searchUpdates.waitForCurrentUpdates()
         try Task.checkCancellation()
         try await taskSearchIndexer.replaceIndexedTasks([])
         try Task.checkCancellation()

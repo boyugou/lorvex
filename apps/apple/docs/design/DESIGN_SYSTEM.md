@@ -2956,3 +2956,11 @@ and [Text fields](https://developer.apple.com/design/human-interface-guidelines/
 - Verify with MobileReviewPeriodTests, MobilePeriodPickerTests and
   ReviewRecentDayTests. Compare the review and review-week captures on a
   phone and a tablet, including a direct launch and a switch in the app.
+
+### 2026-12-24 · Switching tasks in the Mac inspector
+
+Reading a long note and selecting another task could leave the new title and
+close button above the pane. A different task opens at its title, as in the
+event and habit inspectors. A new revision of the current task leaves the
+reader in place. Check both paths in `TaskInspectorReadingTests` and typing
+across selections in `TaskNotesCompositionTests`.

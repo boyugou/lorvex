@@ -28,6 +28,10 @@ struct TaskDetailView: View {
             if !leadsWithReply { assistantContextSection(task: task) }
           }
         }
+        // Start another task at its title. Refreshing this one keeps the
+        // scroll position and the active editor.
+        .id(task.id)
+        .transition(.identity)
         .frame(minWidth: 0, maxWidth: .infinity)
         .background(.quaternary.opacity(0.035))
       } else {

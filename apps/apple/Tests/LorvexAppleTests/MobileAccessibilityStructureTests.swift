@@ -391,7 +391,9 @@ struct MobileAccessibilityStructureTests {
     let today = try #require(row.range(of: ".accessibilityIdentifier(\"mobileCalendar.today\")"))
     #expect(title.lowerBound < spacer.lowerBound)
     #expect(spacer.lowerBound < today.lowerBound)
-    #expect(!row[today.upperBound...].contains(".accessibilityIdentifier("))
+    let fold = try #require(row.range(of: ".accessibilityIdentifier(\"mobileCalendar.month.disclosure\")"))
+    #expect(today.lowerBound < fold.lowerBound)
+    #expect(!row[fold.upperBound...].contains(".accessibilityIdentifier("))
     // Neither calendar page names a root that would replace the header's identifiers.
     for file in ["MobileCalendarDayView.swift", "MobileCalendarMonthView.swift"] {
       let page = try Self.source("Sources/LorvexMobile/\(file)")

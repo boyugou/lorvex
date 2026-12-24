@@ -11,7 +11,7 @@ final class WeekOverlapTests: XCTestCase {
       "-lorvexPreviewNow", "11:20", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
-    let header = app.staticTexts["mobileCalendar.header"]
+    let header = app.buttons["mobileCalendar.header"]
     XCTAssertTrue(header.waitForExistence(timeout: 40))
     let week = header.label
     let freeze = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Platform migration")).firstMatch
@@ -62,7 +62,7 @@ final class WeekOverlapTests: XCTestCase {
       "-lorvexPreviewNow", "11:20", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
-    let header = app.staticTexts["mobileCalendar.header"]
+    let header = app.buttons["mobileCalendar.header"]
     XCTAssertTrue(header.waitForExistence(timeout: 40))
     let stack = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "mobileCalendar.week.items."))
       .firstMatch

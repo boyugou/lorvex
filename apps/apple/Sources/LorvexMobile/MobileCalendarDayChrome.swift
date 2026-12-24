@@ -19,6 +19,7 @@ struct MobileCalendarColumnHeaders: View {
   let todayKey: String
   let gutterWidth: CGFloat
   var circlesToday = true
+  var chosenDay: Date? = nil
   var onOpenDay: ((Date) -> Void)? = nil
   @Environment(\.verticalSizeClass) private var verticalSizeClass
 
@@ -39,7 +40,7 @@ struct MobileCalendarColumnHeaders: View {
           }
           .buttonStyle(.plain)
           .accessibilityLabel(spokenDay)
-          .accessibilityAddTraits(.isButton)
+          .accessibilityAddTraits(isChosen(day) ? [.isButton, .isSelected] : .isButton)
         } else {
           // The weekday and the date are one stop that names the day, so a
           // swipe reads the columns left to right rather than every weekday
@@ -55,20 +56,22 @@ struct MobileCalendarColumnHeaders: View {
     .fixedSize(horizontal: false, vertical: true)
   }
 
+  private func isChosen(_ day: CalendarGridDay) -> Bool {
+    chosenDay.map { calendar.isDate($0, inSameDayAs: day.date) } ?? false
+  }
+
   private func label(for day: CalendarGridDay) -> some View {
+    let selected = isChosen(day)
+    let todayCircled = circlesToday && (chosenDay == nil || selected)
     let isToday = day.dayKey == todayKey
     let sidewaysPhone = verticalSizeClass == .compact
     let circle: CGFloat = sidewaysPhone ? 24 : 28
     let weekday = Text(LorvexDateFormatters.string(day.date, template: "EEE", timeZone: calendar.timeZone))
       .font(LorvexDesign.Typography.tertiaryText)
       .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-    let number = Text(LorvexDateFormatters.dayNumber(day.date, timeZone: calendar.timeZone))
-      .font(LorvexDesign.Typography.secondaryText.weight(.semibold).monospacedDigit())
-      .foregroundStyle(
-        isToday ? (circlesToday ? AnyShapeStyle(.white) : AnyShapeStyle(.tint)) : AnyShapeStyle(.primary)
-      )
-      .frame(width: circle, height: circle)
-      .background { if isToday && circlesToday { Circle().fill(.tint) } }
+    let number = MobileCalendarDayNumber(
+      date: day.date, calendar: calendar, size: circle, isToday: isToday,
+      circled: selected || (isToday && todayCircled), emphasized: true)
     return Group {
       if sidewaysPhone {
         HStack(spacing: LorvexDesign.Spacing.xs) {

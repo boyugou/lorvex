@@ -430,11 +430,28 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertFalse(undo.exists)
   }
 
-  @MainActor private func openScheduleFromSeed() -> XCUIApplication {
+  @MainActor func testScheduleMarksTheCurrentMeetingOnly() {
+    continueAfterFailure = false
+    let app = openScheduleFromSeed(at: "14:10")
+    func event(_ title: String) -> XCUIElement {
+      app.buttons.matching(
+        NSPredicate(format: "identifier == %@ AND label CONTAINS %@", "today.schedule.event", title)
+      ).firstMatch
+    }
+    let current = event("1:1 with Alex")
+    let upcoming = event("Design review")
+    XCTAssertTrue(current.waitForExistence(timeout: 6))
+    XCTAssertEqual(current.value as? String, "Now")
+    XCTAssertTrue(upcoming.exists)
+    XCTAssertNotEqual(upcoming.value as? String, "Now")
+    captureSchedule("Current and upcoming meetings")
+  }
+
+  @MainActor private func openScheduleFromSeed(at clock: String = "11:20") -> XCUIApplication {
     let app = LorvexApp()
     app.launchArguments = [
       "-setupCompleted", "YES", "-lorvexSeedSampleData",
-      "-lorvexPreviewNow", "11:20", "-lorvexOpenURL", "lorvex://tab/today",
+      "-lorvexPreviewNow", clock, "-lorvexOpenURL", "lorvex://tab/today",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()

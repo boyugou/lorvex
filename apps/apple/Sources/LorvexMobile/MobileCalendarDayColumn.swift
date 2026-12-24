@@ -16,6 +16,7 @@ struct MobileCalendarDayColumn: View {
   /// Whether the headers draw today's date in a filled circle; false under
   /// the week strip, which circles the chosen day itself.
   var circlesTodayInHeaders = true
+  var chosenDay: Date? = nil
   let events: [CalendarTimelineEvent]
   /// The window's tasks: a task with a time on a visible day is drawn on that
   /// day's time axis, any other in the all-day strip of its day.
@@ -129,7 +130,7 @@ struct MobileCalendarDayColumn: View {
           calendar: calendar,
           todayKey: productClock.logicalDay,
           gutterWidth: gutter,
-          circlesToday: circlesTodayInHeaders,
+          circlesToday: circlesTodayInHeaders, chosenDay: chosenDay,
           onOpenDay: onOpenDay
         )
         .mobileCalendarPageReachability()

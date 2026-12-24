@@ -311,5 +311,6 @@ private struct MobileImportPreviewSheet: View {
       }
     }
     .mobileSystemContentMargins()
+    .mobileSheetErrorAlert()
   }
 }

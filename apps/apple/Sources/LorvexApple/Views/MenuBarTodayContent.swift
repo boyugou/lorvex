@@ -159,7 +159,7 @@ struct MenuBarTodayContent: View {
   }
 
   /// The lead's circle, which completes its task: a ring that fills as a
-  /// running time passes, with the faint check hint the widgets share.
+  /// running time passes. Only a completed task carries a checkmark.
   private func leadCompleteButton(_ item: LorvexCalmToday.Item) -> some View {
     Button {
       complete(item.task)

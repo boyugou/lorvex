@@ -70,43 +70,23 @@ extension MobileStore {
     try? await contentSearchIndexer.replaceIndexedCalendarEvents(events)
   }
 
-  enum SearchCleanupFailure: Error { case unresponsive }
-
-  /// A previous publication or a system deletion can stop answering. Bound the
-  /// entire preflight, including the wait for old work. Only the caller can
-  /// erase storage, so a late reply cannot turn a refusal into an erase.
-  ///
-  /// A busy system has taken half a minute for one answer, and the erase is
-  /// refused at the deadline, so it leaves room for that.
+  /// Empties the system's search before an erase. The wait for old work counts
+  /// toward the deadline too.
   func clearSystemSearch(deadline: Duration = .seconds(90)) async throws {
-    let (result, completion) = AsyncThrowingStream<Void, Error>.makeStream()
-    let cleanup = Task {
-      do {
-        await searchUpdates.waitForCurrentUpdates()
-        try Task.checkCancellation()
-        // The four domains have independent system indexes. Once prior work
-        // has drained, one slow response needn't postpone the other requests.
-        // Keep the wipe behind all four acknowledgements.
-        async let tasks: Void = taskSearchIndexer.replaceIndexedTasks([])
-        async let lists: Void = contentSearchIndexer.replaceIndexedLists([])
-        async let habits: Void = contentSearchIndexer.replaceIndexedHabits([])
-        async let events: Void = contentSearchIndexer.replaceIndexedCalendarEvents([])
-        _ = try await (tasks, lists, habits, events)
-        completion.finish()
-      } catch {
-        completion.finish(throwing: error)
-      }
+    try await SystemSearchCleanup.run(deadline: deadline) { [self] in
+      await searchUpdates.waitForCurrentUpdates()
+      try Task.checkCancellation()
+      // The four domains have independent system indexes. Once prior work
+      // has drained, one slow response needn't postpone the other requests.
+      // The wipe waits until nothing of the four can be found.
+      async let tasks: Void = taskSearchIndexer.replaceIndexedTasks([])
+      async let lists: Void = contentSearchIndexer.replaceIndexedLists([])
+      async let habits: Void = contentSearchIndexer.replaceIndexedHabits([])
+      async let events: Void = contentSearchIndexer.replaceIndexedCalendarEvents([])
+      _ = try await (tasks, lists, habits, events)
+      try Task.checkCancellation()
+      try await taskSearchIndexer.waitUntilErased()
+      try await contentSearchIndexer.waitUntilErased()
     }
-    let timer = Task {
-      do { try await Task.sleep(for: deadline) } catch { return }
-      completion.finish(throwing: SearchCleanupFailure.unresponsive)
-    }
-    defer {
-      timer.cancel()
-      cleanup.cancel()
-    }
-    var iterator = result.makeAsyncIterator()
-    _ = try await iterator.next()
-    try Task.checkCancellation()
   }
 }

@@ -6,6 +6,9 @@ import SwiftUI
 /// width. A year boundary can wrap the date without moving the controls.
 struct MobileCalendarWeekHeader: View {
   let title: String
+  let selectedDay: Date
+  let today: Date
+  let choose: (Date) -> Void
   let showsAgenda: Bool
   @Binding var offset: Int
   let pageRange: ClosedRange<Int>
@@ -45,11 +48,7 @@ struct MobileCalendarWeekHeader: View {
   }
 
   private var dateTitle: some View {
-    Text(verbatim: title)
-      .font(LorvexDesign.Typography.sectionHeader)
-      .monospacedDigit()
-      .fixedSize(horizontal: false, vertical: true)
-      .accessibilityAddTraits(.isHeader)
+    MobileCalendarDateButton(title: title, selectedDay: selectedDay, today: today, choose: choose)
       .accessibilityIdentifier("mobileCalendar.header")
   }
 

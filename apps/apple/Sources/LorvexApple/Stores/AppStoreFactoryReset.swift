@@ -192,12 +192,16 @@ extension AppStore {
   /// This never touches EventKit: system-calendar events and Lorvex's dedicated
   /// write-back calendar remain owned by Calendar, exactly as the reset dialog
   /// promises.
-  func clearDerivedSurfacesForFactoryReset() async throws {
-    try await taskSearchIndexer.replaceIndexedTasks([])
-    try await contentSearchIndexer.replaceIndexedLists([])
-    try await contentSearchIndexer.replaceIndexedHabits([])
-    try await contentSearchIndexer.replaceIndexedDailyReview(nil)
-    try await contentSearchIndexer.replaceIndexedCalendarEvents([])
+  func clearDerivedSurfacesForFactoryReset(searchDeadline: Duration = .seconds(90)) async throws {
+    try await SystemSearchCleanup.run(deadline: searchDeadline) { [self] in
+      try await taskSearchIndexer.replaceIndexedTasks([])
+      try await contentSearchIndexer.replaceIndexedLists([])
+      try await contentSearchIndexer.replaceIndexedHabits([])
+      try await contentSearchIndexer.replaceIndexedDailyReview(nil)
+      try await contentSearchIndexer.replaceIndexedCalendarEvents([])
+      try await taskSearchIndexer.waitUntilErased()
+      try await contentSearchIndexer.waitUntilErased()
+    }
 
     let taskReport = await taskReminderScheduler.scheduleReminders([])
     guard taskReport.status == .scheduled || taskReport.status == .disabled else {

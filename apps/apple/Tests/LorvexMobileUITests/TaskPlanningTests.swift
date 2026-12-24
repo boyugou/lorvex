@@ -275,6 +275,35 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testSearchBeyondAnOpenMatchWithoutRetyping() {
+    let app = launchTasksHome()
+    app.buttons["mobileTasks.collection.All"].tap()
+    XCTAssertTrue(app.buttons["mobileTasks.batch.toggle"].waitForExistence(timeout: 8))
+    startTaskSearch(app).typeText("book")
+    func match(_ title: String) -> XCUIElement {
+      app.descendants(matching: .any).matching(
+        NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS %@", title)
+      ).firstMatch
+    }
+    let open = match("Book the offsite venue")
+    let done = match("Book the dentist appointment")
+    XCTAssertTrue(open.waitForExistence(timeout: 8))
+    XCTAssertFalse(done.exists)
+    attach(app, "Within collection")
+    let broaden = app.buttons["mobileTasks.search.broaden"]
+    XCTAssertTrue(broaden.waitForExistence(timeout: 4))
+    XCTAssertTrue(broaden.isHittable)
+    broaden.tap()
+    XCTAssertTrue(done.waitForExistence(timeout: 8))
+    XCTAssertTrue(open.exists)
+    XCTAssertEqual(app.searchFields.firstMatch.value as? String, "book")
+    XCTAssertFalse(broaden.exists)
+    attach(app, "Including history")
+    done.tap()
+    XCTAssertTrue(app.showsTask("Book the dentist appointment", timeout: 8))
+  }
+
+  @MainActor
   func testBroadenSearchFindsACompletedTaskWithoutRetyping() {
     let app = launchTasksHome()
     app.buttons["mobileTasks.collection.All"].tap()
@@ -958,6 +987,54 @@ final class TaskPlanningTests: XCTestCase {
     app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: name.count + 2))
     done.tap()
     XCTAssertTrue(app.showsTask(name, timeout: 5))
+  }
+
+  @MainActor
+  func testEditingExactEstimateLeavesReservedTimeAlone() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://findtask/Review%20the%20Q3%20planning%20doc",
+    ]
+    app.launch()
+    let estimate = app.buttons["task.detail.row.estimate"]
+    let plan = app.buttons["task.detail.row.doOn"]
+    XCTAssertTrue(plan.waitForExistence(timeout: 15))
+    let block = plan.label
+    XCTAssertFalse(block.isEmpty)
+    for _ in 0..<4 where !estimate.isHittable { app.swipeUp() }
+    estimate.tap()
+    let done = app.buttons["task.field.done"]
+    let minutes = app.textFields["task.estimate.minutes"]
+    XCTAssertTrue(minutes.waitForExistence(timeout: 8))
+    XCTAssertEqual(minutes.value as? String, "45")
+    attach(app, "Original estimate")
+    minutes.tap()
+    app.typeText("1441")
+    XCTAssertFalse(done.isEnabled)
+    attach(app, "Over a day")
+    app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8))
+    app.typeText("25")
+    XCTAssertEqual(minutes.value as? String, "25")
+    XCTAssertTrue(done.isEnabled)
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(estimate.label.contains("25"), estimate.label)
+    XCTAssertEqual(plan.label, block)
+    attach(app, "Shorter estimate, same time")
+    estimate.tap()
+    XCTAssertTrue(minutes.waitForExistence(timeout: 8))
+    XCTAssertEqual(minutes.value as? String, "25")
+    let hour = app.buttons["task.estimate.preset.60"]
+    for _ in 0..<4 where !hour.isHittable { app.swipeUp() }
+    XCTAssertFalse(hour.isSelected)
+    hour.tap()
+    XCTAssertTrue(hour.isSelected)
+    XCTAssertEqual(minutes.value as? String, "60")
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 8))
+    XCTAssertEqual(plan.label, block)
   }
 
   @MainActor

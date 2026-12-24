@@ -168,4 +168,8 @@ extension StubCoreService {
   func taskIDsWaiting(on taskID: LorvexTask.ID) async throws -> Set<LorvexTask.ID> {
     try await preview.taskIDsWaiting(on: taskID)
   }
+
+  func openOccurrence(inSeriesOf taskID: LorvexTask.ID) async throws -> LorvexTask? {
+    try await preview.openOccurrence(inSeriesOf: taskID)
+  }
 }

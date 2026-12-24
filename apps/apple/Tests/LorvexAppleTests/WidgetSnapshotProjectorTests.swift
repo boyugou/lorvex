@@ -167,6 +167,20 @@ func widgetSnapshotProjectorDropsTheBriefingWhileAFocusFilterNarrowsTheList() {
 }
 
 @Test
+func widgetSnapshotProjectorNarrowsWhatIsDoneToTheFocusFilterToo() {
+  let stats = WidgetStatsSource(
+    actionableTasks: [], completedTodayCount: 5, completedTodayCountsByList: ["work": 1, "home": 4])
+  func done(_ filter: FocusFilterConfiguration) -> Int {
+    WidgetSnapshotProjector(now: { Date(timeIntervalSince1970: 1_779_465_600) }).snapshot(
+      today: TodaySnapshot(summary: "", tasks: [], localChangeSequence: 1), timezone: "UTC",
+      focusFilter: filter, statsSource: stats
+    ).stats.completedTodayCount
+  }
+  #expect(done(.inactive) == 5)
+  #expect(done(FocusFilterConfiguration(listIDs: ["work"])) == 1)
+}
+
+@Test
 func widgetSnapshotProjectorCountsFromUncappedStatsSourceNotTheDaysList() {
   var calendar = Calendar(identifier: .gregorian)
   calendar.timeZone = TimeZone(secondsFromGMT: 0)!

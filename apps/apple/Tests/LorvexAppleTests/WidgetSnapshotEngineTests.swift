@@ -212,6 +212,26 @@ struct WidgetSnapshotEngineTests {
     #expect(loaded == postMidnight)
   }
 
+  @Test("a snapshot from a clock that was set ahead gives way to today's")
+  func aSnapshotDatedAheadGivesWay() async throws {
+    let tempDirectory = FileManager.default.temporaryDirectory
+      .appendingPathComponent("lorvex-engine-ahead-\(UUID().uuidString)", isDirectory: true)
+    let url = snapshotURL(in: tempDirectory)
+    defer { try? FileManager.default.removeItem(at: tempDirectory) }
+    let ahead = snapshot(
+      generatedAt: "2999-01-01T09:00:00Z", taskID: "ahead", logicalDay: "2999-01-01",
+      localChangeSequence: 7)
+    let today = snapshot(
+      generatedAt: "2026-05-23T09:00:00Z", taskID: "today", localChangeSequence: 7)
+
+    let store = WidgetSnapshotFileStore()
+    _ = try await store.write(ahead, to: url)
+    let winner = try await store.write(today, to: url)
+
+    #expect(winner == today)
+    #expect(!WidgetSnapshotOrdering.isStrictlyOlder(today, than: ahead))
+  }
+
   @Test("source publication uses its captured logical day rather than projection time")
   func sourcePublicationPreservesCapturedLogicalDay() async throws {
     let source = WidgetSnapshotSource(

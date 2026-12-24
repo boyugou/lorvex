@@ -305,6 +305,7 @@ struct TodayTomorrowPlanSheet: View {
       retry: loadOverflowAgenda, move: move
     )
     .task(id: store.dayReviewReadKey) { await loadOverflowAgenda() }
+    .lorvexSheetErrorAlert(store)
   }
 
   private func loadOverflowAgenda() async {

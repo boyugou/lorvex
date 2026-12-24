@@ -52,17 +52,16 @@ extension MobileStore {
   /// Updates the app-icon badge to reflect the current due/overdue task count.
   ///
   /// Clears the badge when `badgeEnabled` is false.
+  ///
+  /// The day comes from the core, not from the loaded Today snapshot: a
+  /// background wake after midnight counts before any screen has reloaded.
   func updateBadge() async {
-    await updateBadge(tasks: await mobileBadgeTasks())
-  }
-
-  func updateBadge(tasks: [some LorvexTaskCountFacts]) async {
     let coordinator = BadgeCoordinator(
       badgeEnabled: badgeEnabled,
-      today: logicalTodayString,
+      today: (try? await core.getSessionContext().date) ?? logicalTodayString,
       setBadge: setBadge
     )
-    await coordinator.update(tasks: tasks)
+    await coordinator.update(tasks: await mobileBadgeTasks())
   }
 
   /// The tasks the badge counts from: every actionable task the day surfaces

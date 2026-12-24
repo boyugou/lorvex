@@ -75,6 +75,7 @@ struct WorkspacePlanHeaderChrome<Content: View>: View {
 /// that sets a workspace's name as its large title, so the titles of all
 /// workspaces start on one edge when the user switches between them.
 enum WorkspaceHeaderTitleMetrics {
+  static let minimumIdentityWidth: CGFloat = 240
   /// The width of the column the glyph before a header's title is centered in.
   /// It is at least as wide as the widest SF Symbol a workspace header draws
   /// in `Typography.sectionHeader`: the brain, 23 pt on a 2x display and 22 pt
@@ -195,7 +196,9 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
           .accessibilityIdentifier(subtitleAccessibilityIdentifier ?? "\(accessibilityIdentifier).subtitle")
       }
     }
-    .frame(minWidth: 240, idealWidth: 360, maxWidth: 560, alignment: .leading)
+    .frame(
+      minWidth: WorkspaceHeaderTitleMetrics.minimumIdentityWidth, idealWidth: 360, maxWidth: 560, alignment: .leading
+    )
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier(accessibilityIdentifier)
   }

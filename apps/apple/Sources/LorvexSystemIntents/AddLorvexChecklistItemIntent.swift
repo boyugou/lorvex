@@ -32,8 +32,9 @@ struct AddLorvexChecklistItemIntent: LorvexAuthenticatedIntent {
 
   func perform() async throws -> some IntentResult & ProvidesDialog {
     let text = try $text.requiredText()
+    let current = try await LorvexTaskIntentRunner.currentOccurrence(of: task.id, dueOnly: false)
     let updated = try await LorvexTaskIntentRunner.addTaskChecklistItem(
-      taskID: task.id,
+      taskID: current.id,
       text: text
     )
     return .result(

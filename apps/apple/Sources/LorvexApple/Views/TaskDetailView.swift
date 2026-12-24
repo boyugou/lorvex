@@ -52,9 +52,10 @@ struct TaskDetailView: View {
         request, committed in
         await store.handOffReviewedTask(reviewed, request: request, onCommitted: committed)
       }
+      .lorvexSheetErrorAlert(store)
     }
     .sheet(item: $editHistoryTask) { task in
-      AssistantTaskEdits(store: store, taskID: task.id)
+      AssistantTaskEdits(store: store, taskID: task.id).lorvexSheetErrorAlert(store)
     }
     .onAppear {
       store.syncSelectedTaskDraft()
@@ -326,7 +327,8 @@ struct TaskDetailView: View {
         },
         onClear: { store.setTaskDetailHasAvailableFrom(false) })
     case "estimate":
-      TaskDetailLengthPicker(minutesText: $store.taskDetailEstimatedMinutesText)
+      TaskDetailLengthPicker(
+        minutesText: $store.taskDetailEstimatedMinutesText, scheduledMinutes: store.taskDetailPlannedTime?.count)
     case "repeat": titledEditor(TaskDetailSentenceCopy.addRepeat) { recurrenceContent }
     case "reminders": titledEditor(TaskDetailSentenceCopy.addReminder) { remindersContent(task: task) }
     case "dependencies": titledEditor(TaskDetailSentenceCopy.addWaitsOn) { dependenciesContent(task: task) }

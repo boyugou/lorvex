@@ -123,7 +123,7 @@ struct MobileSystemSearchTests {
     await gate.waitUntilHeld()
     try #require(await index.sawTasks(["Book the ferry"]))
     store.isLocalDataResetRunning = true
-    await #expect(throws: MobileStore.SearchCleanupFailure.unresponsive) {
+    await #expect(throws: SystemSearchCleanup.Failure.unresponsive) {
       try await store.clearSystemSearch(deadline: .milliseconds(50))
     }
     #expect(await index.tasks == ["Book the ferry"])
@@ -191,7 +191,7 @@ struct MobileSystemSearchTests {
   @Test("An unresponsive search service aborts cleanup instead of trapping Settings", .timeLimit(.minutes(1)))
   func cleanupTimesOut() async throws {
     let store = MobileStore(core: try SwiftLorvexCoreService.inMemory(), taskSearchIndexer: SilentSearch())
-    await #expect(throws: MobileStore.SearchCleanupFailure.unresponsive) {
+    await #expect(throws: SystemSearchCleanup.Failure.unresponsive) {
       try await store.clearSystemSearch(deadline: .milliseconds(50))
     }
   }

@@ -46,7 +46,7 @@ final class CalendarWeekTests: XCTestCase {
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
-    let header = app.staticTexts["mobileCalendar.header"]
+    let header = app.buttons["mobileCalendar.header"]
     XCTAssertTrue(header.waitForExistence(timeout: 30))
     let original = header.label
     let key = DateFormatter()
@@ -62,7 +62,9 @@ final class CalendarWeekTests: XCTestCase {
         capture.tap()
         let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 8))
-        app.typeText("\(title) today")
+        let sentence = "\(title) today"
+        app.typeText(sentence)
+        XCTAssertEqual(field.value as? String, sentence)
         app.buttons["mobileCapture.confirm"].tap()
         XCTAssertTrue(field.waitForNonExistence(timeout: 8))
       }
@@ -245,7 +247,7 @@ final class CalendarWeekTests: XCTestCase {
     continueAfterFailure = false
     let app = launchWeek()
     let next = app.buttons["mobileCalendar.week.next"]
-    let title = app.staticTexts["mobileCalendar.header"]
+    let title = app.buttons["mobileCalendar.header"]
     XCTAssertTrue(next.waitForExistence(timeout: 10))
     let frame = next.frame
     let current = title.label
@@ -264,7 +266,7 @@ final class CalendarWeekTests: XCTestCase {
     continueAfterFailure = false
     let app = launchWeek(dayKey: "2026-12-23", largeText: true)
     let next = app.buttons["mobileCalendar.week.next"]
-    let title = app.staticTexts["mobileCalendar.header"]
+    let title = app.buttons["mobileCalendar.header"]
     XCTAssertTrue(next.waitForExistence(timeout: 15))
     let position = next.frame
     let previous = title.label
@@ -279,7 +281,7 @@ final class CalendarWeekTests: XCTestCase {
     continueAfterFailure = false
     let app = launchWeek()
     let next = app.buttons["mobileCalendar.week.next"]
-    let title = app.staticTexts["mobileCalendar.header"]
+    let title = app.buttons["mobileCalendar.header"]
     XCTAssertTrue(next.waitForExistence(timeout: 30))
     let current = title.label
     next.tap()
@@ -290,7 +292,7 @@ final class CalendarWeekTests: XCTestCase {
     dateKey.locale = Locale(identifier: "en_US_POSIX")
     dateKey.dateFormat = "yyyy-MM-dd"
     let day = dateKey.string(from: Date())
-    app.open(try XCTUnwrap(URL(string: "lorvex://open/calendar?day=\(day)")))
+    XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: "lorvex://open/calendar?day=\(day)")))
     let returned = XCTNSPredicateExpectation(predicate: NSPredicate(format: "label == %@", current), object: title)
     XCTAssertEqual(XCTWaiter.wait(for: [returned], timeout: 8), .completed)
   }
@@ -371,10 +373,97 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertLessThan(end.frame.midY - start.frame.midY, 80)
   }
 
+  @MainActor func testDistantMonthKeepsItsDayThroughDayAndWeek() {
+    continueAfterFailure = false
+    let calendar = Calendar(identifier: .gregorian)
+    let year = calendar.component(.year, from: Date()) + 5
+    let key = "\(year)-10-12"
+    let app = launchMonth(dayKey: key)
+    let target = app.buttons["mobileCalendar.month.day." + key]
+    XCTAssertTrue(target.waitForExistence(timeout: 15))
+    XCTAssertTrue(target.isSelected)
+    let modes = app.segmentedControls["mobileCalendar.presentationToggle"].buttons
+    let header = app.buttons["mobileCalendar.header"]
+    keepWeek(app, "Month")
+    for (index, name) in ["Day", "Week", "Month again"].enumerated() {
+      let mode = modes.element(boundBy: index)
+      mode.tap()
+      XCTAssertTrue(mode.wait(for: \.isSelected, toEqual: true, timeout: 6))
+      keepWeek(app, name)
+      XCTAssertTrue(header.label.contains(String(year)), header.label)
+    }
+    XCTAssertTrue(target.waitForExistence(timeout: 8))
+    XCTAssertTrue(target.isSelected)
+  }
+
+  @MainActor func testDistantDayLinkAndReturnToTodayKeepTheStripInSync() throws {
+    continueAfterFailure = false
+    let app = launchMonth()
+    let modes = app.segmentedControls["mobileCalendar.presentationToggle"].buttons
+    let day = modes.element(boundBy: 0)
+    XCTAssertTrue(day.waitForExistence(timeout: 15))
+    day.tap()
+    let header = app.buttons["mobileCalendar.header"]
+    XCTAssertTrue(day.wait(for: \.isSelected, toEqual: true, timeout: 6))
+    let original = header.label
+    let today = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH %@ AND selected == 1", "mobileCalendar.strip.")
+    ).firstMatch
+    XCTAssertTrue(today.waitForExistence(timeout: 8))
+    let todayID = today.identifier
+    let year = Calendar(identifier: .gregorian).component(.year, from: Date()) - 6
+    let key = "\(year)-02-11"
+    XCUIDevice.shared.system.open(try XCTUnwrap(URL(string: "lorvex://open/calendar?day=\(key)")))
+    let past = app.buttons["mobileCalendar.strip." + key]
+    XCTAssertTrue(past.waitForExistence(timeout: 8))
+    XCTAssertTrue(past.isSelected)
+    XCTAssertTrue(header.label.contains(String(year)))
+    app.buttons["mobileCalendar.today"].tap()
+    let back = app.buttons[todayID]
+    XCTAssertTrue(back.waitForExistence(timeout: 8))
+    XCTAssertTrue(back.isSelected)
+    XCTAssertEqual(header.label, original)
+    keepWeek(app, "Back to today")
+  }
+
+  @MainActor func testCalendarDateChoicePreviewsThenCreatesOnThatWeekday() {
+    continueAfterFailure = false
+    let year = Calendar(identifier: .gregorian).component(.year, from: Date()) + 5
+    let app = launchWeek(dayKey: "\(year)-10-12")
+    let header = app.buttons["mobileCalendar.header"]
+    XCTAssertTrue(header.waitForExistence(timeout: 15))
+    let original = header.label
+    XCTAssertTrue(original.contains(String(year)), original)
+    let preview = app.staticTexts["mobileCalendar.date.preview"]
+    let cancel = app.buttons["mobileCalendar.date.cancel"]
+    let done = app.buttons["mobileCalendar.date.done"]
+    for confirm in [false, true] {
+      header.tap()
+      XCTAssertTrue(preview.waitForExistence(timeout: 8))
+      XCTAssertTrue(preview.label.contains("October 12"), preview.label)
+      let otherDay = app.buttons.matching(
+        NSPredicate(format: "label CONTAINS %@ OR value CONTAINS %@", "October 22", "October 22")
+      ).firstMatch
+      XCTAssertTrue(otherDay.waitForExistence(timeout: 5))
+      otherDay.tap()
+      XCTAssertTrue(preview.label.contains("October 22"), preview.label)
+      keepWeek(app, "Preview")
+      (confirm ? done : cancel).tap()
+      XCTAssertTrue(preview.waitForNonExistence(timeout: 8))
+      if !confirm { XCTAssertEqual(header.label, original) }
+    }
+    XCTAssertNotEqual(header.label, original)
+    keepWeek(app, "Chosen week")
+    app.buttons["mobileCalendar.toolbarCreate"].tap()
+    let start = app.buttons["mobileCreateCalendarEvent.start"]
+    XCTAssertTrue(start.waitForExistence(timeout: 10))
+    XCTAssertTrue((start.value as? String)?.contains("Oct 22, \(year)") == true, String(describing: start.value))
+  }
+
   @MainActor func testMonthAgendaFoldsAndKeepsItsDay() {
     continueAfterFailure = false
     let app = launchMonth()
-    let header = app.buttons["mobileCalendar.header"]
+    let header = app.buttons["mobileCalendar.month.disclosure"]
     XCTAssertTrue(header.waitForExistence(timeout: 15))
     let first = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Team standup")).firstMatch
     XCTAssertTrue(first.waitForExistence(timeout: 8))
@@ -405,14 +494,14 @@ final class CalendarWeekTests: XCTestCase {
   @MainActor func testFoldedMonthPagesThroughNewYear() {
     continueAfterFailure = false
     let app = launchMonth(dayKey: "2026-12-31")
-    let header = app.buttons["mobileCalendar.header"]
+    let header = app.buttons["mobileCalendar.month.disclosure"]
     XCTAssertTrue(header.waitForExistence(timeout: 15))
     header.tap()
     let january = app.buttons["mobileCalendar.month.day.2027-01-01"]
     XCTAssertTrue(january.waitForExistence(timeout: 6))
     january.tap()
     XCTAssertTrue(january.isSelected)
-    XCTAssertTrue(header.label.contains("2027"))
+    XCTAssertTrue(app.buttons["mobileCalendar.header"].label.contains("2027"))
     january.swipeLeft()
     let friday = app.buttons["mobileCalendar.month.day.2027-01-08"]
     XCTAssertTrue(friday.waitForExistence(timeout: 6))
@@ -424,7 +513,7 @@ final class CalendarWeekTests: XCTestCase {
   @MainActor func testAccessibleMonthScrollsToLastEntryAndResetsOnDayChange() throws {
     continueAfterFailure = false
     let app = launchMonth(largeText: true)
-    let header = app.buttons["mobileCalendar.header"]
+    let header = app.buttons["mobileCalendar.month.disclosure"]
     XCTAssertTrue(header.waitForExistence(timeout: 15))
     XCTAssertEqual(header.value as? String, "Week")
     let first = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Team standup")).firstMatch

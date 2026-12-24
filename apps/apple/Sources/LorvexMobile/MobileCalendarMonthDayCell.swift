@@ -103,29 +103,11 @@ struct MobileCalendarMonthDayCell: View, Equatable {
   // MARK: Day number
 
   private var dayNumber: some View {
-    Text(LorvexDateFormatters.dayNumber(day.date, timeZone: calendar.timeZone))
-      .font(
-        LorvexDesign.Typography.secondaryText
-          .weight(isToday || isSelected ? .semibold : .regular).monospacedDigit()
-      )
-      .foregroundStyle(numberStyle)
-      .lineLimit(1)
-      .minimumScaleFactor(0.6)
-      .frame(width: dayNumberSize, height: dayNumberSize)
-      .background {
-        if isSelected {
-          Circle().fill(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
-            // The default blue is too light for a small white numeral.
-            .overlay { if isToday { Circle().fill(.black.opacity(0.22)) } }
-        }
-      }
-      .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isSelected)
-  }
-
-  private var numberStyle: AnyShapeStyle {
-    if isSelected { return isToday ? AnyShapeStyle(.white) : AnyShapeStyle(.background) }
-    if isToday { return AnyShapeStyle(.tint) }
-    return day.isCurrentMonth ? AnyShapeStyle(.primary) : AnyShapeStyle(Color.primary.opacity(0.57))
+    MobileCalendarDayNumber(
+      date: day.date, calendar: calendar, size: dayNumberSize, isToday: isToday, circled: isSelected,
+      dimmed: !day.isCurrentMonth
+    )
+    .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isSelected)
   }
 
   // MARK: Marks

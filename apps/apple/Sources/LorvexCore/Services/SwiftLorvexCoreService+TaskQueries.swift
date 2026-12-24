@@ -238,6 +238,13 @@ extension SwiftLorvexCoreService {
     try read { db in try TaskRepo.Read.taskIDsWaiting(db, on: taskID) }
   }
 
+  public func openOccurrence(inSeriesOf taskID: LorvexTask.ID) async throws -> LorvexTask? {
+    guard
+      let id = try read({ db in try TaskRepo.Recurrence.openOccurrenceID(db, inSeriesOf: taskID) })
+    else { return nil }
+    return try await loadTask(id: id)
+  }
+
   public func getDeferredTasks(listID: LorvexList.ID?, limit: Int, offset: Int) async throws
     -> TaskPageResult
   {

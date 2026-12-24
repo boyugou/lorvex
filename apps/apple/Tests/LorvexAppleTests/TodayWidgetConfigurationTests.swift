@@ -51,6 +51,9 @@ struct TodayWidgetConfigurationTests {
     #expect(scoped.briefing == nil, "the briefing speaks about the whole day, hidden tasks included")
     #expect(scoped.scopeList?.name == "Work")
     #expect(Self.snapshot.scoped(toList: nil) == Self.snapshot)
+    #expect(
+      Self.snapshot.scoped(toList: "deleted") == Self.snapshot,
+      "titled Today, the widget must not say that nothing is left")
   }
 
   private func render(_ snapshot: WidgetSnapshot, _ family: WidgetFamilyKind) -> WidgetRenderModel {
@@ -97,9 +100,11 @@ struct TodayWidgetConfigurationTests {
     ).scoped(toList: id)
     let task = LorvexDeepLinkContract.taskURLString("lead")
     #expect(render(snapshot, .accessoryInline).urlString == task)
-    let medium = render(snapshot, .systemMedium)
-    #expect(medium.lead?.urlString == task)
-    #expect(medium.urlString == LorvexDeepLinkContract.listURL(id).absoluteString)
+    for family: WidgetFamilyKind in [.systemSmall, .systemMedium, .systemLarge, .accessoryRectangular] {
+      let model = render(snapshot, family)
+      #expect(model.lead?.urlString == task)
+      #expect(model.urlString == LorvexDeepLinkContract.listURL(id).absoluteString)
+    }
   }
 
   @MainActor

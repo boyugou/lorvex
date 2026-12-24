@@ -45,25 +45,7 @@ public struct LorvexMobileStoreRootView: View {
       .environment(\.lorvexProductTimeZone, store.logicalTimeZone)
       // Surface mutation failures (capture/complete/calendar/etc.) — the store
       // sets `errorMessage` but without this the failure was invisible.
-      .alert(
-        String(
-          localized: "error.title", defaultValue: "Something went wrong", table: "Localizable",
-          bundle: MobileL10n.bundle),
-        isPresented: Binding(
-          get: { store.errorMessage != nil },
-          set: { if !$0 { store.errorMessage = nil } }
-        )
-      ) {
-        Button(
-          String(
-            localized: "common.ok", defaultValue: "OK", table: "Localizable",
-            bundle: MobileL10n.bundle), role: .cancel
-        ) { store.errorMessage = nil }
-      } message: {
-        if let message = store.errorMessage {
-          Text(message)
-        }
-      }
+      .mobileErrorAlert(store)
       // A one-time notice that a corrupt/incompatible database was set aside on
       // open and a fresh one created — so the user isn't left silently staring at
       // an empty app wondering where their data went.
@@ -144,6 +126,7 @@ public struct LorvexMobileStoreRootView: View {
           }
         )
         .interactiveDismissDisabled(true)
+        .mobileSheetErrorAlert()
       }
       .sheet(
         isPresented: $store.isPresentingCapture,
@@ -155,6 +138,7 @@ public struct LorvexMobileStoreRootView: View {
         MobileStoreCaptureSheet(store: store, showsAsCard: horizontalSizeClass == .regular)
           .onAppear { captureSheetVisible = true }
       }
+      .environment(\.mobileErrorStore, store)
   }
 
   /// The tab bar's selection: one of the store's tabs, or the round + that

@@ -36,7 +36,9 @@ public struct MobileCalendarDayView: View {
 
   /// When true, the grid shows the seven days of a week and pages by week.
   var weekMode: Bool = false
-  @State var dayOffset = 0
+  @State var pages = MobileCalendarPages(selection: 0)
+  var dayOffset: Int { pages.selection }
+  @State var chosenWeekDay: Date?
   /// In week mode, the day of the visible week a switch to Day mode opens, in
   /// days from the week's first day. It starts on today, or on the day Day
   /// mode handed over, and keeps its weekday as the weeks page.
@@ -62,9 +64,10 @@ public struct MobileCalendarDayView: View {
   @State private var pagerWidth: CGFloat = 0
 
   let calendar = Calendar.current
-  /// Bounded rolling page window so we never materialize an unbounded range.
-  /// In week mode each step is a week, so this still spans years either way.
-  let pageRange = -180...180
+  var span: MobileCalendarSpan { MobileCalendarSpan(today: today, calendar: calendar) }
+  private var pageRange: ClosedRange<Int> {
+    pages.range(within: weekMode ? span.weekOffsets : span.dayOffsets)
+  }
 
   /// Opens on the day a mode switch handed over
   /// (``MobileStore/calendarPendingDay(in:)``), or on today. The view starts
@@ -73,8 +76,10 @@ public struct MobileCalendarDayView: View {
   public init(store: MobileStore, weekMode: Bool = false) {
     self.store = store
     self.weekMode = weekMode
-    let day = store.calendarPendingDay(in: calendar) ?? today
-    _dayOffset = State(initialValue: offset(showing: day))
+    let pending = store.calendarPendingDay(in: calendar)
+    let day = span.day(pending ?? today)
+    _pages = State(initialValue: MobileCalendarPages(selection: offset(showing: day)))
+    _chosenWeekDay = State(initialValue: weekMode && pending != nil ? day : nil)
     _weekDayIndex = State(initialValue: Self.dayIndexInWeek(of: day, calendar: calendar))
   }
 
@@ -103,18 +108,24 @@ public struct MobileCalendarDayView: View {
 
   var visibleDate: Date { date(forOffset: dayOffset) }
 
+  /// A date chosen in the browser, via a link or in another mode stays
+  /// visibly selected while its week is showing.
+  var selectedWeekDay: Date? {
+    guard weekMode, let chosenWeekDay, calendar.isDate(chosenWeekDay, inSameDayAs: modeSwitchDay) else { return nil }
+    return chosenWeekDay
+  }
+
   var defaultCreateDate: Date {
     Self.defaultCreateDate(
       weekMode: weekMode,
       visibleDate: visibleDate,
       today: today,
       calendar: calendar,
-      agendaDay: showsWeekAgenda ? modeSwitchDay : nil)
+      agendaDay: showsWeekAgenda ? modeSwitchDay : selectedWeekDay)
   }
 
-  /// The agenda has a focused day. The grid's plus button has no selected
-  /// column, so it creates on today in the current week and on the first
-  /// day in other weeks. Day and multi-day modes use the first visible day.
+  /// Use the agenda focus or the date selected in the grid. Without a
+  /// selection, use today in the current week and the first day elsewhere.
   nonisolated static func defaultCreateDate(
     weekMode: Bool,
     visibleDate: Date,
@@ -137,10 +148,11 @@ public struct MobileCalendarDayView: View {
       if weekMode {
         VStack(spacing: 0) {
           MobileCalendarWeekHeader(
-            title: headerTitle, showsAgenda: showsWeekAgenda, offset: $dayOffset,
+            title: headerTitle, selectedDay: modeSwitchDay, today: today, choose: jump,
+            showsAgenda: showsWeekAgenda, offset: $pages.selection,
             pageRange: pageRange,
             isOnToday: dayOffset == 0
-              && (!showsWeekAgenda || calendar.isDate(modeSwitchDay, inSameDayAs: today)),
+              && ((!showsWeekAgenda && selectedWeekDay == nil) || calendar.isDate(modeSwitchDay, inSameDayAs: today)),
             modePicker: horizontalSizeClass == .regular ? modePicker : nil,
             goToToday: { jump(to: today) },
             toggleLayout: {
@@ -260,12 +272,13 @@ public struct MobileCalendarDayView: View {
   func dayGrid(dayCount: Int) -> some View {
     VStack(spacing: 0) {
       MobileCalendarHeaderRow(
-        title: headerTitle, isOnToday: dayOffset == 0, goToToday: { jump(to: today) },
+        title: headerTitle, selectedDay: visibleDate, today: today, choose: jump,
+        isOnToday: dayOffset == 0, goToToday: { jump(to: today) },
         modePicker: horizontalSizeClass == .regular ? modePicker : nil)
       if showsWeekStrip {
         MobileCalendarWeekStripPager(
           visibleDate: visibleDate, today: today, calendar: calendar,
-          weekRange: (pageRange.lowerBound / 7)...(pageRange.upperBound / 7),
+          weekRange: span.weekOffsets,
           selectDay: { jump(to: $0) }
         ) { day in
           MobileCalendarWeekStrip(visibleDate: day, today: today, calendar: calendar) {
@@ -360,6 +373,7 @@ public struct MobileCalendarDayView: View {
       dayCount: dayCount,
       showsHeaders: showsHeaders,
       circlesTodayInHeaders: !showsWeekStrip,
+      chosenDay: selectedWeekDay,
       events: events,
       tasks: tasks,
       calendar: calendar,
@@ -419,7 +433,7 @@ public struct MobileCalendarDayView: View {
     let inputs = MobileCalendarDayPage.Inputs(
       startDate: startDate, dayCount: dayCount, showsHeaders: true,
       circlesTodayInHeaders: !showsWeekStrip, opensDays: weekMode, events: events, tasks: tasks,
-      pageWidth: pagerWidth,
+      pageWidth: pagerWidth, chosenDay: selectedWeekDay,
       openDeletion: eventPendingDeletion.flatMap { $0.scope == scope ? $0.id : nil },
       calendar: calendar, productClock: productClock)
     return MobileCalendarDayPage(inputs: inputs) {
@@ -441,7 +455,7 @@ public struct MobileCalendarDayView: View {
   private func pager(dayCount: Int) -> some View {
     let events = loadedEvents
     let tasks = store.calendarScheduledTasks
-    return TabView(selection: $dayOffset) {
+    return TabView(selection: $pages.selection) {
       ForEach(pageRange, id: \.self) { offset in
         page(forOffset: offset, dayCount: dayCount, events: events, tasks: tasks)
           .equatable()
@@ -449,6 +463,7 @@ public struct MobileCalendarDayView: View {
           .tag(offset)
       }
     }
+    .id(pages.center)
     #if os(iOS)
       .tabViewStyle(.page(indexDisplayMode: .never))
     #endif

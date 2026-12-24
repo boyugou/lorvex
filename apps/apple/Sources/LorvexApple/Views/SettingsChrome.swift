@@ -226,24 +226,6 @@ struct SettingsSheetLinkRow: View {
   }
 }
 
-/// A copy button's title: `title`, or "Copied" for a moment after a copy, in
-/// the width of the wider of the two, so the button keeps its size at the
-/// row's trailing edge while its title changes.
-struct SettingsCopyButtonTitle: View {
-  var title = String(localized: "common.copy", defaultValue: "Copy", table: "Localizable", bundle: LorvexL10n.bundle)
-  let copied: Bool
-
-  var body: some View {
-    let copiedTitle = String(
-      localized: "common.copied", defaultValue: "Copied", table: "Localizable", bundle: LorvexL10n.bundle)
-    ZStack {
-      Text(title).hidden()
-      Text(copiedTitle).hidden()
-      Text(copied ? copiedTitle : title)
-    }
-  }
-}
-
 /// The shared disclosure header that folds detail out of a settings pane's
 /// default view: "Advanced" in the Storage, Cloud Sync, and Assistant panes,
 /// Remote Access in the last, and an entry count over the Activity pane's

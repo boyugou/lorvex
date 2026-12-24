@@ -274,6 +274,9 @@ public protocol LorvexTaskServicing: LorvexTaskImporting {
   /// string clears the block.
   func setTaskAINotes(taskID: LorvexTask.ID, notes: String) async throws -> LorvexTask
 
+  /// Only clear the context and handoff the person actually reviewed.
+  func clearReviewedTaskAINotes(_ reviewed: LorvexTask) async throws -> LorvexTask
+
   // MARK: - Delegation
   //
   // A task handed to the person's assistant (``LorvexTaskDelegation``).

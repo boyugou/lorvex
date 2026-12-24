@@ -3327,6 +3327,12 @@ An assistant can return a task without changing these notes, so older
 context may still be there. If another device changed the handoff while
 the menu was open, reopen the task to check the latest reply.
 
+On Mac, **Copy** beside **Assistant Context** copies just that text,
+including its Markdown. It leaves the reply unread. To remove the
+context, choose **More → Clear Context…** under the task title and
+confirm. This keeps your own notes and the handoff. If the context or
+handoff changed in the meantime, Lorvex keeps the new version.
+
 ### Schedule and tasks
 
 On iPhone or in a narrow iPad window, Today shows the current meeting or the

@@ -71,7 +71,8 @@ struct CalendarHourScaleTests {
       for agenda in [true, false] {
         for title in ["Dec 20–26", "Dec 27, 2026 – Jan 2, 2027", "2026年12月27日至2027年1月2日"] {
           let header = MobileCalendarWeekHeader(
-            title: title, showsAgenda: agenda, offset: .constant(0),
+            title: title, selectedDay: Date(), today: Date(), choose: { _ in },
+            showsAgenda: agenda, offset: .constant(0),
             pageRange: -20...20, isOnToday: false, goToToday: {}, toggleLayout: {}
           )
           .environment(\.horizontalSizeClass, width < 600 ? .compact : .regular)

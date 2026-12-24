@@ -24,6 +24,55 @@ struct CalendarModeSwitchTests {
       ?? .distantPast
   }
 
+  @Test("Month, Day and Week have the same reach on either side of today, even across daylight saving")
+  func dateSpanCoversEveryMode() throws {
+    for first in 1...7 {
+      var cal = Self.calendar(firstWeekday: first)
+      cal.timeZone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+      let today = try #require(cal.date(from: DateComponents(year: 2026, month: 12, day: 24)))
+      let span = MobileCalendarSpan(today: today, calendar: cal)
+      let firstDay = try #require(cal.date(from: DateComponents(year: 2016, month: 12, day: 1)))
+      let lastDay = try #require(cal.date(from: DateComponents(year: 2036, month: 12, day: 31)))
+      #expect(span.days == firstDay...lastDay)
+      #expect(span.day(.distantPast) == firstDay)
+      #expect(span.day(.distantFuture) == lastDay)
+      for day in [firstDay, today, lastDay, Self.day(2032, 2, 29), Self.day(2027, 3, 15)] {
+        for week in [true, false] {
+          let offset = MobileCalendarDayView.pageOffset(showing: day, weekMode: week, today: today, calendar: cal)
+          let limits = week ? span.weekOffsets : span.dayOffsets
+          var pages = MobileCalendarPages(selection: 0)
+          pages.selection = offset
+          let range = pages.range(within: limits)
+          #expect(range.contains(offset))
+          #expect(range.count <= 361)
+          let start = week ? CalendarGridModel.startOfWeek(containing: today, calendar: cal) : today
+          let visible = try #require(cal.date(byAdding: .day, value: week ? 7 * offset : offset, to: start))
+          let roundTrip = MobileCalendarDayView.modeSwitchDay(
+            weekMode: week, visibleDate: visible,
+            weekDayIndex: MobileCalendarDayView.dayIndexInWeek(of: day, calendar: cal), calendar: cal)
+          #expect(cal.isDate(roundTrip, inSameDayAs: day))
+          pages.selection = 0
+          #expect(pages.range(within: limits).contains(0))
+        }
+      }
+    }
+  }
+
+  @Test("A page keeps its neighbors on swipes and can continue through both former ends")
+  func calendarPagesMovePastBothEdges() {
+    let limits = -3700...3700
+    for sign in [-1, 1] {
+      var pager = MobileCalendarPages(selection: 0)
+      let initial = pager.range(within: limits)
+      pager.selection = sign
+      #expect(pager.range(within: limits) == initial)
+      for index in 2...541 {
+        #expect(pager.range(within: limits).contains(sign * index))
+        pager.selection = sign * index
+      }
+    }
+  }
+
   @Test("Mac: after ten days of stepping in Day mode, Week and Month show that day's period")
   func macModesShowThePeriodHoldingTheAnchor() {
     let calendar = Self.calendar(firstWeekday: 2)

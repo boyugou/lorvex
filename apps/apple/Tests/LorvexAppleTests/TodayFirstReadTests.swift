@@ -50,6 +50,45 @@ struct TodayFirstReadTests {
     #expect(store.workdayEndMinutes == end)
   }
 
+  @Test("The first tasks after an empty day arrive with their appointment", arguments: [false, true])
+  func firstTasksAfterEmptyDay(inbound: Bool) async throws {
+    let core = StubCoreService(preview: try makeInMemoryCore())
+    let store = MobileStore(core: core)
+    await store.refresh()
+    let day = try #require(store.snapshot.today.logicalDay)
+    #expect(store.snapshot.today.tasks.isEmpty)
+    let far = try #require(LorvexDateFormatters.ymdUTCAddingDays(day, days: 42))
+    let end = try #require(LorvexDateFormatters.ymdUTCAddingDays(far, days: 6))
+    await store.refreshCalendarTimeline(from: far, to: end)
+    let planned = try #require(LorvexDateFormatters.ymdUTC.date(from: day))
+    let task = try await core.preview.createTask(.init(title: "Check the draft", plannedDate: planned))
+    _ = try await core.preview.createCalendarEvent(
+      title: "Planning", startDate: day, endDate: day, startTime: "14:00", endTime: "14:30",
+      allDay: false, location: nil, notes: nil)
+
+    // Hold the wider Calendar read. The meeting above the list must already
+    // be there when the first row becomes a tap target.
+    let gate = ReviewGate()
+    core.loadCalendarTimelineGate = { from, to in
+      if from != to { await gate.hold() }
+    }
+    let load = Task {
+      if inbound {
+        await store.reloadInboundDomains([.today, .calendar])
+      } else {
+        await store.refresh()
+      }
+    }
+    await gate.waitUntilHeld()
+    #expect(store.snapshot.today.tasks.map(\.id) == [task.id])
+    #expect(store.todayScheduleEvents.map(\.title) == ["Planning"])
+    #expect(store.calendarTimeline?.from == far)
+    await gate.release()
+    await load.value
+    #expect(store.todayScheduleEvents.map(\.title) == ["Planning"])
+    #expect(store.calendarTimeline?.from == far)
+  }
+
   @Test("The Mac shows the day's events, habits, and hours with its tasks")
   func mac() async throws {
     let core = try await makeCore()

@@ -34,7 +34,8 @@ public protocol LorvexListTagServicing: Sendable {
   /// Update a list. `description` is a three-state patch: `.unset` leaves it
   /// untouched, `.clear` (or a `.set` that is blank after sanitizing) removes it
   /// (SQL NULL), and `.set(value)` sets it. The remaining optional fields leave
-  /// their column untouched when `nil`.
+  /// their column untouched when `nil`; an empty `color` or `icon` removes it, as
+  /// for a habit and a calendar event.
   func updateList(
     id: LorvexList.ID,
     name: String?,

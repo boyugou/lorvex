@@ -21,6 +21,38 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Reading an iPad page from its top edge
+
+- December 24, 2026. From the first accessibility audit on iPad (18 screens,
+  portrait). Today opened with 80 points of nothing under the bar: an empty
+  text kept the title away, and an iPad gives anything in the bar's center a
+  row of its own. Remove the title there instead.
+- A pinned header takes its ground only when rows are under it. The
+  Schedule label carried its material at rest and drew an edge across the
+  morning wash. The two panes of a split share one ground, so the bar shows
+  no white line between them.
+- Space kept for a hidden control belongs inside a row. The calendar's
+  hidden Today button left a hole at the trailing edge; it stands before the
+  mode picker now.
+- Fade the marks of a day in another month and keep its words at
+  `Palette.quietText`. A line at 55 percent left its time at 1.8:1. The time
+  on an event's own fill uses `Palette.taskMetadata`.
+
+Checked [Layout](https://developer.apple.com/design/human-interface-guidelines/layout.md)
+and [Color](https://developer.apple.com/design/human-interface-guidelines/color.md).
+
+### Checking in from a day review
+
+On iPhone and iPad the journal date can scroll away. Repeat a past date at
+the habits, keep the checked count beside the heading, and include the date
+when reading an individual habit aloud. Give large accessibility text one
+full-width row per habit so its name can wrap. Verify the same habit on
+adjacent dates, including a read-only visit from Week and a return to Today.
+Only a day open for editing accepts a check-in. See Apple's
+[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility.md)
+and [Typography](https://developer.apple.com/design/human-interface-guidelines/typography.md)
+guidance (checked December 24, 2026).
+
 ### Reading the schedule and weekly journal
 
 December 24, 2026. On iPad the next meeting looked finished. In the iPhone
@@ -3113,3 +3145,18 @@ MacCaptureCorrectionTests checks the saved day and list against the preview.
 Run `WidgetLinkTests` in the iPhone gallery. Compare the Today sheet in
 `WidgetGalleryRenderTests` and the Mac tour's `menubar-capture` in both
 appearances for the shared ring.
+
+### 2026-12-24 · Opening the first tasks on a previously empty day
+
+The iPhone showed three tappable tasks, then inserted a meeting above them.
+A tap aimed at the third opened the second. When the first tasks arrive
+with calendar changes, read the local day's appointments before showing
+the rows. Keep the week someone is browsing in Calendar. A failed agenda
+read must not prevent access to the tasks.
+
+Give the meeting in progress the same light tint and stronger time as in
+Schedule. Retain the word “Now” and the calendar's own mark. Keep the
+standalone and joined destinations at least 44 pt tall. Compare 14:10
+with 11:20 on the sample day, including larger text. Check both refresh
+paths in TodayFirstReadTests with the distant week held back, then open
+the third task and take it back in TodayScheduleButtonTests.

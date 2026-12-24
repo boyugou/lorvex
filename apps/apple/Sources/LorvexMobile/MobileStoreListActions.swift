@@ -63,7 +63,7 @@ extension MobileStore {
     // Only the fields the user changed from the draft's baseline are sent; nil
     // and `.unset` leave the others as stored, including a change another
     // writer made while the sheet was open. A description the user emptied
-    // clears it.
+    // clears it, and an empty color or icon is the default the user went back to.
     guard
       await performCanonicalMutation({
         try await core.updateList(
@@ -74,8 +74,8 @@ extension MobileStore {
               id: list.id, storedName: baseline?.storedName ?? list.name, editedName: name),
           description: description == baseline?.description
             ? .unset : description.isEmpty ? .clear : .set(description),
-          color: draft.color == baseline?.color ? nil : draft.color,
-          icon: draft.icon == baseline?.icon ? nil : draft.icon
+          color: draft.color == baseline?.color ? nil : draft.color ?? "",
+          icon: draft.icon == baseline?.icon ? nil : draft.icon ?? ""
         )
       }) != nil
     else { return false }

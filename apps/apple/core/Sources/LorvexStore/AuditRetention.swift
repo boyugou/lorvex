@@ -41,9 +41,14 @@ public enum AuditRetention {
     policy(db) != .off
   }
 
+  /// How many bytes the long records of the log may hold together. A change that can be undone keeps
+  /// the long text it moved (``ChangelogWrite/maxUndoableStateJsonBytes``), which the row cap does not
+  /// bound.
+  static let maxLongRecordBytes = 20_000_000
+
   /// Apply the stored policy, then keep at most
-  /// ``SyncNaming/auditMaxEntriesSafeguard`` rows (the newest). Returns how many
-  /// rows were removed.
+  /// ``SyncNaming/auditMaxEntriesSafeguard`` rows (the newest), and cut the oldest long records over
+  /// ``maxLongRecordBytes`` to a preview. Returns how many rows were removed.
   ///
   /// `off` removes every row; `days(N)` removes rows strictly older than `N`
   /// days before now; `maximum` applies only the row cap.
@@ -75,7 +80,34 @@ public enum AuditRetention {
         """,
       arguments: [Int(SyncNaming.auditMaxEntriesSafeguard)])
     removed += db.changesCount
+    try cutOldLongRecords(db, keeping: maxLongRecordBytes)
     return UInt64(removed)
+  }
+
+  /// Cuts the snapshots of long records to the sentinel ``ChangelogWrite`` writes, except those of the
+  /// newest ones that fit in `bytes` together.
+  static func cutOldLongRecords(_ db: Database, keeping bytes: Int) throws {
+    let long = ChangelogWrite.maxChangelogStateJsonBytes
+    func cut(_ column: String) -> String {
+      """
+      \(column) = CASE WHEN octet_length(\(column)) > \(long) THEN json_object(
+        '_lorvex_truncated', json('true'), 'original_bytes', octet_length(\(column)),
+        'preview', substr(\(column), 1, 500) || '…') ELSE \(column) END
+      """
+    }
+    try db.execute(
+      sql: """
+        UPDATE ai_changelog SET \(cut("before_json")), \(cut("after_json"))
+        WHERE id IN (
+          SELECT id FROM (
+            SELECT id, SUM(COALESCE(octet_length(before_json), 0) + COALESCE(octet_length(after_json), 0))
+              OVER (ORDER BY timestamp DESC, id DESC) AS total
+            FROM ai_changelog
+            WHERE octet_length(before_json) > \(long) OR octet_length(after_json) > \(long)
+          ) WHERE total > ?
+        )
+        """,
+      arguments: [bytes])
   }
 }
 

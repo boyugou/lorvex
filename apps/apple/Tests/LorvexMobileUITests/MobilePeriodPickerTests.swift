@@ -37,7 +37,15 @@ final class MobilePeriodPickerTests: XCTestCase {
       }
       if let target = buttons.last {
         target.tap()
-        XCTAssertTrue(target.isSelected)
+        // One tap must change both the selection and the visible page,
+        // including while the Day toolbar is receiving its share payload.
+        XCTAssertTrue(target.wait(for: \.isSelected, toEqual: true, timeout: 5))
+        if route == "review" {
+          XCTAssertTrue(app.buttons["review.week.date"].waitForExistence(timeout: 8))
+          buttons[0].tap()
+          XCTAssertTrue(app.buttons["review.day.date"].waitForExistence(timeout: 8))
+          XCTAssertTrue(buttons[0].isSelected)
+        }
         XCTAssertEqual(control.frame.midX, frame.midX, accuracy: 1)
         XCTAssertEqual(control.frame.width, frame.width, accuracy: 1)
       }

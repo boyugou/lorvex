@@ -155,7 +155,7 @@ final class UndoAIChangeTests: XCTestCase {
     XCTAssertEqual(undo?.task?.title, "Publish")
   }
 
-  func testReviewNamesTheListButDoesNotPromiseToMoveItBack() async throws {
+  func testUndoMovesTheTaskBackToItsList() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let list = try await service.createList(name: "Studio", description: nil)
     let task = try await service.createTask(title: "Print proofs", notes: "")
@@ -163,10 +163,28 @@ final class UndoAIChangeTests: XCTestCase {
     let id = try latestUpdateID(service, task: task.id)
     let preview = try await service.previewAssistantEdit(id: id)
     XCTAssertEqual(preview.listNames[list.id], "Studio")
-    XCTAssertEqual(preview.protected, ["list"])
-    let result = try await service.undoAssistantEdit(preview)
-    XCTAssertEqual(result?.task?.title, "Print proofs")
-    XCTAssertEqual(result?.task?.listID, list.id)
+    XCTAssertEqual(preview.fields, ["title", "list_id"])
+    let result = try await service.undoAssistantEdit(preview, fields: ["list_id"])
+    XCTAssertEqual(result?.task?.title, "Print photos")
+    XCTAssertEqual(result?.task?.listID, task.listID)
+  }
+
+  func testATaskStaysWhereItIsWhenItsEarlierListIsGone() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let old = try await service.createList(name: "Darkroom", description: nil)
+    let new = try await service.createList(name: "Studio", description: nil)
+    let task = try await service.createTask(title: "Print proofs", notes: "")
+    _ = try await service.moveTask(id: task.id, toListID: old.id)
+    try await assistantUpdate(service, .init(id: task.id, title: "Print photos", listID: new.id))
+    let id = try latestUpdateID(service, task: task.id)
+    _ = try await service.deleteList(id: old.id)
+
+    let preview = try await service.previewAssistantEdit(id: id)
+    XCTAssertEqual(preview.protected, ["list_id"])
+    let result = try await service.undoAIChange(changelogID: id)
+    XCTAssertEqual(result.reverted, ["title"])
+    XCTAssertEqual(result.kept, ["list_id"])
+    XCTAssertEqual(result.task?.listID, new.id)
   }
 
   func testReviewedUndoKeepsLaterNotesAndCannotBeAppliedTwice() async throws {

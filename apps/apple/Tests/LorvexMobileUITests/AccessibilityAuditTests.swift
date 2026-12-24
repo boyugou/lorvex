@@ -10,11 +10,13 @@ import XCTest
 /// `<kind>|<element type>|<label>|<identifier>|<x>,<y> <width>x<height>|<description>`
 /// for a finding, `window|<width>x<height>` for the app window's size in
 /// points, `done|<count>` after a screen, or `error|<message>` when the
-/// audit itself could not run. Three environment variables of the test
+/// audit itself could not run. Five environment variables of the test
 /// runner steer it: `LORVEX_AUDIT_SCREENS` (comma-separated screen names;
 /// all when unset), `LORVEX_AUDIT_OUT` (a directory that receives one
-/// screenshot per screen), and `LORVEX_AUDIT_TEXT_SIZE` (a
-/// `UIContentSizeCategory` name the app launches with).
+/// screenshot per screen), `LORVEX_AUDIT_TEXT_SIZE` (a
+/// `UIContentSizeCategory` name the app launches with), `LORVEX_AUDIT_LANGUAGE`
+/// (a language of the app, such as `de` or `zh-Hans`; English when unset), and
+/// `LORVEX_AUDIT_LANDSCAPE` (any value turns the device on its side).
 final class AccessibilityAuditTests: XCTestCase {
   private struct Screen {
     let name: String
@@ -68,19 +70,24 @@ final class AccessibilityAuditTests: XCTestCase {
     }
     let screens = Self.screens.filter { wanted?.contains($0.name) ?? true }
     XCTAssertFalse(screens.isEmpty, "LORVEX_AUDIT_SCREENS names no known screen")
+    if setting("LORVEX_AUDIT_LANDSCAPE") != nil {
+      XCUIDevice.shared.orientation = .landscapeLeft
+      addTeardownBlock { @MainActor in XCUIDevice.shared.orientation = .portrait }
+    }
     for screen in screens {
       audit(
-        screen, textSize: setting("LORVEX_AUDIT_TEXT_SIZE"),
-        screenshots: setting("LORVEX_AUDIT_OUT"))
+        screen, language: setting("LORVEX_AUDIT_LANGUAGE") ?? "en",
+        textSize: setting("LORVEX_AUDIT_TEXT_SIZE"), screenshots: setting("LORVEX_AUDIT_OUT"))
     }
   }
 
   @MainActor
-  private func audit(_ screen: Screen, textSize: String?, screenshots: String?) {
+  private func audit(_ screen: Screen, language: String, textSize: String?, screenshots: String?) {
     let app = LorvexApp()
     app.launchArguments =
       [
-        "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        "-setupCompleted", "YES", "-AppleLanguages", "(\(language))",
+        "-AppleLocale", language == "en" ? "en_US" : Locale(identifier: language).identifier,
         "-lorvexSeedSampleData", "-lorvexOpenURL", screen.url, "-lorvexPreviewNow", "11:20",
       ] + screen.arguments
       + (textSize.map { ["-UIPreferredContentSizeCategoryName", $0] } ?? [])

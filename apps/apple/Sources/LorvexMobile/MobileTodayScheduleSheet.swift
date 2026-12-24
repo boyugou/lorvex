@@ -18,6 +18,9 @@ struct MobileTodayScheduleList: View {
   var showsHeader = true
   @State private var planning = false
   @State private var comparing = false
+  /// Rows are under the pane's header, which then needs a ground of its own.
+  /// At rest the page's wash runs behind it without an edge.
+  @State private var rowsUnderHeader = false
   var openTask: (LorvexTask) -> Void = { _ in }
   var openEvent: (CalendarTimelineEvent) -> Void = { _ in }
 
@@ -77,11 +80,16 @@ struct MobileTodayScheduleList: View {
       .listStyle(.plain)
       .scrollContentBackground(.hidden)
       .accessibilityIdentifier("today.schedule")
+      .onScrollGeometryChange(for: Bool.self) { page in
+        page.contentOffset.y + page.contentInsets.top > 1
+      } action: { _, isUnder in
+        rowsUnderHeader = isUnder
+      }
       .safeAreaInset(edge: .top, spacing: 0) {
         if showsHeader {
           header
             .padding(.horizontal, LorvexDesign.Spacing.s)
-            .background(.regularMaterial)
+            .background(rowsUnderHeader ? AnyShapeStyle(.regularMaterial) : AnyShapeStyle(.clear))
         }
       }
       .safeAreaInset(edge: .bottom, spacing: 0) {

@@ -234,3 +234,40 @@ func editSheetIPhoneEventSaveKeepsAnotherWritersTimesAndLocation() async throws 
   #expect(untouched.endTime == "17:00")
   #expect(untouched.location == "Room 4")
 }
+
+// The Default swatch and icon are choices too: saving one removes the stored value. It used to
+// be sent as "leave it alone", so the sheet closed and the list kept its color.
+@MainActor
+@Test
+func editSheetsGoBackToTheDefaultAppearance() async throws {
+  let core = try await makeSeededInMemoryCore()
+  let list = try await core.createList(
+    name: "Garden", description: nil, color: "#34C759", icon: "leaf", aiNotes: nil)
+
+  let mac = AppStore(core: core)
+  let macDraft = ListDraft(editing: list)
+  macDraft.color = nil
+  #expect(await mac.updateList(from: macDraft))
+  let colorless = try await core.getList(id: list.id)
+  #expect(colorless.color == nil && colorless.icon == "leaf")
+
+  let phone = MobileStore(core: core, todayString: { "2026-05-23" })
+  await phone.refresh()
+  phone.prepareListDraft(for: colorless)
+  phone.listDraft.icon = nil
+  #expect(await phone.updateList(colorless))
+  let plain = try await core.getList(id: list.id)
+  #expect(plain.color == nil && plain.icon == nil && plain.name == "Garden")
+
+  let id = LorvexPreviewSeedID.eveningWalkHabit
+  _ = try await core.updateHabit(
+    id: id, name: nil, cue: .unset, color: "#34C759", icon: "leaf", targetCount: nil)
+  let habit = try await storedHabit(id, in: core)
+  #expect(habit.color == "#34C759" && habit.icon == "leaf")
+  phone.prepareHabitDraft(for: habit)
+  phone.habitDraft.color = nil
+  phone.habitDraft.icon = nil
+  #expect(await phone.updateHabit(habit))
+  let cleared = try await storedHabit(id, in: core)
+  #expect(cleared.color == nil && cleared.icon == nil && cleared.name == habit.name)
+}

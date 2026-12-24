@@ -21,6 +21,8 @@
 #        LORVEX_XCODE_JOBS       xcodebuild -jobs (default: 4)
 #        LORVEX_AUDIT_TEXT_SIZE  a UIContentSizeCategory name the app launches
 #                                with, e.g. UICTContentSizeCategoryAccessibilityXL
+#        LORVEX_AUDIT_LANGUAGE   a language of the app, e.g. de or zh-Hans (default: en)
+#        LORVEX_AUDIT_LANDSCAPE  any value turns the device on its side
 set -euo pipefail
 # One heavy command at a time on this Mac (script/heavy.sh).
 [[ -n "${HEAVY_LOCK_HELD:-}" || "${CI:-}" == true ]] ||
@@ -64,6 +66,8 @@ set +e
 TEST_RUNNER_LORVEX_AUDIT_OUT="$OUT/$APPEARANCE" \
 TEST_RUNNER_LORVEX_AUDIT_SCREENS="$SCREENS" \
 TEST_RUNNER_LORVEX_AUDIT_TEXT_SIZE="${LORVEX_AUDIT_TEXT_SIZE:-}" \
+TEST_RUNNER_LORVEX_AUDIT_LANGUAGE="${LORVEX_AUDIT_LANGUAGE:-}" \
+TEST_RUNNER_LORVEX_AUDIT_LANDSCAPE="${LORVEX_AUDIT_LANDSCAPE:-}" \
 xcodebuild \
   -project "$PROJECT_PATH" \
   -scheme LorvexMobileUITests \

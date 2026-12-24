@@ -245,6 +245,16 @@ actor LiveEventKitAccess: EventKitAccessing {
   ) async throws -> EventKitWriteResult {
     let calendar = try await resolveWriteCalendar(target, reusing: existing)
     let ekEvent = existing ?? store.makeEvent()
+    try fill(ekEvent, with: export, lorvexEventID: lorvexEventID)
+    ekEvent.calendar = calendar
+    try store.save(ekEvent, span: span, commit: true)
+    return EventKitWriteResult(providerEventKey: EventKitImport.stableKey(for: ekEvent))
+  }
+
+  /// Gives `ekEvent` everything `export` says, and the marker in its notes.
+  func fill(
+    _ ekEvent: EKEvent, with export: CalendarEventExport, lorvexEventID: String
+  ) throws {
     ekEvent.title = export.title
     // The all-day flag goes first: EventKit normalizes dates against the flag
     // already set, so a reused all-day event would floor new times to
@@ -257,9 +267,6 @@ actor LiveEventKitAccess: EventKitAccessing {
     ekEvent.notes = Self.notesWithMarker(userNotes: export.notes, lorvexID: lorvexEventID)
     ekEvent.recurrenceRules = try EventKitRecurrenceBridge.rules(
       from: export.recurrence, timeZone: export.timeZone ?? .current)
-    ekEvent.calendar = calendar
-    try store.save(ekEvent, span: span, commit: true)
-    return EventKitWriteResult(providerEventKey: EventKitImport.stableKey(for: ekEvent))
   }
 
   func replaceFutureLorvexEventSeries(
@@ -369,7 +376,7 @@ actor LiveEventKitAccess: EventKitAccessing {
   /// rest orphaned in the user's live calendar. A non-recurring mirror removes as
   /// itself with `.thisEvent`. Dropping a single occurrence of a series is a
   /// different operation — see `removeLorvexEventOccurrence`.
-  private func removeWholeSeries(_ event: EKEvent) throws {
+  func removeWholeSeries(_ event: EKEvent) throws {
     guard event.hasRecurrenceRules else {
       try store.remove(event, span: .thisEvent, commit: true)
       return
@@ -383,7 +390,7 @@ actor LiveEventKitAccess: EventKitAccessing {
   /// the entire series. `EKEventStore` resolves a recurring event's identifier to
   /// its first occurrence; falls back to `event` when it cannot be re-resolved
   /// (e.g. an unsaved event with no identifier index).
-  private func seriesMaster(for event: EKEvent) -> EKEvent {
+  func seriesMaster(for event: EKEvent) -> EKEvent {
     guard let master = store.calendarItem(withIdentifier: event.calendarItemIdentifier) as? EKEvent
     else { return event }
     return master
@@ -420,7 +427,7 @@ actor LiveEventKitAccess: EventKitAccessing {
   /// Resolve the EKEvent for a Lorvex-originated event: by cached `key` when
   /// present, else by the `lorvex-event-id:` notes marker (the
   /// device-independent breadcrumb written on every Lorvex export).
-  private func resolveLorvexEvent(
+  func resolveLorvexEvent(
     key: String?, lorvexID: String, dayHints: [String], newStart: Date? = nil
   ) -> EKEvent? {
     if let key, let byKey = resolveEvent(key: key) {
@@ -459,7 +466,7 @@ actor LiveEventKitAccess: EventKitAccessing {
 
   /// Resolve a specific occurrence instance of a mirrored Lorvex recurring
   /// event. Removing that occurrence with `.thisEvent` records EventKit's EXDATE.
-  private func resolveLorvexOccurrence(
+  func resolveLorvexOccurrence(
     lorvexID: String, occurrenceDate: Date, occurrenceDay: String?
   ) -> EKEvent? {
     let calendar = Calendar.current

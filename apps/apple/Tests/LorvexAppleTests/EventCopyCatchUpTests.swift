@@ -202,14 +202,130 @@ private let everyDay = TaskRecurrenceRule(freq: .daily)
   try await calendar.pass()
   #expect(await calendar.skipped == [day(5), day(6)])
 
-  // Calendar cannot give a day back, so the copy is written anew where it was.
-  await calendar.access.setLorvexEventCalendarID("work")
+  // Calendar cannot give a day back, so the copy is written anew. What a person
+  // wrote in its notes stays.
   _ = try await calendar.core.removeCalendarEventException(eventID: series.id, date: day(5))
   try await calendar.pass()
-  #expect(await calendar.access.recordedDeletes() == [series.id])
-  #expect(await calendar.created == [series.id, series.id])
-  #expect(await calendar.access.creations.last?.target == .calendar(id: "work"))
-  #expect(await calendar.skipped == [day(5), day(6), day(6)])
+  #expect(await calendar.access.rewrites.map(\.lorvexID) == [series.id])
+  #expect(await calendar.access.rewrites.map(\.notes) == [.preserve])
+  #expect(await calendar.access.recordedDeletes().isEmpty)
+  #expect(await calendar.created == [series.id])
+  #expect(await calendar.access.skippedCopyDays[series.id] == [day(6)])
+
+  try await calendar.pass()
+  #expect(await calendar.access.rewrites.count == 1)
+}
+
+@Test func aCopyWrittenAnewLeavesOutDaysCancelledLongAgo() async throws {
+  let calendar = try await CopiedCalendar()
+  let series = try await calendar.addEvent("Standup", on: day(-90), repeats: everyDay)
+  for offset in [-60, 5] {
+    _ = try await calendar.core.addCalendarEventException(eventID: series.id, date: day(offset))
+  }
+  try await calendar.pass()
+  await calendar.access.setCopies([series.id])
+  await calendar.access.setSkippedCopyDays([day(-60), day(5)], of: series.id)
+
+  _ = try await calendar.core.removeCalendarEventException(eventID: series.id, date: day(5))
+  try await calendar.pass()
+  #expect(await calendar.access.rewrites.count == 1)
+  #expect(await calendar.access.skippedCopyDays[series.id] == [day(-60)])
+}
+
+@Test func aDayGivenBackElsewhereWaitsAndIsNotGivenBackTwice() async throws {
+  let calendar = try await CopiedCalendar()
+  try await calendar.pass()
+  let series = try await calendar.addEvent("Standup", repeats: everyDay)
+  _ = try await calendar.core.addCalendarEventException(eventID: series.id, date: day(5))
+  try await calendar.pass()
+  _ = try await calendar.core.removeCalendarEventException(eventID: series.id, date: day(5))
+  try calendar.core.write { db in
+    try db.execute(
+      sql: "UPDATE calendar_events SET version = substr(version, 1, 19) || 'ffffffffffffffff'")
+  }
+
+  let start = Date()
+  let turn = Double(try calendar.core.eventCopyPlan().turn + 1) * EventKitCoordinator.turnLength
+  #expect(try await calendar.pass(at: start).retryAfter == turn)
+  #expect(await calendar.access.rewrites.isEmpty)
+
+  // Another Mac wrote the copy anew before this one's turn.
+  await calendar.access.setSkippedCopyDays([], of: series.id)
+  #expect(try await calendar.pass(at: start.addingTimeInterval(turn)).retryAfter == nil)
+  #expect(await calendar.access.rewrites.isEmpty)
+}
+
+@Test func aDayGivenBackElsewhereIsWrittenOnThisMacsTurn() async throws {
+  let calendar = try await CopiedCalendar()
+  try await calendar.pass()
+  let series = try await calendar.addEvent("Standup", repeats: everyDay)
+  _ = try await calendar.core.addCalendarEventException(eventID: series.id, date: day(5))
+  try await calendar.pass()
+  _ = try await calendar.core.removeCalendarEventException(eventID: series.id, date: day(5))
+  try calendar.core.write { db in
+    try db.execute(
+      sql: "UPDATE calendar_events SET version = substr(version, 1, 19) || 'ffffffffffffffff'")
+  }
+  let start = Date()
+  try await calendar.pass(at: start)
+  let turn = start.addingTimeInterval(9 * EventKitCoordinator.turnLength)
+  let written = try await calendar.pass(at: turn)
+  #expect(await calendar.access.rewrites.count == 1)
+
+  // A Mac with the same turn may have written it too, so the next passes look.
+  #expect(written.retryAfter == EventKitCoordinator.turnLength)
+  #expect(await calendar.access.extraCopyChecks.isEmpty)
+  let last = try await calendar.pass(at: turn.addingTimeInterval(4 * EventKitCoordinator.turnLength))
+  #expect(await calendar.access.extraCopyChecks.map { Array($0.keys) } == [[series.id]])
+  #expect(last.retryAfter == nil)
+}
+
+@MainActor
+@Test func anEditOfAllEventsInTheWindowGivesAMovedDayBack() async throws {
+  let calendar = try await CopiedCalendar()
+  try await calendar.pass()
+  let series = try await calendar.addEvent("Standup", repeats: everyDay)
+  try await calendar.pass()
+  _ = try await calendar.edit(
+    series.id, on: day(5), .thisEvent, ScopedCalendarEventUpdates(startTime: "16:00", endTime: "17:00"))
+  try await calendar.pass()
+  #expect(await calendar.access.skippedCopyDays[series.id] == [day(5)])
+
+  // The window writes the copy of the whole series itself.
+  let edited = try await calendar.edit(
+    series.id, on: day(4), .allEvents, ScopedCalendarEventUpdates(startTime: "11:00", endTime: "12:00"))
+  let export = try #require(CalendarEventExport(event: edited, notes: nil))
+  _ = try await calendar.coordinator.writeBack(
+    taskID: nil, existingKey: nil, lorvexEventID: series.id, title: export.title,
+    start: export.startDate, end: export.endDate, isAllDay: false, location: nil, notes: nil,
+    recurrence: export.recurrence)
+  try await calendar.pass()
+  #expect(await calendar.access.rewrites.map(\.lorvexID) == [series.id])
+  #expect(await calendar.access.skippedCopyDays[series.id] == [])
+}
+
+@Test(arguments: [true, false])
+func anOldEventWithANewDayTakesItsCopyAlong(fromThisMac: Bool) async throws {
+  let calendar = try await CopiedCalendar()
+  let event = try await calendar.addEvent(on: day(-45))
+  try calendar.core.write { db in
+    try db.execute(
+      sql: "UPDATE calendar_events SET created_at = ? WHERE id = ?",
+      arguments: ["\(day(-60))T09:00:00.000Z", event.id])
+  }
+  try await calendar.pass()
+  await calendar.access.setCopies([event.id])
+  await calendar.access.setFoundCopyDays([event.id: day(-45)])
+
+  _ = try await calendar.core.updateCalendarEvent(
+    id: event.id, title: nil, startDate: day(5), endDate: day(5), startTime: nil, endTime: nil,
+    allDay: nil, location: nil, notes: nil)
+  if !fromThisMac { try calendar.writtenElsewhere(event.id) }
+  try await calendar.pass()
+  #expect(await calendar.created.isEmpty)
+  #expect(await calendar.updated == [event.id])
+  #expect(await calendar.access.recordedWriteNotesPatches() == [.preserve])
+  #expect(await calendar.access.writePreviousDays.first?.contains(day(-45)) == true)
 }
 
 @Test func aMovedOccurrenceIsCopiedBeforeTheSeriesLosesItsDay() async throws {
@@ -269,15 +385,13 @@ private let everyDay = TaskRecurrenceRule(freq: .daily)
   try calendar.writtenElsewhere(moved.id)
 
   let start = Date()
-  let turn = Double(try calendar.core.eventCopyPlan().turn)
+  // The first turn waits too, as the device that made the change does not.
+  let turn = Double(try calendar.core.eventCopyPlan().turn + 1)
   let first = try await calendar.pass(at: start)
-  if turn > 0 {
-    #expect(first.retryAfter == turn * EventKitCoordinator.splitTurnLength)
-    #expect(await calendar.created == [series.id])
-    #expect(await calendar.skipped.isEmpty)
-  }
-  let second = try await calendar.pass(at: start.addingTimeInterval(8 * EventKitCoordinator.splitTurnLength))
-  #expect(second.retryAfter == nil)
+  #expect(first.retryAfter == turn * EventKitCoordinator.turnLength)
+  #expect(await calendar.created == [series.id])
+  #expect(await calendar.skipped.isEmpty)
+  try await calendar.pass(at: start.addingTimeInterval(turn * EventKitCoordinator.turnLength))
   #expect(await calendar.created == [series.id, moved.id])
   #expect(await calendar.skipped == [day(5)])
 }

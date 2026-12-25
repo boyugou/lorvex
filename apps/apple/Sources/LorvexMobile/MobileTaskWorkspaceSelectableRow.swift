@@ -7,6 +7,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
   let select: () -> Void
   let isBatchSelecting: Bool
   let isBatchSelected: Bool
+  let isPreviewed: Bool
   let actions: MobileTaskRowActions
   /// See ``MobileTaskRowContent/isBlocked``. A blocked row offers no Start.
   var isBlocked = false
@@ -94,6 +95,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(spokenLabel)
+        .accessibilityAddTraits(isPreviewed ? [.isSelected] : [])
         .accessibilityIdentifier("mobile.tasks.selectable.\(task.id)")
       }
     }

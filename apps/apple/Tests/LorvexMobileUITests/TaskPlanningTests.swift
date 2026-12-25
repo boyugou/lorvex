@@ -214,6 +214,11 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(more.waitForExistence(timeout: 5))
     XCTAssertGreaterThanOrEqual(more.frame.minY, task.frame.maxY)
     XCTAssertGreaterThanOrEqual(more.frame.height, 44)
+    if app.frame.width >= 700 && UIDevice.current.userInterfaceIdiom == .pad {
+      XCTAssertTrue(app.showsTask(title, timeout: 6))
+    } else {
+      XCTAssertFalse(app.taskTitle.exists)
+    }
     attach(app, "Studio with task")
     more.tap()
     XCTAssertTrue(destination.waitForExistence(timeout: 8))
@@ -233,6 +238,8 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(history.waitForExistence(timeout: 10))
     XCTAssertFalse(add.exists)
     XCTAssertTrue(more.isHittable)
+    XCTAssertTrue(app.taskTitle.waitForNonExistence(timeout: 5))
+    XCTAssertEqual(more.frame.midX, app.frame.midX, accuracy: 12)
     attach(app, "History")
     history.tap()
     XCTAssertTrue(app.navigationBars["Completed"].waitForExistence(timeout: 8))
@@ -1366,6 +1373,47 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   /// A list's page ends with what else the list holds, a page above it.
+  @MainActor
+  func testWideListPreviewsTheFirstTaskAndKeepsMyChoiceThroughHistory() throws {
+    try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+    let app = launchTasksHome()
+    try XCTSkipUnless(app.frame.width >= 700)
+    app.buttons["mobileTasks.list.inbox"].tap()
+    let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'mobile.tasks.selectable.'"))
+    let second = rows.element(boundBy: 1)
+    XCTAssertTrue(second.waitForExistence(timeout: 10))
+    let first = rows.element(boundBy: 0)
+    attach(app, "Inbox at entry")
+    XCTAssertTrue(app.showsTask("Reply to the investor update email", timeout: 6))
+    XCTAssertGreaterThan(app.taskTitle.frame.minX, first.frame.maxX)
+    XCTAssertTrue(first.isSelected)
+    XCTAssertFalse(second.isSelected)
+    attach(app, "First preview")
+    second.tap()
+    XCTAssertTrue(app.showsTask("Read the GRPO paper", timeout: 6))
+    attach(app, "My choice")
+
+    let select = app.buttons["mobileTasks.batch.toggle"]
+    select.tap()
+    XCTAssertTrue(app.taskTitle.waitForNonExistence(timeout: 5))
+    XCTAssertFalse(app.buttons["mobileTasks.batch.complete"].isEnabled)
+    attach(app, "Batch mode")
+    select.tap()
+    XCTAssertTrue(app.showsTask("Read the GRPO paper", timeout: 6))
+
+    let completed = app.buttons["mobileTasks.listHistory.completed"]
+    openInboxRow(completed, in: app)
+    XCTAssertTrue(app.navigationBars["Completed"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["task.detail.reopen"].waitForExistence(timeout: 6))
+    XCTAssertFalse(app.buttons["task.detail.complete"].exists)
+    attach(app, "History preview")
+    app.navigationBars["Completed"].backButton.tap()
+    XCTAssertTrue(app.showsTask("Read the GRPO paper", timeout: 8))
+    XCTAssertTrue(second.isSelected)
+    XCTAssertFalse(first.isSelected)
+    attach(app, "Returned to my choice")
+  }
+
   @MainActor
   func testAListOpensItsCompletedTasksAndComesBack() {
     let app = launchTasksHome()

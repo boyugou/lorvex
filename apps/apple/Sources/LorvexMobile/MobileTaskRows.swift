@@ -205,8 +205,7 @@ struct MobileActionTaskRow: View {
       // must NOT carry a competing tap gesture — a `simultaneousGesture`
       // `TapGesture` races the link's own recognizer and intermittently
       // swallows the activation, so taps only sometimes open the detail. The
-      // regular/iPad split view syncs `selectedTaskID` through its own
-      // `List(selection:)` row instead.
+      // iPad split view uses a separate button to select its detail.
       MobileTaskRow(
         task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
         timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,

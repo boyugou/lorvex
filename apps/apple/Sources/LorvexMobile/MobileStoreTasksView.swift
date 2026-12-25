@@ -179,48 +179,39 @@ public struct MobileStoreTasksView: View {
         table: "Localizable", bundle: MobileL10n.bundle)
   }
 
-  /// Selection binding for the regular-width path. Reads/writes
-  /// `store.selectedTaskID` (settable only via `store.selectTask`) so the
-  /// selection survives the shell flipping `horizontalSizeClass` on rotation /
-  /// multitasking, and so the same value drives both the side-by-side detail
-  /// and the narrow navigation-stack push. The page under the front one takes
-  /// no part in it: narrow, it would push the same task a second time.
-  var regularSelection: Binding<LorvexTask.ID?> {
+  // A list and its history can both be mounted. Each page remembers its
+  // own row. Only the visible page may drive navigation or the task cache.
+  private var presentsTask: Bool {
+    isFrontmost && !isBatchSelecting && results.loadedKey != nil
+  }
+
+  private var regularSelection: Binding<LorvexTask.ID?> {
     Binding(
-      get: { isFrontmost ? store.selectedTaskID : nil },
-      set: { if isFrontmost { store.selectTask($0) } }
+      get: { presentsTask ? selectedTaskID : nil },
+      set: { id in
+        guard presentsTask else { return }
+        selectedTaskID = id
+        store.selectTask(id)
+      }
     )
   }
 
   private var isFrontmost: Bool {
-    store.frontmostTasksScope.map { $0 == scope } ?? true
+    !store.showsTaskPage && (store.frontmostTasksScope.map { $0 == scope } ?? true)
   }
 
   private var regularBody: some View {
-    MobileAdaptiveListDetail(selection: regularSelection) {
+    MobileAdaptiveListDetail(
+      selection: regularSelection,
+      first: presentsTask && !results.failed ? page.tasks.first?.id : nil,
+      listOnly: isBatchSelecting || (results.loadedKey != nil && page.tasks.isEmpty)
+    ) {
       taskList
     } detail: { id in
       MobileStoreRouteView(route: .task(id), store: store)
     } placeholder: {
-      if page.tasks.isEmpty || isBatchSelecting {
-        // Keep the pane width stable. No row can open details in either state.
-        Color.clear.accessibilityHidden(true)
-      } else {
-        MobileEmptyState(
-          icon: "sidebar.right",
-          title: String(
-            localized: "tasks.detail.empty.title", defaultValue: "Select a Task",
-            table: "Localizable", bundle: MobileL10n.bundle),
-          message: String(
-            localized: "tasks.detail.empty.message",
-            defaultValue: "Choose a task to see its details.",
-            table: "Localizable", bundle: MobileL10n.bundle)
-        )
-        .detailPlaceholder()
-      }
+      Color.clear.accessibilityHidden(true)
     }
-    // The task open beside one of a list's pages is not in the other.
-    .onChange(of: isFrontmost) { if !store.showsTaskPage { store.selectTask(nil) } }
   }
 
   private var compactBody: some View {
@@ -229,7 +220,9 @@ public struct MobileStoreTasksView: View {
 
   private var taskList: some View {
     ScrollViewReader { proxy in
-      List(selection: horizontalSizeClass == .regular ? regularSelection : $selectedTaskID) {
+      // The pane's buttons drive selection. Native solid selection turns
+      // titles white but leaves due dates and other colored labels on blue.
+      List(selection: horizontalSizeClass == .regular ? nil : $selectedTaskID) {
         if scope == .scheduled, query.isEmpty, !page.tasks.isEmpty {
           scheduledSections
           if !results.failed, page.nextOffset != nil {
@@ -387,9 +380,23 @@ public struct MobileStoreTasksView: View {
       .onDisappear { isLoadedEndVisible = false }
   }
 
+  private var previewBackground: some View {
+    LorvexDesign.Palette.card
+      .overlay(LorvexDesign.Palette.selectionFill)
+      .overlay(alignment: .leading) {
+        Capsule()
+          .fill(Color.accentColor)
+          .frame(width: 3)
+          .padding(.vertical, LorvexDesign.Spacing.m)
+          .padding(.leading, LorvexDesign.Spacing.s)
+      }
+      .accessibilityHidden(true)
+  }
+
   @ViewBuilder
   private func taskRow(_ task: LorvexTask) -> some View {
     if horizontalSizeClass == .regular || isBatchSelecting {
+      let previewed = horizontalSizeClass == .regular && regularSelection.wrappedValue == task.id
       MobileTaskWorkspaceSelectableRow(
         task: task,
         isMutating: store.taskIsMutating(task.id),
@@ -397,16 +404,18 @@ public struct MobileStoreTasksView: View {
           if isBatchSelecting {
             toggleBatchSelection(task.id)
           } else {
-            store.selectTask(task.id)
+            regularSelection.wrappedValue = task.id
           }
         },
         isBatchSelecting: isBatchSelecting,
         isBatchSelected: results.selection.contains(task.id),
+        isPreviewed: previewed,
         actions: store.rowActions(for: task.id) { await load() },
         isBlocked: page.blockedTaskIDs.contains(task.id),
         searchQuery: query
       )
       .tag(task.id)
+      .listRowBackground(previewed ? previewBackground : nil)
     } else {
       MobileActionTaskRow(
         task: task,

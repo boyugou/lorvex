@@ -3308,3 +3308,19 @@ Check “Empty Studio”, “Studio with task”, “History” and “List arch
 `TaskPlanningTests`. Open Completed and go back on iPad with both zero
 and several open tasks. Check the empty Inbox on a small phone with large
 Chinese text.
+
+### 2026-12-24 · Choosing a task on iPad
+
+- Give the detail pane to the first task when both columns fit. Use a
+  tint and a short leading mark for the current row so its due date
+  and assistant state stay readable. VoiceOver reports the selection on
+  the title, separate from the completion control.
+- Each list and its history remember their own row. During batch selection
+  or when only history remains, center one list. Return to the chosen task
+  if it still belongs to the page.
+- Budget more space for both columns as body text grows. A narrow window
+  opens on the list. Only a deliberate choice travels into a detail page.
+
+Check `testWideListPreviewsTheFirstTaskAndKeepsMyChoiceThroughHistory`
+and `MobileTaskPaneLayoutTests`. Compare a full-width Inbox at standard
+and accessibility text sizes, including a long translated title.

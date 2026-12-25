@@ -52,9 +52,36 @@ public struct MobileStoreTasksView: View {
     self.broadenSearch = broadenSearch
   }
 
+  // Keep the current presentation through a background refresh. Changing
+  // the query clears loadedKey, so no previous list leaks into a search.
+  private var captureList: LorvexList? {
+    guard case .list(let id) = scope, !isBatchSelecting, query.isEmpty,
+      results.loadedKey?.scope == scope, !results.failed, page.nextOffset == nil
+    else { return nil }
+    return store.lists?.lists.first { $0.id == id && !$0.isArchived }
+  }
+
+  private var addTaskTitle: String {
+    String(
+      localized: "tasks.list.add", defaultValue: "Add a Task",
+      table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
   public var body: some View {
     Group {
-      if horizontalSizeClass == .regular {
+      if let emptyList = captureList, page.totalMatching == 0,
+        MobileTaskWorkspaceStatus.history.allSatisfy({ history[$0] == 0 })
+      {
+        MobileCatalogInvitation(
+          minutes: store.nowMinutesInProductDay ?? 720,
+          title: scope.emptyTitle,
+          question: String(
+            localized: "tasks.list.first.question", defaultValue: "What goes on this list?",
+            table: "Localizable", bundle: MobileL10n.bundle),
+          buttonTitle: addTaskTitle,
+          identifier: "mobileTasks.list.addFirst", canCreate: store.canStartScopedCapture
+        ) { store.openCapture(in: emptyList) }
+      } else if horizontalSizeClass == .regular {
         regularBody
       } else {
         compactBody
@@ -74,29 +101,27 @@ public struct MobileStoreTasksView: View {
       .toolbar(isBatchSelecting ? .hidden : .visible, for: .tabBar)
     #endif
     .toolbar {
-      Button {
-        toggleBatchSelectionMode()
-      } label: {
-        // Words, as Mail and Files write them: a glyph here would repeat the
-        // Tasks tab's checklist and read as a jump to Tasks.
-        Text(
-          isBatchSelecting
-            ? String(
-              localized: "common.done", defaultValue: "Done", table: "Localizable",
-              bundle: MobileL10n.bundle)
-            : String(
-              localized: "tasks.batch.select", defaultValue: "Select", table: "Localizable",
-              bundle: MobileL10n.bundle))
+      if isBatchSelecting || !page.tasks.isEmpty || scope.listID == nil || !query.isEmpty {
+        Button {
+          toggleBatchSelectionMode()
+        } label: {
+          // Words, as Mail and Files write them: a glyph here would repeat the
+          // Tasks tab's checklist and read as a jump to Tasks.
+          Text(
+            isBatchSelecting
+              ? String(
+                localized: "common.done", defaultValue: "Done", table: "Localizable",
+                bundle: MobileL10n.bundle)
+              : String(
+                localized: "tasks.batch.select", defaultValue: "Select", table: "Localizable",
+                bundle: MobileL10n.bundle))
+        }
+        // Never disable while batch selecting, or an emptied page would trap the
+        // user in selection mode with no way back out.
+        .disabled(!isBatchSelecting && (page.tasks.isEmpty || isLoading))
+        .lorvexToolbarHoverEffect()
+        .accessibilityIdentifier("mobileTasks.batch.toggle")
       }
-      // Never disable while batch selecting, or an emptied page would trap the
-      // user in selection mode with no way back out.
-      .disabled(!isBatchSelecting && (page.tasks.isEmpty || isLoading))
-      .lorvexToolbarHoverEffect()
-      .accessibilityIdentifier("mobileTasks.batch.toggle")
-
-      // No manual refresh button — pull-to-refresh (.refreshable) + live sync
-      // already keep the list current; a refresh button reads as a stale idiom.
-      // No ＋ either: the tab bar's round ＋ raises capture on every tab.
     }
     .modifier(
       MobileListScopeChrome(
@@ -225,7 +250,9 @@ public struct MobileStoreTasksView: View {
         }
       }
       .scrollDismissesKeyboard(.interactively)
-      .focusable()
+      // A selectable List already participates in keyboard focus. A
+      // second focus target on the collection can re-enter its layout
+      // during an iPadOS 26.5 push from a list into its history.
       .focused($isTaskListFocused)
       .onAppear(perform: seedTaskListFocusIfNeeded)
       .onChange(of: keyboardScrollTarget) { _, taskID in
@@ -273,12 +300,29 @@ public struct MobileStoreTasksView: View {
           MobileSkeletonRows(count: query.isEmpty ? 5 : 3)
         } else if !query.isEmpty {
           MobileTaskSearchMiss(query: query, broaden: searchOutsideScope)
-        } else {
+        } else if captureList == nil {
           MobileStoreTaskEmptyState(store: store, title: scope.emptyTitle, message: scope.emptyMessage)
         }
       }
+      if let list = captureList {
+        Button {
+          store.openCapture(in: list)
+        } label: {
+          HStack(spacing: LorvexDesign.Spacing.m) {
+            Image(systemName: "plus").font(.body.weight(.medium)).mobileTaskCircleFrame()
+            Text(addTaskTitle).font(LorvexDesign.Typography.primaryText)
+          }
+          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .disabled(!store.canStartScopedCapture)
+        .accessibilityIdentifier("mobileTasks.list.add")
+      }
     } header: {
-      if !query.isEmpty {
+      if page.tasks.isEmpty, captureList != nil {
+        Text(scope.emptyTitle).textCase(nil)
+      } else if !query.isEmpty {
         if !page.tasks.isEmpty, let broaden = searchOutsideScope {
           MobileTaskSearchHeader(scope: searchScopeTitle, count: page.totalMatching, broaden: broaden)
         } else {

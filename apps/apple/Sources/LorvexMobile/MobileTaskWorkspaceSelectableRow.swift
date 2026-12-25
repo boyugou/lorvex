@@ -51,8 +51,6 @@ struct MobileTaskWorkspaceSelectableRow: View {
         task: task, actions: actions, isMutating: isMutating, isBatchSelecting: isBatchSelecting,
         isHeldUp: isBlocked
       )
-      .accessibilityAddTraits(isBatchSelected ? [.isSelected] : [])
-      .accessibilityIdentifier("mobile.tasks.selectable.\(task.id)")
   }
 
   /// Two layouts sharing the same row chrome:
@@ -80,6 +78,8 @@ struct MobileTaskWorkspaceSelectableRow: View {
       .buttonStyle(.plain)
       .accessibilityLabel(spokenLabel)
       .accessibilityHint(selectionHint)
+      .accessibilityAddTraits(isBatchSelected ? [.isSelected] : [])
+      .accessibilityIdentifier("mobile.tasks.selectable.\(task.id)")
     } else {
       HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
         MobileTaskCompletionCircle(task: task, isMutating: isMutating, complete: actions.complete)
@@ -94,6 +94,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel(spokenLabel)
+        .accessibilityIdentifier("mobile.tasks.selectable.\(task.id)")
       }
     }
   }

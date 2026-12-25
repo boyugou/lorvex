@@ -26,7 +26,9 @@ and schedule work. Open Today to see what it scheduled and adjust it there.
    page, you can enter the task there as well.
 4. On Mac, **Connect an Assistant…** opens **Settings → Assistant** directly from Welcome. Copy the setup prompt there to connect your client.
 5. To bring over an existing plan, choose **Sync with iCloud** on Welcome,
-   then **Turn On iCloud Sync**. Sync starts and setup closes unless you
+   then **Turn On iCloud Sync**. With accessibility text sizes or in landscape
+   on a short screen, scroll past the explanation to find both choices.
+   Sync starts and setup closes unless you
    have a task in progress. In that case, you return to Welcome with your
    draft intact. **Not Now** takes you back with sync off. Only **Add to Today**
    saves the task. You can also enable sync later in **Settings → Cloud Sync**.

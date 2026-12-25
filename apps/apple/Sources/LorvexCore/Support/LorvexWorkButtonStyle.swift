@@ -5,10 +5,16 @@ import SwiftUI
 public struct LorvexWorkButtonStyle: ButtonStyle {
   @Environment(\.isEnabled) private var isEnabled
 
+  @Environment(\.dynamicTypeSize) private var type
+
   public init() {}
 
   public func makeBody(configuration: Configuration) -> some View {
-    configuration.label
+    // At accessibility sizes a multiline label needs the corners too.
+    let shape =
+      type.isAccessibilitySize
+      ? AnyShape(RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)) : AnyShape(Capsule())
+    return configuration.label
       .labelStyle(.titleAndIcon)
       .imageScale(.small)
       .font(LorvexDesign.Typography.primaryEmphasis)
@@ -20,8 +26,8 @@ public struct LorvexWorkButtonStyle: ButtonStyle {
       #else
         .frame(minHeight: 44)
       #endif
-      .background(isEnabled ? Color.primary : LorvexDesign.Palette.insetFill, in: Capsule())
-      .contentShape(Capsule())
+      .background(isEnabled ? Color.primary : LorvexDesign.Palette.insetFill, in: shape)
+      .contentShape(shape)
       .opacity(isEnabled && configuration.isPressed ? 0.72 : 1)
   }
 }

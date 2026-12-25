@@ -12,11 +12,14 @@ final class FirstRunTests: XCTestCase {
     app.launch()
     let skip = app.buttons["setup.firstTask.skip"]
     XCTAssertTrue(skip.waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertGreaterThanOrEqual(skip.frame.height, 44)
+    XCTAssertGreaterThanOrEqual(app.buttons["Sync with iCloud"].frame.height, 44)
     app.buttons["Sync with iCloud"].tap()
 
     let notNow = app.buttons["setup.sync.notNow"]
     XCTAssertTrue(notNow.waitForExistence(timeout: 5), app.debugDescription)
     XCTAssertTrue(app.buttons["setup.sync.turnOn"].isHittable)
+    XCTAssertGreaterThanOrEqual(app.buttons["setup.sync.turnOn"].frame.height, 44)
     XCTAssertGreaterThanOrEqual(notNow.frame.height, 44)
     notNow.tap()
     XCTAssertTrue(skip.waitForExistence(timeout: 5), app.debugDescription)
@@ -27,6 +30,64 @@ final class FirstRunTests: XCTestCase {
     XCTAssertTrue(app.buttons["calendar.offer.turnOn"].isHittable)
     decline.tap()
     XCTAssertTrue(decline.waitForNonExistence(timeout: 5))
+  }
+
+  @MainActor
+  func testSyncChoiceLeavesRoomToReadAtLargestSize() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "NO", "-lorvexSetupStep", "cloudSync",
+      "-AppleLanguages", "(de)", "-AppleLocale", "de_DE",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+    ]
+    app.launch()
+    let devices = app.staticTexts.matching(
+      NSPredicate(format: "label CONTAINS %@", "Auf jedem Gerät dasselbe")
+    ).firstMatch
+    XCTAssertTrue(devices.waitForExistence(timeout: 15))
+    XCTAssertTrue(devices.isHittable, "The first explanation should be visible before scrolling.")
+    let back = app.buttons["setup.sync.notNow"]
+    if app.frame.width < 600 {
+      XCTAssertLessThan(devices.frame.minY, app.frame.midY)
+      XCTAssertFalse(back.isHittable, "Read the details before the choices take the screen.")
+    }
+    for _ in 0..<10 where !back.isHittable { app.swipeUp() }
+    XCTAssertTrue(back.isHittable)
+    XCTAssertTrue(app.buttons["setup.sync.turnOn"].isHittable)
+    let image = XCTAttachment(screenshot: app.screenshot())
+    image.name = "Sync choices after reading"
+    image.lifetime = .keepAlways
+    add(image)
+    back.tap()
+    XCTAssertTrue(app.buttons["setup.firstTask.skip"].waitForExistence(timeout: 5))
+  }
+
+  @MainActor
+  func testReadSyncInLandscape() {
+    continueAfterFailure = false
+    XCUIDevice.shared.orientation = .landscapeLeft
+    defer { XCUIDevice.shared.orientation = .portrait }
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "NO", "-lorvexSetupStep", "cloudSync",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let explanation = app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Private to you")).firstMatch
+    XCTAssertTrue(explanation.waitForExistence(timeout: 15))
+    let back = app.buttons["setup.sync.notNow"]
+    for _ in 0..<5 where !back.isHittable { app.swipeUp() }
+    XCTAssertTrue(back.isHittable)
+    XCTAssertTrue(app.buttons["setup.sync.turnOn"].isHittable)
+    let snapshot = XCUIScreen.main.screenshot()
+    XCTAssertGreaterThan(snapshot.image.size.width, snapshot.image.size.height)
+    let image = XCTAttachment(screenshot: snapshot)
+    image.name = "Landscape choices"
+    image.lifetime = .keepAlways
+    add(image)
+    back.tap()
+    XCTAssertTrue(app.buttons["setup.firstTask.skip"].waitForExistence(timeout: 5))
   }
 
   /// The words alone are taller than the phone at this size.

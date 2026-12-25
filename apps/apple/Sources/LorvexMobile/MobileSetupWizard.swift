@@ -24,9 +24,14 @@ public struct MobileSetupWizard: View {
   @State private var welcomeHeight: CGFloat = 380
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.dismiss) private var dismiss
-  /// The width of a feature row's symbol column, grown with the text so a
-  /// larger symbol still lines the rows' text up.
-  @ScaledMetric(relativeTo: .largeTitle) private var featureSymbolColumnWidth: CGFloat = 44
+  @Environment(\.verticalSizeClass) private var heightClass
+  @State private var syncHeight: CGFloat = 720
+
+  private var detents: Set<PresentationDetent> {
+    if dynamicTypeSize.isAccessibilitySize || heightClass == .compact { return [.large] }
+    return [.height(step == .welcome ? welcomeHeight : syncHeight), .large]
+  }
+
   private let preferences: MobileSetupPreferences
   /// Turns iCloud sync on. Returns at once; the transition runs on its own and
   /// reports its progress in Settings.
@@ -76,9 +81,7 @@ public struct MobileSetupWizard: View {
     }
     .presentationSizing(SetupPresentationSize(largeText: dynamicTypeSize.isAccessibilitySize))
     .mobileSystemContentMargins()
-    .presentationDetents(
-      step == .welcome && !dynamicTypeSize.isAccessibilitySize ? [.height(welcomeHeight), .large] : [.large]
-    )
+    .presentationDetents(detents)
     // The system's glass lets Today's rows show through behind the field.
     .presentationBackground(.thickMaterial)
   }
@@ -113,106 +116,72 @@ public struct MobileSetupWizard: View {
     .scrollBounceBehavior(.basedOnSize)
   }
 
-  /// The content scrolls, so large text never pushes a row off the screen, and
-  /// the buttons stay pinned at the bottom.
+  /// Measure the explanation and its actions together. Even at the standard
+  /// text size a translated paragraph can run under a pinned footer on a small phone.
   private var cloudSync: some View {
     ScrollView {
       VStack(spacing: 0) {
-        Image(systemName: "icloud")
-          .resizable()
-          .scaledToFit()
-          .fontWeight(.semibold)
-          .frame(width: 44, height: 44)
-          .foregroundStyle(.tint)
-          .frame(width: 96, height: 96)
-          .background(
-            .tint.opacity(0.12), in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous)
-          )
-          .accessibilityHidden(true)
-
-        Text(
-          String(
-            localized: "setup.sync.title", defaultValue: "Sync with iCloud", table: "Localizable",
-            bundle: MobileL10n.bundle)
+        LorvexSyncIntroduction(
+          minutes: store.nowMinutesInProductDay ?? 720,
+          devices: String(
+            localized: "setup.sync.devices.detail",
+            defaultValue: "Your tasks, lists, and habits stay in step on iPhone, iPad, and Mac.",
+            table: "Localizable", bundle: MobileL10n.bundle),
+          turnOff: String(
+            localized: "setup.sync.off.detail",
+            defaultValue: "Turn syncing off anytime in Settings. Your data stays on this device.",
+            table: "Localizable", bundle: MobileL10n.bundle)
         )
-        .font(LorvexDesign.Typography.screenTitle)
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
+        .frame(maxWidth: 440)
+        .padding(.horizontal, LorvexDesign.Spacing.l)
         .padding(.top, LorvexDesign.Spacing.l)
-
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
-          featureRow(
-            systemImage: "laptopcomputer.and.iphone",
-            title: String(
-              localized: "setup.sync.devices.title", defaultValue: "The same on every device", table: "Localizable",
-              bundle: MobileL10n.bundle),
-            detail: String(
-              localized: "setup.sync.devices.detail",
-              defaultValue: "Your tasks, lists, and habits stay in step on iPhone, iPad, and Mac.",
-              table: "Localizable",
-              bundle: MobileL10n.bundle))
-          featureRow(
-            systemImage: "lock.icloud",
-            title: String(
-              localized: "setup.sync.private.title", defaultValue: "Private to you", table: "Localizable",
-              bundle: MobileL10n.bundle),
-            detail: String(
-              localized: "setup.sync.private.detail",
-              defaultValue: "Stored encrypted in your own iCloud account. Lorvex has no server of its own.",
-              table: "Localizable", bundle: MobileL10n.bundle))
-          featureRow(
-            systemImage: "switch.2",
-            title: String(
-              localized: "setup.sync.off.title", defaultValue: "Off whenever you like", table: "Localizable",
-              bundle: MobileL10n.bundle),
-            detail: String(
-              localized: "setup.sync.off.detail",
-              defaultValue: "Turn syncing off anytime in Settings. Your data stays on this device.",
-              table: "Localizable",
-              bundle: MobileL10n.bundle))
-        }
-        .padding(.top, LorvexDesign.Spacing.xl)
+        .padding(.bottom, LorvexDesign.Spacing.s)
+        syncActions
       }
-      .frame(maxWidth: 480)
-      .padding(.horizontal, LorvexDesign.Spacing.xl)
-      .padding(.top, LorvexDesign.Spacing.xl)
-      .padding(.bottom, LorvexDesign.Spacing.cardPadding)
       .frame(maxWidth: .infinity)
+      .onGeometryChange(for: CGFloat.self) {
+        $0.size.height
+      } action: {
+        syncHeight = $0
+      }
     }
     .scrollBounceBehavior(.basedOnSize)
-    .setupFooter {
-      VStack(spacing: LorvexDesign.Spacing.xs) {
-        Button {
-          turnOnCloudSync()
-          didRequestSync()
-        } label: {
-          Text(
-            String(
-              localized: "setup.sync.turn_on", defaultValue: "Turn On iCloud Sync", table: "Localizable",
-              bundle: MobileL10n.bundle)
-          )
-          .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.borderedProminent)
-        .accessibilityIdentifier("setup.sync.turnOn")
-        // A borderless button answers taps only inside its label's shape.
-        Button {
-          show(.welcome)
-        } label: {
-          Text(
-            String(localized: "setup.not_now", defaultValue: "Not Now", table: "Localizable", bundle: MobileL10n.bundle)
-          )
-          .frame(maxWidth: .infinity, minHeight: 44)
-          .contentShape(Rectangle())
-        }
-        .buttonStyle(.borderless)
-        .accessibilityIdentifier("setup.sync.notNow")
+  }
+
+  private var syncActions: some View {
+    VStack(spacing: LorvexDesign.Spacing.xs) {
+      Button {
+        turnOnCloudSync()
+        didRequestSync()
+      } label: {
+        Text(
+          String(
+            localized: "setup.sync.turn_on", defaultValue: "Turn On iCloud Sync", table: "Localizable",
+            bundle: MobileL10n.bundle)
+        )
+        .frame(maxWidth: .infinity, minHeight: LorvexDesign.setupTarget - 2 * LorvexDesign.Spacing.xs)
       }
-      .controlSize(.large)
-      .padding(.horizontal)
-      .padding(.vertical, LorvexDesign.Spacing.m)
+      .buttonStyle(LorvexWorkButtonStyle())
+      .accessibilityIdentifier("setup.sync.turnOn")
+      // A borderless button answers taps only inside its label's shape.
+      Button {
+        show(.welcome)
+      } label: {
+        Text(
+          String(localized: "setup.not_now", defaultValue: "Not Now", table: "Localizable", bundle: MobileL10n.bundle)
+        )
+        .frame(maxWidth: .infinity, minHeight: LorvexDesign.setupTarget)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.borderless)
+      .accessibilityIdentifier("setup.sync.notNow")
     }
+    .multilineTextAlignment(.center)
+    .fixedSize(horizontal: false, vertical: true)
+    .frame(maxWidth: 440)
+    .padding(.horizontal, LorvexDesign.Spacing.l)
+    .padding(.vertical, LorvexDesign.Spacing.m)
+    .frame(maxWidth: .infinity)
   }
 
   private func didRequestSync() {
@@ -232,30 +201,6 @@ public struct MobileSetupWizard: View {
     onComplete()
     dismiss()
   }
-
-  /// One point a page makes: a tinted symbol beside a short title and a line
-  /// that explains it, read by VoiceOver as one element. The symbol takes its
-  /// size from a text style, so it grows with the text, as does its column.
-  private func featureRow(systemImage: String, title: String, detail: String) -> some View {
-    HStack(spacing: LorvexDesign.Spacing.m) {
-      Image(systemName: systemImage)
-        .font(LorvexDesign.Typography.screenTitle)
-        .fontWeight(.regular)
-        .foregroundStyle(.tint)
-        .frame(width: featureSymbolColumnWidth)
-        .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-        Text(title)
-          .font(LorvexDesign.Typography.primaryEmphasis)
-        Text(detail)
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      Spacer(minLength: 0)
-    }
-    .accessibilityElement(children: .combine)
-  }
 }
 
 /// A larger page gives the returning-plan action room at accessibility sizes.
@@ -266,16 +211,5 @@ private struct SetupPresentationSize: PresentationSizing {
   func proposedSize(for root: PresentationSizingRoot, context: PresentationSizingContext) -> ProposedViewSize {
     if largeText { return PagePresentationSizing.page.proposedSize(for: root, context: context) }
     return AutomaticPresentationSizing.automatic.proposedSize(for: root, context: context)
-  }
-}
-
-private extension View {
-  @ViewBuilder
-  func setupFooter<Footer: View>(@ViewBuilder content: () -> Footer) -> some View {
-    if #available(iOS 26, macOS 26, *) {
-      safeAreaBar(edge: .bottom, content: content)
-    } else {
-      safeAreaInset(edge: .bottom, content: content)
-    }
   }
 }

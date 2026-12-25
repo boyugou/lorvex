@@ -36,10 +36,23 @@ public struct AiChangelogComparison: Sendable, Encodable {
   public let keys: [String]
   /// Keys that must be empty before and after: those of an item too entangled to be put back.
   public let empty: [String]
+  /// Keys that must be the same before and after in an item with a value under `having`.
+  public let fixed: Fixed?
 
-  public init(keys: [String], empty: [String] = []) {
+  public struct Fixed: Sendable, Encodable {
+    public let having: String
+    public let keys: [String]
+
+    public init(having: String, keys: [String]) {
+      self.having = having
+      self.keys = keys
+    }
+  }
+
+  public init(keys: [String], empty: [String] = [], fixed: Fixed? = nil) {
     self.keys = keys
     self.empty = empty
+    self.fixed = fixed
   }
 }
 
@@ -52,6 +65,7 @@ extension AiChangelogQueryRepo {
     .habitReminderPolicy: ("habits", "name"),
     .calendarEvent: ("calendar_events", "title"),
     .tag: ("tags", "display_name"),
+    .memory: ("memories", "key"),
   ]
 
   /// Kinds whose identifier is what people know them by: a memory's title or a day.
@@ -80,7 +94,7 @@ extension AiChangelogQueryRepo {
                ac.before_json IS NOT NULL AND ac.after_json IS NOT NULL
                  AND json_extract(ac.before_json, '$._lorvex_truncated') IS NULL
                  AND json_extract(ac.after_json, '$._lorvex_truncated') IS NULL AND (
-                 ac.operation <> 'update' OR (
+                 ac.operation NOT IN ('update', 'upsert') OR (
                    EXISTS (
                      SELECT 1 FROM json_each(ac_rules.value, '$.keys') k
                      WHERE json_extract(ac.before_json, '$.' || k.value)
@@ -88,7 +102,15 @@ extension AiChangelogQueryRepo {
                    AND NOT EXISTS (
                      SELECT 1 FROM json_each(ac_rules.value, '$.empty') k
                      WHERE COALESCE(json_extract(ac.before_json, '$.' || k.value),
-                                    json_extract(ac.after_json, '$.' || k.value)) IS NOT NULL)))
+                                    json_extract(ac.after_json, '$.' || k.value)) IS NOT NULL)
+                   AND NOT EXISTS (
+                     SELECT 1 FROM json_each(ac_rules.value, '$.fixed.keys') k
+                     WHERE COALESCE(
+                         json_extract(ac.before_json, '$.' || json_extract(ac_rules.value, '$.fixed.having')),
+                         json_extract(ac.after_json, '$.' || json_extract(ac_rules.value, '$.fixed.having')))
+                       IS NOT NULL
+                       AND json_extract(ac.before_json, '$.' || k.value)
+                         IS NOT json_extract(ac.after_json, '$.' || k.value))))
                  AS can_compare,
                COALESCE(json_extract(ac.after_json, '$.title'), json_extract(ac.after_json, '$.name'),
                         json_extract(ac.before_json, '$.title'), json_extract(ac.before_json, '$.name'))
@@ -135,11 +157,13 @@ extension AiChangelogQueryRepo {
     for (kind, ids) in itemIDs {
       guard let source = activityNames[kind] else { continue }
       let state = kind == .task ? "archived_at IS NOT NULL, status IN ('completed', 'cancelled')" : "0, 0"
+      // The log knows a memory by its title.
+      let id = kind == .memory ? "key" : "id"
       let found = try Row.fetchAll(
         db,
         sql: """
-          SELECT id, \(source.column), \(state) FROM \(source.table)
-          WHERE id IN (SELECT value FROM json_each(?))
+          SELECT \(id), \(source.column), \(state) FROM \(source.table)
+          WHERE \(id) IN (SELECT value FROM json_each(?))
           """,
         arguments: [try json(Array(ids))])
       for item in found { names[kind, default: [:]][item[0]] = (item[1], item[2], item[3]) }
@@ -160,7 +184,9 @@ extension AiChangelogQueryRepo {
           return AiChangelogActivityRow.Item(
             id: id, name: name, isArchived: current?.isArchived ?? false,
             isFinished: current?.isFinished ?? false,
-            isGone: current == nil && !activityKindsNamedByID.contains(kind),
+            // A memory no longer under the title a row has may only have another title since.
+            isGone: current == nil
+              && (kind == .memory ? row["operation"] == "delete" : !activityKindsNamedByID.contains(kind)),
             changeID: ids.count == 1 && row["can_compare"] ? row["id"] : nil)
         }
       }.filter { seen.insert($0.id).inserted }

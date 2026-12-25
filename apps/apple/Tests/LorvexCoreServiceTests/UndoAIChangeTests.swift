@@ -169,7 +169,7 @@ final class UndoAIChangeTests: XCTestCase {
     XCTAssertEqual(result?.task?.listID, task.listID)
   }
 
-  func testATaskStaysWhereItIsWhenItsEarlierListIsGone() async throws {
+  func testATaskStaysWhereItIsWhenItsEarlierListIsArchivedOrGone() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let old = try await service.createList(name: "Darkroom", description: nil)
     let new = try await service.createList(name: "Studio", description: nil)
@@ -177,6 +177,12 @@ final class UndoAIChangeTests: XCTestCase {
     _ = try await service.moveTask(id: task.id, toListID: old.id)
     try await assistantUpdate(service, .init(id: task.id, title: "Print photos", listID: new.id))
     let id = try latestUpdateID(service, task: task.id)
+    _ = try await service.archiveList(id: old.id)
+    let whileArchived = try await service.previewAssistantEdit(id: id)
+    XCTAssertEqual(whileArchived.protected, ["list_id"])
+    _ = try await service.unarchiveList(id: old.id)
+    let whileActive = try await service.previewAssistantEdit(id: id)
+    XCTAssertEqual(whileActive.protected, [])
     _ = try await service.deleteList(id: old.id)
 
     let preview = try await service.previewAssistantEdit(id: id)
@@ -449,7 +455,7 @@ final class UndoAIChangeTests: XCTestCase {
       "00000000-0000-4000-8000-000000000003", operation: "update",
       before: "{\"_lorvex_truncated\":true}", after: "{\"title\":\"x\"}")
     let other = await refusal("00000000-0000-4000-8000-000000000001")
-    XCTAssertEqual(other?.contains("Only an update to a task or a calendar event"), true)
+    XCTAssertEqual(other?.contains("Only an update to a task, calendar event, list, habit or memory"), true)
     let none = await refusal("00000000-0000-4000-8000-000000000002")
     XCTAssertEqual(none?.contains("no before-and-after"), true)
     let truncated = await refusal("00000000-0000-4000-8000-000000000003")

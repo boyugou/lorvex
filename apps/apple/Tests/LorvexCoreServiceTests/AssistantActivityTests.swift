@@ -132,7 +132,7 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertEqual(entry.action, .deleted)
     XCTAssertEqual(entry.items.map(\.name), ["Garden"])
     XCTAssertNil(entry.route(to: entry.items[0]))
-    XCTAssertFalse(entry.isRecoverable(entry.items[0]), "a backup brings back tasks, habits and events")
+    XCTAssertFalse(entry.isRecoverable(entry.items[0]), "a list is deleted only when it is empty")
 
     let habit = try await service.createHabit(name: "Stretch", cue: nil, targetCount: 1)
     _ = try await assist("delete_habit") { try await service.deleteHabit(id: habit.id) }
@@ -140,6 +140,15 @@ final class AssistantActivityTests: XCTestCase {
     XCTAssertEqual(entry.subject, .habit)
     XCTAssertEqual(entry.items.map(\.name), ["Stretch"])
     XCTAssertTrue(entry.isRecoverable(entry.items[0]))
+
+    _ = try await service.upsertMemory(key: "routines", content: "Runs before breakfast.")
+    _ = try await assist("delete_memory") { try await service.deleteMemory(key: "routines") }
+    entry = try await newest(service)
+    XCTAssertEqual(entry.subject, .memory)
+    XCTAssertTrue(entry.isRecoverable(entry.items[0]))
+    _ = try await service.upsertMemory(key: "routines", content: "Runs after work.")
+    let deletion = try await service.loadAssistantActivity(limit: 1).entries.first
+    XCTAssertEqual(deletion?.items.first?.isGone, false, "a memory with that title is there again")
   }
 
   func testAnArchivedTaskSaysSoUntilItIsRestored() async throws {

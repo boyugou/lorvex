@@ -21,6 +21,19 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Opening a task note where you tap
+
+December 24, 2026. On iPhone and iPad, tapping an earlier line in a
+saved note used to put the caret at the end. Keep the reading width,
+type size and text origin when editing begins. Let the native text view
+find the insertion point once, before the keyboard follows the caret.
+A second tap, typing or a keyboard change must leave selection to the
+editor. Keep web links active when reading and the VoiceOver Edit action
+available without a touch location. One Notes heading names the section.
+
+Checked [Text views](https://developer.apple.com/design/human-interface-guidelines/text-views.md)
+and [Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data.md).
+
 ### Reading checklist progress without leaving a list
 
 December 24, 2026. A task can have every step checked and still need a
@@ -2676,7 +2689,7 @@ CalendarWeekTests.testSearchExplainsANoteMatchAndClearsItOnNewQuery.
 Revisit if a real result still requires opening several events to tell
 them apart, or a search shows content for a previous query.
 
-### 2026-12-16 · Cancel while editing a task on iPhone or iPad
+### 2026-12-16 · Cancel in an editor
 
 A swipe down already protected a changed task, but a tap on Cancel
 could silently lose a paragraph. Use the same alert for Capture and
@@ -2687,9 +2700,18 @@ Ask on Cancel for a changed title or note and for a new tag, including
 one still in the entry field. Unchanged text and picker-only changes
 keep a one-tap exit. A swipe still protects all unsaved changes.
 
+The same holds in every sheet with words of its own: an event's title,
+place and notes, a list's name and description, a habit's name and
+encouragement, a memory. `MobileDraftCancelButton` is the button for it on
+iPhone and iPad. On the Mac, `DraftSheetFooter` asks for Cancel and for
+Escape, which is pressed by accident more easily than a button; a second
+Escape keeps editing.
+
 Check both exits with the keyboard up in TaskPlanningTests, then reopen
 the task to verify its original notes. Keep the priority-only cancel
-test. Revisit if writing is lost or someone has to confirm a clean exit.
+test. `EditSheetDismissGuardTests` and `DraftSheetCancelTests` hold what
+counts as writing. Revisit if writing is lost or someone has to confirm a
+clean exit.
 
 ### 2026-12-20 · Reading and editing a task
 
@@ -3109,6 +3131,10 @@ edits.
   with a chevron at the leading edge, since the trailing edge has the button to
   the task, and each opens to the same comparison as a single edit. **Undo All**
   stands below them, where the names it applies to are in view.
+- In notes, descriptions and memory text, emphasize the changed passage in both
+  columns. Give it the same weight and fill on either side. Keep the text a
+  person wrote later and the saved result in ordinary type, separate from the
+  historical comparison.
 - Settings has one row that opens it, with how long the log is kept under it.
 
 Compare `assistant-activity`, `assistant-activity-event`,

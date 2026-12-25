@@ -33,13 +33,11 @@ struct MobileStoreEditCalendarEventSheet: View {
       )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(
-            String(
-              localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-              bundle: MobileL10n.bundle)
-          ) {
-            isPresented = false
-          }
+          MobileDraftCancelButton(
+            requiresConfirmation: { store.calendarDraft.requiresDiscardConfirmation() },
+            discard: { isPresented = false }
+          )
+          .disabled(store.isMutatingCalendarEvent || saved)
           .accessibilityIdentifier("mobileEditCalendarEvent.cancel")
         }
 

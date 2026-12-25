@@ -3438,14 +3438,15 @@ all of them back. **Settings → Assistant** has the same
 window, and **Keep assistant activity** there controls how long the log is
 kept. The log stays on this Mac.
 
-A changed task opens in its row to show the edit, and so does a changed
-event that does not repeat. To see only one task’s
+A changed task opens in its row to show the edit, and so does a changed list,
+habit, memory or event. To see only one task’s
 edits, open its **More** menu and choose **Assistant Task Edits**. The latest
 recorded edit opens first.
 Compare **Before** with **Assistant**. Of long notes you see the part that changed. When several fields can
 be restored, clear the checkboxes for changes you want to keep. The
 number on **Undo** counts the fields you’ll restore. A planned day and
-its times count as one field, and so do an event’s days and times. A
+its times count as one field, and so do an event’s days and times, and how often
+a habit repeats and how many times a day. A
 deferral, including its history, is a single action.
 
 For example, an assistant moved Wednesday’s work to Thursday and changed
@@ -3456,19 +3457,29 @@ again with the current values. What you cleared stays cleared.
 A moved reminder or paused task may also stay as it is if it can no longer
 be restored safely. Check the locked values after undo.
 
-Updates of tasks and events, moves to another list and deferrals with recorded snapshots can
-be undone here. The number on **Undo All** counts the tasks that can still be
-put back. Afterwards **Undone** marks each task that has its earlier values
-again, and **Keep Current** each one left as it is, in whole or in part: it changed
-since, or the list it came from was deleted.
+Updates of tasks, events, lists, habits and memories, moves of a task to
+another list and deferrals with recorded snapshots can be undone here. A
+memory an assistant wrote over gets its earlier text back, and its earlier
+title unless another memory has that title by now. Two active habits cannot
+have the same name either: a habit keeps its new name, or stays archived,
+while another one has its earlier name. This log keeps the text an assistant's
+edit replaced, also after you cut it from the memory. Deleting the memory
+takes its text out of the log. The number on **Undo All** counts the tasks
+that can still be put back. Afterwards **Undone** marks each task that has its
+earlier values again, and **Keep Current** each one left as it is, in whole or
+in part: it changed since, or the list it came from was deleted or archived.
 
 A task the assistant completed or cancelled opens in its row to **Reopen**. That
 puts back its planned day, the reminders still ahead and the tasks it waited on.
 For several finished at once, reopen one beside its name, or all of them with the
 button below. The row then adds **Reopened**. A repeating task whose next
-occurrence is finished too stays as it is, and the row says why. Other actions, including creating a
-task or changing a repeating event, appear in Assistant Activity without
-**Undo**. Incomplete records can appear as unavailable. Restored data follows
+occurrence is finished too stays as it is, and the row says why.
+
+A change to every occurrence of a repeating event can be undone while the event
+keeps its first day and its pattern. Occurrences that differed from the others
+before the change do not get their differences back. A change to its days, or to
+only some occurrences, appears without **Undo**, and so do other actions, such as
+creating a task. Incomplete records can appear as unavailable. Restored data follows
 your normal sync settings, and a restored event’s copy in Apple Calendar
 follows it.
 
@@ -3478,7 +3489,7 @@ all of them that are still to be done. **Restore** brings them back, one or all.
 An assistant can archive a task, which takes it out of every list without
 deleting it. Assistant Activity keeps a row for it: choose **Restore** there to
 put the task back as it was. On iPhone and iPad too, **Recover Deleted Items** in
-[Daily Backups](#daily-backups) lists every archived task. The row of a task, habit, or event an assistant
+[Daily Backups](#daily-backups) lists every archived task. The row of a task, habit, event, or memory an assistant
 deleted has a button for **Recover Deleted Items**, which brings back a copy
 from a daily backup.
 
@@ -3774,7 +3785,10 @@ than normal after the task's title.
   **Cancel** returns to the choices without adding a reminder. If notifications
   are off on this device, the saved time stays on the task. Tap **Open Settings**
   below the reminders to enable notifications.
-  Tap **Edit** to change the title and notes. Swipe a checklist item or
+  Tap the title to rename the task. To start a note, choose **Add Detail → Notes**.
+  In an existing note, tap the line you want to edit. A web link opens its
+  destination. Tap **Done** or go back to save your changes.
+  Swipe a checklist item or
   a reminder to delete it, or tap a checklist item's circle to mark it
   complete. **More → Share** sends the task as plain text in your language: its
   title, its status unless it is open, the notes, one line per field with
@@ -4775,7 +4789,7 @@ returns it to on with every other setting.
 took out of your lists without deleting them. Choose one, then **Restore**: it
 goes back to its list as it was. This needs no backup.
 
-To get back a task, habit, or event you deleted, choose **Recover Deleted
+To get back a task, habit, event, or memory you deleted, choose **Recover Deleted
 Items**, select a backup date, then select the item and confirm **Recover a
 Copy**. The list shows what the backup holds and Lorvex no longer does.
 
@@ -4791,6 +4805,9 @@ Copy**. The list shows what the backup holds and Lorvex no longer does.
   If you had changed the event from one day on, the parts before and after that
   day are two items in the list, as you deleted them. Days you removed from an
   event that is still there are not in the list.
+- A memory comes back with its text. If another memory already has that title,
+  the copy gets a number. Lorvex shortens the copy’s title only as much as
+  needed to fit the number.
 
 On the Mac, the `list_daily_backups` and `compare_with_daily_backup` MCP tools
 let an assistant find other missing items or see what changed. A backup can

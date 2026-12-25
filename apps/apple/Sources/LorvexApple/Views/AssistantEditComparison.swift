@@ -121,6 +121,8 @@ struct AssistantEditComparison: View {
 
   private func comparison(_ field: String) -> some View {
     let locked = edit.protected.contains(field)
+    let before = fields.text(field, of: edit.before)
+    let after = fields.text(field, of: edit.after)
     return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
       if offersChoice && !locked {
         Toggle(
@@ -139,9 +141,9 @@ struct AssistantEditComparison: View {
       }
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-          value(field, edit.before)
+          value(field, edit.before, text: before, comparedWith: after)
           Image(systemName: "arrow.forward").foregroundStyle(.tertiary).accessibilityHidden(true)
-          value(field, edit.after)
+          value(field, edit.after, text: after, comparedWith: before)
         }
         .font(LorvexDesign.Typography.primaryText)
         .foregroundStyle(locked || !choice.includes(field) ? .secondary : .primary)
@@ -165,16 +167,33 @@ struct AssistantEditComparison: View {
 
   private func label(_ field: String) -> String { AssistantEditFields.label(field) }
 
-  private func value(_ field: String, _ item: UndoAIChangeResult.Subject) -> some View {
-    let text = fields.text(field, of: item)
+  private func textValue(_ field: String, _ text: String, comparedWith other: String?) -> Text {
+    guard let other, ["content", "notes", "description"].contains(field),
+      let change = AssistantEditExcerpt.change(in: text, comparedWith: other)
+    else { return Text(userContent: text.isEmpty ? "—" : text) }
+    var marked = AttributedString(text)
+    if let range = Range<AttributedString.Index>(change, in: marked) {
+      marked[range].inlinePresentationIntent = .stronglyEmphasized
+      marked[range].backgroundColor = LorvexDesign.Palette.selectionFill
+    }
+    return Text(userContent: marked)
+  }
+
+  private func value(
+    _ field: String, _ item: UndoAIChangeResult.Subject, text: String? = nil, comparedWith other: String? = nil
+  ) -> some View {
+    let content = text ?? fields.text(field, of: item)
     return HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
       if field == "color" {
         Image(systemName: "circle.fill")
           .imageScale(.small)
-          .foregroundStyle(LorvexDesign.Palette.eventTint(item.event?.color))
+          .foregroundStyle(LorvexDesign.Palette.eventTint(item.color))
           .accessibilityHidden(true)
       }
-      Text(userContent: text.isEmpty ? "—" : text)
+      if let icon = AssistantEditFields.icon(field, of: item) {
+        Image(systemName: icon).imageScale(.small).foregroundStyle(.secondary).accessibilityHidden(true)
+      }
+      textValue(field, content, comparedWith: other)
         .frame(maxWidth: .infinity, alignment: .leading)
         .textSelection(.enabled)
     }

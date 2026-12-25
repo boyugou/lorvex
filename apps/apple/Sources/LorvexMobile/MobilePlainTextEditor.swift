@@ -20,6 +20,7 @@ public struct MobilePlainTextEditor: View {
   private let minHeight: CGFloat
   private let externalRevision: Int
   private let editing: Binding<Bool>?
+  private let initialTap: CGPoint?
   #if !os(iOS)
     @FocusState private var focused: Bool
   #endif
@@ -37,7 +38,8 @@ public struct MobilePlainTextEditor: View {
     accessibilityLabel: String? = nil,
     minHeight: CGFloat = 80,
     editing: Binding<Bool>? = nil,
-    externalRevision: Int = 0
+    externalRevision: Int = 0,
+    initialTap: CGPoint? = nil
   ) {
     self._text = text
     self.placeholder = placeholder
@@ -45,6 +47,7 @@ public struct MobilePlainTextEditor: View {
     self.minHeight = minHeight
     self.externalRevision = externalRevision
     self.editing = editing
+    self.initialTap = initialTap
   }
 
   public var body: some View {
@@ -53,7 +56,7 @@ public struct MobilePlainTextEditor: View {
         #if os(iOS)
           GrowingNotesEditor(
             text: $text, label: accessibilityLabel ?? placeholder, editing: editing, minHeight: minHeight,
-            externalRevision: externalRevision
+            externalRevision: externalRevision, initialTap: initialTap
           )
           .frame(minHeight: minHeight)
         #else
@@ -118,6 +121,7 @@ struct MobileTextViewShield: Layout {
     let editing: Binding<Bool>?
     let minHeight: CGFloat
     let externalRevision: Int
+    let initialTap: CGPoint?
     @Environment(\.isEnabled) private var isEnabled
 
     @MainActor
@@ -160,10 +164,23 @@ struct MobileTextViewShield: Layout {
         focusRequest?.cancel()
         guard view.isFirstResponder != requested else { return }
         focusRequest = Task { @MainActor [weak view, weak self] in
-          guard !Task.isCancelled, let view, view.window != nil,
-            self?.parent.editing?.wrappedValue == requested
+          guard !Task.isCancelled, let view, view.window != nil, let self,
+            parent.editing?.wrappedValue == requested
           else { return }
-          if requested { view.becomeFirstResponder() } else { view.resignFirstResponder() }
+          if requested {
+            // UIKit establishes its selection on focus. Replace it once, before
+            // the keyboard follows the caret, using the current layout.
+            let tap = parent.initialTap
+            view.becomeFirstResponder()
+            if let point = tap, view.isFirstResponder, view.markedTextRange == nil {
+              view.layoutIfNeeded()
+              if let caret = view.closestPosition(to: point) {
+                view.selectedTextRange = view.textRange(from: caret, to: caret)
+              }
+            }
+          } else {
+            view.resignFirstResponder()
+          }
         }
       }
     }
@@ -186,6 +203,10 @@ struct MobileTextViewShield: Layout {
       context.coordinator.parent = self
       view.accessibilityLabel = label
       if view.isEditable != isEnabled { view.isEditable = isEnabled }
+      // A list can reuse the editor that created the note for a subsequent tap.
+      // Apply this entry's origin on update, not just when the view is made.
+      let inset = initialTap == nil ? UIEdgeInsets(top: 8, left: 0, bottom: 8, right: 0) : .zero
+      if view.textContainerInset != inset { view.textContainerInset = inset }
       context.coordinator.followText(text, in: view)
       context.coordinator.followFocus(view)
     }

@@ -3,6 +3,7 @@ import LorvexCore
 import Testing
 
 @testable import LorvexApple
+@testable import LorvexMobile
 
 /// The habit inspector's Repeat editor (main window) and a New Habit sheet
 /// (Habits window) can be open at once. Each edits its own draft, so the new
@@ -36,6 +37,33 @@ func repeatEditorAndNewHabitSheetSaveTheirOwnRhythms() async throws {
   #expect(created.frequencyType == "monthly")
   #expect(created.dayOfMonth == 15)
   #expect(store.errorMessage == nil)
+}
+
+/// The forms offer no count per day for a rhythm by the week or the month. One an assistant set is
+/// shown there and stays when the rhythm changes.
+@MainActor
+@Test(arguments: [2, 1])
+func repeatEditorKeepsACountPerDayItWasGiven(count: Int) async throws {
+  let store = AppStore(core: try await makeSeededInMemoryCore())
+  let habit = try await store.core.createHabit(
+    name: "Swim", cue: nil, icon: nil, color: nil, targetCount: count,
+    cadence: HabitCadenceInput(frequencyType: "times_per_week", perPeriodTarget: 3),
+    milestoneTarget: nil, reminderTimes: [])
+  await store.refresh()
+
+  let rhythm = HabitDraft(rhythmOf: habit)
+  #expect(rhythm.countsPerDay == (count > 1))
+  rhythm.timesPerWeek = 4
+  await store.saveHabitRhythm(from: rhythm)
+  let edited = try #require(store.habits?.habits.first { $0.id == habit.id })
+  #expect(edited.perPeriodTarget == 4)
+  #expect(edited.targetCount == count)
+
+  var phone = MobileHabitDraft(habit: habit)
+  #expect(phone.showsPerDayTarget == (count > 1))
+  #expect(!phone.hasUnsavedChanges)
+  phone.timesPerWeek = 5
+  #expect(phone.resolvedTargetCount == count)
 }
 
 /// A draft of a new habit has no habit to save a rhythm to.

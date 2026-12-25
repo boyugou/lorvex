@@ -25,6 +25,7 @@ struct CreateListSheet: View {
         confirmAccessibilityLabel: String(
           localized: "lists.create.a11y", defaultValue: "Create List", table: "Localizable", bundle: LorvexL10n.bundle),
         isConfirmDisabled: draft.saveState.isSubmitted || draft.trimmedName.isEmpty,
+        holdsWriting: draft.holdsWriting,
         cancel: { isPresented = false }
       ) {
         Task { await createAndOpenList() }

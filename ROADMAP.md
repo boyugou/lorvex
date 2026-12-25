@@ -704,9 +704,10 @@ person living with the app, and then a decision.
   be taken back, or all of them. A task
   it completed or cancelled reopens from its row with its plan, future reminders
   and dependencies, one or a whole batch (2026-12-24), and tasks it created
-  together can be archived and restored. Still open:
-  repeating events and series edits (their occurrence bookkeeping is not a field
-  restore), and habits and lists. A record over
+  together can be archived and restored. Updates of lists, habits and memories
+  can be taken back too (2026-12-24). Still open: repeating events and series
+  edits (their occurrence bookkeeping is not a field restore), and bringing back
+  a list or memory an assistant deleted. A record over
   the 4000-byte log cap leaves out long notes and checklists the change did not
   touch, and one an undo can use keeps the long text it did change
   (2026-12-24).
@@ -835,9 +836,9 @@ noticed.
   control sizes), other languages, and screens the sample day's routes do
   not reach (batch selection, onboarding, the editors other than the task
   editor).
-- Selective backup recovery for lists, memories and edited fields. Recover
-  Deleted Items in Settings copies missing tasks, habits and events from a
-  device's own backups. A task that was edited or emptied by mistake is not
+- Selective backup recovery for lists and edited fields. Recover Deleted
+  Items in Settings copies missing tasks, habits, events and memories from a
+  device's own backups. A list can be deleted only when it is empty. A task that was edited or emptied by mistake is not
   found there. On the Mac, assistants can compare every category with
   `compare_with_daily_backup` and recreate missing items or update changed
   fields.

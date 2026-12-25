@@ -22,13 +22,11 @@ struct MobileStoreCreateListSheet: View {
       )
       .toolbar {
         ToolbarItem(placement: .cancellationAction) {
-          Button(
-            String(
-              localized: "common.cancel", defaultValue: "Cancel", table: "Localizable",
-              bundle: MobileL10n.bundle)
-          ) {
-            isPresented = false
-          }
+          MobileDraftCancelButton(
+            requiresConfirmation: { store.listDraft.requiresDiscardConfirmation },
+            discard: { isPresented = false }
+          )
+          .disabled(store.isCreatingList || saved)
           .accessibilityIdentifier("mobileCreateList.cancel")
         }
         ToolbarItem(placement: .confirmationAction) {

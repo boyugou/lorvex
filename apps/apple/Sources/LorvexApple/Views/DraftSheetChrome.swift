@@ -98,6 +98,9 @@ struct DraftSheetMenuRow<Items: View>: View {
 /// confirm-disabled predicate. A sheet that can also delete what it edits puts
 /// that button in `leading`, across the row from the two answers, and one whose
 /// save can take seconds shows a spinner beside them while `isSubmitting`.
+///
+/// Cancel and Escape close a sheet at once unless it `holdsWriting`, words the
+/// person typed and has not saved; then they ask first.
 struct DraftSheetFooter<Leading: View>: View {
   let idPrefix: String
   let confirmTitle: String
@@ -106,9 +109,11 @@ struct DraftSheetFooter<Leading: View>: View {
   var confirmHelp = ""
   let isConfirmDisabled: Bool
   var isSubmitting = false
+  let holdsWriting: Bool
   let cancel: () -> Void
   let confirm: () -> Void
   @ViewBuilder let leading: () -> Leading
+  @State private var confirmsDiscard = false
 
   var body: some View {
     HStack {
@@ -118,14 +123,33 @@ struct DraftSheetFooter<Leading: View>: View {
         ProgressView().controlSize(.small)
       }
       Button(
-        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle),
-        action: cancel
-      )
+        String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)
+      ) {
+        if holdsWriting { confirmsDiscard = true } else { cancel() }
+      }
       .accessibilityLabel(
         String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)
       )
       .accessibilityIdentifier("\(idPrefix).cancel")
       .keyboardShortcut(.cancelAction)
+      .alert(
+        String(
+          localized: "memory.composer.discard_title", defaultValue: "Discard unsaved changes?", table: "Localizable",
+          bundle: LorvexL10n.bundle),
+        isPresented: $confirmsDiscard
+      ) {
+        Button(
+          String(
+            localized: "memory.composer.discard", defaultValue: "Discard", table: "Localizable",
+            bundle: LorvexL10n.bundle),
+          role: .destructive, action: cancel)
+        Button(
+          String(
+            localized: "common.keep_editing", defaultValue: "Keep Editing", table: "Localizable",
+            bundle: LorvexL10n.bundle),
+          role: .cancel
+        ) {}
+      }
       Button(confirmTitle, action: confirm)
         .accessibilityLabel(confirmAccessibilityLabel)
         .accessibilityIdentifier("\(idPrefix).confirm")
@@ -139,11 +163,12 @@ struct DraftSheetFooter<Leading: View>: View {
 extension DraftSheetFooter where Leading == EmptyView {
   init(
     idPrefix: String, confirmTitle: String, confirmAccessibilityLabel: String, isConfirmDisabled: Bool,
-    cancel: @escaping () -> Void, confirm: @escaping () -> Void
+    holdsWriting: Bool, cancel: @escaping () -> Void, confirm: @escaping () -> Void
   ) {
     self.init(
       idPrefix: idPrefix, confirmTitle: confirmTitle, confirmAccessibilityLabel: confirmAccessibilityLabel,
-      isConfirmDisabled: isConfirmDisabled, cancel: cancel, confirm: confirm, leading: { EmptyView() })
+      isConfirmDisabled: isConfirmDisabled, holdsWriting: holdsWriting, cancel: cancel, confirm: confirm,
+      leading: { EmptyView() })
   }
 }
 

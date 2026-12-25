@@ -31,6 +31,7 @@ struct CreateHabitSheet: View {
           bundle: LorvexL10n.bundle),
         isConfirmDisabled: draft.trimmedName.isEmpty || draft.targetCountBlocksConfirm
           || draft.saveState.isSubmitted,
+        holdsWriting: draft.holdsWriting,
         cancel: { isPresented = false },
         confirm: {
           Task {

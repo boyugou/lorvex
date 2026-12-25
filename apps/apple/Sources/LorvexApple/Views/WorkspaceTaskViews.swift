@@ -158,8 +158,17 @@ struct WorkspaceTaskContextMenu: View {
   let task: LorvexTask
   /// Offered on rows that take part in batch selection; `nil` elsewhere.
   var batchItem: WorkspaceTaskBatchMenuItem? = nil
+  var planPage: CalendarPlanPage?
   @Environment(\.undoManager) private var undoManager
   @Environment(\.openWindow) private var openWindow
+
+  private func planDays(_ dates: [Date], on page: CalendarPlanPage) -> some View {
+    ForEach(dates, id: \.self) { day in
+      Button(page.title(for: day)) {
+        Task { await store.planTasks(ids: [task.id], on: day, time: .unchanged, undoManager: undoManager) }
+      }
+    }
+  }
 
   var body: some View {
     if task.status == .inProgress {
@@ -279,7 +288,23 @@ struct WorkspaceTaskContextMenu: View {
     // The day choices of dragging the row onto the calendar, for a pointer or a
     // keyboard that cannot drag. The task keeps its time of day.
     Menu {
-      ForEach(TaskPlanDayChoice.allCases) { choice in
+      let weeks = planPage?.weeks ?? []
+      let shortcuts = TaskPlanDayChoice.allCases.filter { choice in
+        weeks.count != 1 || !weeks[0].contains { planPage?.shortcut(for: $0) == choice }
+      }
+      if let planPage {
+        if weeks.count == 1 {
+          planDays(weeks[0], on: planPage)
+        } else {
+          ForEach(weeks, id: \.self) { week in
+            if let first = week.first, let last = week.last {
+              Menu(planPage.weekTitle(from: first, to: last)) { planDays(week, on: planPage) }
+            }
+          }
+        }
+        if !shortcuts.isEmpty { Divider() }
+      }
+      ForEach(shortcuts) { choice in
         Button {
           Task {
             await store.planTasks(

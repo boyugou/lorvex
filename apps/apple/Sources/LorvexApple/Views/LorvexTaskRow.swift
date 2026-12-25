@@ -83,6 +83,10 @@ struct LorvexTaskRow: View {
     let plan = LorvexTaskRowPlan(
       task, timeZone: productTimeZone, dayInHeading: rowDay,
       timeAlreadyShown: timeLabel != nil)
+    // In the planning column the estimate must survive even if every tag
+    // disappears. VoiceOver already reads it once in its spoken form.
+    let inline = owningList?.inline == true
+    let factTime = timeLabel ?? (inline ? LorvexTaskFieldChoices.estimateLabel(task) : nil)
     TaskReadingLayout(actionsWidth: actionsWidth, contextInset: contextInset) {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         Text(taskTitle: task.title, matching: searchQuery)
@@ -97,12 +101,13 @@ struct LorvexTaskRow: View {
         LorvexTaskFactsLine(
           LorvexTaskFact.row(
             task, plan: plan, words: TaskDisplayText.facts, isBlocked: isBlocked,
-            timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, dayInHeading: rowDay,
+            timeLabel: factTime, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
+            list: inline ? owningList?.name : nil, dayInHeading: rowDay,
             isFeatured: isFeatured,
             timeZone: productTimeZone),
           labels: labels)
       }
-      if let owningList {
+      if let owningList, !owningList.inline {
         HStack(spacing: LorvexDesign.Spacing.sm) {
           // In a 12 pt box the fitted Inbox emoji is 8.5 pt. Use that
           // size directly instead of fitting it for every new row.
@@ -203,7 +208,7 @@ struct LorvexTaskRow: View {
   /// duration. Keep a different estimate. Today owns its live time label.
   private var labels: [String] {
     var parts: [String] = []
-    if timeLabel == nil, let estimate = LorvexTaskFieldChoices.estimateLabel(task) {
+    if owningList?.inline != true, timeLabel == nil, let estimate = LorvexTaskFieldChoices.estimateLabel(task) {
       parts.append(estimate)
     }
     parts.append(contentsOf: task.metadataTags(limit: Self.tagLimit, excluding: searchMatch))
@@ -219,6 +224,7 @@ struct TaskRowListLabel: Equatable {
   let name: String
   let icon: String?
   let tint: Color
+  var inline = false
 }
 
 /// Store-bound `LorvexTaskRow`: the single task row used by every list surface.
@@ -232,7 +238,8 @@ struct TaskRowItem: View {
   var isBlocked: Bool = false
   /// Show the task's owning list in the row metadata — set on cross-list surfaces
   /// (Tasks, Today); left off where the surface is a single list.
-  var showsOwningList: Bool = false
+  enum ListPlacement { case archivedOnly, column, inline }
+  var listPlacement: ListPlacement = .archivedOnly
   /// See ``LorvexTaskRow/timeLabel``.
   var timeLabel: String? = nil
   /// See ``LorvexTaskRow/timeIsRunning``.
@@ -259,10 +266,12 @@ struct TaskRowItem: View {
 
   /// Resolve the task's owning list to a row label, when the surface asks for it.
   private var owningListLabel: TaskRowListLabel? {
-    guard let id = task.listID, let list = store.taskRowList(id), showsOwningList || list.isArchived
+    guard let list = store.taskRowList(task.listID ?? LorvexListNaming.inboxID),
+      listPlacement != .archivedOnly || list.isArchived
     else { return nil }
     return TaskRowListLabel(
-      name: list.name, icon: list.icon, tint: Color(lorvexHex: list.color) ?? .secondary)
+      name: list.name, icon: list.icon, tint: Color(lorvexHex: list.color) ?? .secondary,
+      inline: listPlacement == .inline)
   }
 
   var body: some View {

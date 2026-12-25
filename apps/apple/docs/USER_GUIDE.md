@@ -4210,14 +4210,20 @@ Event** on that day (at 9 AM, or at the next full hour for today), and
 right-click a chip for its menu: **Open Details**, **Edit**, and **Delete** for
 an event you own, and the same menu as in every task list for a task. The side-panel button in the toolbar
 (**Unplanned Tasks**) opens a column beside the calendar that lists the open
-tasks with no planned day, most important first. Search the column to find a task
-by title or notes, or choose **Load More** to browse beyond the first 40. Drag one onto a time in a day, onto a day's all-day row, or onto a
-month cell, and it leaves the column. The column stays as you left it the next
-time you open the Calendar. To plan a task without dragging, right-click it in
-any task list, the column included, and choose **Plan Task**, then Today,
-Tomorrow, In 3 days, or Next Week. The **Task** menu in the menu bar has the same
-submenu for every selected task. A task keeps its time of day, and ⌘Z undoes
-the change.
+tasks with no planned day, most important first. Check the list name and estimate
+under the title, or choose **Load More** to browse beyond the first 40. In longer
+lists, search the column to see matching titles and excerpts from notes. Press
+Escape to clear the search.
+
+Drag a task onto a time, an all-day row, or a month cell. To pick a date without
+dragging, right-click a task in the column and choose **Plan Task**. Day and Week
+offer the dates on screen. In Month, choose the week first, then the day.
+The task leaves the column when planned. Press ⌘Z to put it back. The column
+stays as you left it the next time you open Calendar.
+
+Every task list also offers Today, Tomorrow, In 3 days, and Next Week under
+**Plan Task**. The **Task** menu in the menu bar has the same shortcuts for
+selected tasks. A task keeps its time of day.
 
 While the Calendar is open, the **View** menu carries its controls too. **Today**
 (⌘T; **This Week** or **This Month** in those views) goes back to the current

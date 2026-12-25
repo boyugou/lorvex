@@ -3498,3 +3498,16 @@ if missing. Keep it removable without displaying storage identifiers.
 Check a blocked task, the last link removed, Cancel after adding a second
 link, and a completed prerequisite reopened. Revisit if a saved link is
 hard to change or a list or status differs between the three views.
+
+### 2026-12-25 · Planning from the Mac calendar
+
+Two tasks with the same title looked identical even when different notes
+matched the search. Show the match under the title and let the list flow
+with the facts. Keep the estimate there too, ahead of optional tags. The
+question at this width is whether the work fits in a gap.
+
+Use the dates in view for Plan Task. Week reads in column order and Month
+groups dates by the rows already on screen. A shortcut and its date share
+a line when both would be in the same menu. Keep the four shortcuts within
+one menu in Month. Check a cross-year week, a search that matches only notes,
+and Undo after the last result leaves the column.

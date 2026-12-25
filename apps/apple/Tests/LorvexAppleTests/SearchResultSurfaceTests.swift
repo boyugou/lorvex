@@ -23,6 +23,32 @@ struct SearchResultSurfaceTests {
     return try #require(image.dataProvider?.data) as Data
   }
 
+  @Test("Unplanned tasks with the same title show their list and the note that matched")
+  func calendarRailMatches() async throws {
+    let core = try makeInMemoryCore()
+    let first = try await core.createList(name: "Studio", description: nil)
+    let second = try await core.createList(name: "Field trip", description: nil)
+    let task = try await core.createTask(
+      .init(title: "Confirm the booking", notes: "Ask Atlas about the group rate", listID: first.id))
+    let store = AppStore(
+      core: core, taskSearchIndexer: NoopTaskSearchIndexer(),
+      widgetSnapshotPublisher: NoopWidgetSnapshotPublisher())
+    await store.refresh()
+    let rail = CalendarPlanRail(store: store, openTask: { _ in })
+    let idle = try pixels(rail.row(task), width: 256, name: "rail-idle")
+    await store.showCalendarUnplannedTasks(matching: "  Atlas ")
+    let result = try pixels(rail.row(task), width: 256, name: "rail-result")
+    #expect((result == idle) == false)
+    var other = task
+    other.listID = second.id
+    let differentList = try pixels(rail.row(other), width: 256, name: "rail-other")
+    #expect((result == differentList) == false)
+    other = task
+    other.notes = "Atlas studio, 10 people"
+    let differentNote = try pixels(rail.row(other), width: 256, name: "rail-note")
+    #expect((result == differentNote) == false)
+  }
+
   @Test("An optional tag can disappear at narrow widths but the reason for a match must stay")
   func tagResult() async throws {
     let core = try makeInMemoryCore()

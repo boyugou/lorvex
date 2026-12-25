@@ -6,9 +6,8 @@ import SwiftUI
 /// task goes from here onto a time in a day column, a day's all-day strip, or a
 /// month cell without leaving the calendar; planning it removes it from the
 /// rail. A row opens its task on a click, Return, or Space and carries the same
-/// context menu as every other task list. Its metadata line leaves out the
-/// active list names so due days and estimates fit in the narrow column.
-/// An archived list is still named to explain where an active task came from.
+/// context menu as every other task list. Show the list and estimate with the
+/// other facts so a person can pick the right task and a gap that fits it.
 ///
 /// Search covers every eligible task, and shows once there are more than a
 /// glance takes in. Load More extends the visible list in place.
@@ -17,6 +16,7 @@ struct CalendarPlanRail: View {
   let openTask: (LorvexTask) -> Void
   var isVisible = true
   var belowGrid = false
+  var planPage: CalendarPlanPage?
 
   @State private var searchText = ""
   @FocusState private var searchFocused: Bool
@@ -118,6 +118,9 @@ struct CalendarPlanRail: View {
       )
       .textFieldStyle(.plain)
       .focused($searchFocused)
+      .onExitCommand {
+        if searchText.isEmpty { searchFocused = false } else { searchText = "" }
+      }
       .accessibilityIdentifier("calendar.planRail.search")
       if !searchText.isEmpty {
         Button {
@@ -137,7 +140,11 @@ struct CalendarPlanRail: View {
     .font(LorvexDesign.Typography.secondaryText)
     .padding(.horizontal, LorvexDesign.Spacing.m)
     .padding(.vertical, LorvexDesign.Spacing.s)
-    .background(.quaternary, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s))
+    .background(.quaternary, in: Capsule())
+    .overlay {
+      Capsule().strokeBorder(Color.accentColor.opacity(searchFocused ? 0.8 : 0), lineWidth: 2)
+        .allowsHitTesting(false)
+    }
     .padding(.horizontal, WorkspaceTaskColumns.edge)
     .padding(.top, belowGrid ? 0 : LorvexDesign.Spacing.s)
   }
@@ -168,14 +175,17 @@ struct CalendarPlanRail: View {
     }
   }
 
-  private func row(_ task: LorvexTask) -> some View {
-    TaskRowItem(store: store, task: task, isBlocked: store.isBlocked(task))
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .contentShape(Rectangle())
-      .onTapGesture { store.toggleTaskInspector(task.id) { openTask(task) } }
-      .lorvexKeyboardActivation { openTask(task) }
-      .accessibilityAction(.default) { openTask(task) }
-      .contextMenu { WorkspaceTaskContextMenu(store: store, task: task) }
+  func row(_ task: LorvexTask) -> some View {
+    TaskRowItem(
+      store: store, task: task, isBlocked: store.isBlocked(task), listPlacement: .inline,
+      searchQuery: store.calendarStorage.unplanned.phrase
+    )
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .contentShape(Rectangle())
+    .onTapGesture { store.toggleTaskInspector(task.id) { openTask(task) } }
+    .lorvexKeyboardActivation { openTask(task) }
+    .accessibilityAction(.default) { openTask(task) }
+    .contextMenu { WorkspaceTaskContextMenu(store: store, task: task, planPage: planPage) }
   }
 
   private var emptyState: some View {

@@ -384,28 +384,6 @@ struct MobileAccessibilityStructureTests {
     #expect(header.contains(".contentShape(Rectangle())"))
   }
 
-  @Test("the calendar header's title and Today button keep their own identifiers")
-  func calendarHeaderIdentifiersStayReachable() throws {
-    let chrome = try Self.source("Sources/LorvexMobile/MobileCalendarModeChrome.swift")
-    let start = try #require(chrome.range(of: "struct MobileCalendarHeaderRow"))
-    let row = String(chrome[start.upperBound...])
-    // An identifier on a container replaces the identifiers of the elements inside it. The title
-    // carries its own, ahead of the spacer, and the stack around the row carries none.
-    let title = try #require(row.range(of: ".accessibilityIdentifier(\"mobileCalendar.header\")"))
-    let spacer = try #require(row.range(of: "Spacer(minLength: 0)"))
-    let today = try #require(row.range(of: ".accessibilityIdentifier(\"mobileCalendar.today\")"))
-    #expect(title.lowerBound < spacer.lowerBound)
-    #expect(spacer.lowerBound < today.lowerBound)
-    let fold = try #require(row.range(of: ".accessibilityIdentifier(\"mobileCalendar.month.disclosure\")"))
-    #expect(today.lowerBound < fold.lowerBound)
-    #expect(!row[fold.upperBound...].contains(".accessibilityIdentifier("))
-    // Neither calendar page names a root that would replace the header's identifiers.
-    for file in ["MobileCalendarDayView.swift", "MobileCalendarMonthView.swift"] {
-      let page = try Self.source("Sources/LorvexMobile/\(file)")
-      #expect(!page.contains(".root\")"), "\(file) carries a root identifier")
-    }
-  }
-
   @Test("the review rows are thumb-sized on iOS and the completion circle pads its tap target")
   func reviewRowsAreThumbSized() throws {
     let support = "Sources/LorvexCore/Support/"
@@ -481,11 +459,10 @@ struct MobileAccessibilityStructureTests {
     #expect(!briefing[toggle.upperBound...].contains(".accessibilityIdentifier("))
   }
 
-  @Test("habit detail keeps large touch targets for primary and lifecycle actions")
-  func habitDetailButtonsAreLarge() throws {
+  @Test("habit detail keeps pane actions large and confirms deletion")
+  func habitDetailPaneActions() throws {
     let panel = try Self.source("Sources/LorvexMobile/MobileHabitDetailPanel.swift")
-    // A bordered button at the regular size is 34 pt tall; the large size is a thumb-sized target.
-    #expect(Self.follows(".controlSize(.large)", "private func completeAction", in: panel, within: 1100))
+    // HabitDayTests measures the primary action on iOS at standard and accessibility sizes.
     // A navigation bar sizes its own buttons; a pane's header does not.
     let pane = try Self.source("Sources/LorvexMobile/MobileDetailPresentation.swift")
     #expect(

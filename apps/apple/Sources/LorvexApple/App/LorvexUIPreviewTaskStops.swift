@@ -46,6 +46,13 @@
     /// later stops see the same day.
     @MainActor
     static func emitTodaySelectionStops(store: AppStore) async {
+      let batch = Set(store.todayOrderedTasks.filter { $0.status.isActive }.prefix(3).map(\.id))
+      if batch.count > 1 {
+        store.setTodaySelection(batch)
+        try? await Task.sleep(for: .seconds(1))
+        await emitStop("today-selection")
+        store.setTodaySelection([])
+      }
       if let featured = store.todayColumnContent.featured {
         store.selectOnlyTodayTask(featured.id)
         try? await Task.sleep(for: .seconds(1))
@@ -88,6 +95,13 @@
           await emitStop("tasks-example")
           store.inlineDraft(for: destination).title = ""
         }
+      }
+      let batch = Set(store.taskWorkspaceOpenTasks.filter { $0.status.isActive }.prefix(3).map(\.id))
+      if batch.count > 1 {
+        store.setTaskWorkspaceSelection(batch)
+        try? await Task.sleep(for: .seconds(1))
+        await emitStop("tasks-selection")
+        store.setTaskWorkspaceSelection([])
       }
       if let unplanned = store.taskWorkspaceOpenTasks.first(where: { $0.status.isActive && $0.plannedDate == nil }) {
         store.selectedTaskID = unplanned.id

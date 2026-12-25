@@ -49,7 +49,6 @@ private enum TasksTableMetrics {
 /// selection riding along when the row is one of several selected.
 struct TasksTableWorkspaceView: View {
   @Bindable var store: AppStore
-  @Environment(\.undoManager) private var undoManager
   let tasks: [LorvexTask]
   let sortOrder: Binding<[KeyPathComparator<LorvexTask>]>
   let selection: Binding<Set<LorvexTask.ID>>
@@ -219,25 +218,7 @@ struct TasksTableWorkspaceView: View {
       if let task = selectedTasks.first, selectedTasks.count == 1 {
         WorkspaceTaskContextMenu(store: store, task: task)
       } else if selectedTasks.count > 1 {
-        TaskBatchActionMenuContent(
-          store: store,
-          selectionSurface: .taskWorkspace,
-          canActOnSelection: selectedTasks.contains {
-            $0.status.isActive
-          },
-          canReopenSelection: selectedTasks.contains {
-            $0.status.isResolved
-          },
-          canMoveSelectionToSomeday: selectedTasks.contains { $0.status == .open },
-          complete: { Task { await store.completeTaskWorkspaceSelection(undoManager: undoManager) } },
-          deferToTomorrow: { Task { await store.deferTaskWorkspaceSelection(undoManager: undoManager) } },
-          cancel: { Task { await store.cancelTaskWorkspaceSelection() } },
-          reopen: { Task { await store.reopenTaskWorkspaceSelection() } },
-          moveToSomeday: { Task { await store.markTaskWorkspaceSelectionSomeday(undoManager: undoManager) } },
-          move: { listID in
-            Task { await store.moveTaskWorkspaceSelection(toListID: listID, undoManager: undoManager) }
-          }
-        )
+        TaskSelectionControls(store: store, surface: .taskWorkspace, contextTasks: selectedTasks)
       }
     }
     .cancelSelectedTaskOnDelete(store, on: .taskWorkspace)

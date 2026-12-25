@@ -142,6 +142,7 @@ final class SystemSearchTests: XCTestCase {
     let app = LorvexApp()
     app.usesSystemSearch = true
     app.launchArguments = [
+      "-lorvexTraceSearch",
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()

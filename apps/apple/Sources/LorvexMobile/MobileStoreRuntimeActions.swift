@@ -369,6 +369,7 @@ extension MobileStore {
   func mutateTaskReturningToday(
     id taskID: LorvexTask.ID? = nil,
     affectedIDs: [LorvexTask.ID] = [],
+    changesSearch: Bool = false,
     _ operation: () async throws -> TodaySnapshot?
   ) async -> Bool {
     guard beginTaskMutation(id: taskID) else { return false }
@@ -383,7 +384,10 @@ extension MobileStore {
       [taskID, selectedTaskID].compactMap { $0 } + affectedIDs)
     let placementsBefore = taskPlacements(of: namedIDs)
     do {
-      if let fresh = try await operation() { await adoptToday(fresh) }
+      let fresh = try await operation()
+      // Finishing or reopening a series can also create or remove its next task.
+      if changesSearch { scheduleTaskSearchUpdate() }
+      if let fresh { await adoptToday(fresh) }
       if let taskID, let mutatedTask = try? await core.loadTask(id: taskID) {
         replaceKnownTask(mutatedTask)
       }
@@ -435,7 +439,11 @@ extension MobileStore {
     let namedIDs = stableUniqueTaskIDs([taskID, selectedTaskID].compactMap { $0 })
     let placementsBefore = taskPlacements(of: namedIDs)
     do {
+      let previous = taskID.flatMap(resolveTask)
       guard let updated = try await operation() else { return false }
+      if previous?.title != updated.title || previous?.dueDate != updated.dueDate {
+        scheduleTaskSearchUpdate()
+      }
       // The write is committed. A reload that fails must not report it as
       // failed: the caller would offer the change again and apply it twice.
       if let loaded = try? await core.loadToday() { await adoptToday(loaded) }

@@ -22,11 +22,8 @@ struct MobileSearchUpdates {
 extension MobileStore {
   /// Brings the system's search up to date with this device's tasks, lists, habits and events.
   ///
-  /// People reach that search only by leaving the app. So this runs as the app leaves the
-  /// foreground, and after a sync or a write in the background. It also runs once soon after the app
-  /// opened, because the first pass may have to write everything and the system is slow at times: by
-  /// the time the app is left, only what changed since is still to be written. Nothing on screen
-  /// waits for it. A read that fails keeps what was findable before.
+  /// Launch, backgrounding and sync reconcile all four domains. A failed read
+  /// keeps what was findable before.
   public func updateSystemSearch() async {
     guard !isLocalDataResetRunning else { return }
     let signpost = LorvexSignpost.begin(.spotlightReplace)
@@ -36,6 +33,21 @@ extension MobileStore {
     async let habits: Void = publish(searchUpdates.habits, indexHabits)
     async let events: Void = publish(searchUpdates.events, indexEvents)
     _ = await (tasks, lists, habits, events)
+  }
+
+  /// Give Search a head start before someone goes Home. Use the same
+  /// serialized, reset-aware writer as a full reconciliation. The caller
+  /// never waits for Spotlight or for another write already in progress.
+  func scheduleTaskSearchUpdate() {
+    guard !isLocalDataResetRunning, !(taskSearchIndexer is NoopTaskSearchIndexer) else { return }
+    if searchUpdates.tasks.isRunning {
+      searchUpdates.tasks.requestRerun()
+      return
+    }
+    Task { [weak self] in
+      guard let self else { return }
+      await self.publish(self.searchUpdates.tasks, self.indexTasks)
+    }
   }
 
   private func publish(_ update: RefreshSingleFlight<Void>, _ write: @MainActor () async -> Void) async {

@@ -91,6 +91,11 @@ struct LorvexMobileApp: App {
           {
             return (NoopTaskSearchIndexer(), NoopContentSearchIndexer())
           }
+          #if os(iOS)
+            if DebugSearchProbe.enabled {
+              return (DebugSearchProbe(), SpotlightContentSearchIndexer())
+            }
+          #endif
         #endif
         return (SpotlightTaskSearchIndexer(), SpotlightContentSearchIndexer())
       },
@@ -168,6 +173,9 @@ struct LorvexMobileApp: App {
       }
       #if os(iOS)
         if phase == .background, previousPhase != .background {
+          #if DEBUG && targetEnvironment(simulator)
+            if DebugSearchProbe.enabled { DebugSearchProbe.log.notice("entered background") }
+          #endif
           // Ask iOS for a periodic background wake to re-arm the rolling reminder
           // window while the app is suspended (see ``ReminderBackgroundRefresh``).
           ReminderBackgroundRefresh.schedule()

@@ -14,10 +14,13 @@ private struct SilentSearch: TaskSearchIndexing {
 
 private actor SearchRecorder: TaskSearchIndexing, ContentSearchIndexing {
   private let eventGate: ReviewGate?
+  private let taskWriteGate: ReviewGate?
   private let taskEraseGate: ReviewGate?
+  private(set) var taskWrites = 0
   private(set) var eventWrites = 0
 
-  init(eventGate: ReviewGate? = nil, taskEraseGate: ReviewGate? = nil) {
+  init(eventGate: ReviewGate? = nil, taskEraseGate: ReviewGate? = nil, taskWriteGate: ReviewGate? = nil) {
+    self.taskWriteGate = taskWriteGate
     self.taskEraseGate = taskEraseGate
     self.eventGate = eventGate
   }
@@ -28,7 +31,8 @@ private actor SearchRecorder: TaskSearchIndexing, ContentSearchIndexing {
   private(set) var events: [String] = []
 
   func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async {
-    if tasks.isEmpty { await taskEraseGate?.hold() }
+    taskWrites += 1
+    if tasks.isEmpty { await taskEraseGate?.hold() } else { await taskWriteGate?.hold() }
     self.tasks = tasks.map(\.title)
   }
   func replaceIndexedLists(_ lists: [LorvexList]) { self.lists = lists.map(\.name) }
@@ -64,6 +68,56 @@ struct MobileSystemSearchTests {
       title: "Dentist", startDate: store.logicalTodayString, endDate: nil, startTime: "09:00", endTime: "09:30",
       allDay: false, location: nil, notes: nil, recurrence: nil, timezone: nil, url: nil, color: nil,
       eventType: nil, personName: nil, attendees: nil)
+  }
+
+  @Test("Saving a capture updates Search before leaving the app and preserves earlier tasks")
+  func searchAfterCapture() async throws {
+    let store = try makeStore()
+    _ = try await store.core.createTask(TaskCreateDraft(title: "Book the ferry"))
+    await store.updateSystemSearch()
+
+    store.captureDraft.title = "Pack the tent"
+    await store.submitCaptureDraft()
+    #expect(store.captureReceipt != nil)
+    let expected = try await store.core.loadSearchIndexTasks().map(\.title)
+    #expect(Set(expected) == ["Book the ferry", "Pack the tent"])
+    #expect(try await recorder.sawTasks(expected))
+    #expect(await recorder.eventWrites == 1)
+  }
+
+  @Test("A slow launch write never holds a capture and one follow-up includes both saves", .timeLimit(.minutes(1)))
+  func launchAndBatchCapture() async throws {
+    let gate = ReviewGate()
+    let index = SearchRecorder(taskWriteGate: gate)
+    let store = MobileStore(core: try SwiftLorvexCoreService.inMemory(), taskSearchIndexer: index)
+    _ = try await store.core.createTask(TaskCreateDraft(title: "Book the ferry"))
+    let launch = Task { await store.updateSystemSearch() }
+    await gate.waitUntilHeld()
+    store.captureDraft.title = "Pack the tent\nBring a compass"
+    await store.submitCaptureDraft()
+    try await store.addTaskForToday("Print the map")
+    let expected = try await store.core.loadSearchIndexTasks().map(\.title)
+    #expect(expected.count == 4)
+    #expect(await index.taskWrites == 1)
+    await gate.release()
+    await launch.value
+    #expect(await index.tasks == expected)
+    #expect(await index.taskWrites == 2)
+  }
+
+  @Test("Renaming, cancelling and undoing a capture update its result without a background refresh")
+  func changedCapture() async throws {
+    let store = try makeStore()
+    let task = try await store.createPlannedTask(TaskCreateDraft(title: "Pack the tent"))
+    try #require(await recorder.sawTasks(["Pack the tent"]))
+    #expect(await store.saveTaskWriting(task) { $0.title = "Borrow a tent" })
+    #expect(try await recorder.sawTasks(["Borrow a tent"]))
+    #expect(await store.cancelTask(task.id))
+    #expect(try await recorder.sawTasks([]))
+    await store.performUndoOffer()
+    #expect(try await recorder.sawTasks(["Borrow a tent"]))
+    #expect(await store.permanentlyDeleteTask(task.id))
+    #expect(try await recorder.sawTasks([]))
   }
 
   @Test("Tasks, lists, habits and events become findable, and what was cancelled does not")

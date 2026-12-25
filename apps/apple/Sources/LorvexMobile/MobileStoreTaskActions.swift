@@ -18,6 +18,7 @@ extension MobileStore {
   /// A second capture can commit while the first is repainting the day.
   /// Serialize these reads and run a trailing pass for any later writes.
   func refreshAfterTaskCreation() async {
+    scheduleTaskSearchUpdate()
     invalidateTaskViews()
     invalidateReviewReads()
     await taskCreationSurfacesFlight.run(
@@ -41,7 +42,7 @@ extension MobileStore {
   public func completeTask(_ id: LorvexTask.ID) async -> Bool {
     guard await openWriting.save(for: id) else { return false }
     var before: [LorvexTask] = []
-    let didMutate = await mutateTaskReturningToday(id: id) {
+    let didMutate = await mutateTaskReturningToday(id: id, changesSearch: true) {
       before = await core.tasksBeforeFinishing([id])
       return try await core.completeTask(id: id)
     }
@@ -56,7 +57,7 @@ extension MobileStore {
   public func cancelTask(_ id: LorvexTask.ID) async -> Bool {
     guard await openWriting.save(for: id) else { return false }
     var before: [LorvexTask] = []
-    let result = await mutateTaskReturningToday(id: id) {
+    let result = await mutateTaskReturningToday(id: id, changesSearch: true) {
       before = await core.tasksBeforeFinishing([id])
       return try await core.cancelTask(id: id)
     }
@@ -69,7 +70,7 @@ extension MobileStore {
 
   @discardableResult
   public func reopenTask(_ id: LorvexTask.ID) async -> Bool {
-    let result = await mutateTaskReturningToday(id: id) {
+    let result = await mutateTaskReturningToday(id: id, changesSearch: true) {
       try await core.reopenTask(id: id)
     }
     if result { feedbackProvider.playFeedback(.taskReopened) }
@@ -84,7 +85,7 @@ extension MobileStore {
   /// delete committed.
   @discardableResult
   public func permanentlyDeleteTask(_ id: LorvexTask.ID) async -> Bool {
-    let didDelete = await mutateTaskReturningToday(id: id) {
+    let didDelete = await mutateTaskReturningToday(id: id, changesSearch: true) {
       try await core.permanentlyDeleteTask(id: id)
       return await todayAfterCommittedMutation(source: "ios.task.permanentDelete.reconcile")
     }
@@ -160,7 +161,7 @@ extension MobileStore {
     guard !uniqueIDs.isEmpty else { return false }
     for id in uniqueIDs { guard await openWriting.save(for: id) else { return false } }
     var before: [LorvexTask] = []
-    let didMutate = await mutateTaskReturningToday(affectedIDs: uniqueIDs) {
+    let didMutate = await mutateTaskReturningToday(affectedIDs: uniqueIDs, changesSearch: true) {
       before = await core.tasksBeforeFinishing(uniqueIDs)
       return try await core.batchCompleteTasks(ids: uniqueIDs).snapshot
     }
@@ -175,7 +176,7 @@ extension MobileStore {
   public func reopenTasks(_ ids: [LorvexTask.ID]) async -> Bool {
     let uniqueIDs = stableUniqueTaskIDs(ids)
     guard !uniqueIDs.isEmpty else { return false }
-    let didMutate = await mutateTaskReturningToday(affectedIDs: uniqueIDs) {
+    let didMutate = await mutateTaskReturningToday(affectedIDs: uniqueIDs, changesSearch: true) {
       try await core.batchReopenTasks(ids: uniqueIDs).snapshot
     }
     if didMutate {
@@ -277,7 +278,7 @@ extension MobileStore {
   @discardableResult
   public func cancelRecurringTask(id: LorvexTask.ID, scope: RecurringTaskCancelScope) async -> Bool {
     guard await openWriting.save(for: id) else { return false }
-    let result = await mutateTaskReturningToday(id: id) {
+    let result = await mutateTaskReturningToday(id: id, changesSearch: true) {
       var snapshot: TodaySnapshot?
       for operation in scope.coreOperations {
         switch operation {

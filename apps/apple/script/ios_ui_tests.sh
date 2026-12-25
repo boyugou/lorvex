@@ -71,6 +71,7 @@ if (( $# )); then
 else
   for name in "${OTHER_CLASSES[@]}"; do SELECTION+=("-skip-testing:LorvexMobileUITests/$name"); done
 fi
+STARTED="$(date '+%Y-%m-%d %H:%M:%S')"
 UDID="$(resolve_ios_sim_udid "$DEVICE")" || { echo "no available simulator named '$DEVICE'" >&2; exit 1; }
 AGAIN=()
 [[ "${CI:-}" != true ]] || AGAIN=(-retry-tests-on-failure -test-iterations 2)
@@ -127,6 +128,12 @@ if [[ "$STATUS" -eq "$STALLED" ]] && {
   xcrun simctl shutdown "$UDID" || true
   STATUS=0
   run_tests || STATUS=$?
+fi
+# The app reports counts and timestamps only. Diagnostics must never
+# change the verdict or extend the time allowed to find the task.
+if grep -q 'SystemSearchTests testTaskIsFoundInSystemSearchAndOpens.* started' "$OUT/tests.log"; then
+  xcrun simctl spawn "$UDID" log show --style compact --start "$STARTED" \
+    --predicate 'subsystem == "com.lorvex.search-test"' | tee -a "$OUT/tests.log" || true
 fi
 ended() { sed -nE "s/^Test Case '-\[[^.]*\.(.*)\]' $1 \(.*/\1/p" "$OUT/tests.log" | sort -u; }
 PASSED="$(ended passed | wc -l | tr -d ' ')"

@@ -665,11 +665,44 @@ final class ReviewRecentDayTests: XCTestCase {
     let rows = dates.allElementsBoundByIndex
     XCTAssertEqual(rows.count, 7)
     XCTAssertTrue(rows.allSatisfy { $0.frame.minX >= 0 && $0.frame.maxX <= app.frame.width })
-    let marked = try XCTUnwrap(rows.first { ($0.value as? String) == "Journal entry" })
+    let marked = try XCTUnwrap(rows.first { ($0.value as? String)?.contains("Feeling 3 of 5") == true })
+    XCTAssertTrue((marked.value as? String)?.contains("Energy 3 of 5") == true)
     for _ in 0..<6 where !marked.isHittable { app.swipeUp() }
     capture("Weekly dates and journal markers in large text")
     marked.tap()
     XCTAssertTrue(app.buttons["review.day.date"].waitForExistence(timeout: 8))
+  }
+
+  @MainActor func testWeekKeepsMoodWhenEnergyIsClearedOnTheDay() throws {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    openReview(app)
+    let week = app.buttons["Week"].firstMatch
+    week.tap()
+    let today = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH %@ AND value CONTAINS %@", "review.week.shape.", "Energy 4 of 5")
+    ).firstMatch
+    XCTAssertTrue(today.waitForExistence(timeout: 10))
+    let key = today.identifier
+    today.tap()
+    let energy = app.buttons["review.daily.energy.quick.4"]
+    XCTAssertTrue(energy.waitForExistence(timeout: 8))
+    for _ in 0..<4 where !energy.isHittable { app.swipeUp() }
+    XCTAssertTrue(energy.isSelected)
+    energy.tap()
+    XCTAssertFalse(energy.isSelected)
+    week.tap()
+    let changed = app.buttons[key]
+    let updated = NSPredicate(
+      format: "exists == true AND value CONTAINS %@ AND NOT (value CONTAINS %@)",
+      "Feeling 4 of 5", "Energy")
+    XCTAssertEqual(
+      XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: updated, object: changed)], timeout: 10), .completed)
+    XCTAssertTrue((changed.value as? String)?.contains("Journal entry") == true)
+    capture("Clearing one rating keeps the other on the same day")
   }
 
   @MainActor func testWeekChartOpensTheSelectedDayIncludingZeroCompletions() throws {
@@ -690,8 +723,11 @@ final class ReviewRecentDayTests: XCTestCase {
     let buttons = columns.allElementsBoundByIndex
     XCTAssertEqual(buttons.count, 7)
     // The sample has an empty day and a day with both completions and a journal entry.
-    let quiet = try XCTUnwrap(buttons.first { $0.label.hasSuffix("0") && $0.value as? String != "Journal entry" })
-    let busy = try XCTUnwrap(buttons.first { !$0.label.hasSuffix("0") && $0.value as? String == "Journal entry" })
+    let quiet = try XCTUnwrap(buttons.first { $0.label.hasSuffix("0") && ($0.value as? String ?? "").isEmpty })
+    let busy = try XCTUnwrap(
+      buttons.first { !$0.label.hasSuffix("0") && ($0.value as? String)?.hasPrefix("Journal entry") == true })
+    let spoken = try XCTUnwrap(busy.value as? String)
+    XCTAssertTrue(spoken.contains("Feeling 4 of 5") && spoken.contains("Energy 4 of 5"), spoken)
     let keys = [quiet.identifier, busy.identifier]
     for _ in 0..<8 where !quiet.isHittable { app.swipeUp() }
     XCTAssertGreaterThanOrEqual(quiet.frame.height, minimumTapHeight)

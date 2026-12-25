@@ -129,11 +129,8 @@ struct MobileTaskProperties: Equatable {
   }
 }
 
-/// The rows of ``MobileTaskProperties`` in a grouped list: each row is the
-/// field's icon, its name, and its value at the trailing edge, and opens that
-/// one field's editor. A last "Add Detail" row is a menu of everything the
-/// task does not carry yet: the unset fields, then notes, a checklist and a
-/// reminder when the task has none, which the host unfolds.
+/// Compare the plan with the deadline when both fit. Keep each editor
+/// independently reachable, including when the two dates are the same.
 struct MobileTaskPropertiesSection: View {
   let properties: MobileTaskProperties
   let edit: (MobileTaskField) -> Void
@@ -147,20 +144,74 @@ struct MobileTaskPropertiesSection: View {
   @ScaledMetric(relativeTo: .body) private var iconWidth: CGFloat = 24
 
   var body: some View {
+    let plan = properties.rows.first { $0.field == .doOn }
+    let deadline = properties.rows.first { $0.field == .due }
+    let paired = plan != nil && deadline != nil && !dynamicTypeSize.isAccessibilitySize
     Section {
-      ForEach(properties.rows) { row in
-        Button {
-          edit(row.field)
-        } label: {
-          rowLabel(row)
+      if paired, let plan, let deadline {
+        ViewThatFits(in: .horizontal) {
+          HStack(spacing: LorvexDesign.Spacing.m) {
+            dateButton(plan)
+            Divider()
+            dateButton(deadline)
+          }
+          .fixedSize(horizontal: false, vertical: true)
+          VStack(spacing: LorvexDesign.Spacing.xs) {
+            fieldButton(plan, paired: true)
+            Divider()
+            fieldButton(deadline, paired: true)
+          }
         }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("task.detail.row.\(row.id)")
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+      }
+      ForEach(properties.rows) { row in
+        if !paired || (row.field != .doOn && row.field != .due) {
+          fieldButton(row)
+        }
       }
       if !properties.additions.isEmpty || addsContent {
-        addMenu
+        additions
+          .listRowInsets(
+            EdgeInsets(top: 0, leading: LorvexDesign.Spacing.m, bottom: 0, trailing: LorvexDesign.Spacing.s))
       }
     }
+  }
+
+  private func dateButton(_ row: MobileTaskProperties.Row) -> some View {
+    let tint = color(row.tint)
+    return Button {
+      edit(row.field)
+    } label: {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+        HStack(spacing: LorvexDesign.Spacing.sm) {
+          Image(systemName: MobileTaskPropertyCopy.systemImage(row.field))
+            .accessibilityHidden(true)
+          Text(MobileTaskPropertyCopy.label(row.field))
+        }
+        .font(LorvexDesign.Typography.tertiaryText.weight(.medium))
+        .foregroundStyle(Color.primary.opacity(0.72))
+        Text(row.displayValue)
+          .font(LorvexDesign.Typography.primaryEmphasis)
+          .foregroundStyle(tint?.mix(with: .primary, by: 0.32) ?? Color.primary)
+      }
+      .fixedSize(horizontal: true, vertical: true)
+      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("task.detail.row.\(row.id)")
+  }
+
+  private func fieldButton(_ row: MobileTaskProperties.Row, paired: Bool = false) -> some View {
+    Button {
+      edit(row.field)
+    } label: {
+      rowLabel(row)
+        .frame(minHeight: paired ? 44 : nil)
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityIdentifier("task.detail.row.\(row.id)")
   }
 
   private var addsContent: Bool { addNotes != nil || addChecklist != nil || addReminder != nil }
@@ -169,9 +220,12 @@ struct MobileTaskPropertiesSection: View {
     let tint = color(row.tint)
     let icon = Image(systemName: MobileTaskPropertyCopy.systemImage(row.field))
       .foregroundStyle(tint.map(AnyShapeStyle.init) ?? AnyShapeStyle(.secondary))
+      .font(LorvexDesign.Typography.secondaryText)
       .frame(width: iconWidth)
       .accessibilityHidden(true)
-    let name = Text(MobileTaskPropertyCopy.label(row.field)).foregroundStyle(Color.primary.opacity(0.72))
+    let name = Text(MobileTaskPropertyCopy.label(row.field))
+      .font(LorvexDesign.Typography.secondaryText)
+      .foregroundStyle(Color.primary.opacity(0.72))
     // Keep the alert color on the glyph. Blend toward the system text
     // color for small text on both light and dark list backgrounds.
     let value = Text(row.displayValue)
@@ -195,15 +249,39 @@ struct MobileTaskPropertiesSection: View {
     }
     .font(LorvexDesign.Typography.primaryText)
     .frame(maxWidth: .infinity, alignment: .leading)
-    .contentShape(Rectangle())
     .accessibilityElement(children: .combine)
     .accessibilityAddTraits(.isButton)
   }
 
-  /// A menu takes touches on its label alone, not on the whole row. The label
-  /// reaches this far past its words, to the row's edges, and gives the space
-  /// back to the row's layout.
-  private static let addOutset = EdgeInsets(top: 12, leading: 20, bottom: 12, trailing: 20)
+  private var additions: some View {
+    HStack(spacing: LorvexDesign.Spacing.xs) {
+      addMenu
+      if !dynamicTypeSize.isAccessibilitySize {
+        if let addNotes {
+          shortcut(MobileTaskNotesSection.title, "note.text", "notes", addNotes)
+        }
+        if let addChecklist {
+          shortcut(MobileTaskPropertyCopy.checklist, "checklist", "checklist", addChecklist)
+        }
+        if let addReminder {
+          shortcut(MobileTaskPropertyCopy.reminder, "bell", "reminder", addReminder)
+        }
+      }
+    }
+    .buttonStyle(.plain)
+  }
+
+  private func shortcut(_ title: String, _ symbol: String, _ id: String, _ action: @escaping () -> Void) -> some View {
+    Button(action: action) {
+      Label(title, systemImage: symbol)
+        .labelStyle(.iconOnly)
+        .foregroundStyle(Color.primary.opacity(0.78))
+        .frame(minWidth: 44, minHeight: 48)
+        .contentShape(Rectangle())
+    }
+    .help(title)
+    .accessibilityIdentifier("task.detail.quick.\(id)")
+  }
 
   private var addMenu: some View {
     Menu {
@@ -228,16 +306,15 @@ struct MobileTaskPropertiesSection: View {
           .frame(width: iconWidth)
           .accessibilityHidden(true)
         Text(MobileTaskPropertyCopy.addDetail)
-          .foregroundStyle(Color.primary)
+          .font(LorvexDesign.Typography.secondaryText.weight(.medium))
           .fixedSize(horizontal: false, vertical: true)
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      .padding(Self.addOutset)
-      .frame(minHeight: 44)
+      .padding(.vertical, LorvexDesign.Spacing.s)
+      .frame(minHeight: 48)
       .contentShape(Rectangle())
     }
-    .padding(.vertical, -Self.addOutset.top)
-    .padding(.horizontal, -Self.addOutset.leading)
+    .foregroundStyle(.tint)
     .accessibilityIdentifier("task.detail.add")
   }
 

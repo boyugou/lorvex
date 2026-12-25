@@ -212,10 +212,9 @@ final class StartedTaskChecklistTests: XCTestCase {
     let start = app.buttons["task.detail.start"]
     XCTAssertTrue(start.waitForExistence(timeout: 8))
     start.tap()
-    let add = app.buttons["task.detail.add"]
-    XCTAssertTrue(add.waitForExistence(timeout: 5))
-    add.tap()
-    app.buttons["Checklist"].tap()
+    let checklist = app.buttons["task.detail.quick.checklist"]
+    XCTAssertTrue(checklist.waitForExistence(timeout: 5))
+    checklist.tap()
     let composer = app.textFields["task.detail.checklist.composer"]
     XCTAssertTrue(composer.waitForExistence(timeout: 5))
     composer.tap()
@@ -496,12 +495,9 @@ final class StartedTaskChecklistTests: XCTestCase {
     #endif
     continueAfterFailure = false
     let app = openSample("lorvex://firsttask")
-    let add = app.buttons["task.detail.add"]
-    XCTAssertTrue(add.waitForExistence(timeout: 35))
-    if !add.isHittable { app.swipeUp() }
-    add.tap()
-    let reminder = app.buttons["Reminder"].firstMatch
-    XCTAssertTrue(reminder.waitForExistence(timeout: 5))
+    let reminder = app.buttons["task.detail.quick.reminder"]
+    XCTAssertTrue(reminder.waitForExistence(timeout: 35))
+    if !reminder.isHittable { app.swipeUp() }
     reminder.tap()
     let other = app.buttons["task.detail.reminders.other"]
     XCTAssertTrue(other.waitForExistence(timeout: 8))

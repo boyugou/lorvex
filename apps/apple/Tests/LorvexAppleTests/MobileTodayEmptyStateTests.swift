@@ -42,6 +42,36 @@ func firstTaskOnEmptyTodayKeepsTitleAndPlan() async throws {
 }
 
 @MainActor
+@Test("Welcome opens the new task when Today already has a task with the same title")
+func welcomeOpensItsOwnTaskOnABusyDay() async throws {
+  let core = try makeInMemoryCore()
+  let store = MobileStore(core: core, isSetupCompleted: false)
+  await store.refresh()
+  let title = "Book the reading room"
+  let existing = try await store.addTaskForToday(title)
+  #expect(store.captureReceipt == nil)
+
+  store.routePath = [.task(existing.id)]
+  store.selectedTab = .tasks
+  try await store.addWelcomeTask(title)
+
+  #expect(store.selectedTab == .today)
+  #expect(store.routePath.isEmpty)
+  let saved = store.snapshot.today.tasks.filter { $0.title == title }
+  #expect(saved.count == 2)
+  let added = try #require(saved.first { $0.id != existing.id })
+  let receipt = try #require(store.captureReceipt)
+  #expect(receipt.entries.map(\.id) == [added.id])
+  #expect(receipt.title == title)
+  #expect(receipt.entries.first?.plannedDate == PlannedDayBridge.storageDate(forLogicalDay: store.logicalTodayString))
+  #expect(receipt.destinations == [LorvexListNaming.localizedInboxName])
+  store.openCaptureReceipt(receipt)
+  #expect(store.captureReceipt == nil)
+  #expect(store.routePath == [.task(added.id)])
+  #expect(store.selectedTaskID == added.id)
+}
+
+@MainActor
 @Test func existingTaskCanBePlannedFromEmptyTodayAndUndone() async throws {
   let core = try makeInMemoryCore()
   let store = MobileStore(core: core)

@@ -21,9 +21,12 @@ and schedule work. Open Today to see what it scheduled and adjust it there.
 2. On first launch the app creates managed local storage so you can start
    working immediately.
 3. Write a task on the welcome screen and choose **Add to Today**.
-   Lorvex opens Today with that task planned for the day. The title is saved as
-   written. **Skip** opens the workspace. On an empty iPhone or iPad Today
-   page, you can enter the task there as well.
+   Lorvex keeps the title as written and plans the task for today.
+   On iPhone and iPad, tap **Open** in the confirmation
+   to see the task even if it’s farther down the list. Closing the
+   confirmation leaves the task on Today.
+   **Skip** opens the workspace. If Today is empty on iPhone or iPad,
+   you can enter your first task there too.
 4. On Mac, **Connect an Assistant…** opens **Settings → Assistant** directly from Welcome. Copy the setup prompt there to connect your client.
 5. To bring over an existing plan, choose **Sync with iCloud** on Welcome,
    then **Turn On iCloud Sync**. With accessibility text sizes or in landscape

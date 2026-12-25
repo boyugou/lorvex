@@ -3446,3 +3446,16 @@ leave nothing to move. Still offer it for a selection from several lists.
 Check the tasks-selection and today-selection stops in the Mac tour. In
 MacSelectionBarTests check the short filtered header, a list with a long
 title and description, and the wide layout. Click Clear in each.
+
+### 2026-12-25 · Finding a task saved from Welcome
+
+At 08:10 on the sample iPhone day, the next meeting and morning routine
+leave two task titles in view. Saving a fourth task from Welcome changed
+the count but left its name offscreen. Keep the day in place and show
+Capture's confirmation after Welcome closes. Open uses
+the ID returned by the write, even when two titles match. On an empty
+Today, the inline form still gives its place directly to the saved row.
+
+Check the trip through the iCloud choice and back, then open the task,
+return to Today and scroll to its row. Dismissing the confirmation
+leaves the task in place.

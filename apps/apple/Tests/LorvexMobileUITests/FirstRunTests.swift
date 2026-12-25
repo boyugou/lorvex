@@ -117,7 +117,7 @@ final class FirstRunTests: XCTestCase {
     continueAfterFailure = false
     let app = LorvexApp()
     app.launchArguments = [
-      "-setupCompleted", "NO", "-lorvexSeedSampleData",
+      "-setupCompleted", "NO", "-lorvexSeedSampleData", "-lorvexPreviewNow", "08:10",
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
@@ -155,9 +155,21 @@ final class FirstRunTests: XCTestCase {
     XCTAssertEqual(field.value as? String, title)
     app.buttons["today.firstTask.add"].firstMatch.tap()
     XCTAssertTrue(skip.waitForNonExistence(timeout: 8))
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertTrue(open.isHittable)
+    capture("Saved on a busy morning")
+    open.tap()
+    XCTAssertTrue(app.showsTask(title, timeout: 10))
+    app.navigationBars.buttons.element(boundBy: 0).tap()
+    XCTAssertTrue(app.navigationBars["Today"].waitForExistence(timeout: 10))
     let tasks = app.buttons.matching(
       NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS %@", title))
-    XCTAssertTrue(tasks.firstMatch.waitForExistence(timeout: 8), app.debugDescription)
+    for _ in 0..<3 {
+      if tasks.firstMatch.exists && tasks.firstMatch.isHittable { break }
+      app.swipeUp()
+    }
+    XCTAssertTrue(tasks.firstMatch.isHittable, app.debugDescription)
     XCTAssertEqual(tasks.count, 1)
   }
 

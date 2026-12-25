@@ -350,7 +350,7 @@ struct MobileTodayPage: View {
     Section {
       let entry = store.emptyDayEntry
       if entry == .firstTask {
-        LorvexTodayTaskForm(create: store.addTaskForToday)
+        LorvexTodayTaskForm { title in try await store.addTaskForToday(title) }
       } else if appointment == nil, let nowMinutes {
         LorvexSunArc(
           nowMinutes: nowMinutes, startLabel: MobileTodayCalmCopy.sunStart,

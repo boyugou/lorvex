@@ -4861,9 +4861,10 @@ titles, names, dates, and a task's due day are added, never notes, checklist
 text, or other private free text. The index stays on the device.
 
 The Mac app updates the index after every change. On iPhone and iPad, Lorvex
-updates Search shortly after launch, when you leave the app and after a
-background sync. Tasks, lists, habits and events update independently. If you
-need a new task before it appears on the Home Screen, search in **Tasks**.
+sends new tasks to Search as soon as you save them. It also refreshes tasks,
+lists, habits and events independently after launch, when you leave the app
+and after a background sync. The system may take a moment to show results.
+To find a new task immediately, search in **Tasks**.
 
 To exclude Lorvex from system search, turn it off in the system settings for
 Siri and search. Erasing this device's data in Lorvex clears the app's index.

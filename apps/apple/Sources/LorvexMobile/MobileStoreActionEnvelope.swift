@@ -39,7 +39,7 @@ extension MobileStore {
   }
 
   /// Today as it stands after a task write that committed, for the closure
-  /// ``mutateTaskReturningToday(id:affectedIDs:_:)`` runs. A read that fails
+  /// ``mutateTaskReturningToday(id:affectedIDs:changesSearch:_:)`` runs. A read that fails
   /// is logged under `source` rather than presented and returns nil, which
   /// leaves Today as it was, so the committed write still reports success.
   func todayAfterCommittedMutation(source: String) async -> TodaySnapshot? {

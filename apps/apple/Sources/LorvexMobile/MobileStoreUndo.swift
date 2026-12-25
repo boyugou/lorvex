@@ -74,7 +74,7 @@ extension MobileStore {
 
   private func reopenTasksForUndo(_ ids: [LorvexTask.ID], before: [LorvexTask]) async {
     var restoreError: (any Error)?
-    let didReopen = await mutateTaskReturningToday(affectedIDs: ids) {
+    let didReopen = await mutateTaskReturningToday(affectedIDs: ids, changesSearch: true) {
       let reopened = try await core.batchReopenTasks(ids: ids).snapshot
       guard !before.isEmpty else { return reopened }
       // The reopen is stored, so a restore that fails is presented after the

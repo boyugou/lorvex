@@ -3393,3 +3393,25 @@ one. `wideDayHitTargets` clicks two occupied times and a free one in the same
 column. `shortMeetingPlace` compares the rendered labels with and without a
 place. Revisit if a crowded day hides the identity of a meeting or the
 location obscures its time.
+
+### 2026-12-24 · Reading the iCloud choice on first launch
+
+With the largest accessibility size in German on a 402 × 874 point iPhone,
+the first point began 456 points down the screen under the pinned controls.
+The system still reported the text as hittable. Check the bounds and the
+rendered screen as well as whether a tap registers.
+
+- The three screens show the same day and the same checked task. The light
+  comes from Today's clock. The headings and privacy explanation have a
+  single translation per language. The device descriptions stay local to
+  each app.
+- Size the iPhone sheet to the explanation and actions. The actions
+  follow the last point in the same scroll. A separate footer obscured the
+  last line on iPhone SE even at the standard German text size. At
+  accessibility sizes, give the words the illustration and symbol columns’
+  space. Multiline work buttons keep their corners at these sizes.
+- On Mac, keep both choices below a scrollable explanation. Opening the
+  page has no effect on the sync preference or the first task draft.
+
+Check the two sync layouts in FirstRunTests, including a return to the
+draft and a single save. Use the setup-cloudSync tour on each platform.

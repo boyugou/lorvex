@@ -12,53 +12,46 @@ struct CloudSyncStep: View {
   let onSync: () -> Void
 
   var body: some View {
-    SetupWizardPage(
-      systemImage: "icloud",
-      title: LocalizedStringResource(
-        "setup.sync.title", defaultValue: "Sync with iCloud", table: "Localizable", bundle: LorvexL10n.bundle)
-    ) {
-      SetupWizardFeatureList {
-        SetupWizardFeatureRow(
-          systemImage: "laptopcomputer.and.iphone",
-          title: LocalizedStringResource(
-            "setup.sync.devices.title", defaultValue: "The same on every device", table: "Localizable",
-            bundle: LorvexL10n.bundle),
-          detail: LocalizedStringResource(
-            "setup.sync.devices.detail",
+    VStack(spacing: LorvexDesign.Spacing.s) {
+      LorvexScrollView {
+        LorvexSyncIntroduction(
+          minutes: store.nowMinutesInProductDay ?? 720,
+          devices: String(
+            localized: "setup.sync.devices.detail",
             defaultValue: "Your tasks, lists, and habits stay in step on your Mac, iPhone, and iPad.",
-            table: "Localizable", bundle: LorvexL10n.bundle))
-        SetupWizardFeatureRow(
-          systemImage: "lock.icloud",
-          title: LocalizedStringResource(
-            "setup.sync.private.title", defaultValue: "Private to you", table: "Localizable", bundle: LorvexL10n.bundle),
-          detail: LocalizedStringResource(
-            "setup.sync.private.detail",
-            defaultValue: "Stored encrypted in your own iCloud account. Lorvex has no server of its own.",
-            table: "Localizable", bundle: LorvexL10n.bundle))
-        SetupWizardFeatureRow(
-          systemImage: "switch.2",
-          title: LocalizedStringResource(
-            "setup.sync.off.title", defaultValue: "Off whenever you like", table: "Localizable",
-            bundle: LorvexL10n.bundle),
-          detail: LocalizedStringResource(
-            "setup.sync.off.detail", defaultValue: "Turn syncing off anytime in Settings. Your data stays on this Mac.",
-            table: "Localizable", bundle: LorvexL10n.bundle))
+            table: "Localizable", bundle: LorvexL10n.bundle),
+          turnOff: String(
+            localized: "setup.sync.off.detail",
+            defaultValue: "Turn syncing off anytime in Settings. Your data stays on this Mac.",
+            table: "Localizable", bundle: LorvexL10n.bundle)
+        )
+        .frame(maxWidth: 420)
+        .padding(.top, LorvexDesign.Spacing.l)
+        .padding(.bottom, LorvexDesign.Spacing.s)
+        .frame(maxWidth: .infinity)
       }
-    } actions: {
-      Button(
-        String(localized: "setup.not_now", defaultValue: "Not Now", table: "Localizable", bundle: LorvexL10n.bundle),
-        action: onDecline
-      )
-      .accessibilityIdentifier("setup.sync.notNow")
-      SetupWizardPrimaryButton(
-        String(
-          localized: "setup.sync.turn_on", defaultValue: "Turn On iCloud Sync", table: "Localizable",
-          bundle: LorvexL10n.bundle)
-      ) {
-        store.turnOnCloudSync(settings: settings)
-        onSync()
+
+      HStack(spacing: LorvexDesign.Spacing.m) {
+        Button(
+          String(localized: "setup.not_now", defaultValue: "Not Now", table: "Localizable", bundle: LorvexL10n.bundle),
+          action: onDecline
+        )
+        .buttonStyle(.borderless)
+        .accessibilityIdentifier("setup.sync.notNow")
+        Button(
+          String(
+            localized: "setup.sync.turn_on", defaultValue: "Turn On iCloud Sync", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        ) {
+          store.turnOnCloudSync(settings: settings)
+          onSync()
+        }
+        .buttonStyle(LorvexWorkButtonStyle())
+        .keyboardShortcut(.defaultAction)
+        .accessibilityIdentifier("setup.sync.turnOn")
       }
-      .accessibilityIdentifier("setup.sync.turnOn")
+      .padding(.horizontal, LorvexDesign.Spacing.l)
+      .padding(.bottom, LorvexDesign.Spacing.l)
     }
   }
 }

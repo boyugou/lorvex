@@ -1,6 +1,18 @@
 #if os(iOS) || os(macOS)
   import SwiftUI
 
+  extension LorvexDesign {
+    /// A floating iPhone sheet draws a 44-point control at about 42 points.
+    /// Keep the visible target at least 44 points on both first-run pages.
+    public static let setupTarget: CGFloat = {
+      #if os(iOS)
+        48
+      #else
+        44
+      #endif
+    }()
+  }
+
   /// Owned by the sheet, so changing pages never commits or clears the title.
   public struct LorvexWelcomeDraft {
     public var title = ""
@@ -50,6 +62,7 @@
       }
     }
 
+    @Environment(\.dynamicTypeSize) private var type
     private let welcome: Welcome?
     private let create: (String) async throws -> Void
     @FocusState private var titleFocused: Bool
@@ -70,7 +83,7 @@
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
           if let welcome {
             HStack {
-              LorvexPageLabel(welcome.context)
+              if !type.isAccessibilitySize { LorvexPageLabel(welcome.context) }
               Spacer()
               skipButton(welcome)
             }
@@ -94,7 +107,7 @@
           .textFieldStyle(.plain)
           .font(LorvexDesign.Typography.primaryText)
           .padding(LorvexDesign.Spacing.m)
-          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+          .frame(maxWidth: .infinity, minHeight: LorvexDesign.setupTarget, alignment: .leading)
           .background {
             let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.m)
             shape.fill(titleFocused ? LorvexDesign.Palette.card : LorvexDesign.Palette.insetFill)
@@ -116,11 +129,16 @@
               .accessibilityIdentifier("today.firstTask.error")
           }
           Button(action: save) {
-            Label(
-              String(localized: "setup.first_task.add", defaultValue: "Add to Today", bundle: CoreL10n.bundle),
-              systemImage: "plus"
-            )
+            HStack(spacing: LorvexDesign.Spacing.s) {
+              if !type.isAccessibilitySize { Image(systemName: "plus").accessibilityHidden(true) }
+              Text(String(localized: "setup.first_task.add", defaultValue: "Add to Today", bundle: CoreL10n.bundle))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            }
             .frame(maxWidth: .infinity)
+            #if os(iOS)
+              .frame(minHeight: LorvexDesign.setupTarget - 2 * LorvexDesign.Spacing.xs)
+            #endif
           }
           .buttonStyle(LorvexWorkButtonStyle())
           .disabled(title.wrappedValue.trimmedNilIfEmpty == nil)
@@ -181,7 +199,9 @@
     private func welcomeButton(_ title: String, icon: String, action: @escaping () -> Void) -> some View {
       Button(action: action) {
         HStack(spacing: LorvexDesign.Spacing.s) {
-          Image(systemName: icon).foregroundStyle(LorvexDesign.Palette.accent).accessibilityHidden(true)
+          if !type.isAccessibilitySize {
+            Image(systemName: icon).foregroundStyle(LorvexDesign.Palette.accent).accessibilityHidden(true)
+          }
           Text(title)
           #if os(iOS)
             Spacer(minLength: 0)
@@ -189,7 +209,7 @@
               .foregroundStyle(.tertiary).accessibilityHidden(true)
           #endif
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: LorvexDesign.setupTarget)
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
@@ -198,7 +218,7 @@
     private func skipButton(_ welcome: Welcome) -> some View {
       Button(action: { requestExit(welcome.skip) }) {
         Text(String(localized: "setup.skip", defaultValue: "Skip", bundle: CoreL10n.bundle))
-          .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+          .frame(minWidth: LorvexDesign.setupTarget, minHeight: LorvexDesign.setupTarget, alignment: .trailing)
           .contentShape(Rectangle())
       }
       .buttonStyle(.borderless)

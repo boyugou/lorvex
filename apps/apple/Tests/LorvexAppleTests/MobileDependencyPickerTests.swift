@@ -37,6 +37,22 @@ struct MobileDependencyPickerTests {
     #expect(await offered(for: chain[0]).isEmpty)
   }
 
+  @Test("Removing the last link frees Start without changing the prerequisite or the other links")
+  func removeLink() async throws {
+    let (store, chain) = try await chain()
+    let prerequisite = try await store.core.loadTask(id: chain[0].id)
+    let task = try await store.core.loadTask(id: chain[1].id)
+    var draft = MobileTaskEditDraft(task: task)
+    draft.dependencyIDs = []
+    #expect(draft.hasUnsavedChanges(pendingTag: ""))
+    #expect(await store.saveTaskEditDraft(draft))
+    let edited = try await store.core.loadTask(id: task.id)
+    #expect(edited.dependsOn.isEmpty)
+    #expect(try await store.core.loadTask(id: prerequisite.id) == prerequisite)
+    #expect(try await store.core.loadTask(id: chain[2].id).dependsOn == [task.id])
+    #expect(await store.startTask(task.id))
+  }
+
   @Test("a circle that is saved anyway says what to change and keeps the task as it was")
   func savedCircleIsExplained() async throws {
     let (store, chain) = try await chain()

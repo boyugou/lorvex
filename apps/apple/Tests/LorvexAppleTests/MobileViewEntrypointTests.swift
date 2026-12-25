@@ -218,8 +218,8 @@ func theDependencyPickerRowsReadInThePrimaryStyle() throws {
   // drew in the accent. The primary style belongs on the button, after the
   // label's content, so every level inside resolves against the label color.
   let source = try mobileSourceFile("Sources/LorvexMobile/MobileDependencyPicker.swift")
-  let factsStart = try #require(source.range(of: "LorvexTaskFact.dependency(task"))
-  let valueModifier = try #require(source.range(of: ".accessibilityValue("))
+  let factsStart = try #require(source.range(of: "MobileDependencySummary(task:"))
+  let valueModifier = try #require(source.range(of: ".accessibilityIdentifier("))
   #expect(factsStart.upperBound < valueModifier.lowerBound)
   let buttonModifiers = source[factsStart.upperBound..<valueModifier.lowerBound]
   #expect(buttonModifiers.contains(".foregroundStyle(.primary)"))

@@ -27,6 +27,7 @@ struct MobileTaskFieldEditor: View {
 
   /// A tag typed into the tag field but not yet added with Return.
   @State private var pendingTag = ""
+  @State private var linkedTasks: [LorvexTask.ID: LorvexTask]?
 
   var body: some View {
     NavigationStack {
@@ -60,15 +61,22 @@ struct MobileTaskFieldEditor: View {
           Section {
             MobileDependencyField(
               dependencyIDs: $draft.dependencyIDs,
-              ownTaskID: draft.id,
+              ownTaskID: draft.id, lists: lists,
               searchCandidates: searchDependencyCandidates,
-              resolveTitles: resolveDependencyTasks)
+              linkedTasks: linkedTasks)
           } footer: {
             Text(MobileTaskFieldCopy.waitsOnHint)
           }
         case .recurrence:
           EmptyView()
         }
+      }
+      // The last row of a long list might never appear. Resolve from the sheet itself.
+      .task(id: draft.id) {
+        guard field == .waitsOn else { return }
+        let tasks = await resolveDependencyTasks(draft.dependencyIDs)
+        guard !Task.isCancelled else { return }
+        linkedTasks = Dictionary(tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
       }
       .mobileSheetTitle(MobileTaskFieldCopy.title(field))
       .toolbar {

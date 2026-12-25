@@ -66,8 +66,12 @@ public struct MarkdownNoteView: View {
       Text(userContent: text)
         .font(headingFont(level: level))
     case let .paragraph(text):
-      Text(userContent: text)
-        .fixedSize(horizontal: false, vertical: true)
+      #if os(iOS)
+        ReadingParagraph(text: text)
+      #else
+        Text(userContent: text)
+          .fixedSize(horizontal: false, vertical: true)
+      #endif
     case let .unorderedList(items):
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
         ForEach(Array(items.enumerated()), id: \.offset) { _, item in
@@ -126,3 +130,33 @@ public struct MarkdownNoteView: View {
   }
 
 }
+
+#if os(iOS)
+  /// On iOS 26.5, even unlimited, vertically fixed text can lose its last
+  /// word at accessibility sizes. Reading the line layout keeps measurement
+  /// and drawing on the same wrapping path. If the result is still clipped,
+  /// allow one correction per width, type size and paragraph.
+  private struct ReadingParagraph: View {
+    let text: AttributedString
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var minimumLines = 1
+
+    var body: some View {
+      Text(userContent: text)
+        .lineLimit(minimumLines...)
+        .fixedSize(horizontal: false, vertical: true)
+        .onPreferenceChange(Text.LayoutKey.self) { [binding = $minimumLines] entries in
+          guard binding.wrappedValue == 1, let layout = entries.first?.layout, layout.isTruncated else { return }
+          binding.wrappedValue = layout.count + 1
+        }
+        .onChange(of: text) { minimumLines = 1 }
+        .onChange(of: typeSize) { minimumLines = 1 }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) {
+          $0.size.width
+        } action: { _, _ in
+          minimumLines = 1
+        }
+    }
+  }
+#endif

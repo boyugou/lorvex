@@ -3324,3 +3324,20 @@ Chinese text.
 Check `testWideListPreviewsTheFirstTaskAndKeepsMyChoiceThroughHistory`
 and `MobileTaskPaneLayoutTests`. Compare a full-width Inbox at standard
 and accessibility text sizes, including a long translated title.
+
+### 2026-12-24 · Reading a reply before marking it read on iPhone
+
+1. In `task-detail` at Accessibility L on iOS 26.5, German cut off the last word
+   of the sample reply. Plain and selectable text did it too. Removing the line
+   limit and fixing vertical size still showed an ellipsis. The read button
+   touched the divider and the follow-up action wrapped beside its symbol.
+2. Read the paragraph's line layout. Give a clipped paragraph another line.
+   At accessibility sizes, give both choices their own full-width target,
+   with the stronger fill for Mark as Read. Keep the compact pair at regular
+   sizes when it fits.
+
+Inspect “German reply before acknowledgement” in `StartedTaskChecklistTests`.
+Look for the end of the sentence including its period. The accessibility
+label alone can include words that were never drawn. Check “Large reply”
+for separate targets and “After reading” for the still-open task and its
+assistant context.

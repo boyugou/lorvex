@@ -263,6 +263,33 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
+  func testLargeGermanReplyKeepsItsLastSentenceAboveTheActions() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://firsttask",
+      "-AppleLanguages", "(de)", "-AppleLocale", "de_DE",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
+    ]
+    app.launch()
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 35), app.debugDescription)
+    let reply = app.staticTexts.matching(
+      NSPredicate(format: "label ENDSWITH %@", "prüfen und abschicken.")
+    ).firstMatch
+    XCTAssertTrue(reply.waitForExistence(timeout: 8), app.debugDescription)
+    let read = app.buttons["task.detail.markRead"]
+    if !read.exists || !read.isHittable {
+      app.swipeUp(velocity: .slow)
+    }
+    XCTAssertTrue(read.waitForExistence(timeout: 5))
+    XCTAssertLessThanOrEqual(reply.frame.maxY, read.frame.minY)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "German reply before acknowledgement"
+    shot.lifetime = .keepAlways
+    add(shot)
+  }
+
+  @MainActor
   func testReturnedTaskKeepsBothChoicesDistinctAtAccessibilitySizes() {
     continueAfterFailure = false
     let app = openSample(
@@ -283,8 +310,8 @@ final class StartedTaskChecklistTests: XCTestCase {
     reply.name = "Large reply"
     reply.lifetime = .keepAlways
     add(reply)
-    // A wider window can fit both labels on one line even at large sizes.
-    XCTAssertFalse(markRead.frame.intersects(delegate.frame))
+    XCTAssertLessThan(markRead.frame.maxY, delegate.frame.minY)
+    XCTAssertEqual(markRead.frame.width, delegate.frame.width, accuracy: 1)
     for choice in [delegate, markRead] {
       XCTAssertTrue(choice.isHittable)
       XCTAssertGreaterThanOrEqual(choice.frame.height, 44)

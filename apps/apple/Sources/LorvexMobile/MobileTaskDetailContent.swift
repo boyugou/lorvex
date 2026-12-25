@@ -33,7 +33,8 @@ struct MobileTaskDetailContent<Actions: View>: View {
   /// Changes whenever the store's task data may have changed, which reads
   /// the tasks this task waits on again.
   let dependencyRefreshKey: UInt64
-  let completeDependency: ((LorvexTask) async -> Void)?
+  let dependencyLists: [LorvexList]
+  let toggleDependency: ((LorvexTask) async -> Void)?
   let isDependencyMutating: (LorvexTask.ID) -> Bool
   /// The task's fields, whose rows and Add menu open one field each through
   /// `editField`.
@@ -96,7 +97,8 @@ struct MobileTaskDetailContent<Actions: View>: View {
     removeReminder: ((TaskReminder) async -> Void)? = nil,
     resolveDependencyTasks: (([LorvexTask.ID]) async -> [LorvexTask])? = nil,
     dependencyRefreshKey: UInt64 = 0,
-    completeDependency: ((LorvexTask) async -> Void)? = nil,
+    dependencyLists: [LorvexList] = [],
+    toggleDependency: ((LorvexTask) async -> Void)? = nil,
     isDependencyMutating: @escaping (LorvexTask.ID) -> Bool = { _ in false },
     properties: MobileTaskProperties,
     delegate: @escaping (LorvexTaskDelegationAction) async -> Void,
@@ -126,7 +128,8 @@ struct MobileTaskDetailContent<Actions: View>: View {
     self.removeReminder = removeReminder
     self.resolveDependencyTasks = resolveDependencyTasks
     self.dependencyRefreshKey = dependencyRefreshKey
-    self.completeDependency = completeDependency
+    self.dependencyLists = dependencyLists
+    self.toggleDependency = toggleDependency
     self.isDependencyMutating = isDependencyMutating
     self.properties = properties
     self.delegate = delegate
@@ -188,7 +191,10 @@ struct MobileTaskDetailContent<Actions: View>: View {
       MobileTaskDependenciesSection(
         task: task,
         resolvedDependencies: dependencies,
-        completeDependency: completeDependency,
+        lists: dependencyLists,
+        edit: { editField(.waitsOn) },
+        isMutating: isMutating,
+        toggleDependency: toggleDependency,
         isDependencyMutating: isDependencyMutating)
       if checklistLeads { checklistSection }
       if !task.notes.isEmpty || noteEntry != nil {

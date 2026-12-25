@@ -43,7 +43,8 @@ struct MobileStoreTaskDetailView: View {
       removeReminder: { reminder in _ = await removeReminder(reminder) },
       resolveDependencyTasks: resolveDependencyTasks,
       dependencyRefreshKey: store.taskWorkspaceRevision,
-      completeDependency: { dependency in _ = await store.completeTask(dependency.id) },
+      dependencyLists: store.lists?.lists ?? [],
+      toggleDependency: { dependency in _ = await store.toggleTaskCompletion(dependency) },
       isDependencyMutating: { store.taskIsMutating($0) },
       properties: MobileTaskProperties(task: task, listName: listName, logicalDay: store.logicalTodayString),
       delegate: { action in

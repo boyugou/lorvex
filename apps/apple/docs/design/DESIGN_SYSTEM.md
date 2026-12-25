@@ -3484,3 +3484,17 @@ In Completed, let people read the titles without a line through every
 word. Keep the green check and use it to reopen the task. Group by the
 actual completion day in the workspace time zone, with the time below
 each title. Search keeps its result order and each result's own date.
+
+### Editing prerequisites on iPhone and iPad
+
+Add Detail offers Waits On until the first link is saved. Its section then
+owns Edit, directly below the explanation for an unavailable Start. Keep
+the circle, the linked title and Edit independent. They change completion,
+open the other task and change the links respectively. The same title,
+list and due information identify a task when picking, removing or opening
+it. An unresolved link shows a placeholder while loading, then Unavailable
+if missing. Keep it removable without displaying storage identifiers.
+
+Check a blocked task, the last link removed, Cancel after adding a second
+link, and a completed prerequisite reopened. Revisit if a saved link is
+hard to change or a list or status differs between the three views.

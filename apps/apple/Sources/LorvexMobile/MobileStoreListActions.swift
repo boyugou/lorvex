@@ -5,12 +5,18 @@ enum MobileNewListDestination {
   case capture
 }
 
-extension MobileStore {
+extension LorvexTask {
   /// Unfiled tasks belong to Inbox. Never substitute Inbox for an unknown list.
-  func owningListName(for task: LorvexTask) -> String? {
-    let id = task.listID ?? LorvexListNaming.inboxID
-    return lists?.lists.first { $0.id == id }?.displayName
+  func mobileListName(in lists: [LorvexList]) -> String? {
+    let id = listID ?? LorvexListNaming.inboxID
+    return lists.first { $0.id == id }?.displayName
       ?? (id == LorvexListNaming.inboxID ? LorvexListNaming.localizedInboxName : nil)
+  }
+}
+
+extension MobileStore {
+  func owningListName(for task: LorvexTask) -> String? {
+    task.mobileListName(in: lists?.lists ?? [])
   }
 
   public var canCreateListDraft: Bool {

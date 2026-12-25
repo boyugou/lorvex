@@ -18,88 +18,93 @@ struct TaskDependencyResolution {
   }
 }
 
-/// The tasks a task waits on under "Waits On", one task row per task: its
-/// completion circle, which checks the blocker off like every task row's, its
-/// title, and whether it has been started and when it is due
-/// (``LorvexTaskFact/dependency(_:words:now:timeZone:)``), opening that task's detail. Whether a blocker
-/// is done or on its way is a glance away, finishing it a tap away, and its
-/// detail a tap away. The section hides when the task waits on nothing; the
-/// property sentence above then offers "+ Waits on".
-///
-/// The hosting detail resolves these rows and Start together, even when
-/// this section is off screen. Completing a task advances the store revision.
+/// Existing links are edited here. Add Detail only offers fields that aren't on the page yet.
 struct MobileTaskDependenciesSection: View {
   let task: LorvexTask
   let resolvedDependencies: [LorvexTask]?
-  /// Completes a dependency. When absent (previews), the circle is the task's
-  /// status glyph alone.
-  var completeDependency: ((LorvexTask) async -> Void)?
-  /// Whether a mutation of that dependency is in flight, which disables its
-  /// circle.
-  var isDependencyMutating: (LorvexTask.ID) -> Bool = { _ in false }
-
-  @Environment(\.lorvexProductTimeZone) private var productTimeZone
+  let lists: [LorvexList]
+  let edit: () -> Void
+  @Environment(\.dynamicTypeSize) private var typeSize
+  let isMutating: Bool
+  let toggleDependency: ((LorvexTask) async -> Void)?
+  let isDependencyMutating: (LorvexTask.ID) -> Bool
 
   var body: some View {
     if !task.dependsOn.isEmpty {
       Section {
         ForEach(task.dependsOn, id: \.self) { id in
           if let dependency = resolvedDependencies?.first(where: { $0.id == id }) {
-            if let completeDependency {
-              HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
-                MobileTaskCompletionCircle(
-                  task: dependency, isMutating: isDependencyMutating(dependency.id)
-                ) {
-                  await completeDependency(dependency)
-                }
-                dependencyLink(dependency)
-              }
-            } else {
-              dependencyLink(dependency)
-            }
+            row(dependency)
+          } else if resolvedDependencies == nil {
+            MobileSkeletonRows(count: 1)
           } else {
-            // A placeholder until the titles resolve, so a raw ID never shows
-            // for a task that still exists; a dangling ID (its task no longer
-            // exists) then reads as the raw ID, matching the edit surface's
-            // picker rows, and opens nothing.
-            Text(id)
+            Label(MobileSuggestionCopy.unavailable, systemImage: "circle.dashed")
               .foregroundStyle(.secondary)
-              .redacted(reason: resolvedDependencies == nil ? .placeholder : [])
           }
         }
       } header: {
-        Text(
-          String(
-            localized: "task_detail.waits_on", defaultValue: "Waits On",
-            table: "Localizable", bundle: MobileL10n.bundle)
-        )
-        .foregroundStyle(Color.primary.opacity(0.72))
+        let title = MobileTaskFieldCopy.title(.waitsOn)
+        let label = String(
+          localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle)
+        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.m) {
+          Text(title)
+            .foregroundStyle(Color.primary.opacity(0.72))
+          Spacer(minLength: 0)
+          Button(action: edit) {
+            Text(label)
+              .font(.subheadline.weight(.medium))
+              .frame(minWidth: 44, minHeight: 44, alignment: .trailing)
+              .contentShape(Rectangle())
+          }
+          .buttonStyle(.borderless)
+          .padding(.vertical, typeSize.isAccessibilitySize ? 0 : -LorvexDesign.Spacing.s)
+          .disabled(isMutating)
+          .accessibilityLabel([label, title].joined(separator: ", "))
+          .accessibilityIdentifier("task.detail.waitsOn.edit")
+        }
+        .textCase(nil)
       }
     }
   }
 
-  /// The row's title and facts, opening the dependency's detail. Without a
-  /// completion circle beside it, the status glyph leads the title instead,
-  /// on its first line as on a task row.
-  private func dependencyLink(_ dependency: LorvexTask) -> some View {
-    NavigationLink(value: MobileRoute.task(dependency.id)) {
-      HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-        if completeDependency == nil {
-          LorvexTaskStatusCircle(task: dependency)
-            .accessibilityHidden(true)
-        }
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-          Text(userContent: dependency.title)
-            .foregroundStyle(dependency.status.isResolved ? .secondary : .primary)
-          LorvexTaskFactsLine(
-            LorvexTaskFact.dependency(dependency, words: MobileTaskDisplayText.facts, timeZone: productTimeZone)
-          )
+  private func row(_ dependency: LorvexTask) -> some View {
+    let name = dependency.mobileListName(in: lists)
+    return HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
+      if let toggleDependency {
+        let toggle = { await toggleDependency(dependency) }
+        MobileTaskCompletionCircle(
+          task: dependency, isMutating: isDependencyMutating(dependency.id),
+          complete: toggle, reopen: dependency.status == .completed ? toggle : nil, listName: name)
+      } else {
+        LorvexTaskStatusCircle(task: dependency)
           .accessibilityHidden(true)
-        }
       }
-      .padding(.top, completeDependency == nil ? 0 : LorvexDesign.Spacing.xs)
+      NavigationLink(value: MobileRoute.task(dependency.id)) {
+        MobileDependencySummary(task: dependency, listName: name)
+          .padding(.top, toggleDependency == nil ? 0 : LorvexDesign.Spacing.xs)
+      }
+      .accessibilityIdentifier("task.detail.waitsOn.row")
     }
-    .accessibilityValue(taskDependencyAccessibilityValue(dependency, timeZone: productTimeZone))
-    .accessibilityIdentifier("task.detail.waitsOn.row")
+  }
+}
+
+/// Give a same-named task the same distinguishing details before and after it's picked.
+struct MobileDependencySummary: View {
+  let task: LorvexTask
+  let listName: String?
+  @Environment(\.lorvexProductTimeZone) private var timeZone
+
+  var body: some View {
+    let facts = LorvexTaskFact.dependency(task, words: MobileTaskDisplayText.facts, timeZone: timeZone)
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+      Text(userContent: task.title)
+        .font(LorvexDesign.Typography.primaryText)
+        .foregroundStyle(task.status.isResolved ? .secondary : .primary)
+      LorvexTaskFactsLine(facts + [listName.map(LorvexTaskFact.list)].compactMap { $0 })
+    }
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(task.title)
+    .accessibilityValue(
+      [taskDependencyAccessibilityValue(task, timeZone: timeZone), listName].compactMap { $0 }.joined(separator: ", "))
   }
 }

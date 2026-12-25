@@ -3800,7 +3800,10 @@ than normal after the task's title.
 - **Mobile Task Detail.** On iPhone and iPad, open a task and look under its
   title to start or pause it, defer it, or move it to Someday. The actions
   depend on the task's status. If **Start** is unavailable, check **Waits On**
-  below the actions. You can finish a prerequisite right there.
+  below the actions. Tap a circle to complete a prerequisite or a green
+  check to reopen it. Tap the title to see that task. To change the links,
+  tap **Edit** beside **Waits On**, add or remove tasks, then tap **Done**.
+  Removing a link keeps both tasks. **Cancel** leaves the original links in place.
   Tap **When** to choose when to work and **Due** to change the deadline.
   When both dates fit, they appear side by side. Changing or clearing the
   plan leaves the deadline alone. Tap any other field to edit its value.

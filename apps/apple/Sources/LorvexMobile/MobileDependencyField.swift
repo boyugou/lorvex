@@ -7,15 +7,20 @@ import SwiftUI
 /// direct children of the hosting `Section`, so each takes the list's own row
 /// height and separator, and the field belongs in a `List` or `Form` section.
 /// Binds to an ordered list of dependency task IDs; titles are resolved
-/// through `resolveTitles`.
+/// by the hosting sheet.
 struct MobileDependencyField: View {
   @Binding var dependencyIDs: [LorvexTask.ID]
   let ownTaskID: LorvexTask.ID
+  let lists: [LorvexList]
   let searchCandidates: (String, Set<LorvexTask.ID>) async -> [LorvexTask]
-  let resolveTitles: ([LorvexTask.ID]) async -> [LorvexTask]
+  let linkedTasks: [LorvexTask.ID: LorvexTask]?
 
-  @State private var titles: [LorvexTask.ID: String] = [:]
-  @State private var hasLookedUp = false
+  @State private var added: [LorvexTask.ID: LorvexTask] = [:]
+
+  private func linkedTask(_ id: LorvexTask.ID) -> LorvexTask? {
+    added[id] ?? linkedTasks?[id]
+  }
+
   @State private var isPickerPresented = false
   /// The column the row glyphs sit in, grown with the body style they are set
   /// in, so titles and the add label share one leading edge at every text size.
@@ -35,9 +40,14 @@ struct MobileDependencyField: View {
             .foregroundStyle(.secondary)
             .frame(width: glyphWidth)
             .accessibilityHidden(true)
-          Text(userContent: title(for: id))
-            .font(LorvexDesign.Typography.primaryText)
-            .lineLimitUnlessAccessibilitySize(2)
+          if let task = linkedTask(id) {
+            MobileDependencySummary(task: task, listName: task.mobileListName(in: lists))
+          } else {
+            Text(MobileSuggestionCopy.unavailable)
+              .foregroundStyle(.secondary)
+              .redacted(reason: linkedTasks != nil ? [] : .placeholder)
+              .accessibilityHidden(linkedTasks == nil)
+          }
           Spacer(minLength: LorvexDesign.Spacing.s)
           removeButton(for: id)
         }
@@ -60,6 +70,7 @@ struct MobileDependencyField: View {
     }
     .buttonStyle(.borderless)
     .padding(-Self.removeTapOutset)
+    .disabled(linkedTasks == nil && linkedTask(id) == nil)
     .accessibilityLabel(
       String(
         format: String(
@@ -67,8 +78,6 @@ struct MobileDependencyField: View {
           table: "Localizable", bundle: MobileL10n.bundle), title(for: id)))
   }
 
-  /// The last row. It also carries the title lookup and the picker sheet, which
-  /// belong to the field as a whole and must attach to exactly one row.
   private var addButton: some View {
     Button {
       isPickerPresented = true
@@ -83,15 +92,9 @@ struct MobileDependencyField: View {
             bundle: MobileL10n.bundle))
       }
     }
-    .task(id: dependencyIDs) {
-      let tasks = await resolveTitles(dependencyIDs)
-      guard !Task.isCancelled else { return }
-      titles = Dictionary(tasks.map { ($0.id, $0.title) }, uniquingKeysWith: { first, _ in first })
-      hasLookedUp = true
-    }
     .sheet(isPresented: $isPickerPresented) {
       MobileDependencyPicker(
-        excludedIDs: Set(dependencyIDs).union([ownTaskID]),
+        excludedIDs: Set(dependencyIDs).union([ownTaskID]), lists: lists,
         searchCandidates: searchCandidates
       ) { task in
         add(task)
@@ -100,16 +103,15 @@ struct MobileDependencyField: View {
     }
   }
 
-  /// The task's title. A task the store no longer holds reads "Unavailable";
-  /// before the first lookup answers, the row stays empty.
   private func title(for id: LorvexTask.ID) -> String {
-    titles[id] ?? (hasLookedUp ? MobileSuggestionCopy.unavailable : "")
+    guard let task = linkedTask(id) else { return MobileSuggestionCopy.unavailable }
+    return [task.title, task.mobileListName(in: lists)].compactMap { $0 }.joined(separator: ", ")
   }
 
   private func add(_ task: LorvexTask) {
     guard !dependencyIDs.contains(task.id) else { return }
     dependencyIDs.append(task.id)
-    titles[task.id] = task.title
+    added[task.id] = task
   }
 
   private func remove(_ id: LorvexTask.ID) {

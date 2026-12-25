@@ -7,11 +7,11 @@ import SwiftUI
 /// dependencies) are filtered upstream by the candidate provider.
 struct MobileDependencyPicker: View {
   let excludedIDs: Set<LorvexTask.ID>
+  let lists: [LorvexList]
   let searchCandidates: (String, Set<LorvexTask.ID>) async -> [LorvexTask]
   let onSelect: (LorvexTask) -> Void
 
   @Environment(\.dismiss) private var dismiss
-  @Environment(\.lorvexProductTimeZone) private var productTimeZone
   @State private var query = ""
   @State private var candidates: [LorvexTask] = []
   @State private var isSearching = false
@@ -50,21 +50,16 @@ struct MobileDependencyPicker: View {
               onSelect(task)
               dismiss()
             } label: {
-              VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-                Text(userContent: task.title)
-                  .font(LorvexDesign.Typography.primaryText)
-                LorvexTaskFactsLine(
-                  LorvexTaskFact.dependency(task, words: MobileTaskDisplayText.facts, timeZone: productTimeZone)
-                )
-                .accessibilityHidden(true)
-              }
+              MobileDependencySummary(task: task, listName: task.mobileListName(in: lists))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
             }
             // A List tints a button's whole label, and a hierarchical style
             // inside it takes its level from that tint. The primary style on the
             // button itself makes the title and the secondary facts resolve
             // against the label color, not the accent.
             .foregroundStyle(.primary)
-            .accessibilityValue(taskDependencyAccessibilityValue(task, timeZone: productTimeZone))
+            .accessibilityIdentifier("task.detail.waitsOn.candidate")
           }
         }
       }

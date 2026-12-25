@@ -603,6 +603,89 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
+  func testEditAndRemoveLastPrerequisite() {
+    continueAfterFailure = false
+    let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
+    let edit = app.buttons["task.detail.waitsOn.edit"]
+    let start = app.buttons["task.detail.start"]
+    let original = app.buttons["task.detail.waitsOn.row"].firstMatch
+    XCTAssertTrue(original.waitForExistence(timeout: 10))
+    XCTAssertTrue(edit.waitForExistence(timeout: 4))
+    XCTAssertFalse(start.isEnabled)
+    edit.tap()
+    let remove = app.buttons.matching(
+      NSPredicate(format: "label BEGINSWITH 'Remove dependency' AND label CONTAINS 'spring offsite'")
+    ).firstMatch
+    XCTAssertTrue(remove.waitForExistence(timeout: 6))
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Edit prerequisites"
+    shot.lifetime = .keepAlways
+    add(shot)
+    remove.tap()
+    XCTAssertTrue(remove.waitForNonExistence(timeout: 5))
+    app.buttons["task.field.done"].tap()
+    XCTAssertTrue(edit.waitForNonExistence(timeout: 8))
+    XCTAssertFalse(original.exists)
+    XCTAssertTrue(start.wait(for: \.isEnabled, toEqual: true, timeout: 5))
+    XCTAssertTrue(app.buttons["task.detail.add"].exists)
+  }
+
+  @MainActor
+  func testReopenPrerequisiteFromTheDependentTask() {
+    continueAfterFailure = false
+    let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
+    let start = app.buttons["task.detail.start"]
+    let circle = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.complete.' AND label CONTAINS 'spring offsite'")
+    ).firstMatch
+    XCTAssertTrue(circle.waitForExistence(timeout: 12))
+    XCTAssertFalse(start.isEnabled)
+    let id = circle.identifier
+    circle.tap()
+    XCTAssertTrue(start.wait(for: \.isEnabled, toEqual: true, timeout: 8))
+    let check = app.buttons[id].firstMatch
+    XCTAssertTrue(check.waitForExistence(timeout: 5))
+    XCTAssertTrue(check.isEnabled)
+    XCTAssertTrue(check.label.contains("Reopen"), check.label)
+    check.tap()
+    XCTAssertTrue(app.staticTexts["task.detail.start.heldUpReason"].waitForExistence(timeout: 8))
+    XCTAssertFalse(start.isEnabled)
+  }
+
+  @MainActor
+  func testDiscardAnotherPrerequisiteKeepsOriginalLink() {
+    continueAfterFailure = false
+    let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
+    let edit = app.buttons["task.detail.waitsOn.edit"]
+    XCTAssertTrue(edit.waitForExistence(timeout: 10))
+    edit.tap()
+    let addLink = app.buttons["Add Dependency"]
+    XCTAssertTrue(addLink.waitForExistence(timeout: 6))
+    addLink.tap()
+    let candidate = app.buttons.matching(
+      NSPredicate(format: "identifier == 'task.detail.waitsOn.candidate' AND label CONTAINS 'investor'")
+    ).firstMatch
+    XCTAssertTrue(candidate.waitForExistence(timeout: 8))
+    XCTAssertTrue((candidate.value as? String)?.contains("Inbox") == true, candidate.debugDescription)
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Choose a prerequisite"
+    shot.lifetime = .keepAlways
+    add(shot)
+    candidate.tap()
+    let added = app.buttons.matching(
+      NSPredicate(format: "label BEGINSWITH 'Remove dependency' AND label CONTAINS 'investor'")
+    ).firstMatch
+    XCTAssertTrue(added.waitForExistence(timeout: 6))
+    XCTAssertTrue(added.label.contains("Inbox"), added.label)
+    app.buttons["Cancel"].firstMatch.tap()
+    XCTAssertTrue(added.waitForNonExistence(timeout: 6))
+    let rows = app.buttons.matching(identifier: "task.detail.waitsOn.row")
+    XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 6))
+    XCTAssertEqual(rows.count, 1)
+    XCTAssertTrue(rows.firstMatch.label.contains("spring offsite"), rows.firstMatch.label)
+  }
+
+  @MainActor
   private func openSample(_ url: String, textSize: String? = nil) -> XCUIApplication {
     let app = LorvexApp()
     app.launchArguments = [

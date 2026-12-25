@@ -4069,8 +4069,8 @@ Open or refresh the week you want to inspect to fetch its current events.
 On iPhone and iPad, open **Week** and use the list button beside the date range
 to read the week's agenda. At accessibility text sizes the agenda opens first.
 Each appointment shows its name and time, including appointments that overlap.
-Tap a row to open it. Use the arrows to change weeks or the calendar button to
-return to the time grid for the same week. Lorvex remembers your choice
+Tap a row to open it. Use the arrows to change weeks or the grid button
+at the far end of the row to see times in the same week. Lorvex remembers your choice
 separately for standard and accessibility text sizes.
 
 In a narrow **Week** grid, look at the top of each day for all-day events
@@ -4101,9 +4101,13 @@ All-day dates and floating times have no added time zone.
 
 On iPhone and iPad, the control at the top of the **Calendar** tab switches
 between **Day**, **Week**, and **Month**, and keeps the day you were looking
-at. The calendar opens in the view you used last. In **Month**, a dot marks an
-event and a ring marks a task. Larger cells show titles. Tap a day to see its
-agenda, swipe across the dates to change months, or tap **Today** to return.
+at. The calendar opens in the view you used last. The arrows move by one
+day, week or month. Tap the numbered calendar between them to return to
+**Today**.
+
+In **Month**, a dot marks an event and a ring marks a task. Larger cells
+show titles. Tap a day to see its agenda or swipe across the dates to change
+months.
 Drag a task from the agenda onto another date to move it.
 
 Tap the date above the calendar in any view to go straight to another
@@ -4112,10 +4116,10 @@ then tap **Done**. **Cancel** keeps your place. All three views reach ten
 years back and ten years ahead. In **Week**, the date you chose is
 circled. **New Event** starts on that date.
 
-On an upright iPhone, tap the arrow at the right of the **Month** header
-to make more room for the agenda. The selected week stays visible. Swipe
-across the dates to change weeks or tap the arrow again to see the full
-month. With accessibility text sizes, the calendar starts with a single
+On an upright iPhone, tap the up arrow at the right of the **Month** header
+to make more room for the agenda. The selected week stays visible. The
+left and right arrows now move by week, keeping the same weekday. You can
+also swipe across the dates. Tap the down arrow to see the full month. With accessibility text sizes, the calendar starts with a single
 week visible.
 
 In Day and Week, scroll partway through a long meeting or task and its

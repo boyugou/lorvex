@@ -86,79 +86,99 @@ struct MobileCalendarToolbar: ToolbarContent {
   }
 }
 
-/// The row over a calendar grid: what the grid shows (a month, or a week's
-/// range), then Today. Today keeps its slot while it has nothing to do, only
-/// hidden, so nothing shifts when the user pages away and the button appears.
-/// The slot is inside the row, where it reads as the space beside the title.
-struct MobileCalendarHeaderRow: View {
+/// Every calendar mode keeps its arrows together, even on a long date.
+/// The picker appears here only when the navigation bar holds the iPad tabs.
+struct MobileCalendarHeaderRow<Accessory: View>: View {
   let title: String
+  var compactTitle: String? = nil
   let selectedDay: Date
   let today: Date
   let choose: (Date) -> Void
-  /// Whether Today has nothing to do: today is in view, and in Month mode
-  /// also chosen.
-  let isOnToday: Bool
-  let goToToday: () -> Void
-  var showsFullMonth: Binding<Bool>? = nil
-  /// The mode picker, where the bar has no room for it.
+  let paging: MobilePeriodPager
   var modePicker: MobileCalendarModePicker? = nil
+  @ViewBuilder let accessory: () -> Accessory
   @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    let todayTitle = String(
-      localized: "calendar.today", defaultValue: "Today", table: "Localizable",
-      bundle: MobileL10n.bundle)
-    HStack(spacing: LorvexDesign.Spacing.xs) {
-      MobileCalendarDateButton(title: title, selectedDay: selectedDay, today: today, choose: choose)
-        .accessibilityIdentifier("mobileCalendar.header")
-      Spacer(minLength: 0)
-      Group {
-        if typeSize.isAccessibilitySize {
-          Button(action: goToToday) {
-            Image(systemName: "calendar.badge.clock")
-              .frame(minWidth: 44, minHeight: 44)
-          }
-          .accessibilityLabel(todayTitle)
-        } else {
-          Button(action: goToToday) {
-            Text(todayTitle)
-              .font(LorvexDesign.Typography.primaryEmphasis)
-              .padding(.horizontal, LorvexDesign.Spacing.m)
-              .frame(minHeight: 44)
-              .background {
-                Capsule().fill(LorvexDesign.Palette.insetFill)
-                  .padding(.vertical, LorvexDesign.Spacing.xs)
-              }
-              .contentShape(Rectangle())
-          }
-          .buttonStyle(.borderless)
-        }
+    CalendarBarLayout(largeText: typeSize > .xLarge) {
+      MobileCalendarDateButton(
+        title: title, compactTitle: compactTitle, selectedDay: selectedDay, today: today, choose: choose
+      )
+      .accessibilityIdentifier("mobileCalendar.header")
+      modePicker?.fixedSize()
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        paging
+        accessory()
       }
-      .opacity(isOnToday ? 0 : 1)
-      .disabled(isOnToday)
-      .accessibilityHidden(isOnToday)
-      .accessibilityIdentifier("mobileCalendar.today")
-      modePicker?.fixedSize().padding(.leading, LorvexDesign.Spacing.xs)
-      if let showsFullMonth {
-        let expanded = showsFullMonth.wrappedValue
-        Button {
-          lorvexAnimated(LorvexDesign.Motion.quick) { showsFullMonth.wrappedValue.toggle() }
-        } label: {
-          Image(systemName: expanded ? "chevron.up" : "chevron.down")
-            .font(LorvexDesign.Typography.primaryEmphasis)
-            .frame(width: 44, height: 44)
-            .background { Circle().fill(LorvexDesign.Palette.insetFill).padding(LorvexDesign.Spacing.xs) }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(expanded ? Self.fold : Self.expand)
-        .accessibilityValue((expanded ? MobileCalendarPresentationMode.month : .week).title(gridDayCount: 1))
-        .accessibilityIdentifier("mobileCalendar.month.disclosure")
-      }
+      .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+      .fixedSize()
     }
     .padding(.horizontal, LorvexDesign.Spacing.m)
-    .padding(.top, LorvexDesign.Spacing.xs)
-    .reduceMotionAnimation(LorvexDesign.Motion.quick, value: isOnToday)
+  }
+}
+
+/// Measure the controls once at their natural width. A narrow iPad column
+/// can move the segmented control above the date without recreating it.
+/// The decision never depends on the length of the current month's name.
+private struct CalendarBarLayout: Layout {
+  let largeText: Bool
+  private let gap = LorvexDesign.Spacing.s
+
+  private func frames(_ width: CGFloat?, _ views: Subviews) -> [CGRect] {
+    let hasPicker = views.count == 3
+    let picker = hasPicker ? views[1].sizeThatFits(.unspecified) : .zero
+    let actions = views[views.count - 1].sizeThatFits(.unspecified)
+    // Reserve at least the same space for the date as for the three arrow-group targets.
+    let dateSpace: CGFloat = 3 * 44
+    let controls = actions.width + (hasPicker ? picker.width + gap : 0)
+    let available = width.flatMap { $0.isFinite ? $0 : nil } ?? (dateSpace + gap + controls)
+    let ownRow = hasPicker && controls + (largeText ? 0 : dateSpace + gap) > available
+    let y: CGFloat = ownRow ? max(44, picker.height) : 0
+    let dateWidth = largeText ? available : max(0, available - (ownRow ? actions.width : controls) - gap)
+    let date = views[0].sizeThatFits(.init(width: dateWidth, height: nil))
+    var frames = [CGRect(x: 0, y: y + (largeText ? actions.height : 0), width: dateWidth, height: date.height)]
+    if hasPicker {
+      let x = ownRow ? (available - picker.width) / 2 : available - picker.width
+      frames.append(
+        CGRect(
+          x: x, y: ownRow ? (y - picker.height) / 2 : (actions.height - picker.height) / 2, width: picker.width,
+          height: picker.height))
+      if !largeText && !ownRow { frames[1].origin.x -= actions.width + gap }
+    }
+    frames.append(CGRect(origin: CGPoint(x: largeText ? 0 : available - actions.width, y: y), size: actions))
+    return frames
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let rects = frames(proposal.width, subviews)
+    return CGSize(width: rects.map(\.maxX).max() ?? 0, height: rects.map(\.maxY).max() ?? 0)
+  }
+
+  func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    for (view, rect) in zip(subviews, frames(bounds.width, subviews)) {
+      view.place(at: CGPoint(x: bounds.minX + rect.minX, y: bounds.minY + rect.minY), proposal: .init(rect.size))
+    }
+  }
+}
+
+struct MobileCalendarMonthDisclosure: View {
+  @Binding var showsFullMonth: Bool
+
+  var body: some View {
+    let expanded = showsFullMonth
+    Button {
+      lorvexAnimated(LorvexDesign.Motion.quick) { showsFullMonth.toggle() }
+    } label: {
+      Image(systemName: expanded ? "chevron.up" : "chevron.down")
+        .font(LorvexDesign.Typography.primaryEmphasis)
+        .frame(width: 44, height: 44)
+        .background { Circle().fill(LorvexDesign.Palette.insetFill).padding(LorvexDesign.Spacing.xs) }
+        .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(expanded ? Self.fold : Self.expand)
+    .accessibilityValue((expanded ? MobileCalendarPresentationMode.month : .week).title(gridDayCount: 1))
+    .accessibilityIdentifier("mobileCalendar.month.disclosure")
   }
 
   private static var fold: String {

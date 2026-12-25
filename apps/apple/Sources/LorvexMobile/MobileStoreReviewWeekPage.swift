@@ -97,7 +97,8 @@ struct MobileStoreReviewWeekPage: View {
 
   private var periodNavigation: some View {
     let current = store.weeklyReviewAnchor == nil
-    let controls = MobileWeekPager(
+    let controls = MobilePeriodPager(
+      today: store.calendarToday(in: .current), step: .week,
       identifier: "review", canGoBack: true, canGoForward: !current, isOnToday: current,
       previous: { Task { await store.stepReviewWeek(by: -1) } },
       goToToday: { Task { await store.selectReviewWeek(endingOn: store.logicalTodayString) } },

@@ -3246,3 +3246,19 @@ standalone and joined destinations at least 44 pt tall. Compare 14:10
 with 11:20 on the sample day, including larger text. Check both refresh
 paths in TodayFirstReadTests with the distant week held back, then open
 the third task and take it back in TodayScheduleButtonTests.
+
+### 2026-12-24 · Moving between dates on iPhone and iPad
+
+- Only Week exposed both arrows. Keep a stable group in every view.
+  Give the date the remaining space, abbreviating a month before wrapping
+  it. Keep its full spoken name. A narrow iPad column moves the mode
+  picker above the row. On a folded month, use the same weekday next or
+  previous week, as a swipe does.
+- In the first SE images, the tiny clock on the center button looked like
+  a time control. Show today's number in a calendar outline, even when
+  browsing next year. The same mark returns to the current journal week.
+
+Compare the December, January and folded January attachments from
+`CalendarWeekTests` with light Chinese iPad and dark German SE captures
+of `calendar`, `calendar-week` and `calendar-month`. Check the large text
+layout and a narrow iPad column in `CalendarHourScaleTests`.

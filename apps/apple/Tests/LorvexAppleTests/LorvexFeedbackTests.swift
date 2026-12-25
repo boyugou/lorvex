@@ -158,6 +158,10 @@ func reopeningFromARowsCircleEmitsTaskReopenedFeedback() async throws {
   let (defaults, suiteName) = makeIsolatedDefaults("circleReopenFeedback")
   defer { defaults.removePersistentDomain(forName: suiteName) }
   let store = try await makeStore(feedback: feedback, defaults: defaults)
+  // The write starts the release timer before the post-write refresh
+  // finishes. As in TodayCompletionHoldTests, release the second row
+  // explicitly so a busy test runner cannot move the first one to Done.
+  store.todayStorage.completionHoldDuration = .seconds(600)
   store.selection = .today
   store.todayPageAppeared()
   await store.refresh()

@@ -1,5 +1,10 @@
 import LorvexCore
 
+enum MobileNewListDestination {
+  case openList
+  case capture
+}
+
 extension MobileStore {
   public var canCreateListDraft: Bool {
     listDraft.canSubmit && !isCreatingList
@@ -23,6 +28,10 @@ extension MobileStore {
 
   @discardableResult
   public func createDraftList() async -> Bool {
+    await createDraftList(destination: .openList)
+  }
+
+  func createDraftList(destination: MobileNewListDestination) async -> Bool {
     guard canCreateListDraft else { return false }
     isCreatingList = true
     defer { isCreatingList = false }
@@ -44,10 +53,18 @@ extension MobileStore {
     await reconcileAfterCommittedMutation(source: "ios.list.create.reconcile") {
       lists = try await core.loadLists()
     }
+    if lists == nil { lists = ListCatalogSnapshot(lists: [created]) }
     if lists?.lists.contains(where: { $0.id == created.id }) == false {
       lists?.lists.append(created)
     }
-    openListRouteOnCurrentStack(created.id)
+    switch destination {
+    case .openList:
+      openListRouteOnCurrentStack(created.id)
+    case .capture:
+      guard isPresentingCapture, !isCapturing else { return true }
+      let line = captureLine(in: captureDraft.plan, keepTitle: captureDraft.keepsOriginalTitle)
+      captureDraft.chooseList(id: created.id, name: created.displayName, for: line)
+    }
     return true
   }
 

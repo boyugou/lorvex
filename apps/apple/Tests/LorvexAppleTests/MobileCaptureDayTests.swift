@@ -200,3 +200,81 @@ extension MobileCaptureDayTests {
     #expect(saved.recurrence == weekly)
   }
 }
+
+@MainActor
+@Test("A custom default appears in Capture and choosing Inbox still sends the task to Inbox")
+func mobileCaptureRespectsDefaultAndExplicitInbox() async throws {
+  let core = try makeInMemoryCore()
+  let studio = try await core.createList(name: "Studio", description: nil)
+  _ = try await core.completeSetup(workingHours: nil, defaultListID: studio.id, timezone: nil)
+  let store = MobileStore(core: core, selectedTab: .tasks)
+  await store.refresh()
+  store.openCaptureFromCurrentScope()
+  let title = "Reserve room"
+  store.captureDraft.title = title
+  func preview() -> String? {
+    store.batchPreview(title, draft: store.captureDraft).words.first { $0.id == "list" }?.label
+  }
+  #expect(preview() == studio.displayName)
+  #expect(try store.captureTaskDraft(line: title, notes: "").listID == studio.id)
+  store.captureDraft.chooseList(id: nil, name: LorvexListNaming.localizedInboxName, for: store.captureParse(title))
+  #expect(preview() == LorvexListNaming.localizedInboxName)
+  await store.submitCaptureDraft()
+  let open = try await core.listTasks(status: "open", listID: nil, priority: nil, text: nil, limit: 5, offset: 0)
+  #expect(open.tasks.first { $0.title == title }?.listID == LorvexListNaming.inboxID)
+}
+
+@MainActor
+@Test("Making a list in Capture preserves the draft and leaves the previous list open behind it")
+func mobileNewListFromCapture() async throws {
+  let core = try makeInMemoryCore()
+  let work = try await core.createList(name: "Work", description: nil)
+  let store = MobileStore(core: core, selectedTab: .tasks)
+  await store.refresh()
+  store.openListRouteOnCurrentStack(work.id)
+  store.openCaptureFromCurrentScope()
+  let title = "Sketch tomorrow #Work"
+  store.captureDraft.title = title
+  store.captureDraft.notes = "Use ink"
+  let today = try store.captureStorageDate(daysFromLogicalToday: 0)
+  store.captureDraft.chooseDay(today, for: store.captureParse(title), logicalDay: store.logicalTodayString)
+  let before = store.captureDraft
+  store.listDraft = MobileListDraft(name: "   ")
+  let empty = await store.createDraftList(destination: .capture)
+  #expect(!empty && store.captureDraft == before)
+  store.listDraft = MobileListDraft(name: "Studio")
+  let created = await store.createDraftList(destination: .capture)
+  try #require(created)
+  let studio = try #require(store.lists?.lists.first { $0.name == "Studio" })
+  #expect(store.isPresentingCapture && store.captureDraft.title == title)
+  #expect(store.tasksRoutePath == [.tasksScope(.list(work.id))])
+  #expect(store.capturePreview(title).words.contains { $0.label == studio.displayName })
+  let page = try await core.listTasks(status: "open", listID: nil, priority: nil, text: nil, limit: 5, offset: 0)
+  #expect(page.tasks.isEmpty)
+  await store.submitCaptureDraft()
+  let saved = try await core.listTasks(status: "open", listID: studio.id, priority: nil, text: nil, limit: 5, offset: 0)
+  let task = try #require(saved.tasks.first)
+  #expect(task.title == "Sketch" && task.notes == "Use ink")
+  #expect(task.plannedDate == today && task.rawInput == title)
+  #expect(store.tasksRoutePath == [.tasksScope(.list(work.id))])
+}
+
+@MainActor
+@Test("A new list is a batch default and never replaces a list named on another line")
+func mobileNewListFromCaptureBatch() async throws {
+  let core = try makeInMemoryCore()
+  let work = try await core.createList(name: "Work", description: nil)
+  let store = MobileStore(core: core)
+  await store.refresh()
+  store.openCaptureFromCurrentScope()
+  store.captureDraft.title = "Sketch\nPrint #Work"
+  store.listDraft = MobileListDraft(name: "Studio")
+  let created = await store.createDraftList(destination: .capture)
+  try #require(created)
+  let studio = try #require(store.lists?.lists.first { $0.name == "Studio" })
+  await store.submitCaptureDraft()
+  let page = try await core.listTasks(status: "open", listID: nil, priority: nil, text: nil, limit: 5, offset: 0)
+  #expect(page.tasks.count == 2)
+  #expect(page.tasks.first { $0.title == "Sketch" }?.listID == studio.id)
+  #expect(page.tasks.first { $0.title == "Print" }?.listID == work.id)
+}

@@ -178,6 +178,53 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testCreateListWithoutLeavingCapture() {
+    let app = launchTasksHome()
+    app.buttons["Capture"].firstMatch.tap()
+    let title = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 10))
+    let sentence = "Sketch the cover tomorrow #Work"
+    app.typeText(sentence)
+    let destination = app.buttons["mobileCapture.list"]
+    XCTAssertEqual(destination.value as? String, "Work")
+    let name = app.descendants(matching: .any).matching(identifier: "mobileCreateList.name").firstMatch
+    func create() {
+      destination.tap()
+      let newList = app.buttons["New List"].firstMatch
+      XCTAssertTrue(newList.waitForExistence(timeout: 6), app.debugDescription)
+      attach(app, "Destinations")
+      newList.tap()
+      XCTAssertTrue(name.waitForExistence(timeout: 8), app.debugDescription)
+    }
+    create()
+    app.buttons["mobileCreateList.cancel"].tap()
+    XCTAssertTrue(name.waitForNonExistence(timeout: 6))
+    XCTAssertEqual(destination.value as? String, "Work")
+    XCTAssertEqual(title.value as? String, sentence)
+    create()
+    app.typeText("Studio")
+    XCTAssertEqual(name.value as? String, "Studio")
+    attach(app, "Name list")
+    app.buttons["mobileCreateList.confirm"].tap()
+    XCTAssertTrue(name.waitForNonExistence(timeout: 10))
+    XCTAssertTrue(destination.waitForExistence(timeout: 6))
+    XCTAssertEqual(destination.value as? String, "Studio")
+    XCTAssertEqual(title.value as? String, sentence)
+    XCTAssertEqual(app.buttons["mobileCapture.day"].value as? String, "Tomorrow")
+    attach(app, "Selected new list")
+    app.buttons["mobileCapture.confirm"].tap()
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 10))
+    XCTAssertTrue(app.buttons["mobileTasks.newList"].isHittable)
+    open.tap()
+    XCTAssertTrue(app.showsTask("Sketch the cover", timeout: 8))
+    let saved = app.buttons["task.detail.row.list"]
+    XCTAssertTrue(saved.waitForExistence(timeout: 6), app.debugDescription)
+    XCTAssertTrue(saved.label.contains("Studio"), saved.label)
+    attach(app, "Saved in Studio")
+  }
+
+  @MainActor
   func testNewListOffersCaptureAndShowsItsFirstTask() {
     let app = launchTasksHome()
     app.buttons["mobileTasks.newList"].tap()

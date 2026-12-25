@@ -31,7 +31,7 @@ public struct MobileCaptureDraft: Equatable, Sendable {
     }
   }
   var corrections = LorvexCaptureCorrections()
-  /// The list selected in the sheet, or nil for Inbox. A list named in a
+  /// The list selected in the sheet, or nil for the workspace default. A list named in a
   /// parsed title applies to that line.
   var defaultListID: LorvexList.ID?
   /// UTC midnight for the chosen calendar day. A retained draft keeps the

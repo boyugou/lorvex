@@ -194,11 +194,13 @@ struct MobileTaskDelegationActions: View {
       Group {
         if let second = actions.dropFirst().first {
           ViewThatFits(in: .horizontal) {
-            HStack(spacing: LorvexDesign.Spacing.m) {
-              button(first)
-              button(second, secondary: true)
+            if !dynamicTypeSize.isAccessibilitySize {
+              HStack(spacing: LorvexDesign.Spacing.l) {
+                button(first)
+                button(second, secondary: true)
+              }
+              .fixedSize(horizontal: true, vertical: false)
             }
-            .fixedSize(horizontal: true, vertical: false)
             VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
               button(first, fillsRow: true)
               button(second, fillsRow: true, secondary: true)
@@ -214,8 +216,10 @@ struct MobileTaskDelegationActions: View {
       .disabled(isMutating)
       .listRowInsets(
         EdgeInsets(
-          top: 0, leading: LorvexDesign.Spacing.m,
-          bottom: 0, trailing: LorvexDesign.Spacing.m))
+          top: dynamicTypeSize.isAccessibilitySize ? LorvexDesign.Spacing.m : LorvexDesign.Spacing.xs,
+          leading: LorvexDesign.Spacing.l,
+          bottom: dynamicTypeSize.isAccessibilitySize ? LorvexDesign.Spacing.m : LorvexDesign.Spacing.xs,
+          trailing: LorvexDesign.Spacing.l))
     }
   }
 
@@ -235,16 +239,23 @@ struct MobileTaskDelegationActions: View {
       }
       .fontWeight(primary ? .semibold : .medium)
       .foregroundStyle(primary ? LorvexDesign.Palette.card : ink)
-      .padding(.horizontal, primary ? LorvexDesign.Spacing.m : 0)
-      .padding(.vertical, primary ? LorvexDesign.Spacing.s : 0)
+      .multilineTextAlignment(fillsRow ? .center : .leading)
+      .padding(.horizontal, primary || fillsRow ? LorvexDesign.Spacing.m : 0)
+      .padding(.vertical, LorvexDesign.Spacing.s)
+      .frame(maxWidth: fillsRow ? .infinity : nil, minHeight: fillsRow ? 52 : nil, alignment: .center)
       .background {
         if primary {
-          RoundedRectangle(cornerRadius: LorvexDesign.Radius.card, style: .continuous).fill(Color.primary)
+          RoundedRectangle(
+            cornerRadius: fillsRow ? LorvexDesign.Radius.m : LorvexDesign.Radius.card, style: .continuous
+          )
+          .fill(Color.primary)
+        } else if fillsRow {
+          RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
+            .fill(LorvexDesign.Palette.insetFill)
         }
       }
       .frame(
-        maxWidth: fillsRow ? .infinity : nil, minHeight: dynamicTypeSize.isAccessibilitySize ? 52 : 44,
-        alignment: .leading
+        minHeight: dynamicTypeSize.isAccessibilitySize ? 52 : 44, alignment: .leading
       )
       .contentShape(Rectangle())
     }

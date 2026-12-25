@@ -3293,3 +3293,18 @@ Compare the “Task collections” and “Large task collections” attachments 
 Compare the Mac tour's `today-suggestion` at 1440 and 1010 points and in
 dark Chinese. Run `compareTwoClocksAndOpenTheRealTask` with
 `LORVEX_TEST_TODAY_RAIL=1` for the switch and block clicks.
+
+### 2026-12-24 · Adding the first and next tasks to a list
+
+- A new list sent the reader to a global plus. On iPad it also reserved
+  half the page for a detail that could never open. Give the invitation
+  the whole page once both active tasks and history are known to be empty.
+  Keep the list name and its menu visible.
+- Move Add a Task below the last row after saving. Keep it beside the
+  history links after the last open task is done. Search, batch selection
+  and history pages have their own purpose. A saved draft keeps its list.
+
+Check “Empty Studio”, “Studio with task”, “History” and “List archive” in
+`TaskPlanningTests`. Open Completed and go back on iPad with both zero
+and several open tasks. Check the empty Inbox on a small phone with large
+Chinese text.

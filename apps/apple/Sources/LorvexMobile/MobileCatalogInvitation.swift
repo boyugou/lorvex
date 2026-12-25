@@ -9,6 +9,7 @@ struct MobileCatalogInvitation: View {
   let question: String
   let buttonTitle: String
   let identifier: String
+  var canCreate = true
   let create: () -> Void
 
   var body: some View {
@@ -31,6 +32,7 @@ struct MobileCatalogInvitation: View {
               .fixedSize(horizontal: false, vertical: true)
           }
           .buttonStyle(LorvexWorkButtonStyle())
+          .disabled(!canCreate)
           .accessibilityIdentifier(identifier)
         }
         .multilineTextAlignment(.center)

@@ -178,6 +178,74 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  func testNewListOffersCaptureAndShowsItsFirstTask() {
+    let app = launchTasksHome()
+    app.buttons["mobileTasks.newList"].tap()
+    let name = app.descendants(matching: .any).matching(identifier: "mobileCreateList.name").firstMatch
+    XCTAssertTrue(name.waitForExistence(timeout: 8))
+    app.typeText("Studio")
+    XCTAssertEqual(name.value as? String, "Studio")
+    app.buttons["mobileCreateList.confirm"].tap()
+    let add = app.buttons["mobileTasks.list.addFirst"]
+    XCTAssertTrue(add.waitForExistence(timeout: 10))
+    XCTAssertTrue(add.isHittable)
+    XCTAssertFalse(app.buttons["mobileTasks.batch.toggle"].exists)
+    XCTAssertGreaterThanOrEqual(add.frame.height, 44)
+    XCTAssertEqual(add.frame.midX, app.frame.midX, accuracy: 12)
+    XCTAssertTrue(app.buttons["mobileTasks.list.actions"].exists)
+    attach(app, "Empty Studio")
+    add.tap()
+    let destination = app.buttons["mobileCapture.list"]
+    XCTAssertTrue(destination.waitForExistence(timeout: 8))
+    XCTAssertEqual(destination.value as? String, "Studio")
+    let title = "Sketch the cover"
+    app.typeText(title)
+    app.buttons["mobileCapture.confirm"].tap()
+    let task = app.descendants(matching: .any).matching(
+      NSPredicate(
+        format:
+          "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label BEGINSWITH %@",
+        title)
+    ).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 10))
+    XCTAssertFalse(add.exists)
+    XCTAssertTrue(app.buttons["mobileTasks.batch.toggle"].isEnabled)
+    let more = app.buttons["mobileTasks.list.add"]
+    XCTAssertTrue(more.waitForExistence(timeout: 5))
+    XCTAssertGreaterThanOrEqual(more.frame.minY, task.frame.maxY)
+    XCTAssertGreaterThanOrEqual(more.frame.height, 44)
+    attach(app, "Studio with task")
+    more.tap()
+    XCTAssertTrue(destination.waitForExistence(timeout: 8))
+    XCTAssertEqual(destination.value as? String, "Studio")
+    app.buttons["mobileCapture.cancel"].tap()
+    XCTAssertTrue(destination.waitForNonExistence(timeout: 5))
+    let select = app.buttons["mobileTasks.batch.toggle"]
+    select.tap()
+    XCTAssertTrue(more.waitForNonExistence(timeout: 5))
+    select.tap()
+    let complete = app.buttons.matching(
+      NSPredicate(format: "identifier BEGINSWITH 'mobile.task.complete.' AND label CONTAINS %@", title)
+    ).firstMatch
+    XCTAssertTrue(complete.waitForExistence(timeout: 6))
+    complete.tap()
+    let history = app.buttons["mobileTasks.listHistory.completed"]
+    XCTAssertTrue(history.waitForExistence(timeout: 10))
+    XCTAssertFalse(add.exists)
+    XCTAssertTrue(more.isHittable)
+    attach(app, "History")
+    history.tap()
+    XCTAssertTrue(app.navigationBars["Completed"].waitForExistence(timeout: 8))
+    XCTAssertTrue(task.waitForExistence(timeout: 6))
+    XCTAssertFalse(more.exists)
+    attach(app, "List archive")
+    app.navigationBars["Completed"].backButton.tap()
+    XCTAssertTrue(app.navigationBars["Studio"].waitForExistence(timeout: 8))
+    XCTAssertTrue(history.waitForExistence(timeout: 6))
+    XCTAssertTrue(more.isHittable)
+  }
+
+  @MainActor
   func testCaptureFromListRowStaysOnHomeAndSavesInThatList() {
     let app = launchTasksHome()
     let reading = app.descendants(matching: .any).matching(
@@ -1311,7 +1379,9 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(app.navigationBars["Completed"].waitForExistence(timeout: 8))
     let sent = app.descendants(matching: .any).matching(
       NSPredicate(
-        format: "identifier BEGINSWITH 'mobile.task.row.' AND label CONTAINS 'Send the weekly status update'")
+        format:
+          "(identifier BEGINSWITH 'mobile.task.row.' OR identifier BEGINSWITH 'mobile.tasks.selectable.') AND label CONTAINS 'Send the weekly status update'"
+      )
     ).firstMatch
     XCTAssertTrue(sent.waitForExistence(timeout: 8))
     attach(app, "Completed tasks of a list")

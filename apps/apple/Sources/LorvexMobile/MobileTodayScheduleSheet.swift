@@ -21,7 +21,7 @@ struct MobileTodayScheduleList: View {
   /// Rows are under the pane's header, which then needs a ground of its own.
   /// At rest the page's wash runs behind it without an edge.
   @State private var rowsUnderHeader = false
-  var openTask: (LorvexTask) -> Void = { _ in }
+  let openTask: (LorvexTask) -> Void
   var openEvent: (CalendarTimelineEvent) -> Void = { _ in }
 
   var body: some View {
@@ -33,7 +33,9 @@ struct MobileTodayScheduleList: View {
       List {
         Group {
           if let proposal = store.proposedDayTimes {
-            MobileTodaySuggestedTimesRows(store: store, proposal: proposal, dayRows: rows) { planning = true }
+            MobileTodaySuggestedTimesRows(store: store, proposal: proposal, dayRows: rows, openTask: openTask) {
+              planning = true
+            }
           } else if !unfinished.isEmpty {
             suggestTimes
           }
@@ -348,6 +350,7 @@ struct MobileTodaySuggestedTimesRows: View {
   let store: MobileStore
   let proposal: DayTimesProposal
   let dayRows: [LorvexTodayTimelineItem]
+  let openTask: (LorvexTask) -> Void
   let planTomorrow: () -> Void
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @State private var showsRemainder = false
@@ -392,6 +395,7 @@ struct MobileTodaySuggestedTimesRows: View {
         proposal: remainingSchedule, dayRows: dayRows, showsRemainder: false,
         currentLabel: MobileTodayCalmCopy.currentScheduleTitle, suggestionLabel: MobileTodayCalmCopy.suggestionTitle,
         busyLabel: MobileTodayCalmCopy.busy, handoffLabel: MobileTaskDisplayText.delegation, expandedPreview: true,
+        openTask: openTask,
         durationLabel: { LorvexDurationFormat.minutes($0) })
     }
   }
@@ -432,20 +436,33 @@ struct MobileTodaySuggestedTimesRows: View {
       dynamicTypeSize.isAccessibilitySize
       ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.xxs))
       : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s))
-    return layout {
-      Text(userContent: task.title)
-        .font(LorvexDesign.Typography.primaryText)
-        .fixedSize(horizontal: false, vertical: true)
-      if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
-      if let minutes = task.estimatedMinutes, minutes > 0 {
-        Text(LorvexDurationFormat.minutes(minutes))
-          .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(.secondary)
-          .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
+    return Button {
+      openTask(task)
+    } label: {
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        layout {
+          Text(userContent: task.title)
+            .font(LorvexDesign.Typography.primaryText)
+            .fixedSize(horizontal: false, vertical: true)
+          if !dynamicTypeSize.isAccessibilitySize { Spacer(minLength: 0) }
+          if let minutes = task.estimatedMinutes, minutes > 0 {
+            Text(LorvexDurationFormat.minutes(minutes))
+              .font(LorvexDesign.Typography.tertiaryText)
+              .foregroundStyle(.secondary)
+              .fixedSize(horizontal: !dynamicTypeSize.isAccessibilitySize, vertical: true)
+          }
+        }
+        .padding(.vertical, LorvexDesign.Spacing.xs)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        Image(systemName: "chevron.forward")
+          .font(.caption.weight(.semibold))
+          .foregroundStyle(.tertiary)
+          .accessibilityHidden(true)
       }
+      .frame(minHeight: 44)
+      .contentShape(Rectangle())
     }
-    .padding(.vertical, LorvexDesign.Spacing.xs)
-    .accessibilityElement(children: .combine)
+    .buttonStyle(.plain)
     .accessibilityIdentifier("today.suggestion.wontFit")
   }
 }

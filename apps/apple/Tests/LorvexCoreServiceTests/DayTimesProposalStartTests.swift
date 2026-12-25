@@ -127,6 +127,38 @@ struct DayTimesProposalStartTests {
       estimatedMinutes: nil, tags: [])
   }
 
+  @Test("Task details show a pending time only while it is still eligible to save")
+  func suggestedTimeInDetails() throws {
+    let date = "2026-03-04"
+    var task = Self.task("t-1", "Reply")
+    let slot = 720..<750
+    let proposal = DayTimesProposal(
+      date: date, workingHours: 540..<1020, availableMinutes: 480,
+      placements: [.init(task: task, time: slot)])
+    #expect(proposal.suggestedTime(for: task, on: date) == slot)
+    #expect(proposal.suggestedTime(for: task, on: "2026-03-05") == nil)
+    #expect(proposal.suggestedTime(for: Self.task("t-2", "Reply"), on: date) == nil)
+    task.notes = "Read the reply first"
+    #expect(proposal.suggestedTime(for: task, on: date) == slot)
+    task.estimatedMinutes = 45
+    #expect(proposal.suggestedTime(for: task, on: date) == nil)
+    task.estimatedMinutes = nil
+    task.status = .completed
+    #expect(proposal.suggestedTime(for: task, on: date) == nil)
+    task.status = .open
+    task.plannedDate = try Self.utcInstant("2026-03-05T00:00:00Z")
+    #expect(proposal.suggestedTime(for: task, on: date) == nil)
+    task.plannedDate = try Self.utcInstant("2026-03-04T00:00:00Z")
+    task.plannedTime = slot
+    var timed = proposal
+    timed.placements[0].task = task
+    #expect(timed.suggestedTime(for: task, on: date) == nil)
+    timed.placements[0].time = 780..<810
+    #expect(timed.suggestedTime(for: task, on: date) == 780..<810)
+    task.plannedTime = 810..<840
+    #expect(timed.suggestedTime(for: task, on: date) == nil)
+  }
+
   @Test("placesNothing is true only when tasks were left and none was placed")
   func placesNothing() {
     let left = Self.task("t-2", "Left over")

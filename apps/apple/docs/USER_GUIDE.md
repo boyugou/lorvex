@@ -3532,9 +3532,11 @@ an event that runs past midnight shows its start on the day it begins and
 it as all day. Widen the window to bring the grid back. Today opened in its own window (⌥⌘1) always lists the schedule this way. When the iPad window has room, the schedule stands beside the task list.
 In narrower windows, on iPhone, or at accessibility text sizes, tap **Schedule**
 under the briefing to open it. Open a timed task and tap **Back** to return
-to the same schedule. If you’re comparing suggested times, expand **Current
-Schedule** to check a task. Going back keeps your preview. Closing the
-schedule discards any times you haven’t applied.
+to the same schedule. In **Suggested Times** on iPhone or iPad, tap a task
+to read a reply or check a deadline. You can also open tasks under **Won’t fit**.
+A suggested time appears below the title. **When** shows the saved plan.
+Go back to keep comparing or expand **Current Schedule** to see the day as
+it stands. Closing the schedule discards any times you haven’t applied.
 
 At accessibility text sizes, tasks appear before the habit routine and the
 briefing opens on two lines. Tap **Show more** to read it all.

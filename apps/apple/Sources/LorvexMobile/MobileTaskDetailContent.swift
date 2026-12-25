@@ -17,6 +17,7 @@ import SwiftUI
 /// tasks the Waits On rows show. A nil answer means the read is still pending.
 struct MobileTaskDetailContent<Actions: View>: View {
   let task: LorvexTask
+  let suggestedTime: Range<Int>?
   let timeZone: TimeZone
   /// The product's logical today, `yyyy-MM-dd`, which the reminders' days
   /// are named relative to.
@@ -82,6 +83,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
 
   init(
     task: LorvexTask,
+    suggestedTime: Range<Int>? = nil,
     timeZone: TimeZone = .autoupdatingCurrent,
     logicalDay: String,
     toggleChecklistItem: ((TaskChecklistItem) async -> Void)? = nil,
@@ -110,6 +112,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
     @ViewBuilder actions: @escaping (_ isHeldUp: Bool?) -> Actions
   ) {
     self.task = task
+    self.suggestedTime = suggestedTime
     self.timeZone = timeZone
     self.logicalDay = logicalDay
     self.toggleChecklistItem = toggleChecklistItem
@@ -312,6 +315,15 @@ struct MobileTaskDetailContent<Actions: View>: View {
       .accessibilityIdentifier(task.status.isResolved ? "task.detail.reopen" : "task.detail.complete")
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
         MobileTaskTitleField(task: task, focus: $writingTitle, writing: writing, save: saveTitle)
+        if let suggestedTime {
+          let range = lorvexClockRangeLabel(
+            startMinutes: suggestedTime.lowerBound, endMinutes: suggestedTime.upperBound)
+          detailChip(
+            MobileTodayCalmCopy.suggestionTitle + " · " + MobileCaptureCopy.today + " " + range, systemImage: "clock",
+            tint: .accentColor
+          )
+          .accessibilityIdentifier("task.detail.suggestedTime")
+        }
         if let statusChip {
           detailChip(statusChip.text, systemImage: statusChip.icon, tint: statusChip.tint)
         }

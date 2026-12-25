@@ -30,6 +30,7 @@ struct MobileStoreTaskDetailView: View {
   var body: some View {
     MobileTaskDetailContent(
       task: task,
+      suggestedTime: store.proposedDayTimes?.suggestedTime(for: task, on: store.logicalTodayString),
       timeZone: store.logicalTimeZone,
       logicalDay: store.logicalTodayString,
       toggleChecklistItem: toggleChecklistItem,

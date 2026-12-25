@@ -164,6 +164,22 @@ public struct DayTimesProposal: Equatable, Sendable {
 
   public var placesNothing: Bool { !hasSuggestedTimes && !unscheduled.isEmpty }
 
+  /// Show only times that accepting this draft could still change.
+  public func suggestedTime(for task: LorvexTask, on day: String) -> Range<Int>? {
+    guard date == day, let placement = placements.first(where: { $0.id == task.id }),
+      change(for: placement) != .unchanged, matches(placement.task, task)
+    else { return nil }
+    return placement.time
+  }
+
+  private func matches(_ task: LorvexTask, _ current: LorvexTask) -> Bool {
+    current.status.isActionable
+      && current.delegation?.state != .assistant && current.delegation?.state == task.delegation?.state
+      && current.status == task.status && current.plannedDate == task.plannedDate
+      && current.plannedTime == task.plannedTime && current.availableFrom == task.availableFrom
+      && current.dueDate == task.dueDate && current.estimatedMinutes == task.estimatedMinutes
+  }
+
   /// Proposals carry the tasks read in the same transaction as the
   /// suggested slots. Compare scheduling inputs, so a later change to
   /// notes or tags doesn't invalidate a slot.
@@ -172,12 +188,7 @@ public struct DayTimesProposal: Equatable, Sendable {
     let live = Dictionary(today.tasks.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
     return Set(
       (placements.map(\.task) + unscheduled).compactMap { task in
-        guard let current = live[task.id], current.status.isActionable,
-          current.delegation?.state != .assistant, current.delegation?.state == task.delegation?.state,
-          current.status == task.status, current.plannedDate == task.plannedDate,
-          current.plannedTime == task.plannedTime, current.availableFrom == task.availableFrom,
-          current.dueDate == task.dueDate, current.estimatedMinutes == task.estimatedMinutes
-        else { return nil }
+        guard let current = live[task.id], matches(task, current) else { return nil }
         return task.id
       })
   }

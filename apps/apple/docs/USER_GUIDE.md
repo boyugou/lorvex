@@ -4128,6 +4128,10 @@ left and right arrows now move by week, keeping the same weekday. You can
 also swipe across the dates. Tap the down arrow to see the full month. With accessibility text sizes, the calendar starts with a single
 week visible.
 
+On iPhone and iPad, larger text gives each hour more room in **Day** and
+**Week**. When a meeting has space for both the time and the place, the
+place appears beside the time. Tap a meeting to read the full address.
+
 In Day and Week, scroll partway through a long meeting or task and its
 title stays in view while there's room in the block. The meeting keeps
 its original start and end times.

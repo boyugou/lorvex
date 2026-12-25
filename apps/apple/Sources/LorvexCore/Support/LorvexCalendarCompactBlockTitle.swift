@@ -93,7 +93,7 @@ enum LorvexCalendarCompactTitleFit {
     var cursor = title.startIndex
     var hasReadableText = false
     var lineLimit = 3
-    for run in title.split(whereSeparator: \.isWhitespace) {
+    for run in runs(in: title) {
       text.append(contentsOf: title[cursor..<run.startIndex])
       cursor = run.endIndex
       if LorvexUserContentTypesetting.containsCJK(run) {
@@ -163,13 +163,33 @@ enum LorvexCalendarCompactTitleFit {
     let wrapsBetweenCharacters: Bool
   }
 
+  /// Measure a compound at the same breaks the text system can use. Keep
+  /// the hyphen with the preceding letters. Dates and nonbreaking hyphens
+  /// stay intact. Substrings retain their indices in the original title.
+  private static func runs(in title: String) -> [Substring] {
+    let runs = title.split(whereSeparator: \.isWhitespace)
+    guard title.contains("-") || title.contains("‐") else { return runs }
+    return runs.flatMap { run -> [Substring] in
+      var parts: [Substring] = []
+      var start = run.startIndex
+      for i in run.indices where run[i] == "-" || run[i] == "‐" {
+        let next = run.index(after: i)
+        guard i > start, next < run.endIndex, run[run.index(before: i)].isLetter, run[next].isLetter else { continue }
+        parts.append(run[start..<next])
+        start = next
+      }
+      parts.append(run[start...])
+      return parts
+    }
+  }
+
   /// The words of `title`: the runs between spaces, with a run in a script that
   /// marks no word boundary (Thai, Lao, Myanmar, Khmer) cut into the
   /// dictionary words the system breaks lines between, and a run that holds
   /// Chinese, Japanese, or Korean kept whole and marked as wrapping between
   /// characters.
   static func words(in title: String) -> [Word] {
-    title.split(whereSeparator: \.isWhitespace).flatMap { run -> [Word] in
+    runs(in: title).flatMap { run -> [Word] in
       if LorvexUserContentTypesetting.containsCJK(run) {
         return [Word(text: String(run), wrapsBetweenCharacters: true)]
       }

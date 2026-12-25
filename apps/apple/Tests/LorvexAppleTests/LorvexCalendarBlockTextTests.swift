@@ -16,6 +16,25 @@
     #expect(height(title, time: "10:00") > height(title, time: nil))
   }
 
+  @MainActor
+  @Test("Event locations yield to the clock in narrow and short lanes")
+  func eventLocationFitsWithoutIncreasingTheClockRow() {
+    for width: CGFloat in [100, 180, 320] {
+      for height: CGFloat in [18, 36, 54, 72] {
+        let proposal = CGSize(width: width, height: height)
+        for location in ["Studio", "First floor\nAt the desk", String(repeating: "Station ", count: 20)] {
+          let event = LorvexCalendarBlockText(
+            title: "Visit", time: "16:30", range: "16:30–17:30", location: location,
+            titleFont: LorvexDesign.Typography.secondaryText
+          ) { EmptyView() }
+          let size = NSHostingController(rootView: event).sizeThatFits(in: proposal)
+          #expect(size.height <= height)
+          #expect(size.width <= width)
+        }
+      }
+    }
+  }
+
   /// A grid block's text arranges itself inside the room the block gives it:
   /// whatever the block's height and width, the title's script, or whether it
   /// wraps, the arrangement drawn asks for no more height than the block has,

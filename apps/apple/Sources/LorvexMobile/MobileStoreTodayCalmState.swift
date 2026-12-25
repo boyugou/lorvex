@@ -75,13 +75,14 @@ extension MobileStore {
   }
 
   func calmToday(at tick: Date) -> LorvexCalmToday {
-    LorvexCalmToday.build(
+    let agenda = todayAgenda
+    return LorvexCalmToday.build(
       tasks: snapshot.today.tasks,
-      events: todayScheduleEvents,
+      events: agenda?.eventsOccurring(on: logicalTodayString) ?? [],
       doneToday: doneTodayCount,
       nowMinutes: todayMinutes(at: tick),
       logicalDay: logicalTodayString,
-      workingHours: workdayWindow, now: todayInstant(at: tick))
+      workingHours: agenda?.truncated == false ? workdayWindow : nil, now: todayInstant(at: tick))
   }
 
   func todayWorkCue(for page: LorvexCalmToday, at tick: Date) -> TodayWorkCue? {

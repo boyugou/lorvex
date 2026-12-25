@@ -138,9 +138,6 @@ struct TodayColumn: View {
         logicalDay: store.logicalTodayDateString,
         page: page, facts: TodayCalmCopy.facts(page.facts, workIsStated: page.overbooked != nil),
         nowMinutes: nowMinutes,
-        missingEstimate: String(
-          localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable",
-          bundle: LorvexL10n.bundle),
         delegated: TaskDisplayText.delegation(.withAssistant),
         done: TodayCalmCopy.doneTitle,
         open: { id in store.selectOnlyTodayTask(id) }

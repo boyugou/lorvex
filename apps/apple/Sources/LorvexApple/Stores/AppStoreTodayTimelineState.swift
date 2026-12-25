@@ -124,9 +124,8 @@ extension AppStore {
     let events = todayScheduleEvents
     let hold = todayStorage.completionHold
     let page = calmToday(nowMinutes: nowMinutes, events: events, now: now, hold: hold)
-    let hasCalendar = calendarTimeline.map { !$0.truncated && $0.from <= day && day <= $0.to } ?? false
     let cue =
-      hasCalendar
+      hasCompleteTodayCalendar
       ? TodayWorkCue.resolve(
         page: page, blocked: today.blockedTaskIDs,
         events: events, day: day, nowMinutes: nowMinutes, now: now) : nil

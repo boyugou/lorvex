@@ -29,7 +29,9 @@ extension EnvironmentValues {
     let page: LorvexCalmToday
     let facts: [String]
     let nowMinutes: Int?
-    let missingEstimate: String
+    private var missingEstimate: String {
+      String(localized: "today.workload.unknown", defaultValue: "No estimate", bundle: CoreL10n.bundle)
+    }
     let delegated: String
     let done: String
     let shortEvents: String?
@@ -43,7 +45,7 @@ extension EnvironmentValues {
 
     public init(
       logicalDay: String, page: LorvexCalmToday, facts: [String], nowMinutes: Int?,
-      missingEstimate: String, delegated: String, done: String, shortEvents: String? = nil,
+      delegated: String, done: String, shortEvents: String? = nil,
       openSchedule: (() -> Void)? = nil, open: @escaping (LorvexTask.ID) -> Void
     ) {
       self.logicalDay = logicalDay
@@ -51,7 +53,6 @@ extension EnvironmentValues {
       self.page = page
       self.facts = facts
       self.nowMinutes = nowMinutes
-      self.missingEstimate = missingEstimate
       self.delegated = delegated
       self.done = done
       self.shortEvents = shortEvents
@@ -194,7 +195,7 @@ extension EnvironmentValues {
                 }
               }
           }
-          .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
+          .presentationDetents(dynamicTypeSize >= .xxLarge ? [.large] : [.medium, .large])
         }
       }
     #endif

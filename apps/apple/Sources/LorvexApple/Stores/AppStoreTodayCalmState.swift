@@ -43,6 +43,11 @@ extension AppStore {
     return start..<end
   }
 
+  var hasCompleteTodayCalendar: Bool {
+    let day = logicalTodayDateString
+    return calendarTimeline.map { !$0.truncated && $0.from <= day && day <= $0.to } ?? false
+  }
+
   /// The Today page for the current clock: the day's list with its lead, the
   /// facts line, and the overbooked decision (``LorvexCalmToday``), read by
   /// Today and the menu bar panel alike.
@@ -70,7 +75,7 @@ extension AppStore {
       doneToday: doneTodayCount - doneHeld,
       nowMinutes: nowMinutes,
       logicalDay: logicalTodayDateString,
-      workingHours: workdayWindow, now: now ?? todayInstant())
+      workingHours: hasCompleteTodayCalendar ? workdayWindow : nil, now: now ?? todayInstant())
   }
 
   /// Refresh the done-today tasks and count from the canonical completed-today

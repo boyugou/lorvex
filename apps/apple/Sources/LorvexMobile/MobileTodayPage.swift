@@ -208,9 +208,6 @@ struct MobileTodayPage: View {
           page.facts, workIsStated: page.overbooked != nil,
           hasCalendarEntries: !store.todayScheduleEvents.isEmpty),
         nowMinutes: nowMinutes,
-        missingEstimate: String(
-          localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable",
-          bundle: MobileL10n.bundle),
         delegated: MobileTaskDisplayText.delegation(.withAssistant),
         done: MobileTodayCalmCopy.done,
         shortEvents: MobileCalendarCounts.label(events: page.remainingMeetings, tasks: 0),

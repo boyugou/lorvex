@@ -126,6 +126,14 @@ public struct LorvexCalmToday: Equatable, Sendable {
   /// Minutes of estimated work left, summed over the tasks that carry an
   /// estimate or a time (``Item/workMinutes(nowMinutes:)``); nil when none does.
   public var workMinutes: Int?
+  /// The part of the workday still ahead, before allocating tasks. A full
+  /// calendar leaves zero minutes. No window means there is no comparison.
+  struct WorkWindow: Equatable, Sendable {
+    let hours: Range<Int>
+    let availableMinutes: Int
+  }
+  private(set) var workWindow: WorkWindow?
+
   /// Set while working hours remain and the estimated work exceeds the free
   /// working time left by at least ``LorvexWeekLoad/overbookedTolerance``.
   public var overbooked: Overbooked?
@@ -214,32 +222,38 @@ public struct LorvexCalmToday: Equatable, Sendable {
       guard event.takesTime, event.clockSpan(on: logicalDay) != nil else { return false }
       return !event.hasPassed(on: logicalDay, nowMinutes: nowMinutes, now: now, includingPointEvents: true)
     }.count
-    return LorvexCalmToday(
+    let window = remainingWindow(
+      events: events, nowMinutes: nowMinutes, logicalDay: logicalDay, workingHours: workingHours)
+    var page = LorvexCalmToday(
       items: items,
       leadID: leadIndex.map { items[$0].id },
       doneToday: doneToday,
       remainingMeetings: remainingMeetings,
       workMinutes: workMinutes,
-      overbooked: overbooked(
-        items: items, workMinutes: workMinutes ?? 0, events: events, nowMinutes: nowMinutes,
-        logicalDay: logicalDay, workingHours: workingHours))
+      overbooked: window.flatMap {
+        overbooked(
+          items: items, workMinutes: workMinutes ?? 0, freeMinutes: $0.availableMinutes, logicalDay: logicalDay)
+      })
+    page.workWindow = window
+    return page
   }
 
-  /// The overbooked decision: the week strip's measure of today (meetings
-  /// clipped to the rest of the working window, overlaps merged), so the Plan
-  /// page and Today never disagree about whether today fits.
-  static func overbooked(
-    items: [Item], workMinutes: Int, events: [CalendarTimelineEvent], nowMinutes: Int?,
-    logicalDay: String, workingHours: Range<Int>?
+  private static func remainingWindow(
+    events: [CalendarTimelineEvent], nowMinutes: Int?, logicalDay: String, workingHours: Range<Int>?
+  ) -> WorkWindow? {
+    guard let nowMinutes, let workingHours else { return nil }
+    let start = max(workingHours.lowerBound, nowMinutes)
+    guard start < workingHours.upperBound else { return nil }
+    let hours = start..<workingHours.upperBound
+    let meetings = LorvexWeekLoad.mergedMeetings(
+      events, key: logicalDay, workStart: start, workEnd: hours.upperBound)
+    let reserved = meetings.reduce(0) { $0 + ($1.end - $1.start) }
+    return WorkWindow(hours: hours, availableMinutes: hours.count - reserved)
+  }
+
+  private static func overbooked(
+    items: [Item], workMinutes: Int, freeMinutes: Int, logicalDay: String
   ) -> Overbooked? {
-    guard let nowMinutes, let workingHours, !workingHours.isEmpty else { return nil }
-    let start = min(max(workingHours.lowerBound, nowMinutes), workingHours.upperBound)
-    let capacity = workingHours.upperBound - start
-    guard capacity > 0 else { return nil }
-    let meetingMinutes = LorvexWeekLoad.mergedMeetings(
-      events, key: logicalDay, workStart: workingHours.lowerBound, workEnd: workingHours.upperBound
-    ).reduce(0) { $0 + max($1.end - max($1.start, start), 0) }
-    let freeMinutes = max(capacity - meetingMinutes, 0)
     let excess = workMinutes - freeMinutes
     guard excess >= LorvexWeekLoad.overbookedTolerance else { return nil }
 

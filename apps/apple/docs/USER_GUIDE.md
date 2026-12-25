@@ -4482,8 +4482,13 @@ The rest of the page covers the week's activity.
 - Select any of the seven dates to open that day's review, even in a week
   with no completed tasks. A dot marks each day with a journal entry.
   When you finish tasks, the green bars above the dates show how many you
-  finished each day. At accessibility text sizes, expand **Finished each day**
-  or **The days** to browse the dates as a list.
+  finished each day.
+- Compare how you felt with how much energy you had. Faces line up under
+  the dates once you record a feeling on two days in the week. Batteries
+  appear the same way for energy. A blank means you skipped that rating.
+  Select a date to read the entry or correct a recent rating.
+- At accessibility text sizes, expand **Finished each day** or **The days**
+  to browse the dates and ratings as a list.
 - **What moved forward** shows five finished tasks from the week. Select the
   remaining count to expand the list or **Show less** to fold it again.
 - A question about the task pushed off most often, once it has been pushed

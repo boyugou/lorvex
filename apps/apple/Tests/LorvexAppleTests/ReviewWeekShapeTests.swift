@@ -1,5 +1,7 @@
 import Foundation
-import LorvexCore
+import SwiftUI
+@testable import LorvexApple
+@testable import LorvexCore
 import Testing
 
 /// The week review's finished count per day: seven logical days ending on the
@@ -7,6 +9,55 @@ import Testing
 @Suite("Review week shape")
 struct ReviewWeekShapeTests {
   private let newYork = TimeZone(identifier: "America/New_York") ?? .gmt
+
+  private func entry(_ day: String, mood: Int? = nil, energy: Int? = nil) -> DailyReviewEntry {
+    DailyReviewEntry(
+      date: day, summary: "", mood: mood, energyLevel: energy, wins: nil, blockers: nil,
+      learnings: nil, timezone: nil, updatedAt: nil, linkedTaskIDs: [], linkedListIDs: [])
+  }
+
+  @Test("Only compare ratings recorded on distinct dates in the displayed week")
+  func compareCheckIns() {
+    let week = LorvexWeekShape.build(endKey: "2027-01-03", completedAt: [], timeZone: newYork)
+    let journal = [
+      entry("2026-12-27", energy: 1), entry("2026-12-28", mood: 1), entry("2026-12-30"),
+      entry("2027-01-02", mood: 0, energy: 6), entry("2027-01-03", mood: 5, energy: 1),
+      entry("2027-01-04", mood: 2, energy: 3),
+    ]
+    let onlyMood = WeekRatings(week: week, journal: journal + [journal[4]])
+    #expect(onlyMood.mood == ["2026-12-28": 1, "2027-01-03": 5])
+    #expect(onlyMood.energy.isEmpty)
+    #expect(onlyMood.labels(for: "2026-12-30").isEmpty)
+    let both = WeekRatings(week: week, journal: journal + [entry("2026-12-31", energy: 5)])
+    #expect(both.energy == ["2026-12-31": 5, "2027-01-03": 1])
+    #expect(both.labels(for: "2027-01-03") == [WeekJournalCopy.mood(5), WeekJournalCopy.energy(1)])
+    #expect(both.labels(for: "2026-12-31") == [WeekJournalCopy.energy(5)])
+  }
+
+  @MainActor @Test("A week with gaps and a year boundary renders on Mac")
+  func weekWithGaps() throws {
+    let week = LorvexWeekShape.build(
+      endKey: "2027-01-03",
+      completedAt: [
+        "2026-12-28T14:00:00Z", "2026-12-31T14:00:00Z", "2026-12-31T17:00:00Z",
+        "2027-01-01T17:00:00Z", "2027-01-02T18:00:00Z",
+      ], timeZone: newYork)
+    let journal = [
+      entry("2026-12-28", mood: 5, energy: 4), entry("2026-12-29", mood: 3, energy: 2),
+      entry("2026-12-31", mood: 2), entry("2027-01-01", mood: 4, energy: 1),
+      entry("2027-01-02", energy: 4), entry("2027-01-03", mood: 4, energy: 5),
+    ]
+    let strip = LorvexWeekShapeStrip(
+      shape: week, words: WeeklyReviewPage.shapeWords, today: "2027-01-03", journal: journal, openDay: { _ in })
+    let data = try #require(
+      renderSnapshot(
+        strip.padding(16).frame(width: 500, height: 220).background(Color.white).environment(\.colorScheme, .light),
+        size: CGSize(width: 500, height: 220)))
+    #expect(data.count > 1024)
+    if let file = ProcessInfo.processInfo.environment["LORVEX_WEEK_CAPTURE"] {
+      try data.write(to: URL(fileURLWithPath: file))
+    }
+  }
 
   @Test("Seven days oldest first, counting each completion on its logical day")
   func countsByDay() {

@@ -227,7 +227,7 @@ public struct LorvexWeekReviewPage: View {
             if let week {
               LorvexWeekShapeStrip(
                 shape: week, words: shape?.words ?? .init(label: words.daysLabel, dayCount: { day, _ in day }),
-                today: currentWeekEnding, journalDates: Set(days.map(\.date)),
+                today: currentWeekEnding, journal: days,
                 daysLabel: words.daysLabel, reserveBars: review.completedThisWeek > 0, openDay: openDay)
             }
             retrospective

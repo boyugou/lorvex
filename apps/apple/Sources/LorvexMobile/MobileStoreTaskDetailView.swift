@@ -4,6 +4,7 @@ import SwiftUI
 struct MobileStoreTaskDetailView: View {
   @State private var handoffTask: LorvexTask?
   @State private var isEditingRecurrence = false
+  @State private var editingStep: TaskChecklistItem?
   /// The field being edited from its property row or the Add menu, with a
   /// draft opened from the task for that one field.
   @State private var editingField: MobileTaskField?
@@ -35,6 +36,7 @@ struct MobileStoreTaskDetailView: View {
       logicalDay: store.logicalTodayString,
       toggleChecklistItem: toggleChecklistItem,
       addChecklistItem: addChecklistItem,
+      editChecklistItem: { editingStep = $0 },
       removeChecklistItem: { item in _ = await removeChecklistItem(item) },
       notificationsDenied: !task.reminders.isEmpty && store.lastTaskReminderScheduleReport.status == .permissionDenied,
       addReminder: addReminder,
@@ -86,6 +88,11 @@ struct MobileStoreTaskDetailView: View {
       }
       .mobileSheetErrorAlert()
       .mobileCompactEditorSheetPresentation(cardHeight: 310, allowsExpansion: false)
+    }
+    .sheet(item: $editingStep) { step in
+      MobileChecklistEditor(item: step, text: step.text) { text in
+        await store.updateChecklistItem(step, text: text)
+      }
     }
     .sheet(item: $editingField) { field in
       MobileTaskFieldEditor(

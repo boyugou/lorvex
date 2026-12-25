@@ -24,6 +24,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
   let logicalDay: String
   let toggleChecklistItem: ((TaskChecklistItem) async -> Void)?
   let addChecklistItem: ((String) async -> Bool)?
+  let editChecklistItem: ((TaskChecklistItem) -> Void)?
   let removeChecklistItem: ((TaskChecklistItem) async -> Void)?
   let notificationsDenied: Bool
   let addReminder: ((Date) async throws -> Void)?
@@ -88,6 +89,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
     logicalDay: String,
     toggleChecklistItem: ((TaskChecklistItem) async -> Void)? = nil,
     addChecklistItem: ((String) async -> Bool)? = nil,
+    editChecklistItem: ((TaskChecklistItem) -> Void)? = nil,
     removeChecklistItem: ((TaskChecklistItem) async -> Void)? = nil,
     notificationsDenied: Bool = false,
     addReminder: ((Date) async throws -> Void)? = nil,
@@ -117,6 +119,7 @@ struct MobileTaskDetailContent<Actions: View>: View {
     self.logicalDay = logicalDay
     self.toggleChecklistItem = toggleChecklistItem
     self.addChecklistItem = addChecklistItem
+    self.editChecklistItem = editChecklistItem
     self.removeChecklistItem = removeChecklistItem
     self.notificationsDenied = notificationsDenied
     self.addReminder = addReminder
@@ -355,7 +358,8 @@ struct MobileTaskDetailContent<Actions: View>: View {
   private var checklistSection: some View {
     Section {
       MobileTaskChecklistRows(
-        task: task, isMutating: isMutating, toggle: toggleChecklistItem, remove: removeChecklistItem
+        task: task, isMutating: isMutating, toggle: toggleChecklistItem, edit: editChecklistItem,
+        remove: removeChecklistItem
       )
       .id(task.id)
       if let addChecklistItem {

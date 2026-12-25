@@ -23,6 +23,15 @@ extension MobileStore {
     }
   }
 
+  func updateChecklistItem(_ item: TaskChecklistItem, text: String) async -> Bool {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !trimmed.isEmpty else { return false }
+    await waitUntilTaskMutationsSettle()
+    return await mutateTaskReturningTask(id: item.taskID) {
+      try await core.updateTaskChecklistItem(itemID: item.id, text: trimmed)
+    }
+  }
+
   public func removeChecklistItem(_ item: TaskChecklistItem) async -> Bool {
     await mutateTaskReturningTask(id: item.taskID) {
       try await core.removeTaskChecklistItem(itemID: item.id)

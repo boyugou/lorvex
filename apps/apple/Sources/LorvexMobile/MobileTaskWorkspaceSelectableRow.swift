@@ -14,6 +14,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
   /// The search the list is filtered by; empty outside a search. See
   /// ``LorvexTask/mobileSearchMatch(for:)``.
   var searchQuery = ""
+  var clock: MobileAgendaClock? = nil
   @Environment(\.lorvexTaskRowDay) private var rowDay
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
 
@@ -70,7 +71,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
             .padding(.top, LorvexDesign.Spacing.xs)
           MobileTaskRowContent(
             task: task, isBlocked: isBlocked, showsLeadingCircle: false,
-            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay
+            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay, clock: clock
           )
           .equatable()
         }
@@ -87,7 +88,7 @@ struct MobileTaskWorkspaceSelectableRow: View {
         Button(action: select) {
           MobileTaskRowContent(
             task: task, isBlocked: isBlocked, showsLeadingCircle: false,
-            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay
+            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay, clock: clock
           )
           .equatable()
           .frame(maxWidth: .infinity, alignment: .leading)

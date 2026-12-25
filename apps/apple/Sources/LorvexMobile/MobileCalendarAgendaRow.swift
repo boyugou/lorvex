@@ -157,16 +157,11 @@ struct MobileCalendarTaskButton: View {
   var body: some View {
     let content = MobileTaskRowContent(
       task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeZone: productTimeZone, rowDay: dayKey,
-      planInSeparateColumn: clock != nil)
+      clock: clock)
     Button(action: open) {
-      HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
-        content
-        if let clock {
-          clock.padding(.top, LorvexDesign.Spacing.xs)
-        }
-      }
-      .padding(.vertical, LorvexDesign.Spacing.s)
-      .contentShape(Rectangle())
+      content
+        .padding(.vertical, LorvexDesign.Spacing.s)
+        .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .padding(.vertical, -LorvexDesign.Spacing.s)
@@ -176,7 +171,7 @@ struct MobileCalendarTaskButton: View {
 
 /// In mixed agendas keep starts aligned across task and event rows. A span
 /// needing a day or UTC offset keeps its full wording beneath the title.
-struct MobileAgendaClock: View {
+struct MobileAgendaClock: View, Equatable {
   let start: Int
   let end: Int?
 

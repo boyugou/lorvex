@@ -91,6 +91,7 @@ struct MobileTaskRowContent: View, Equatable {
   /// lets the row skip redraws also notices a change of zone.
   var timeZone: TimeZone = .autoupdatingCurrent
   var rowDay: String? = nil
+  var planInSeparateColumn = false
   var isFeatured = false
 
   /// Maximum number of tags in optional metadata. Narrow rows may show none.
@@ -140,8 +141,11 @@ struct MobileTaskRowContent: View, Equatable {
   }
 
   private var facts: [LorvexTaskFact] {
-    let plan = LorvexTaskRowPlan(
-      task, timeZone: timeZone, dayInHeading: rowDay, timeAlreadyShown: timeLabel != nil)
+    let plan =
+      planInSeparateColumn
+      ? nil
+      : LorvexTaskRowPlan(
+        task, timeZone: timeZone, dayInHeading: rowDay, timeAlreadyShown: timeLabel != nil)
     return LorvexTaskFact.row(
       task, plan: plan, words: MobileTaskDisplayText.facts, isBlocked: isBlocked,
       timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, list: searchList,

@@ -14,6 +14,7 @@ struct MobileCalendarAgendaRow: View {
   var isPast = false
   var searchQuery = ""
   var showsFullTitle = false
+  var clock: MobileAgendaClock? = nil
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
   var body: some View {
@@ -32,10 +33,16 @@ struct MobileCalendarAgendaRow: View {
           .font(.body)
           .foregroundStyle(isPast ? AnyShapeStyle(Color.primary.opacity(0.7)) : AnyShapeStyle(.primary))
           .lineLimit(showsFullTitle || dynamicTypeSize.isAccessibilitySize ? nil : 2)
-        subtitle
-          .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(Color.primary.opacity(0.72))
-          .lineLimitUnlessAccessibilitySize(2)
+        Group {
+          if clock == nil {
+            subtitle
+          } else if let location = event.location, !location.isEmpty {
+            Text(userContent: location, matching: searchQuery)
+          }
+        }
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(Color.primary.opacity(0.72))
+        .lineLimitUnlessAccessibilitySize(2)
         if let match = event.searchExcerpt(for: searchQuery) {
           LorvexSearchExcerptLine(match: match)
         }
@@ -53,6 +60,11 @@ struct MobileCalendarAgendaRow: View {
             String(
               localized: "calendar.repeating_event.a11y", defaultValue: "Repeating event",
               table: "Localizable", bundle: MobileL10n.bundle))
+      }
+      if let clock {
+        clock
+          .foregroundStyle(isPast ? AnyShapeStyle(Color.primary.opacity(0.7)) : AnyShapeStyle(.primary))
+          .accessibilityLabel(timeLabel)
       }
     }
     .padding(.vertical, LorvexDesign.Spacing.s)
@@ -108,6 +120,7 @@ struct MobileCalendarAgendaTaskRow: View {
   /// The task waits on an unfinished task: the facts say so and the row's
   /// actions offer no Start.
   var isBlocked = false
+  var clock: MobileAgendaClock? = nil
   let actions: MobileTaskRowActions
   let open: () -> Void
 
@@ -115,7 +128,7 @@ struct MobileCalendarAgendaTaskRow: View {
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
       MobileTaskCompletionCircle(task: task, isMutating: isMutating, complete: actions.complete)
 
-      MobileCalendarTaskButton(task: task, isBlocked: isBlocked, dayKey: dayKey, open: open)
+      MobileCalendarTaskButton(task: task, isBlocked: isBlocked, dayKey: dayKey, clock: clock, open: open)
         .accessibilityIdentifier("mobileCalendar.agendaTaskRow.\(task.id)")
     }
     .padding(.vertical, LorvexDesign.Spacing.xs)
@@ -137,19 +150,62 @@ struct MobileCalendarTaskButton: View {
   let isBlocked: Bool
   /// The day the list names, as `yyyy-MM-dd`.
   let dayKey: String
+  var clock: MobileAgendaClock? = nil
   let open: () -> Void
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
 
   var body: some View {
     let content = MobileTaskRowContent(
-      task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeZone: productTimeZone, rowDay: dayKey)
+      task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeZone: productTimeZone, rowDay: dayKey,
+      planInSeparateColumn: clock != nil)
     Button(action: open) {
-      content
-        .padding(.vertical, LorvexDesign.Spacing.s)
-        .contentShape(Rectangle())
+      HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
+        content
+        if let clock {
+          clock.padding(.top, LorvexDesign.Spacing.xs)
+        }
+      }
+      .padding(.vertical, LorvexDesign.Spacing.s)
+      .contentShape(Rectangle())
     }
     .buttonStyle(.plain)
     .padding(.vertical, -LorvexDesign.Spacing.s)
     .accessibilityLabel(content.spokenLabel)
+  }
+}
+
+/// In mixed agendas keep starts aligned across task and event rows. A span
+/// needing a day or UTC offset keeps its full wording beneath the title.
+struct MobileAgendaClock: View {
+  let start: Int
+  let end: Int?
+
+  init?(event: CalendarTimelineEvent, day: String) {
+    guard event.dayPart(on: day) == .whole, !event.needsClockOffsets,
+      let span = event.clockSpan(on: day)
+    else { return nil }
+    start = span.start
+    end = span.end
+  }
+
+  init?(task: LorvexTask, day: String) {
+    guard !task.status.isResolved, let span = task.time(on: day) else { return nil }
+    start = span.lowerBound
+    end = span.upperBound
+  }
+
+  var body: some View {
+    VStack(alignment: .trailing, spacing: LorvexDesign.Spacing.xxs) {
+      Text(lorvexClockTimeLabel(minutes: start))
+        .font(.subheadline.weight(.medium))
+      if let end {
+        Text(lorvexClockTimeLabel(minutes: end))
+          .font(.footnote)
+          .foregroundStyle(Color.primary.opacity(0.68))
+      }
+    }
+    .monospacedDigit()
+    .fixedSize()
+    .accessibilityElement(children: .ignore)
   }
 }

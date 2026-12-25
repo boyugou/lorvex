@@ -11,7 +11,9 @@ final class StartedTaskChecklistTests: XCTestCase {
       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
     ]
     app.launch()
-    let row = offsiteRow(app)
+    // Today can briefly show the same task with its next step instead of the search summary.
+    let results = app.descendants(matching: .any).matching(identifier: "mobileTasksHome.root").firstMatch
+    let row = offsiteRow(results)
     XCTAssertTrue(row.waitForExistence(timeout: 25), app.debugDescription)
     XCTAssertTrue(row.label.contains("Checklist, 0 of 2 completed"), row.label)
     row.tap()
@@ -30,7 +32,7 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
-  private func offsiteRow(_ app: XCUIApplication) -> XCUIElement {
+  private func offsiteRow(_ app: XCUIElement) -> XCUIElement {
     app.buttons.matching(
       NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.' AND label BEGINSWITH 'Draft the team offsite'")
     ).firstMatch
@@ -526,7 +528,7 @@ final class StartedTaskChecklistTests: XCTestCase {
         format: "identifier BEGINSWITH 'mobile.task.complete.' AND label CONTAINS 'spring offsite'")
     ).firstMatch
     XCTAssertTrue(prerequisite.waitForExistence(timeout: 8))
-    XCTAssertTrue(prerequisite.isHittable)
+    XCTAssertTrue(prerequisite.wait(for: \.isHittable, toEqual: true, timeout: 5))
     XCTAssertGreaterThanOrEqual(prerequisite.frame.minY, reason.frame.maxY)
     XCTAssertLessThanOrEqual(prerequisite.frame.maxY, app.buttons["task.detail.row.doOn"].frame.minY)
   }

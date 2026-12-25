@@ -142,7 +142,7 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
     VStack(alignment: .leading, spacing: 0) {
       TaskRowItem(
         store: store, task: task, isBlocked: isBlocked,
-        showsOwningList: showsOwningList, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
+        listPlacement: showsOwningList ? .column : .archivedOnly, timeLabel: timeLabel, timeIsRunning: timeIsRunning,
         pushedLabel: pushedLabel, searchQuery: searchQuery,
         dragPayload: { store.taskDragPayload(for: task, on: selectionSurface) },
         dragCount: isBatchSelected && batchIsActive

@@ -31,7 +31,7 @@ extension MobileStore {
     if !captureDraft.hasContent {
       let path = selectedTab == .tasks ? tasksRoutePath : selectedTab == .today ? routePath : []
       if case .tasksScope(let scope)? = path.last, let id = scope.listID,
-        lists?.lists.contains(where: { $0.id == id && !$0.isArchived && !$0.isInbox }) == true
+        lists?.lists.contains(where: { $0.id == id && !$0.isArchived }) == true
       {
         captureDraft.defaultListID = id
       } else {
@@ -66,7 +66,7 @@ extension MobileStore {
     guard canStartScopedCapture,
       let destination = lists?.lists.first(where: { $0.id == list.id && !$0.isArchived })
     else { return }
-    captureDraft.defaultListID = destination.isInbox ? nil : destination.id
+    captureDraft.defaultListID = destination.id
     isPresentingCapture = true
   }
 

@@ -10,6 +10,18 @@ extension MobileStore {
       today: logicalTodayString)
   }
 
+  func captureLine(in plan: MobileCapturePlan, keepTitle: Bool) -> LorvexCaptureParse? {
+    let lines = plan.titles
+    guard !keepTitle, lines.count == 1 else { return nil }
+    return lines.first.map(captureParse)
+  }
+
+  /// A list named in a sentence wins over the sheet. Without either, show
+  /// and send the same workspace default, even when it isn't Inbox.
+  func captureListID(for draft: MobileCaptureDraft, parsed: LorvexCaptureParse? = nil) -> LorvexList.ID {
+    parsed?.listID ?? draft.defaultListID ?? lists?.defaultListID ?? LorvexListNaming.inboxID
+  }
+
   /// A storage-frame day `offset` days after the logical today.
   func captureStorageDate(daysFromLogicalToday offset: Int) throws -> Date {
     guard let date = PlannedDayBridge.storageDate(forLogicalDay: logicalTodayString, addingDays: offset)
@@ -28,7 +40,7 @@ extension MobileStore {
       keepOriginalTitle ? LorvexCaptureParser.plainTitle(trimmed) : captureParse(trimmed),
       logicalDay: logicalTodayString)
     var draft = TaskCreateDraft(title: parse.title, notes: notes)
-    draft.listID = parse.listID ?? captureDraft.defaultListID
+    draft.listID = captureListID(for: captureDraft, parsed: parse)
     draft.priority = parse.priority ?? draft.priority
     draft.estimatedMinutes = parse.estimatedMinutes
     draft.tags = parse.tags.isEmpty ? nil : parse.tags
@@ -59,7 +71,8 @@ extension MobileStore {
   /// Read the displayed draft so a closing sheet keeps its destinations.
   func batchPreview(_ text: String, draft: MobileCaptureDraft) -> LorvexCapturePreview {
     let parse = draft.keepsOriginalTitle ? LorvexCaptureParser.plainTitle(text) : captureParse(text)
-    let list = lists?.lists.first { $0.id == draft.defaultListID && !$0.isArchived }
+    let destination = captureListID(for: draft)
+    let list = lists?.lists.first { $0.id == destination && !$0.isArchived }
     return LorvexCapturePreview(
       parse: draft.resolved(parse, logicalDay: logicalTodayString), logicalDay: logicalTodayString,
       defaultListName: list?.displayName ?? LorvexListNaming.localizedInboxName)

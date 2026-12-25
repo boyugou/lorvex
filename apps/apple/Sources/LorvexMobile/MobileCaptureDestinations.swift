@@ -4,7 +4,7 @@ import LorvexCore
 extension MobileCaptureDraft {
   mutating func chooseList(id: String?, name: String, for line: LorvexCaptureParse?) {
     guard let line, line.listID != nil else {
-      defaultListID = id
+      defaultListID = id ?? LorvexListNaming.inboxID
       return
     }
     corrections.chooseList(id: id, name: name, for: line)

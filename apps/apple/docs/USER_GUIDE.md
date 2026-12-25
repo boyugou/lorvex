@@ -251,6 +251,11 @@ calendar. To remove a chosen day, tap its name and choose **No Date**.
 A time needs a day, so “Call at 3pm” uses today unless you pick another day.
 The planned day leaves the deadline alone.
 
+The list button shows where the task will go. If you need a new list, tap
+that button, choose **New List**, name it and tap **Create**. The list is
+saved immediately and selected in your draft. Check the details and tap
+**Add** to save the task. Cancelling the task leaves the new list in place.
+
 When Lorvex recognizes details, they appear beside the list and the day, and
 the title it will save appears below them. For example, “Read tomorrow
 20 min” shows a duration of 20 minutes and adds “Read”. Tap the list or day to

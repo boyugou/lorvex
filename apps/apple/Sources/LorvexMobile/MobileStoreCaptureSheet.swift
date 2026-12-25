@@ -18,6 +18,7 @@ struct MobileStoreCaptureSheet: View {
   private static let tallCard: CGFloat = 530
   @ScaledMetric(relativeTo: .body) private var shortFormHeight: CGFloat = MobileStoreCaptureSheet.shortCard - 72
   @State private var needsTallCard = false
+  @State private var creatingList = false
 
   private func discard() {
     store.closeCaptureEmptyingDraft()
@@ -59,6 +60,15 @@ struct MobileStoreCaptureSheet: View {
           }
         }
       }
+      Divider()
+      Button {
+        creatingList = true
+      } label: {
+        Label(
+          String(localized: "lists.new", defaultValue: "New List", table: "Localizable", bundle: MobileL10n.bundle),
+          systemImage: "folder.badge.plus")
+      }
+      .accessibilityIdentifier("mobileCapture.newList")
     } label: {
       MobileCaptureOption(
         title: current?.displayName ?? inbox,
@@ -76,9 +86,7 @@ struct MobileStoreCaptureSheet: View {
     let draft = self.draft
     let plan = draft.wrappedValue.plan
     let lines = plan.titles
-    let line =
-      lines.count == 1 && !draft.wrappedValue.keepsOriginalTitle
-      ? lines.first.map(store.captureParse) : nil
+    let line = store.captureLine(in: plan, keepTitle: draft.wrappedValue.keepsOriginalTitle)
     let today = store.logicalTodayString
     let resolved = line.map { draft.wrappedValue.resolved($0, logicalDay: today) }
     let showDay = line?.recurrence == nil
@@ -104,7 +112,7 @@ struct MobileStoreCaptureSheet: View {
               spacing: LorvexDesign.Spacing.s,
               lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true
             ) {
-              listMenu(line: line, selection: resolved?.listID ?? draft.wrappedValue.defaultListID)
+              listMenu(line: line, selection: store.captureListID(for: draft.wrappedValue, parsed: resolved))
               if showDay {
                 MobileCaptureDayButton(
                   selection: day, logicalDay: today,
@@ -176,6 +184,10 @@ struct MobileStoreCaptureSheet: View {
           .accessibilityIdentifier("mobileCapture.confirm")
         }
       }
+    }
+    .sheet(isPresented: $creatingList) {
+      MobileStoreCreateListSheet(store: store, isPresented: $creatingList, destination: .capture)
+        .mobileSheetErrorAlert()
     }
     .interactiveDismissDisabled(store.isCapturing || store.captureDraft.requiresDiscardConfirmation)
     .mobileCompactEditorSheetPresentation(

@@ -636,7 +636,7 @@ func listShortcutCapturesInPlace() async throws {
   store.isPresentingCapture = false
   store.openCapture(in: inbox)
   #expect(store.isPresentingCapture)
-  #expect(store.captureDraft.defaultListID == nil)
+  #expect(store.captureDraft.defaultListID == inbox.id)
 }
 
 @MainActor

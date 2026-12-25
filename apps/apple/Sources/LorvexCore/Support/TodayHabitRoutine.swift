@@ -180,7 +180,7 @@
             Spacer(minLength: 0)
             if habit.isSkipped {
               Text(RoutineCopy.skipped).foregroundStyle(.secondary)
-            } else if target > 1 {
+            } else if habit.usesCheckInCount {
               Text(verbatim: "\(count.formatted())/\(target.formatted())").monospacedDigit()
                 .foregroundStyle(.secondary)
             }
@@ -188,17 +188,17 @@
           .frame(minHeight: Self.rowHeight).contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .disabled(writing || (done && target > 1))
+        .disabled(writing || (done && habit.usesCheckInCount))
         .accessibilityValue(done ? RoutineCopy.done : "")
         .accessibilityIdentifier("today.routine.check.\(habit.id)")
-        if LorvexHabitSkip.action(for: habit) != nil || (target > 1 && count > 0) {
+        if LorvexHabitSkip.action(for: habit) != nil || (habit.usesCheckInCount && count > 0) {
           Menu {
             if let action = LorvexHabitSkip.action(for: habit) {
               Button(action == .skip ? RoutineCopy.skip : RoutineCopy.unskip) {
                 write { await skip(habit) }
               }
             }
-            if target > 1 && count > 0 {
+            if habit.usesCheckInCount && count > 0 {
               Button(RoutineCopy.undoOne) { write { await undoOne(habit) } }
             }
           } label: {

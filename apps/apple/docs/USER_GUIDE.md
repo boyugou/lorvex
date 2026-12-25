@@ -3710,11 +3710,15 @@ The inspector edits a habit in place, the way the task inspector edits a task:
 
 - **Header:** the check-in ring, the name, and an encouragement line. Click the
   name or the line to type; changes save as you go.
-- **Standing:** whether this day, week, or month is done ("1 of 3 this
-  week"). A habit counted several times a day shows a stepper for today's
-  count instead. A skipped habit reads "Skipped today" in its place. **Skip
-  Today** (or **Undo Skip**) sits beside the **…** menu, which holds the
-  check-in commands, Icon and Color, Archive Habit, and Delete Habit.
+- **Check In** records today. If you checked in by mistake, choose **Undo**
+  beside “Done today”. A weekly or monthly habit also shows the period’s
+  progress. If earlier days already met the goal, the inspector shows that
+  result without asking for another check-in.
+- For a habit you count several times a day, use **+** and **−** to adjust
+  today’s count. Lowering the goal keeps the check-ins you already recorded.
+  **Skip Today** sets aside a day with no check-ins. Choose
+  **Undo Skip** to bring it back. The **…** menu also holds the check-in
+  commands, Icon and Color, Archive Habit, and Delete Habit.
 - **Repeat, Reminder, and Goal:** click a row to change it in a popover, or a
   dashed **+ Reminder** or **+ Goal** to add one. A goal is a streak length
   (days or weeks) or a number of completions, depending on how the habit

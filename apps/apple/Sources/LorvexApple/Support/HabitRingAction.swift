@@ -43,7 +43,7 @@ enum HabitRingAction: Equatable {
         localized: "habits.row.reset_today", defaultValue: "Reset Today", table: "Localizable",
         bundle: LorvexL10n.bundle)
     case .none:
-      HabitDisplayText.periodDoneLabel(HabitPeriodProgress.period(for: habit))
+      HabitDisplayText.periodDoneLabel(habit.usesCheckInCount ? .day : HabitPeriodProgress.period(for: habit))
     }
   }
 

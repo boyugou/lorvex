@@ -190,7 +190,7 @@ struct MenuBarTodayContent: View {
           isSkipped: habit.isSkipped)
       }
       .buttonStyle(.plain)
-      .disabled(isMet && target > 1)
+      .disabled(isMet && habit.usesCheckInCount)
       .help(MenuBarCopy.checkIn)
       .accessibilityLabel(habit.name)
       .accessibilityValue(
@@ -202,7 +202,7 @@ struct MenuBarTodayContent: View {
         .foregroundStyle(isMet || habit.isSkipped ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
         .lineLimit(1)
       Spacer(minLength: 0)
-      if target > 1 {
+      if habit.usesCheckInCount {
         Text("\(habit.completionsToday)/\(target)")
           .font(LorvexDesign.Typography.secondaryText)
           .foregroundStyle(.secondary)

@@ -143,9 +143,6 @@ struct HabitMomentumCard: View {
   /// the same day as its check-ins.
   private var progress: HabitPeriodProgress.Value { HabitPeriodProgress.current(habit: habit) }
   private var isComplete: Bool { progress.isComplete }
-  /// A habit whose per-day target is more than one check-in (e.g. "8 glasses of
-  /// water"); these accumulate per ring tap and clear only via the menu.
-  private var isMultiTarget: Bool { habit.targetCount > 1 }
   private var tint: Color { isComplete ? LorvexDesign.Palette.done : LorvexHabitPalette.baseColor(for: habit) }
   /// Real current streak from the core; 0 until stats load.
   private var streak: Int { stats?.currentStreak ?? 0 }
@@ -257,7 +254,7 @@ struct HabitMomentumCard: View {
 
   private var progressSummary: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-      if isMultiTarget { accumulativeStepper }
+      if habit.usesCheckInCount { accumulativeStepper }
       if HabitPeriodProgress.period(for: habit) != .day {
         Text(HabitDisplayText.ringProgress(progress, habit: habit))
           .font(LorvexDesign.Typography.secondaryText.monospacedDigit())
@@ -283,9 +280,10 @@ struct HabitMomentumCard: View {
   private var compactCard: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
       header
-      if isMultiTarget {
+      if habit.usesCheckInCount {
         accumulativeStepper
-      } else if HabitPeriodProgress.period(for: habit) != .day {
+      }
+      if HabitPeriodProgress.period(for: habit) != .day {
         // Use the full card width so a new check-in does not push the
         // last word under the name or compete with the ring.
         Text(HabitDisplayText.ringProgress(progress, habit: habit))
@@ -532,7 +530,7 @@ struct HabitMomentumCard: View {
           .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
-      .disabled(isComplete)
+      .disabled(habit.completionsToday >= habit.targetCount)
       .help(
         String(
           localized: "habits.row.add_one", defaultValue: "Add one", table: "Localizable", bundle: LorvexL10n.bundle)

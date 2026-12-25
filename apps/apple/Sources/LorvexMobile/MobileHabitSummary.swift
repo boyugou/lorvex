@@ -47,13 +47,13 @@ struct MobileHabitSummary: View {
     if habit.isSkipped { parts.append(MobileHabitSkipCopy.skippedToday) }
     if HabitPeriodProgress.period(for: habit) != .day {
       parts.append(MobileHabitCheckInCopy.periodValue(for: habit))
-    } else if !habit.isSkipped && habit.targetCount > 1 {
+    } else if !habit.isSkipped && habit.usesCheckInCount {
       parts.append(habit.todayProgressText)
     }
     if let cue = habit.cue, !cue.isEmpty {
       // A day and a period already make a pair. Keep the cue intact
       // rather than stranding a second separator at the line break.
-      if HabitPeriodProgress.period(for: habit) != .day, habit.isSkipped || habit.periodCheckIn == .uncomplete {
+      if HabitPeriodProgress.period(for: habit) != .day, habit.isSkipped || habit.completionsToday > 0 {
         return parts.joined(separator: " · ") + "\n" + cue
       }
       parts.append(cue)

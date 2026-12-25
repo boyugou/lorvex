@@ -91,10 +91,7 @@ enum MobileCalendarCounts {
           table: "Localizable", bundle: MobileL10n.bundle))
     }
     if taskCount > 0 {
-      counts.append(
-        String(
-          localized: "calendar.month.tasks.a11y", defaultValue: "\(taskCount) tasks",
-          table: "Localizable", bundle: MobileL10n.bundle))
+      counts.append(MobileL10n.taskCount(taskCount))
     }
     return counts.formatted(.list(type: .and).locale(LorvexClockFormat.displayLocale))
   }

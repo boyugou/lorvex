@@ -60,6 +60,7 @@ public final class MobileStore {
   /// day change. A user choosing another date always wins.
   @ObservationIgnored var focusedJournalDate: String?
   @ObservationIgnored var reviewDaySelectionID = 0
+  @ObservationIgnored var pendingReviewDate: String?
   /// A dated link must reveal its entry even when it points to the already-selected day.
   var reviewLinkPresentationID = 0
   public internal(set) var dayReviewEvidence: DayReviewSummary?

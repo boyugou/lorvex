@@ -170,7 +170,8 @@ final class ReviewRatingTests: XCTestCase {
     capture(app, "Start today's journal from the week")
     start.tap()
     XCTAssertTrue(note.waitForExistence(timeout: 8))
-    XCTAssertFalse(app.buttons["review.day.returnToday"].exists)
+    XCTAssertTrue(app.buttons["review.day.next"].exists)
+    XCTAssertFalse(app.buttons["review.today"].isEnabled)
   }
 
   @MainActor func testSwitchJournalFieldsWhileWritingALongNote() throws {

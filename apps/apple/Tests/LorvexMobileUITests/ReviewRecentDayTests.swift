@@ -167,7 +167,7 @@ final class ReviewRecentDayTests: XCTestCase {
     ]
     openReview(app)
     let header = app.buttons["review.day.date"]
-    let back = app.buttons["review.day.returnToday"]
+    let back = app.buttons["review.today"]
     let habit = app.buttons.matching(
       NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "review.day.habits.", "Meditate")
     ).firstMatch
@@ -177,7 +177,7 @@ final class ReviewRecentDayTests: XCTestCase {
       let item = app.buttons["Yesterday"]
       XCTAssertTrue(item.waitForExistence(timeout: 5))
       item.tap()
-      XCTAssertTrue(back.waitForExistence(timeout: 8))
+      XCTAssertTrue(back.wait(for: \.isEnabled, toEqual: true, timeout: 8))
       XCTAssertTrue(habit.waitForExistence(timeout: 8))
       for _ in 0..<5 where !habit.isHittable { app.swipeUp() }
       // Bring the second line of names clear of the floating tab bar.
@@ -194,7 +194,7 @@ final class ReviewRecentDayTests: XCTestCase {
     capture("Checked in yesterday")
     for _ in 0..<5 where !back.isHittable { app.swipeDown() }
     back.tap()
-    XCTAssertTrue(back.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(back.wait(for: \.isEnabled, toEqual: false, timeout: 8))
     XCTAssertTrue(habit.waitForExistence(timeout: 8))
     XCTAssertFalse(habit.isSelected)
     for _ in 0..<5 where !habit.isHittable { app.swipeUp() }
@@ -221,8 +221,8 @@ final class ReviewRecentDayTests: XCTestCase {
     let yesterday = app.buttons["Yesterday"]
     XCTAssertTrue(yesterday.waitForExistence(timeout: 5), app.debugDescription)
     yesterday.tap()
-    let back = app.buttons["review.day.returnToday"]
-    XCTAssertTrue(back.waitForExistence(timeout: 8))
+    let back = app.buttons["review.today"]
+    XCTAssertTrue(back.wait(for: \.isEnabled, toEqual: true, timeout: 8))
     note.tap()
     note.typeText(yesterdaysNote)
     // The keyboard can cover the second row after a longer entry. Finish
@@ -266,6 +266,54 @@ final class ReviewRecentDayTests: XCTestCase {
     expectText(note, contains: yesterdaysNote)
   }
 
+  @MainActor func testStepDayKeepsTheDraftAndStopsAtToday() throws {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    openReview(app)
+    let note = app.textFields["review.daily.summary"]
+    let previous = app.buttons["review.day.previous"]
+    let next = app.buttons["review.day.next"]
+    let today = app.buttons["review.today"]
+    let header = app.buttons["review.day.date"]
+    XCTAssertTrue(note.waitForExistence(timeout: 12))
+    XCTAssertTrue(previous.isHittable)
+    XCTAssertFalse(today.isEnabled)
+    XCTAssertFalse(next.isEnabled)
+    let position = previous.frame.origin
+    let original = header.label
+    for button in [previous, today, next] {
+      XCTAssertGreaterThanOrEqual(button.frame.width, minimumTapHeight)
+      XCTAssertGreaterThanOrEqual(button.frame.height, minimumTapHeight)
+    }
+    let marker = "Outline " + String(UUID().uuidString.prefix(6))
+    note.tap()
+    note.typeText(marker)
+    previous.tap()
+    XCTAssertTrue(next.wait(for: \.isEnabled, toEqual: true, timeout: 8))
+    XCTAssertNotEqual(header.label, original)
+    XCTAssertTrue(note.waitForExistence(timeout: 8))
+    XCTAssertFalse((note.value as? String)?.contains(marker) == true)
+    XCTAssertEqual(previous.frame.minX, position.x, accuracy: 1)
+    capture("Day before")
+    next.tap()
+    expectText(note, contains: marker)
+    XCTAssertEqual(header.label, original)
+    XCTAssertFalse(next.isEnabled)
+    capture("Back on the original day")
+    app.open(try XCTUnwrap(URL(string: "lorvex://review/2001-01-01")))
+    XCTAssertTrue(today.wait(for: \.isEnabled, toEqual: true, timeout: 8))
+    previous.tap()
+    let old = XCTNSPredicateExpectation(
+      predicate: NSPredicate(format: "label CONTAINS 'December 31, 2000'"), object: header)
+    XCTAssertEqual(XCTWaiter.wait(for: [old], timeout: 8), .completed)
+    XCTAssertEqual(previous.frame.minX, position.x, accuracy: 1)
+    XCTAssertFalse(note.exists)
+    capture("Across New Year")
+    today.tap()
+    expectText(note, contains: marker)
+  }
+
   @MainActor func testDatePickerCanBrowsePastTheRecentDayMenu() throws {
     continueAfterFailure = false
     let app = LorvexApp()
@@ -294,7 +342,7 @@ final class ReviewRecentDayTests: XCTestCase {
       predicate: NSPredicate(format: "label CONTAINS %@", "March 10"), object: header)
     XCTAssertEqual(XCTWaiter.wait(for: [newDate], timeout: 8), .completed)
     XCTAssertTrue(app.staticTexts["review.day.empty"].exists)
-    XCTAssertTrue(app.buttons["review.day.returnToday"].isHittable)
+    XCTAssertTrue(app.buttons["review.today"].isHittable)
   }
 
   @MainActor func testChooseWeekEndingAndReturnToToday() throws {
@@ -422,7 +470,7 @@ final class ReviewRecentDayTests: XCTestCase {
     let hasDate = NSPredicate(format: "exists == true AND label CONTAINS %@", "March 7")
     XCTAssertEqual(
       XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: hasDate, object: header)], timeout: 8), .completed)
-    XCTAssertTrue(app.buttons["review.day.returnToday"].exists)
+    XCTAssertTrue(app.buttons["review.today"].isEnabled)
   }
 
   @MainActor func testWeekJournalOpensRatingOnlyDay() throws {
@@ -453,7 +501,7 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertTrue(edit.waitForExistence(timeout: 8))
     XCTAssertGreaterThanOrEqual(edit.frame.height, minimumTapHeight)
     XCTAssertGreaterThanOrEqual(edit.frame.width, minimumTapHeight)
-    XCTAssertGreaterThanOrEqual(app.buttons["review.day.returnToday"].frame.height, minimumTapHeight)
+    XCTAssertGreaterThanOrEqual(app.buttons["review.today"].frame.height, minimumTapHeight)
     XCTAssertTrue(app.descendants(matching: .any)["reviews.readonly.energy"].firstMatch.exists)
     let habit = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH %@", "review.day.habits.")).firstMatch
     XCTAssertTrue(habit.waitForExistence(timeout: 8))

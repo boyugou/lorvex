@@ -3525,3 +3525,18 @@ Put Undo at the trailing edge, clear of the check-in target. Continue to
 show a weekly or monthly count even when today is done or skipped. Keep
 the stepper for a daily count above one. When translations need more space,
 move the second action below the first and let its words wrap.
+
+### 2026-12-25 · Paging through daily entries on iPhone and iPad
+
+Reading the day before an old journal entry used to require opening the
+date menu, choosing Date, finding the adjacent day and confirming again.
+Use the same previous, today and next controls in Day and Week. Keep
+the date menu for direct jumps. The last page is today.
+
+Keep the heading in the journal typeface. Shorten the date before it
+competes with the controls. Keep the year outside the current year and
+speak the full date. At large text sizes give the controls their own row.
+Opening a recent day from a weekly entry starts in reading mode. Preserve
+that mode while paging through earlier entries. A writer changing days
+stays in the editor within the allowed dates. Save to the source day
+before moving, even when a second tap arrives during a write.

@@ -68,7 +68,7 @@ final class ReviewJournalSearchTests: XCTestCase {
     let phrase = "Tile " + String(UUID().uuidString.prefix(6))
     note.tap()
     note.typeText(phrase)
-    app.buttons["review.day.returnToday"].tap()
+    app.buttons["review.today"].tap()
 
     let openSearch = app.buttons["review.search.open"]
     XCTAssertTrue(openSearch.waitForExistence(timeout: 8), app.debugDescription)
@@ -95,7 +95,7 @@ final class ReviewJournalSearchTests: XCTestCase {
     XCTAssertTrue(edit.waitForExistence(timeout: 5))
     edit.tap()
 
-    XCTAssertTrue(app.buttons["review.day.returnToday"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["review.today"].wait(for: \.isEnabled, toEqual: true, timeout: 8))
     XCTAssertTrue((note.value as? String)?.contains(phrase) == true)
     note.tap()
     let amendment = "Kiln " + String(UUID().uuidString.prefix(6))
@@ -111,9 +111,9 @@ final class ReviewJournalSearchTests: XCTestCase {
     XCTAssertTrue(app.keyboards.firstMatch.waitForNonExistence(timeout: 5))
     match.tap()
     edit.tap()
-    let returnToday = app.buttons["review.day.returnToday"]
+    let returnToday = app.buttons["review.today"]
     returnToday.tap()
-    XCTAssertTrue(returnToday.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(returnToday.wait(for: \.isEnabled, toEqual: false, timeout: 8))
     header.tap()
     XCTAssertTrue(yesterday.waitForExistence(timeout: 5))
     yesterday.tap()

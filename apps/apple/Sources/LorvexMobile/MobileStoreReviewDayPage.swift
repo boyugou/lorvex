@@ -200,68 +200,83 @@ struct MobileStoreReviewDayPage: View {
   }
 
   private var header: some View {
-    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      Menu {
-        ForEach(store.recentReviewDates, id: \.self) { date in
-          Button {
-            Task { await store.selectReviewDay(date, forEditing: true) }
-          } label: {
-            let title = dayChoice(date)
-            if date == store.selectedReviewDate {
-              Label(title, systemImage: "checkmark")
-            } else {
-              Text(verbatim: title)
-            }
-          }
-          .accessibilityIdentifier("review.day.choice.\(date)")
-        }
-        Divider()
+    let date = store.selectedReviewDate
+    let controls = MobilePeriodPager(
+      today: store.calendarToday(in: .current), step: .day,
+      identifier: "review", canGoBack: true, canGoForward: !isReviewingToday, isOnToday: isReviewingToday,
+      previous: { Task { await store.stepReviewDay(by: -1) } },
+      goToToday: { Task { await store.returnReviewToToday() } },
+      next: { Task { await store.stepReviewDay(by: 1) } },
+      todayLabel: Copy.returnToToday
+    )
+    return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      MobileReviewPeriodHeader(pager: controls, dateButton: dateButton)
+      if !store.selectedReviewDayIsEditable, store.recentReviewDates.contains(date) {
         Button {
-          focusedField = nil
-          showsDatePicker = true
+          Task { await store.selectReviewDay(date, forEditing: true) }
         } label: {
-          Label(dateLabel + "…", systemImage: "calendar")
+          Text(
+            String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle)
+          )
+          .frame(minWidth: 44, minHeight: 44, alignment: .leading)
+          .contentShape(Rectangle())
         }
-        .accessibilityIdentifier("review.day.browse")
-      } label: {
-        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-          Text(Copy.dayHeading(store.selectedReviewDate, today: store.logicalTodayString), serifVoice: .pageSentence)
-          Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(
-            Color.primary.opacity(0.72))
-        }
-        .frame(minHeight: 44, alignment: .leading)
-      }
-      .buttonStyle(.plain)
-      .menuOrder(.fixed)
-      .accessibilityAddTraits(.isHeader)
-      .accessibilityIdentifier("review.day.date")
-      if !isReviewingToday {
-        HStack(spacing: LorvexDesign.Spacing.l) {
-          if !store.selectedReviewDayIsEditable, store.recentReviewDates.contains(store.selectedReviewDate) {
-            Button {
-              let date = store.selectedReviewDate
-              Task { await store.selectReviewDay(date, forEditing: true) }
-            } label: {
-              Text(
-                String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle)
-              )
-              .frame(minWidth: 44, minHeight: 44, alignment: .leading)
-              .contentShape(Rectangle())
-            }
-            .accessibilityIdentifier("review.day.edit")
-          }
-          Button {
-            Task { await store.returnReviewToToday() }
-          } label: {
-            Text(Copy.returnToToday)
-              .frame(minWidth: 44, minHeight: 44)
-              .contentShape(Rectangle())
-          }
-          .accessibilityIdentifier("review.day.returnToday")
-        }
+        .accessibilityIdentifier("review.day.edit")
+
         .font(LorvexDesign.Typography.secondaryText.weight(.medium))
         .controlSize(.large)
       }
+    }
+  }
+
+  private var dateButton: some View {
+    let date = store.selectedReviewDate
+    let full = Copy.dayHeading(date, today: store.logicalTodayString)
+    let short = Copy.shortDayHeading(date, today: store.logicalTodayString)
+    return Menu {
+      ForEach(store.recentReviewDates, id: \.self) { date in
+        Button {
+          Task { await store.selectReviewDay(date, forEditing: true) }
+        } label: {
+          let title = dayChoice(date)
+          if date == store.selectedReviewDate {
+            Label(title, systemImage: "checkmark")
+          } else {
+            Text(verbatim: title)
+          }
+        }
+        .accessibilityIdentifier("review.day.choice.\(date)")
+      }
+      Divider()
+      Button {
+        focusedField = nil
+        showsDatePicker = true
+      } label: {
+        Label(dateLabel + "…", systemImage: "calendar")
+      }
+      .accessibilityIdentifier("review.day.browse")
+    } label: {
+      ViewThatFits(in: .horizontal) {
+        dayTitle(full).fixedSize()
+        dayTitle(short).fixedSize()
+        dayTitle(short)
+      }
+      .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .menuOrder(.fixed)
+    .accessibilityLabel(Text(verbatim: full))
+    .accessibilityAddTraits(.isHeader)
+    .accessibilityIdentifier("review.day.date")
+  }
+
+  private func dayTitle(_ title: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
+      Text(title, serifVoice: .pageSentence)
+        .fixedSize(horizontal: false, vertical: true)
+        .multilineTextAlignment(.leading)
+      Image(systemName: "chevron.down").font(.footnote.weight(.semibold)).foregroundStyle(.secondary)
     }
   }
 

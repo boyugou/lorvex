@@ -49,6 +49,7 @@ struct MobilePeriodPager: View {
   let previous: () -> Void
   let goToToday: () -> Void
   let next: () -> Void
+  var todayLabel: String?
 
   var body: some View {
     HStack(spacing: 0) {
@@ -65,9 +66,10 @@ struct MobilePeriodPager: View {
       }
       .disabled(isOnToday)
       .accessibilityLabel(
-        String(
-          localized: "calendar.today", defaultValue: "Today", table: "Localizable",
-          bundle: MobileL10n.bundle)
+        todayLabel
+          ?? String(
+            localized: "calendar.today", defaultValue: "Today", table: "Localizable",
+            bundle: MobileL10n.bundle)
       )
       .accessibilityIdentifier("\(identifier).today")
       Button(action: next) {
@@ -102,5 +104,32 @@ private struct TodayGlyph: View {
       .overlay(alignment: .top) { Rectangle().fill(.foreground).frame(height: side / 4) }
       .clipShape(outline)
       .overlay { outline.strokeBorder(lineWidth: side / 12) }
+  }
+}
+
+/// Day and Week keep the page controls in the same place, independent
+/// of date length. At larger sizes the heading gets the full line.
+struct MobileReviewPeriodHeader<DateButton: View>: View {
+  @Environment(\.dynamicTypeSize) private var typeSize
+  let pager: MobilePeriodPager
+  let dateButton: DateButton
+
+  var body: some View {
+    let controls = pager.dynamicTypeSize(...DynamicTypeSize.xxxLarge).fixedSize()
+    Group {
+      if typeSize > .xLarge {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+          controls
+          dateButton
+        }
+        .padding(.bottom, LorvexDesign.Spacing.s)
+      } else {
+        HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
+          dateButton
+          controls
+        }
+      }
+    }
+    .frame(maxWidth: LorvexDesign.TextColumn.page, alignment: .leading)
   }
 }

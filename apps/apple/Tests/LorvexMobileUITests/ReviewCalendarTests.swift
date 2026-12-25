@@ -49,7 +49,7 @@ final class ReviewCalendarTests: XCTestCase {
     let header = app.buttons["review.day.date"]
     header.tap()
     app.buttons["Yesterday"].tap()
-    XCTAssertTrue(app.buttons["review.day.returnToday"].waitForExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["review.today"].wait(for: \.isEnabled, toEqual: true, timeout: 8))
     XCTAssertTrue(calendar.waitForExistence(timeout: 8))
     let previousEvent = event("Sprint planning", in: app)
     XCTAssertFalse(previousEvent.exists)
@@ -64,7 +64,7 @@ final class ReviewCalendarTests: XCTestCase {
     ).firstMatch
     XCTAssertTrue(historical.waitForExistence(timeout: 8))
     XCTAssertFalse(calendar.exists)
-    app.buttons["review.day.returnToday"].tap()
+    app.buttons["review.today"].tap()
     let restored = NSPredicate(format: "exists == true AND value CONTAINS %@", marker)
     XCTAssertEqual(
       XCTWaiter.wait(

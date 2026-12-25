@@ -4445,13 +4445,17 @@ The **Review** workspace opens on today's review, one page per day:
   to fold it away. Your writing stays in the entry. Select **Done** to read
   the entry or **Edit** to keep writing.
 
-On iPhone and iPad, tap the date at the top of **Review → Day** to choose
-**Yesterday** or another of the previous seven dates. You can start an entry
-there even if that day was blank. Pause while writing to see **Saved** beside
+On iPhone and iPad, open **Review → Day**. Use the arrows beside the date
+to move one day at a time. The calendar button between them returns to
+today. The forward arrow stops at today. When you’re writing, Lorvex saves
+the current entry before changing days.
+
+Tap the date to jump to **Yesterday** or another of the previous seven dates.
+You can start an entry there even if that day was blank. Choose **Date…** for
+an older entry. Pause while writing to see **Saved** beside
 **Note**. If midnight passes while you’re typing, the entry keeps its date
 and you can finish writing. When you scroll down, the date beside **Habits**
 tells you which day you’re changing. Earlier tasks stay visible for reference.
-**Return to Today** brings back today’s entry.
 
 Select a date in the weekly journal to read its writing and ratings. On mobile,
 choose **Edit** to amend a recent entry. On Mac, reopening a saved entry, including today’s, shows the

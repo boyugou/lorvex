@@ -152,7 +152,6 @@ extension CalendarWeekGridView {
       } action: { pitch in
         allDayMeasured(rowPitch: pitch)
       }
-      .frame(maxWidth: maxDayWidth)
       .frame(maxWidth: .infinity, alignment: .leading)
     }
     .padding(
@@ -452,7 +451,7 @@ extension CalendarWeekGridView {
 
 /// Keep hover and presentation local to the column. Changing weeks discards
 /// this header along with the date it belongs to.
-private struct CalendarAgendaHeader<Label: View>: View {
+struct CalendarAgendaHeader<Label: View>: View {
   let day: CalendarGridDay
   let date: String
   let selectEvent: (CalendarTimelineEvent) -> Void

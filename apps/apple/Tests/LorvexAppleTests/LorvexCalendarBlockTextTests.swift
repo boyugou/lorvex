@@ -17,6 +17,27 @@
   }
 
   @MainActor
+  @Test("The room is visible in a short wide meeting but never crowds out its title or time")
+  func shortMeetingPlace() throws {
+    func pixels(_ location: String?, width: CGFloat) throws -> Data {
+      let label = LorvexCalendarBlockText(
+        title: "Design review", time: "13:00", range: "13:00–13:30", location: location,
+        titleFont: LorvexDesign.Typography.primaryText
+      ) { EmptyView() }
+      let image = try #require(ImageRenderer(content: label.frame(width: width, height: 24)).cgImage)
+      return try #require(image.dataProvider?.data) as Data
+    }
+    let wide = try pixels(nil, width: 480)
+    let room = try pixels("Studio", width: 480)
+    #expect(room != wide)
+    let multiline = try pixels("Studio\nUpstairs", width: 480)
+    #expect(multiline == wide)
+    let narrow = try pixels(nil, width: 140)
+    let crowded = try pixels("Studio", width: 140)
+    #expect(crowded == narrow)
+  }
+
+  @MainActor
   @Test("Event locations yield to the clock in narrow and short lanes")
   func eventLocationFitsWithoutIncreasingTheClockRow() {
     for width: CGFloat in [100, 180, 320] {

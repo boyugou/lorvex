@@ -4131,21 +4131,27 @@ also swipe across the dates. Tap the down arrow to see the full month. With acce
 week visible.
 
 On iPhone and iPad, larger text gives each hour more room in **Day** and
-**Week**. When a meeting has space for both the time and the place, the
-place appears beside the time. Tap a meeting to read the full address.
+**Week**. On Mac, iPhone and iPad, a meeting shows its place beside the time
+when both fit. Open the meeting to read the full address.
 
 In Day and Week, scroll partway through a long meeting or task and its
 title stays in view while there's room in the block. The meeting keeps
 its original start and end times.
 
-On Mac, click a date with a chevron in Week or Day to read the whole day's
-schedule without leaving the grid. Timed tasks and meetings appear together in
+On Mac, click the date at the top of **Day** or above a **Week** column
+to see the whole schedule without leaving the grid. A chevron marks dates
+with entries. Timed tasks and meetings appear together in
 start order, followed by all-day items. Click a row to see its details, even
 for a read-only calendar. In a crowded time slot, **+N** lists the hidden
 items. In Month, **+N** shows the whole day.
 
 On the Mac, the week and day grids show a task planned for a day as a pill in
-the all-day row, or as a block at its time. Drag a pill onto a time in any
+the all-day row, or as a block at its time. In **Day**, a timed block fills
+its lane. Click inside the block to open it or click an empty time to
+start a new event. To add a meeting at an occupied time, use **+** in the
+toolbar and set its start time.
+
+Drag a pill onto a time in any
 column to give the task that time: the column marks where it will start, and
 the task keeps its length (its estimate, or half an hour when it has none). Drag
 a block to another time or day to move it in 15-minute steps. Drag a block's top

@@ -29,7 +29,8 @@ public struct LorvexMobileStoreRootView: View {
         lorvexAnimated(LorvexDesign.Motion.standard) { store.milestoneCelebration = nil }
       }
       .lorvexMobileActionBanners(
-        receipt: captureSheetVisible ? nil : store.captureReceipt, day: { store.logicalTodayString },
+        receipt: captureSheetVisible || showSetupWizard ? nil : store.captureReceipt,
+        day: { store.logicalTodayString },
         open: store.openCaptureReceipt,
         dismissReceipt: { receipt in
           if store.captureReceipt?.id == receipt.id { store.captureReceipt = nil }

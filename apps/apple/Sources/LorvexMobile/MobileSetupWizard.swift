@@ -99,9 +99,7 @@ public struct MobileSetupWizard: View {
           context: LorvexProductMetadata.mobileAppDisplayName,
           sync: { show(.cloudSync) }, skip: finish)
       ) { title in
-        try await store.addTaskForToday(title)
-        store.selectedTab = .today
-        store.routePath = []
+        try await store.addWelcomeTask(title)
         finish()
       }
       .frame(maxWidth: 440)

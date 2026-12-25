@@ -2,8 +2,16 @@ import Foundation
 import LorvexCore
 
 extension MobileStore {
-  func addTaskForToday(_ title: String) async throws {
-    _ = try await createPlannedTask(
+  func addWelcomeTask(_ title: String) async throws {
+    let task = try await addTaskForToday(title)
+    selectedTab = .today
+    routePath = []
+    captureReceipt = MobileCaptureReceipt(tasks: [task], lists: lists?.lists ?? [])
+  }
+
+  @discardableResult
+  func addTaskForToday(_ title: String) async throws -> LorvexTask {
+    try await createPlannedTask(
       TaskCreateDraft(title: title, plannedDate: try captureStorageDate(daysFromLogicalToday: 0)))
   }
 

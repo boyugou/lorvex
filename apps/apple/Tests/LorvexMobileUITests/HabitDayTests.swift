@@ -112,9 +112,17 @@ final class HabitDayTests: XCTestCase {
     let complete = app.buttons["mobileHabits.detail.complete"]
     let skip = app.buttons["mobileHabits.detail.skip"]
     XCTAssertEqual(days(app).count, 7)
-    XCTAssertGreaterThanOrEqual(yesterday.frame.width, 44)
-    XCTAssertGreaterThanOrEqual(yesterday.frame.height, 44)
-    XCTAssertLessThanOrEqual(yesterday.frame.maxX, today.frame.minX + 1)
+    let dates = days(app).allElementsBoundByIndex
+    var edge: CGFloat = 0
+    for date in dates {
+      XCTAssertGreaterThanOrEqual(date.frame.width, 44)
+      XCTAssertGreaterThanOrEqual(date.frame.height, 44)
+      XCTAssertGreaterThanOrEqual(date.frame.minX, edge - 1)
+      XCTAssertLessThanOrEqual(date.frame.maxX, app.frame.width)
+      edge = date.frame.maxX
+    }
+    let heading = app.staticTexts["mobileHabits.detail.date"]
+    XCTAssertEqual(heading.label, "Today")
     let chart = app.descendants(matching: .any)["mobileHabits.detail.heatmap"]
     XCTAssertFalse(chart.exists)
     let progress = app.descendants(matching: .any)["mobileHabits.detail.momentum"]
@@ -123,6 +131,9 @@ final class HabitDayTests: XCTestCase {
     attach(app, "Check in today")
     tap(yesterday)
     XCTAssertTrue(yesterday.isSelected)
+    XCTAssertFalse(today.isSelected)
+    XCTAssertTrue(heading.exists)
+    XCTAssertNotEqual(heading.label, "Today")
     XCTAssertEqual(complete.label, "Complete")
     tap(skip)
     XCTAssertTrue(skip.wait(for: \.label, toEqual: "Undo Skip", timeout: 8))
@@ -133,6 +144,7 @@ final class HabitDayTests: XCTestCase {
     XCTAssertTrue(progress.waitForExistence(timeout: 8))
     XCTAssertTrue((progress.value as? String)?.contains("50%, 1/2") == true)
     tap(today)
+    XCTAssertEqual(heading.label, "Today")
     XCTAssertEqual(complete.label, "Complete")
     tap(yesterday)
     XCTAssertEqual(complete.label, "Reset")
@@ -202,6 +214,15 @@ final class HabitDayTests: XCTestCase {
     tap(minus)
     XCTAssertTrue(count.wait(for: \.label, toEqual: "1 / 2", timeout: 8))
     attach(app, "One of two")
+    let yesterday = days(app).element(boundBy: 5)
+    let today = days(app).element(boundBy: 6)
+    tap(yesterday)
+    XCTAssertTrue(yesterday.isSelected)
+    XCTAssertEqual(today.value as? String, "1 / 2")
+    XCTAssertEqual(count.label, "0 / 2")
+    attach(app, "Partial day beside selection")
+    tap(today)
+    XCTAssertEqual(count.label, "1 / 2")
     tap(minus)
     XCTAssertTrue(count.wait(for: \.label, toEqual: "0 / 2", timeout: 8))
     tap(app.buttons["mobileHabits.detail.edit"])

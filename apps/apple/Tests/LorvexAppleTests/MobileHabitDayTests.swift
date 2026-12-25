@@ -7,6 +7,13 @@ import Testing
 @Suite("A week of check-ins in mobile habit detail")
 @MainActor
 struct MobileHabitDayTests {
+  @Test("Seven touch targets fit the 375 pt phone with pre-iOS 26 margins")
+  func sevenDatesFit() {
+    let content = 375 - 2 * (20 + LorvexDesign.Spacing.m)
+    #expect(MobileHabitDetailPanel.weekFits(contentWidth: content))
+    #expect(!MobileHabitDetailPanel.weekFits(contentWidth: content - 20))
+  }
+
   private func days(_ store: MobileStore, _ id: String) throws -> [MobileHabitDay] {
     let habit = try #require(store.habits?.habits.first { $0.id == id })
     return MobileHabitDay.recent(

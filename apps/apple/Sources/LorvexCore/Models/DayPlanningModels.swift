@@ -280,3 +280,55 @@ struct DayTimesPlan: Equatable, Sendable {
   var date: String?
   var time: Range<Int>?
 }
+
+extension DayTimesProposal {
+  /// The preview and the commit resolve the same set of edits. A commit
+  /// always re-evaluates them against its own transaction's snapshot.
+  func scheduleTargets(in today: TodaySnapshot) throws -> [LorvexTask.ID: DayTimesPlan] {
+    var targets: [LorvexTask.ID: DayTimesPlan] = [:]
+    let eligible = unchangedTasks(in: today)
+    for placement in placements where eligible.contains(placement.id) {
+      guard targets[placement.id] == nil, placement.time.lowerBound >= 0,
+        placement.time.upperBound <= 1440, !placement.time.isEmpty
+      else {
+        throw LorvexCoreError.validation(field: "times", message: "Invalid or repeated suggested time.")
+      }
+      targets[placement.id] = DayTimesPlan(date: date, time: placement.time)
+    }
+    // A task outside the reviewed set may have been added by another
+    // writer. Never use its absence from the preview as a clear command.
+    for task in losingTimes where eligible.contains(task.id) {
+      targets[task.id] = DayTimesPlan(date: date, time: nil)
+    }
+    return targets
+  }
+
+  /// Only the differences from the saved clock. Keep the task itself intact
+  /// so opening a proposed block can never pass an edited task to the inspector.
+  public struct Preview: Equatable, Sendable {
+    public let date: String
+    public let addedOrMoved: [LorvexTask.ID: Range<Int>]
+    let removed: Set<LorvexTask.ID>
+    let newToGrid: [LorvexTask]
+  }
+
+  public func preview(in today: TodaySnapshot) -> Preview? {
+    guard hasSuggestedTimes, let targets = try? scheduleTargets(in: today) else { return nil }
+    var changed: [LorvexTask.ID: Range<Int>] = [:]
+    var removed: Set<LorvexTask.ID> = []
+    var newToGrid: [LorvexTask] = []
+    for task in today.tasks {
+      guard let edit = targets[task.id] else { continue }
+      let saved = task.time(on: date)
+      guard saved != edit.time else { continue }
+      if let time = edit.time {
+        changed[task.id] = time
+        if saved == nil { newToGrid.append(task) }
+      } else {
+        removed.insert(task.id)
+      }
+    }
+    guard !changed.isEmpty || !removed.isEmpty else { return nil }
+    return Preview(date: date, addedOrMoved: changed, removed: removed, newToGrid: newToGrid)
+  }
+}

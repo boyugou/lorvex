@@ -274,6 +274,90 @@
       try png.write(to: URL(fileURLWithPath: path).appending(path: name + ".png"))
     }
 
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_TEST_TODAY_RAIL"] == "1"))
+    func compareTwoClocksAndOpenTheRealTask() async throws {
+      let suite = "com.lorvex.tests.rail.\(UUID().uuidString)"
+      let defaults = try #require(UserDefaults(suiteName: suite))
+      defer { defaults.removePersistentDomain(forName: suite) }
+      let core = try makeInMemoryCore()
+      let day = try #require(try await core.loadToday().logicalDay)
+      let task = try await core.createTask(
+        .init(
+          title: "Check the handout", plannedDate: PlannedDayBridge.storageDate(forLogicalDay: day),
+          plannedTime: 540..<600))
+      let store = AppStore(core: core, defaults: defaults)
+      store.today = try await core.loadToday()
+      let proposal = DayTimesProposal(
+        date: day, workingHours: 480..<1020, availableMinutes: 540, placements: [.init(task: task, time: 660..<720)])
+      let host = Host(
+        rootView: TodayDayRail(store: store).environment(\.layoutDirection, .leftToRight)
+          .frame(width: 408, height: 720).background(Color(nsColor: .windowBackgroundColor)))
+      let window = NSWindow(
+        contentRect: NSRect(x: -20000, y: -20000, width: 408, height: 720),
+        styleMask: [.borderless], backing: .buffered, defer: false)
+      window.isReleasedWhenClosed = false
+      window.level = NSWindow.Level(rawValue: Int(CGWindowLevelForKey(.desktopWindow)) - 1)
+      window.contentView = host
+      window.orderBack(nil)
+      defer { window.close() }
+      try await Task.sleep(for: .milliseconds(500))
+      let scroll = try #require(scrollView(in: host))
+      // The default anchor tracks the wall clock. Scroll to the morning so
+      // both slots are visible even if the test runs in the evening.
+      scroll.contentView.scroll(to: CGPoint(x: 0, y: 8 * CalendarWeekGridMetrics.hourHeight))
+      scroll.reflectScrolledClipView(scroll.contentView)
+      try await Task.sleep(for: .milliseconds(250))
+      let original = scroll.contentView.bounds.origin.y
+      let labels = [TodayCalmCopy.currentScheduleTitle, TodayCalmCopy.suggestionTitle]
+      let width = try #require(
+        ImageRenderer(
+          content: WorkspaceModeControl(selection: .constant(1), options: [0, 1], label: TodayCalmCopy.scheduleTitle) {
+            labels[$0]
+          }.fixedSize()
+        ).nsImage
+      ).size.width
+      func click(_ point: CGPoint) async throws {
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+          let event = try #require(
+            NSEvent.mouseEvent(
+              with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+              windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+          window.sendEvent(event)
+        }
+        try await Task.sleep(for: .milliseconds(250))
+      }
+      func point(at hour: CGFloat) -> CGPoint {
+        let rect = scroll.convert(scroll.bounds, to: nil)
+        return CGPoint(
+          x: rect.midX, y: rect.maxY + scroll.contentView.bounds.origin.y - hour * CalendarWeekGridMetrics.hourHeight)
+      }
+      for attempt in 0..<3 {
+        store.proposedDayTimes = proposal
+        try await Task.sleep(for: .milliseconds(250))
+        try await click(CGPoint(x: LorvexDesign.Spacing.m + width * 0.25, y: 702))
+        #expect(abs(scroll.contentView.bounds.origin.y - original) < 1)
+        if let path = ProcessInfo.processInfo.environment["LORVEX_STRIP_CAPTURES"], attempt == 0 {
+          try capture(host, "saved", path)
+        }
+        try #require(scroll.convert(scroll.bounds, to: nil).contains(point(at: 9.5)))
+        try await click(point(at: 9.5))
+        #expect(store.selectedTaskID == task.id)
+        store.selectedTaskID = nil
+        try await click(CGPoint(x: LorvexDesign.Spacing.m + width * 0.75, y: 702))
+        #expect(abs(scroll.contentView.bounds.origin.y - original) < 1)
+        if let path = ProcessInfo.processInfo.environment["LORVEX_STRIP_CAPTURES"], attempt == 0 {
+          try capture(host, "proposed", path)
+        }
+        try #require(scroll.convert(scroll.bounds, to: nil).contains(point(at: 11.5)))
+        try await click(point(at: 11.5))
+        #expect(store.selectedTaskID == task.id)
+        #expect(try await core.loadTask(id: task.id).plannedTime == 540..<600)
+        store.selectedTaskID = nil
+        store.dismissSuggestedDayTimes()
+        try await Task.sleep(for: .milliseconds(300))
+      }
+    }
+
     @Test(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_TEST_CALENDAR_STRIP"] == "1"))
     func resizeTheRenderedStrip() async throws {
       let fixture = Fixture()

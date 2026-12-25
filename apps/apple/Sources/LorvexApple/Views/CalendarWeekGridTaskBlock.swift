@@ -171,3 +171,60 @@ extension CalendarWeekGridView {
     return block.startMin <= now && now < block.endMin
   }
 }
+
+/// A draft can open the real task. It has no completion control, drag
+/// gesture, resize handle or context menu that could act on its proposed time.
+struct TodaySuggestedBlock: View {
+  let block: CalendarGridTaskBlock
+  let laneWidth: CGFloat
+  let openTask: (LorvexTask) -> Void
+
+  var body: some View {
+    let hourHeight = CalendarWeekGridMetrics.hourHeight
+    let height = CGFloat(block.drawnEndMin - block.startMin) / 60 * hourHeight
+    let shape = RoundedRectangle(cornerRadius: CalendarEventBlockMetrics.cornerRadius, style: .continuous)
+    let label = lorvexDotJoined([
+      TodayCalmCopy.suggestionTitle,
+      calendarTimedTaskAccessibilityLabel(
+        title: block.task.title, startMinutes: block.startMin, endMinutes: block.endMin),
+    ])
+    return Button {
+      openTask(block.task)
+    } label: {
+      LorvexCalendarBlockText(
+        title: block.task.title, time: lorvexClockTimeLabel(minutes: block.startMin),
+        range: lorvexClockRangeLabel(startMinutes: block.startMin, endMinutes: block.endMin),
+        handoff: ScheduleHandoff(task: block.task, label: TaskDisplayText.delegation),
+        verticalPadding: CalendarEventBlockMetrics.verticalPadding
+      ) {
+        Image(systemName: "calendar.badge.clock")
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(.tint)
+      }
+      .padding(.leading, LorvexDesign.Spacing.s)
+      .padding(.trailing, LorvexDesign.Spacing.xs)
+      .frame(width: max(laneWidth - CalendarEventBlockMetrics.laneGap, 8), height: height, alignment: .topLeading)
+      .clipped()
+      .background(LorvexDesign.Palette.accent.opacity(0.09), in: shape)
+      .overlay(alignment: .leading) {
+        Path { path in
+          path.move(to: CGPoint(x: 1.5, y: 0))
+          path.addLine(to: CGPoint(x: 1.5, y: height))
+        }
+        .stroke(LorvexDesign.Palette.accent, style: StrokeStyle(lineWidth: 3, dash: [4, 2]))
+        .frame(width: 3, height: height)
+        .allowsHitTesting(false)
+      }
+      .contentShape(Rectangle())
+    }
+    .buttonStyle(.plain)
+    .calendarPointingHandCursor()
+    .accessibilityLabel(label)
+    .accessibilityIdentifier("today.rail.suggestion")
+    .accessibilitySortPriority(
+      CalendarWeekGridView.accessibilitySortPriority(dayIndex: 0, totalDays: 1, startMinutes: block.startMin)
+    )
+    .help(label)
+    .offset(x: CGFloat(block.lane) * laneWidth, y: CGFloat(block.startMin) / 60 * hourHeight)
+  }
+}

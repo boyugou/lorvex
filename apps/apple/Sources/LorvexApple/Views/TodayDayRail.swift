@@ -24,12 +24,20 @@ struct TodayDayRail: View {
   @Environment(\.calendar) private var calendar
   @Environment(\.mainCalendarEventActions) private var eventActions
 
+  @State private var showingSuggestion = true
+
   var body: some View {
+    let preview = store.proposedDayTimes?.preview(in: store.today)
     VStack(alignment: .leading, spacing: 0) {
-      LorvexPageLabel(TodayCalmCopy.scheduleTitle)
-        .padding(.horizontal, LorvexDesign.Spacing.m)
-        .padding(.top, LorvexDesign.Spacing.m)
-        .padding(.bottom, LorvexDesign.Spacing.s)
+      Group {
+        if preview != nil {
+          comparison
+        } else {
+          LorvexPageLabel(TodayCalmCopy.scheduleTitle)
+        }
+      }
+      .padding(.horizontal, LorvexDesign.Spacing.m)
+      .frame(minHeight: 36)
       Divider()
       CalendarWeekGridView(
         store: store,
@@ -55,11 +63,34 @@ struct TodayDayRail: View {
         },
         showsDayHeader: false,
         hidesEmptyAllDayStrip: true,
-        tasks: store.todayTimedTasks
+        tasks: store.todayTimedTasks, suggestion: showingSuggestion ? preview : nil
       )
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("today.rail")
+    .onChange(of: store.proposedDayTimes) { showingSuggestion = true }
+  }
+
+  private var comparison: some View {
+    ViewThatFits(in: .horizontal) {
+      WorkspaceModeControl(
+        selection: $showingSuggestion, options: [false, true], label: TodayCalmCopy.scheduleTitle,
+        title: comparisonTitle)
+      Menu {
+        Picker(TodayCalmCopy.scheduleTitle, selection: $showingSuggestion) {
+          Text(comparisonTitle(false)).tag(false)
+          Text(comparisonTitle(true)).tag(true)
+        }
+      } label: {
+        Label(comparisonTitle(showingSuggestion), systemImage: "calendar")
+      }
+      .menuStyle(.borderlessButton)
+    }
+    .accessibilityIdentifier("today.rail.compare")
+  }
+
+  private func comparisonTitle(_ proposed: Bool) -> String {
+    proposed ? TodayCalmCopy.suggestionTitle : TodayCalmCopy.currentScheduleTitle
   }
 
   /// The product day as a date in the calendar the grid lays its days out in.

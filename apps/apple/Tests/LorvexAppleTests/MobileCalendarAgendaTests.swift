@@ -330,3 +330,39 @@ func mobileCalendarSearchDoesNotHideReadFailure() async throws {
     try await store.searchCalendarAgenda(matching: "meeting", calendar: .current)
   }
 }
+
+@MainActor @Test
+func mobileCalendarAgendaClockKeepsOnlyTheSelectedDaysPlan() throws {
+  let key = "2026-11-01"
+  var task = makeAgendaTask(id: "Outline", plannedDate: LorvexDateFormatters.ymdUTC.date(from: key))
+  #expect(MobileAgendaClock(task: task, day: key) == nil)
+  task.plannedTime = 555..<610
+  let clock = try #require(MobileAgendaClock(task: task, day: key))
+  #expect(clock.start == 555 && clock.end == 610)
+  #expect(MobileAgendaClock(task: task, day: "2026-11-02") == nil)
+  task.status = .completed
+  #expect(MobileAgendaClock(task: task, day: key) == nil)
+}
+
+@MainActor @Test
+func mobileCalendarAgendaClockPreservesDayAndOffsetWording() throws {
+  let key = "2026-11-01"
+  let day = makeAgendaEvent(id: "day", title: "Away", startDate: key)
+  #expect(MobileAgendaClock(event: day, day: key) == nil)
+  var event = makeAgendaEvent(id: "trip", title: "Travel", startDate: key, startTime: "01:30")
+  let startOnly = try #require(MobileAgendaClock(event: event, day: key))
+  #expect(startOnly.start == 90 && startOnly.end == nil)
+  event.endDate = "2026-11-02"
+  event.endTime = "00:00"
+  #expect(MobileAgendaClock(event: event, day: key)?.end == 1440)
+  event.endTime = "01:30"
+  #expect(MobileAgendaClock(event: event, day: key) == nil)
+  #expect(MobileAgendaClock(event: event, day: "2026-11-02") == nil)
+
+  // Two occurrences of 1:30 on the same day. The offsets distinguish them.
+  event.endDate = key
+  let first = try #require(ISO8601DateFormatter().date(from: "2026-11-01T08:30:00Z"))
+  event.projection = CalendarEventProjection(
+    timezone: "America/Los_Angeles", start: first, end: first.addingTimeInterval(3600))
+  #expect(MobileAgendaClock(event: event, day: key) == nil)
+}

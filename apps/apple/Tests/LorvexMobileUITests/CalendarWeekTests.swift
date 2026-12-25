@@ -545,6 +545,34 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertTrue((start.value as? String)?.contains("Oct 22, \(year)") == true, String(describing: start.value))
   }
 
+  @MainActor func testMonthAgendaTimesOpenTheMatchingEntries() {
+    continueAfterFailure = false
+    let app = launchMonth()
+    func row(_ id: String, _ title: String) -> XCUIElement {
+      app.buttons.matching(
+        NSPredicate(format: "identifier BEGINSWITH %@ AND label CONTAINS %@", id, title)
+      ).firstMatch
+    }
+    let event = row("mobileCalendar.agendaRow.", "Team standup")
+    let task = row("mobileCalendar.agendaTaskRow.", "Review the Q3 planning doc")
+    XCTAssertTrue(event.waitForExistence(timeout: 15))
+    XCTAssertTrue(task.waitForExistence(timeout: 8))
+    for (entry, start, end) in [(event, "9:00", "9:30"), (task, "9:45", "10:30")] {
+      for time in [start, end] {
+        XCTAssertEqual(entry.label.components(separatedBy: time).count, 2, entry.label)
+      }
+    }
+    keepWeek(app, "Agenda times")
+    let time = CGVector(dx: 0.92, dy: 0.5)
+    event.coordinate(withNormalizedOffset: time).tap()
+    let cancel = app.buttons["mobileEditCalendarEvent.cancel"]
+    XCTAssertTrue(cancel.waitForExistence(timeout: 8))
+    cancel.tap()
+    XCTAssertTrue(cancel.waitForNonExistence(timeout: 6))
+    task.coordinate(withNormalizedOffset: time).tap()
+    XCTAssertTrue(app.buttons["task.detail.more"].waitForExistence(timeout: 8))
+  }
+
   @MainActor func testMonthAgendaFoldsAndKeepsItsDay() {
     continueAfterFailure = false
     let app = launchMonth()

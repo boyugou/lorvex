@@ -14,6 +14,8 @@ import SwiftUI
 /// the row (``MobileCalendarEventDeletion``). A free today, or a free pinned day, reads
 /// "Nothing planned"; so does an agenda with no day to list.
 struct MobileCalendarAgendaPanel: View {
+  @Environment(\.dynamicTypeSize) private var typeSize
+
   /// Where the agenda stands: `.beside` the grid, a sidebar list on its own
   /// grouped background, as beside an iPad's grid; or `.under` it, a plain
   /// list that continues the grid's surface, as under the month grid of an
@@ -105,7 +107,9 @@ struct MobileCalendarAgendaPanel: View {
             case .task(let task):
               MobileCalendarAgendaTaskRow(
                 task: task, dayKey: day.key, isMutating: taskIsMutating(task.id),
-                isBlocked: taskIsBlocked(task.id), actions: taskActions(task),
+                isBlocked: taskIsBlocked(task.id),
+                clock: typeSize.isAccessibilitySize ? nil : MobileAgendaClock(task: task, day: day.key),
+                actions: taskActions(task),
                 open: {
                   selectDay?(day.date)
                   openTask(task)
@@ -137,7 +141,9 @@ struct MobileCalendarAgendaPanel: View {
       selectDay?(day.date)
       editEvent(event)
     } label: {
-      MobileCalendarAgendaRow(event: event, dayKey: dayKey, isPast: isPast, searchQuery: searchQuery)
+      MobileCalendarAgendaRow(
+        event: event, dayKey: dayKey, isPast: isPast, searchQuery: searchQuery,
+        clock: typeSize.isAccessibilitySize ? nil : MobileAgendaClock(event: event, day: dayKey))
     }
     .buttonStyle(.plain)
     .lorvexRowHoverEffect()

@@ -4130,8 +4130,10 @@ day, week or month. Tap the numbered calendar between them to return to
 
 In **Month**, a dot marks an event and a ring marks a task. Larger cells
 show titles. Tap a day to see its agenda or swipe across the dates to change
-months.
-Drag a task from the agenda onto another date to move it.
+months. In the iPhone and iPad agenda, read down the time column to see
+when each meeting or scheduled task starts. Its end time sits underneath.
+At accessibility text sizes, the times move below the title. Tap a time
+to open the entry or drag a task onto another date to move it.
 
 Tap the date above the calendar in any view to go straight to another
 day. Choose the month, year and day, check the date above the picker,

@@ -100,9 +100,13 @@ private struct MobileHabitMomentumPanel: View {
     .accessibilityIdentifier("mobileHabits.detail.momentum")
   }
 
-  /// The dial with the period's name and count, beside it while both fit
-  /// whole and under it in a narrower width.
-  private var ring: some View {
+  /// The day editor already shows the exact count for a multi-check habit.
+  /// Keep the separate dial for cadence goals and one-tap habits.
+  @ViewBuilder private var ring: some View {
+    if habit.targetCount <= 1 { periodDial }
+  }
+
+  private var periodDial: some View {
     ViewThatFits(in: .horizontal) {
       HStack(spacing: LorvexDesign.Spacing.m) {
         dial

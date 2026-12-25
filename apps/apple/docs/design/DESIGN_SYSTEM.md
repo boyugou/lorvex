@@ -2850,6 +2850,23 @@ See Apple's [Menus](https://developer.apple.com/design/human-interface-guideline
 and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
 guidance, checked December 20, 2026.
 
+### 2026-12-24 · Correcting a past check-in on iPhone
+
+- At 375 points with the older 20-point page margins, the card left 307
+  points for seven 44-point dates. Let the outer targets use part of the
+  card padding. Keep the actions aligned with the rest of the card. Use
+  a date menu in a narrower pane or at accessibility sizes. Selecting a
+  date never records a check-in.
+- On the SE simulator the first pass split “Complete” across two lines at
+  the largest text size. Drop the decorative action symbols at these sizes.
+  The menu already names the day, so the actions need no second heading.
+- The first pass also repeated a partial count in the week, the stepper
+  and a dial. Read the selected count at the stepper. When correcting
+  yesterday, keep today's partial count under today's date if it fits.
+  Keep a ring for a wider count and the full reading for VoiceOver.
+  MobileHabitDayTests checks the older margins. HabitDayTests checks
+  touch areas, switching dates, and correcting one count at a time.
+
 ### 2026-12-20 · An unsuccessful search on Mac
 
 - Try `-uiPreviewSearchMiss Overnight` at 1000 × 600. Tasks, Calendar,

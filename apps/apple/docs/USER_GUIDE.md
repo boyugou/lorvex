@@ -3397,7 +3397,10 @@ the reason, destination list and timing. **No Date** keeps it off Today.
 **Review** opens a more detailed proposal, including any notes or checklist.
 For example, uncheck a weekly repeat to take the first occurrence just once.
 You can change the list, edit the title, remove reminders or clear an
-unwanted date. **Add** saves your changes. If you close with unsaved
+unwanted date. Choose **Estimate** to set, change or clear the time you
+expect the task to take. For example, changing the estimate from 25 to 40
+minutes keeps a 2:00–2:25 PM calendar block in place. Adjust **Time** separately
+if you want to reserve more space. **Add** saves your changes. If you close with unsaved
 edits, Lorvex asks before discarding them.
 
 On Mac, **Dismiss** crosses out a suggestion. If a similar task exists,

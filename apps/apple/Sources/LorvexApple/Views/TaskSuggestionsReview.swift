@@ -490,7 +490,11 @@ struct TaskSuggestionRow: View {
           localized: "task_detail.picker.no_date", defaultValue: "No Date", table: "Localizable",
           bundle: LorvexL10n.bundle))
     }
-    if let minutes = task.estimatedMinutes { parts.append(LorvexDurationFormat.minutes(minutes)) }
+    if let estimate = LorvexTaskFieldChoices.estimateLabel(
+      minutes: task.estimatedMinutes, scheduledMinutes: task.plannedTime?.count)
+    {
+      parts.append(estimate)
+    }
     if task.priority != .p2 { parts.append(task.priority.localizedPhrase) }
     return parts.joined(separator: "  ·  ")
   }

@@ -11,6 +11,7 @@ struct TaskSuggestionEditor: View {
   private typealias Copy = TaskDetailSentenceCopy
 
   @FocusState private var writingNote: Bool
+  @State private var editingEstimate = false
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
@@ -36,6 +37,10 @@ struct TaskSuggestionEditor: View {
             }
             .fixedSize()
           }
+        }
+        GridRow {
+          Text(Copy.addLength).foregroundStyle(.secondary)
+          estimate
         }
         GridRow {
           Text(Copy.addDue).foregroundStyle(.secondary)
@@ -180,10 +185,40 @@ struct TaskSuggestionEditor: View {
     .help(text)
   }
 
-  @ViewBuilder private var extras: some View {
-    if let minutes = proposal.draft.estimatedMinutes {
-      removable(LorvexDurationFormat.minutes(minutes)) { proposal.draft.estimatedMinutes = nil }
+  private var estimate: some View {
+    let minutes = proposal.draft.estimatedMinutes
+    let empty = String(
+      localized: "task_detail.picker.no_length", defaultValue: "No Estimate", table: "Localizable",
+      bundle: LorvexL10n.bundle)
+    return Button {
+      editingEstimate = true
+    } label: {
+      HStack(spacing: LorvexDesign.Spacing.sm) {
+        Text(minutes.map { LorvexDurationFormat.minutes($0) } ?? empty)
+          .foregroundStyle(minutes == nil ? .secondary : .primary)
+        Image(systemName: "chevron.down").imageScale(.small).foregroundStyle(.secondary)
+      }
+      .padding(.horizontal, LorvexDesign.Spacing.s)
+      .frame(minHeight: 28)
+      .background(LorvexDesign.Palette.insetFill, in: Capsule())
+      .contentShape(Capsule())
     }
+    .buttonStyle(.plain)
+    .accessibilityLabel(Copy.addLength)
+    .accessibilityValue(minutes.map { LorvexDurationFormat.minutes($0, style: .spoken) } ?? empty)
+    .accessibilityIdentifier("suggestions.estimate")
+    .popover(isPresented: $editingEstimate) {
+      TaskDetailLengthPicker(
+        minutesText: Binding(
+          get: { LorvexTaskFieldChoices.text(forMinutes: proposal.draft.estimatedMinutes ?? 0) },
+          set: { proposal.draft.estimatedMinutes = LorvexTaskFieldChoices.estimate(from: $0) }),
+        scheduledMinutes: proposal.draft.plannedTime?.count
+      )
+      .padding(LorvexDesign.Spacing.m)
+    }
+  }
+
+  @ViewBuilder private var extras: some View {
     if let tags = proposal.draft.tags, !tags.isEmpty {
       removable(tags.map { "#" + $0 }.joined(separator: "  ")) { proposal.draft.tags = [] }
     }

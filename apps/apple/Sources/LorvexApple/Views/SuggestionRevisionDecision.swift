@@ -92,7 +92,13 @@ struct SuggestionRevisionDecision: View {
           table: "Localizable", bundle: LorvexL10n.bundle))
     }
     var removals: [String] = []
-    if mine.estimatedMinutes != old.estimatedMinutes { removals.append(Copy.addLength) }
+    if mine.estimatedMinutes != old.estimatedMinutes {
+      if let minutes = mine.estimatedMinutes {
+        summary.append(Copy.addLength + " · " + LorvexDurationFormat.minutes(minutes))
+      } else {
+        removals.append(Copy.addLength)
+      }
+    }
     if mine.tags != old.tags { removals.append(Copy.addTag) }
     if mine.dependsOn != old.dependsOn { removals.append(Copy.addWaitsOn) }
     for change in changes.value.reminders.difference(from: changes.original.reminders) {

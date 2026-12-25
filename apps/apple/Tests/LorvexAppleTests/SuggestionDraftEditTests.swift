@@ -47,6 +47,30 @@ struct SuggestionDraftEditTests {
     #expect(try await app.loadTask(id: saved.id).checklistItems.map(\.text) == ["Print", "Share"])
   }
 
+  @Test("Keeping my estimate adopts the assistant's revised calendar block", arguments: [nil, 40] as [Int?])
+  func estimateAcrossRevision(minutes: Int?) async throws {
+    let core = try SwiftLorvexCoreService.inMemory()
+    let token = try await core.proposeTaskForMcp(
+      draft: .init(title: "Outline", estimatedMinutes: 25, plannedDate: wed, plannedTime: 840..<865),
+      reason: "Workshop", reference: "outline")
+    let first = try #require(try await core.loadToday().suggestions.first)
+    let original = try #require(first.proposal)
+    var edit = SuggestionDraftEdit(version: first.id, original: original, value: original)
+    edit.value.draft.estimatedMinutes = minutes
+    let receipt: String = try #require(token)
+    _ = try await core.proposeTaskForMcp(
+      draft: .init(title: "Final outline", estimatedMinutes: 30, plannedDate: fri, plannedTime: 600..<660),
+      reason: "Moved to Friday", reference: "outline", replacing: receipt)
+    let update = try #require(try await core.loadToday().suggestions.first)
+    let recovered = try #require(edit.recovery(for: update))
+    #expect(recovered.value.draft.estimatedMinutes == minutes)
+    #expect(try await core.loadSearchIndexTasks().isEmpty)
+    let created = try #require(try await core.resolveTaskSuggestion(id: update.id, decision: .edited(recovered.value)))
+    let saved = try await core.loadTask(id: created.id)
+    #expect(saved.estimatedMinutes == minutes)
+    #expect(saved.plannedDate == fri && saved.plannedTime == 600..<660)
+  }
+
   @Test func movingTimeSurvivesARevisionWithoutFreezingOtherFields() async throws {
     let core = try SwiftLorvexCoreService.inMemory()
     let token = try await core.proposeTaskForMcp(

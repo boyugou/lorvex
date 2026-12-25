@@ -244,6 +244,53 @@ final class SuggestionReviewTests: XCTestCase {
   }
 
   @MainActor
+  func testChangingEstimateDoesNotMoveTheProposedBlock() throws {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewSuggestions",
+      "-lorvexPreviewSuggestionReview", "-lorvexOpenURL", "lorvex://tab/tasks",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let estimate = app.buttons["suggestions.estimate"].firstMatch
+    XCTAssertTrue(estimate.waitForExistence(timeout: 20))
+    for _ in 0..<3 where !estimate.isHittable { app.swipeUp() }
+    let time = app.buttons["suggestions.time"].firstMatch
+    let block = time.label
+    XCTAssertTrue(block.contains("2:25"), block)
+    estimate.tap()
+    let field = app.textFields["task.estimate.minutes"].firstMatch
+    XCTAssertTrue(field.waitForExistence(timeout: 8))
+    XCTAssertEqual(field.value as? String, "25")
+    let done = app.buttons["suggestions.estimate.done"].firstMatch
+    capture("Estimate and reserved time")
+    field.tap()
+    app.typeText("1441")
+    XCTAssertFalse(done.isEnabled)
+    app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 8))
+    app.typeText("40")
+    XCTAssertTrue(done.isEnabled)
+    done.tap()
+    XCTAssertTrue(field.waitForNonExistence(timeout: 6))
+    XCTAssertTrue(estimate.waitForExistence(timeout: 5))
+    XCTAssertTrue(estimate.value as? String == "40 minutes", estimate.debugDescription)
+    XCTAssertEqual(time.label, block)
+    capture("A longer estimate leaves the meeting slot intact")
+    app.buttons["suggestions.accept"].firstMatch.tap()
+    let saved = app.buttons["suggestions.saved"].firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 8))
+    saved.tap()
+    let plan = app.buttons["task.detail.row.doOn"].firstMatch
+    XCTAssertTrue(plan.waitForExistence(timeout: 8))
+    XCTAssertTrue(plan.label.contains("2:25"), plan.label)
+    let amount = app.buttons["task.detail.row.estimate"].firstMatch
+    for _ in 0..<3 where !amount.isHittable { app.swipeUp() }
+    XCTAssertTrue(amount.label.contains("40"), amount.label)
+    capture("Saved estimate and original time")
+  }
+
+  @MainActor
   func testAdjustReminderBeforeAddingSuggestion() throws {
     continueAfterFailure = false
     let app = LorvexApp()

@@ -36,10 +36,16 @@ public enum LorvexTaskFieldChoices {
   /// Without a reservation the duration stands alone. If it differs from
   /// the scheduled block, say which time it represents.
   public static func estimateLabel(_ task: LorvexTask, style: LorvexDurationFormat.Style = .compact) -> String? {
-    guard let minutes = task.estimatedMinutes else { return nil }
+    estimateLabel(minutes: task.estimatedMinutes, scheduledMinutes: task.plannedTime?.count, style: style)
+  }
+
+  public static func estimateLabel(
+    minutes: Int?, scheduledMinutes: Int?, style: LorvexDurationFormat.Style = .compact
+  ) -> String? {
+    guard let minutes else { return nil }
     let duration = LorvexDurationFormat.minutes(minutes, style: style)
-    guard let block = task.plannedTime else { return duration }
-    if block.count == minutes { return style == .spoken ? duration : nil }
+    guard let scheduledMinutes else { return duration }
+    if scheduledMinutes == minutes { return style == .spoken ? duration : nil }
     return estimateTitle + " " + duration
   }
 

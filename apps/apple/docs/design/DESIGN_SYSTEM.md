@@ -3262,3 +3262,19 @@ Compare the December, January and folded January attachments from
 `CalendarWeekTests` with light Chinese iPad and dark German SE captures
 of `calendar`, `calendar-week` and `calendar-month`. Check the large text
 layout and a narrow iPad column in `CalendarHourScaleTests`.
+
+### 2026-12-24 · Reading counts on the iPhone and iPad Tasks home
+
+- On iPad the count for All sat closer to the next calendar icon than to
+  All. A large number above each title took space from lists. Plain inline
+  text made “Priority 2” sound like a level. Put a quiet count badge beside
+  each name and give VoiceOver the number with its localized task unit.
+- Measure the grid and place the links in one layout pass. Reserve space for
+  two digits while loading. On an SE, going from 7 scheduled tasks to 56
+  previously pushed Inbox down a row in the first badge design. Allow longer
+  counts to grow. Stack long translations together and use one column at
+  accessibility sizes.
+
+Compare the “Task collections” and “Large task collections” attachments in
+`TaskPlanningTests`. Capture the `tasks` route with and without
+`-lorvexSeedStressData` on an SE and check the position of Inbox.

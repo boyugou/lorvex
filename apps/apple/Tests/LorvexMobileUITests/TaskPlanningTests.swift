@@ -74,11 +74,19 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(scheduled.exists)
     XCTAssertEqual(all.frame.midY, scheduled.frame.midY, accuracy: 1)
     XCTAssertEqual(all.frame.width, scheduled.frame.width, accuracy: 1)
-    let loaded = app.buttons.matching(
-      NSPredicate(
-        format: "identifier == 'mobileTasks.collection.All' AND label MATCHES 'All, [0-9]+'")
-    ).firstMatch
-    XCTAssertTrue(loaded.waitForExistence(timeout: 8), all.label)
+    for title in ["All", "Scheduled", "Priority", "Someday"] {
+      let button = app.buttons["mobileTasks.collection." + title]
+      let loaded = app.buttons.matching(
+        NSPredicate(
+          format: "identifier == %@ AND label == %@ AND value MATCHES '[0-9]+ tasks?'",
+          button.identifier, title)
+      ).firstMatch
+      XCTAssertTrue(loaded.waitForExistence(timeout: 8), button.debugDescription)
+      XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+      XCTAssertTrue(button.isHittable)
+    }
+    XCTAssertFalse(all.frame.intersects(scheduled.frame))
+    attach(app, "Task collections")
     add.tap()
     let cancel = app.buttons["mobileCreateList.cancel"]
     XCTAssertTrue(cancel.waitForExistence(timeout: 6), app.debugDescription)
@@ -95,6 +103,29 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertFalse(habits.frame.intersects(memory.frame))
     memory.tap()
     XCTAssertTrue(app.navigationBars["Memory"].waitForExistence(timeout: 8), app.debugDescription)
+  }
+
+  @MainActor
+  func testCollectionsAtAccessibilitySizeKeepCountsWithTheirDestinations() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexOpenURL", "lorvex://tab/tasks",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityL",
+    ]
+    app.launch()
+    let all = app.buttons["mobileTasks.collection.All"]
+    let scheduled = app.buttons["mobileTasks.collection.Scheduled"]
+    let priority = app.buttons["mobileTasks.collection.Priority"]
+    XCTAssertTrue(priority.waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertLessThanOrEqual(all.frame.maxY, scheduled.frame.minY)
+    XCTAssertLessThanOrEqual(scheduled.frame.maxY, priority.frame.minY)
+    XCTAssertEqual(priority.frame.minX, all.frame.minX, accuracy: 1)
+    XCTAssertTrue(priority.isHittable)
+    attach(app, "Large task collections")
+    priority.tap()
+    XCTAssertTrue(app.navigationBars["Priority"].waitForExistence(timeout: 8), app.debugDescription)
   }
 
   @MainActor

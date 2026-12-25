@@ -8,6 +8,12 @@ import LorvexCore
 /// app), not this framework's catalog. Every native localized lookup must pass
 /// `MobileL10n.bundle` explicitly so it reaches the module catalog.
 enum MobileL10n {
+  static func taskCount(_ count: Int) -> String {
+    String(
+      localized: "calendar.month.tasks.a11y", defaultValue: "\(count) tasks",
+      table: "Localizable", bundle: MobileL10n.bundle)
+  }
+
   static var dismiss: String {
     String(localized: "common.dismiss", defaultValue: "Dismiss", table: "Localizable", bundle: MobileL10n.bundle)
   }

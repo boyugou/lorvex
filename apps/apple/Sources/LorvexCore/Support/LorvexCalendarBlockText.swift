@@ -10,12 +10,11 @@ import SwiftUI
 /// 2. the title on one line, with the time under it;
 /// 3. one line: the title with the time beside it when both fit whole,
 ///    otherwise the title alone;
-/// 4. that line centered in the block (the first single-line choice on iOS);
-/// 5. the title alone, centered and scaled down as far as ``minimumScale``,
+/// 4. the title alone, centered and scaled down as far as ``minimumScale``,
 ///    so a block shorter than one line of text still shows the title whole
 ///    instead of clipping its lower half.
 ///
-/// The first three arrangements keep `verticalPadding` above and below the
+/// The first two arrangements keep `verticalPadding` above and below the
 /// text; the last two give the block every point it has, at the cost of the
 /// breathing room. A time shows the range ("1:00 – 1:30 PM") where it fits
 /// the width, otherwise the single time ("1:00 PM"), and where that does not
@@ -28,7 +27,7 @@ import SwiftUI
 /// block (a plan block whose task is completed) reads struck through and
 /// secondary.
 public struct LorvexCalendarBlockText<Accessory: View>: View {
-  /// The smallest scale the fifth arrangement draws the title at. A block
+  /// The smallest scale the last arrangement draws the title at. A block
   /// still shorter than the title's line at this size clips it evenly at the
   /// top and bottom, which keeps the middle of the glyphs readable.
   public static var minimumScale: CGFloat { 0.8 }
@@ -73,7 +72,8 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
     self.title = title
     self.time = time
     self.range = range
-    self.location = location?.trimmingCharacters(in: .whitespacesAndNewlines)
+    let place = location?.trimmingCharacters(in: .whitespacesAndNewlines)
+    self.location = place.flatMap { $0.isEmpty || $0.contains(where: \.isNewline) ? nil : $0 }
     self.titleFont = titleFont
     self.isDone = isDone
     self.handoff = handoff
@@ -98,9 +98,6 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
         padded(titleText.lineLimit(3))
         padded(titleText.lineLimit(2))
       }
-      #if !os(iOS)
-        padded(oneLine)
-      #endif
       centered(oneLine)
       centered(titleText.lineLimit(1).minimumScaleFactor(Self.minimumScale))
     }
@@ -131,6 +128,13 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
   private var oneLine: some View {
     ViewThatFits(in: .horizontal) {
       if let time {
+        if let location {
+          HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
+            titleText.lineLimit(1)
+            clockAndPlace(range ?? time, location)
+          }
+          .fixedSize()
+        }
         if let range { titleBeside(range) }
         titleBeside(time)
       }
@@ -157,16 +161,7 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.hairline) {
       titleText.lineLimit(titleLines)
       ViewThatFits(in: .horizontal) {
-        if let location, !location.isEmpty, !location.contains(where: \.isNewline) {
-          HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
-            timeText(range ?? time)
-            Image(systemName: "mappin").accessibilityHidden(true)
-            Text(userContent: location).lineLimit(1)
-          }
-          .font(LorvexDesign.Typography.tertiaryText)
-          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
-          .fixedSize()
-        }
+        if let location { clockAndPlace(range ?? time, location) }
         if let range { timeText(range) }
         timeText(time)
         // A lane narrower than the single time: "11:00 A" tells less than no
@@ -174,6 +169,18 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
         Color.clear.frame(width: 0, height: 0)
       }
     }
+  }
+
+  /// Leave the place out entirely when showing it would shorten a title or clock.
+  private func clockAndPlace(_ clock: String, _ location: String) -> some View {
+    HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
+      timeText(clock)
+      Image(systemName: "mappin").accessibilityHidden(true)
+      Text(userContent: location).lineLimit(1)
+    }
+    .font(LorvexDesign.Typography.tertiaryText)
+    .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+    .fixedSize()
   }
 
   private var titleText: some View {

@@ -2,6 +2,14 @@ import LorvexCore
 import SwiftUI
 
 enum CalendarEventBlockMetrics {
+  /// Give a single appointment the same title as a task row when a
+  /// half-hour block has the whole day column. Keep compact type for
+  /// overlaps, shorter slots and the seven-day grid.
+  static func titleFont(days: Int, lanes: Int, height: CGFloat) -> Font {
+    days == 1 && lanes == 1 && height >= CalendarWeekGridMetrics.hourHeight / 2
+      ? LorvexDesign.Typography.primaryText : LorvexDesign.Typography.tertiaryText
+  }
+
   static let verticalPadding: CGFloat = 2
   static let horizontalPadding: CGFloat = 4
   /// An event's text clears its rail by as much as a task's clears its circle.
@@ -79,12 +87,16 @@ extension CalendarWeekGridView {
           range: landed.map {
             lorvexClockRangeLabel(startMinutes: $0.lowerBound, endMinutes: $0.upperBound)
           } ?? block.rangeLabel,
+          location: block.event.location,
+          titleFont: CalendarEventBlockMetrics.titleFont(
+            days: totalDays, lanes: block.laneCount, height: renderedHeight),
           verticalPadding: CalendarEventBlockMetrics.verticalPadding
         ) {
           if !block.event.combinedEventCopies.isEmpty { CalendarCombinedEventMark() }
         }
       }
     }
+    .frame(maxWidth: LorvexDesign.TextColumn.page, alignment: .leading)
     .padding(.leading, textInset)
     .padding(
       .trailing,

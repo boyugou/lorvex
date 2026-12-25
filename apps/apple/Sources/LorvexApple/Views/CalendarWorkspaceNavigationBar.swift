@@ -3,15 +3,33 @@ import SwiftUI
 
 /// The page's title is the period it shows, so the toolbar repeats no date.
 struct CalendarWorkspaceHeader: View {
+  let store: AppStore
   let title: String
-  let subtitle: String
+  let day: CalendarGridDay?
   let toolbar: CalendarWorkspaceToolbar
 
   var body: some View {
     WorkspacePlanHeaderChrome {
       HStack(spacing: LorvexDesign.Spacing.s) {
-        WorkspaceHeaderIdentity(
-          title: title, subtitle: subtitle, icon: "calendar", accessibilityIdentifier: "calendar.nav.identity")
+        if let day, !day.isEmpty {
+          let summary = store.calendarLoad([day]).days.first.flatMap(CalendarWeekDayLoadCaption.init)?.sentence
+          let identity = WorkspaceHeaderIdentity(
+            title: title, subtitle: summary ?? "", icon: "calendar", accessibilityIdentifier: "calendar.nav.identity"
+          ) {
+            Image(systemName: "chevron.down")
+              .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
+              .foregroundStyle(.secondary)
+              .accessibilityHidden(true)
+          }
+          CalendarAgendaHeader(
+            day: day, date: title, selectEvent: { store.toggleEventInspector($0) },
+            openTask: { store.selectTaskFromList($0.id) }, label: identity
+          )
+          .id(day.dayKey)
+        } else {
+          WorkspaceHeaderIdentity(
+            title: title, subtitle: "", icon: "calendar", accessibilityIdentifier: "calendar.nav.identity")
+        }
         if toolbar.navigationInHeader {
           Spacer(minLength: 0)
           toolbar.periodControls

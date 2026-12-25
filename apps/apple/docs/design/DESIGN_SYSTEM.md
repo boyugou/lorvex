@@ -2963,7 +2963,7 @@ dashed boxes.
 - The page's title is the period ("December 2026", "Tuesday, December 22").
   It said "Calendar", beside a sidebar that already does, while the date sat
   small in the toolbar.
-- One day has no column header of its own, and its blocks stop at 720 pt with
+- One day has no column header of its own. Its blocks originally stopped at 720 pt with
   room for six side by side. They ran the window's width, so a title and its
   end stood a hand apart.
 - An event's text clears its rail by 5.5 pt instead of 1.5.
@@ -3371,3 +3371,25 @@ Compare `calendar` and `calendar-week` at 11:20 with `CalendarWeekTests`
 the last word in the week, and the address after opening Design review.
 Long titles can still shorten in a narrow week. Use the day or agenda for
 the full text.
+
+### 2026-12-24 · Reading and clicking a wide day on Mac
+
+In a 1080 pt calendar, clicking the same spot near the right edge at
+10:30 and 11:30 opened New Event over a meeting and a planned task.
+Only the blocks stopped at 720 pt. The hour lines and creation area
+continued across the window.
+
+- Use the whole lane for the appointment and the all-day strip. Limit the
+  text to the reading column. Keep the title, clock and room together at
+  the leading edge. A single appointment of at least half an hour has room
+  for the regular task title. Overlapping lanes and weeks keep smaller text.
+- A short meeting can fit its room on the same line. Drop the room before
+  the time or title would shorten. Keep the full address in the details.
+- In Day, the date above the grid opens the same agenda as a Week date.
+  Omit the arrow and button on an empty day.
+
+Compare the Mac tour’s `calendar-day` in a wide window and a crowded narrow
+one. `wideDayHitTargets` clicks two occupied times and a free one in the same
+column. `shortMeetingPlace` compares the rendered labels with and without a
+place. Revisit if a crowded day hides the identity of a meeting or the
+location obscures its time.

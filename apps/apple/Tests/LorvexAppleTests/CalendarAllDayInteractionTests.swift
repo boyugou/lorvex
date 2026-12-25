@@ -259,6 +259,82 @@
       #expect(nextBlock == 1)
     }
 
+    @Test("A wide day opens the occupied hour all the way across and still creates in free time")
+    func wideDayHitTargets() async throws {
+      let suite = "lorvex.day.\(UUID().uuidString)"
+      let defaults = try #require(UserDefaults(suiteName: suite))
+      defer { defaults.removePersistentDomain(forName: suite) }
+      defaults.set("day", forKey: "calendar.workspace.mode")
+      let core = try makeInMemoryCore()
+      let day = try #require(try await core.loadToday().logicalDay)
+      _ = try await core.createCalendarEvent(
+        title: "Planning", startDate: day, endDate: nil, startTime: "10:00", endTime: "11:00",
+        allDay: false, location: "Studio", notes: nil)
+      _ = try await core.createCalendarEvent(
+        title: "Critique", startDate: day, endDate: nil, startTime: "13:00", endTime: "13:30",
+        allDay: false, location: "Room 12", notes: nil)
+      let task = try await core.createTask(
+        .init(
+          title: "Write minutes", plannedDate: PlannedDayBridge.storageDate(forLogicalDay: day),
+          plannedTime: 660..<720))
+      let store = AppStore(core: core, defaults: defaults)
+      store.today = try await core.loadToday()
+      let actions = CalendarEventActions()
+      let host = Host(
+        rootView: CalendarWorkspaceView(store: store)
+          .environment(\.mainCalendarEventActions, actions)
+          .defaultAppStorage(defaults).frame(width: 1080, height: 760))
+      let window = NSPanel(
+        contentRect: NSRect(x: -16000, y: -16000, width: 1080, height: 760),
+        styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+      window.contentView = host
+      window.orderBack(nil)
+      defer { window.orderOut(nil); window.contentView = nil }
+      try #require(
+        try await waitForUIState(timeout: .seconds(5)) {
+          store.calendarTimeline?.events.contains { $0.title == "Planning" } == true && self.scrollView(in: host) != nil
+        })
+      let event = try #require(store.calendarTimeline?.events.first { $0.title == "Planning" })
+      let scroll = try #require(scrollView(in: host))
+      let hour = CalendarWeekGridMetrics.hourHeight
+      scroll.contentView.scroll(to: CGPoint(x: 0, y: 8 * hour))
+      scroll.reflectScrolledClipView(scroll.contentView)
+      try await Task.sleep(for: .milliseconds(150))
+      if let path = ProcessInfo.processInfo.environment["LORVEX_STRIP_CAPTURES"] {
+        try capture(host, "wide-day", path)
+      }
+      func click(_ time: CGFloat) throws {
+        let rect = scroll.convert(scroll.bounds, to: nil)
+        let point = CGPoint(x: rect.maxX - 70, y: rect.maxY + scroll.contentView.bounds.origin.y - time * hour)
+        try #require(rect.contains(point))
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+          let event = try #require(
+            NSEvent.mouseEvent(
+              with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+              windowNumber: window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))
+          window.sendEvent(event)
+        }
+      }
+      try click(10.5)
+      try #require(
+        try await waitForUIState(timeout: .seconds(3)) {
+          store.selectedCalendarEventID == event.id || actions.activeSheet != nil
+        })
+      #expect(store.selectedCalendarEventID == event.id)
+      #expect(actions.activeSheet == nil)
+      actions.activeSheet = nil
+      try click(11.5)
+      try #require(
+        try await waitForUIState(timeout: .seconds(3)) {
+          store.selectedTaskID == task.id || actions.activeSheet != nil
+        })
+      #expect(store.selectedTaskID == task.id)
+      #expect(actions.activeSheet == nil)
+      actions.activeSheet = nil
+      try click(12.5)
+      #expect(try await waitForUIState(timeout: .seconds(3)) { actions.activeSheet != nil })
+    }
+
     private func scrollView(in node: NSView) -> NSScrollView? {
       if let scroll = node as? NSScrollView { return scroll }
       for child in node.subviews {

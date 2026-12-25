@@ -67,6 +67,8 @@ extension CalendarWeekGridView {
             startMinutes: landed?.lowerBound ?? block.startMin,
             endMinutes: landed?.upperBound ?? block.endMin),
           isDone: block.isDone, handoff: handoff,
+          titleFont: CalendarEventBlockMetrics.titleFont(
+            days: totalDays, lanes: block.laneCount, height: renderedHeight),
           verticalPadding: CalendarEventBlockMetrics.verticalPadding
         ) {
           CalendarTaskCompletionCircle(store: store, task: block.task)
@@ -74,6 +76,7 @@ extension CalendarWeekGridView {
         }
       }
     }
+    .frame(maxWidth: LorvexDesign.TextColumn.page, alignment: .leading)
     .padding(.leading, LorvexDesign.Spacing.xs)
     .padding(
       .trailing,

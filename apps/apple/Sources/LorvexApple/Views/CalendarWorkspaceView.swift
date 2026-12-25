@@ -1,12 +1,6 @@
 import LorvexCore
 import SwiftUI
 
-private enum CalendarWorkspaceDayMetrics {
-  /// Past this a single day's blocks are bars whose title and end sit an arm's
-  /// length apart.
-  static let maxWidth: CGFloat = 720
-}
-
 struct CalendarWorkspaceView: View {
   @Bindable var store: AppStore
   @Environment(MainWindowLayout.self) private var windowLayout: MainWindowLayout?
@@ -197,7 +191,8 @@ struct CalendarWorkspaceView: View {
 
   private func calendarColumn(planBelow: Bool) -> some View {
     VStack(spacing: 0) {
-      CalendarWorkspaceHeader(title: periodTitle, subtitle: dayLoad ?? "", toolbar: toolbar(planBelow: planBelow))
+      CalendarWorkspaceHeader(
+        store: store, title: periodTitle, day: headerDay, toolbar: toolbar(planBelow: planBelow))
 
       Divider()
 
@@ -236,8 +231,7 @@ struct CalendarWorkspaceView: View {
             // The page's title already names the one day.
             showsDayHeader: false,
             allDayRows: $allDayRows,
-            maxDisplayedLanes: 6,
-            maxDayWidth: CalendarWorkspaceDayMetrics.maxWidth
+            maxDisplayedLanes: 6
           )
         case .week:
           CalendarWeekGridView(
@@ -377,15 +371,14 @@ struct CalendarWorkspaceView: View {
 
   private var periodTitle: String { mode.periodTitle(of: anchorDate, today: logicalTodayAnchor, calendar: calendar) }
 
-  /// How full the one day on screen is, which the week's header says under
-  /// each day's number.
-  private var dayLoad: String? {
+  /// The date, load and agenda refer to the same set of meetings and tasks.
+  private var headerDay: CalendarGridDay? {
     guard mode == .day else { return nil }
-    let day = CalendarGridModel.buildDays(
+    return CalendarGridModel.buildDays(
       rangeStart: visiblePeriod.start, dayCount: 1, calendar: calendar,
       events: store.calendarTimeline?.events ?? [], tasks: store.scheduledTasks,
-      dayKeyFor: { AppStore.ymdFormatter.string(from: $0) })
-    return store.calendarLoad(day).days.first.flatMap(CalendarWeekDayLoadCaption.init)?.sentence
+      dayKeyFor: { AppStore.ymdFormatter.string(from: $0) }
+    ).first
   }
 
   /// Moves `anchorDate` by one visible period. A week step keeps the weekday

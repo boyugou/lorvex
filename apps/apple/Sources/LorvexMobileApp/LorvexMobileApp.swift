@@ -169,6 +169,9 @@ struct LorvexMobileApp: App {
         // app is suspended. The scene can already be active when this observer
         // attaches, so its initial value must take the database back too.
         DatabaseSuspension.resume()
+        #if DEBUG && os(iOS) && targetEnvironment(simulator)
+          if DebugSearchProbe.enabled { DebugSearchProbe.didBecomeActive() }
+        #endif
         Task { await store.refreshOnActivation() }
       }
       #if os(iOS)

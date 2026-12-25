@@ -31,6 +31,9 @@ extension MobileStore {
     _ scope: LocalChangeScope? = nil
   ) async -> MobileCloudSyncLifecycleResult {
     guard !DatabaseSuspension.isSuspended else { return .noData }
+    // A shortcut or another process can commit a task without going
+    // through this store's capture or edit actions.
+    if scope?.changesSearchedTasks != false { scheduleTaskSearchUpdate() }
     // A failed refresh may have left any surface empty.
     if let scope, surfacedRefreshFailureMessage == nil {
       await runLocalRetentionMaintenance()
@@ -93,6 +96,11 @@ extension MobileStore {
     if syncResult != .noData { await refreshSyncStatus() }
     guard syncResult == .newData, let report, report.inbound.canonicalStateChanged else { return }
     let domains = InboundReloadScope.domains(for: report.inbound.appliedEntityTypes)
+    // Publish committed peer tasks even if the app never leaves the
+    // foreground. An unattributed repair can also affect search results.
+    if domains == nil || report.inbound.appliedEntityTypes.contains(.task) {
+      scheduleTaskSearchUpdate()
+    }
     _ = await readLocalSurfaces(.inbound(domains))
     // Inbound apply bypasses the ordinary local-write funnel, so notify any
     // independent same-process store here; the origin guard in the

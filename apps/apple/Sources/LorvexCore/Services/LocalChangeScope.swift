@@ -7,6 +7,9 @@ import LorvexDomain
 /// a local write and a synced one reload the same surfaces.
 public struct LocalChangeScope: Sendable, Equatable {
   public private(set) var domains: Set<InboundReloadDomain>
+  /// Task rows supply the searchable title, due day and visibility.
+  /// A checklist edit refreshes task views but leaves those fields alone.
+  public private(set) var changesSearchedTasks: Bool
   /// Whether a list, a habit, a review or an event changed. The system's search
   /// index holds these beside the tasks.
   public private(set) var changesSearchedContent: Bool
@@ -19,6 +22,7 @@ public struct LocalChangeScope: Sendable, Equatable {
       guard let kind = Self.kinds[table] else { return nil }
       kinds.insert(kind)
     }
+    changesSearchedTasks = kinds.contains(.task)
     changesSearchedContent = !kinds.isDisjoint(with: Self.searchedKinds)
     if kinds.isEmpty {
       domains = []
@@ -32,6 +36,7 @@ public struct LocalChangeScope: Sendable, Equatable {
   public func merged(with other: Self) -> Self {
     var merged = self
     merged.domains.formUnion(other.domains)
+    merged.changesSearchedTasks = changesSearchedTasks || other.changesSearchedTasks
     merged.changesSearchedContent = changesSearchedContent || other.changesSearchedContent
     return merged
   }

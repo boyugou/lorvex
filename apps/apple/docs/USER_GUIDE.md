@@ -3578,6 +3578,12 @@ after it. On iPhone, tap **Schedule** on Today, then **Suggest Times** to
 open the full preview. On iPad and Mac, look for **Suggested Times** in
 Today's schedule.
 
+On a Mac with the schedule beside your list, choose **Current Schedule**
+or **Suggested Times** above the clock to compare the same hours. Proposed
+blocks have a dashed left edge and a calendar icon. Click one to open the
+task and check its saved details. Comparing the two views changes nothing.
+The switch appears only when the proposal changes your schedule.
+
 **Use These Times** applies the preview. **Dismiss** discards the suggested
 times. If some tasks don't fit, expand **Won’t fit** on iPhone or iPad to see
 them. Choose **Plan Tomorrow** to check tomorrow's schedule and select what

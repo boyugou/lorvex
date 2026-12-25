@@ -207,20 +207,7 @@ extension SwiftLorvexCoreService {
     var targets: [String: DayTimesPlan] = [:]
     switch edit {
     case .accept(let proposal):
-      let eligible = proposal.unchangedTasks(in: try loadTodaySnapshot(db))
-      for placement in proposal.placements where eligible.contains(placement.id) {
-        guard targets[placement.id] == nil, placement.time.lowerBound >= 0,
-          placement.time.upperBound <= 1440, !placement.time.isEmpty
-        else {
-          throw LorvexCoreError.validation(field: "times", message: "Invalid or repeated suggested time.")
-        }
-        targets[placement.id] = DayTimesPlan(date: proposal.date, time: placement.time)
-      }
-      // A task outside the reviewed set may have been added by another
-      // writer. Never use its absence from the preview as a clear command.
-      for task in proposal.losingTimes where eligible.contains(task.id) {
-        targets[task.id] = DayTimesPlan(date: proposal.date, time: nil)
-      }
+      return try proposal.scheduleTargets(in: loadTodaySnapshot(db))
     case .clear(let review):
       let current = DayTimesClear(today: try loadTodaySnapshot(db), date: review.date)
       for (id, time) in review.times where current.times[id] == time {

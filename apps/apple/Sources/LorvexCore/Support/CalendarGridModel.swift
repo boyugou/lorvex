@@ -64,6 +64,7 @@ public enum CalendarGridModel {
     calendar: Calendar,
     events: [CalendarTimelineEvent],
     tasks: [LorvexTask],
+    preview: DayTimesProposal.Preview? = nil,
     dayKeyFor: (Date) -> String
   ) -> [CalendarGridDay] {
     let dayDates: [Date] = (0..<max(dayCount, 0)).compactMap {
@@ -158,9 +159,16 @@ public enum CalendarGridModel {
     var taskByBlockID: [String: LorvexTask] = [:]
     var tasksByKey: [String: [LorvexTask]] = [:]
     var seenTaskIDs = Set<LorvexTask.ID>()
-    for task in tasks where task.status != .cancelled && seenTaskIDs.insert(task.id).inserted {
-      if let plannedDate = task.plannedDate, let time = task.plannedTime {
-        let key = LorvexDateFormatters.ymdUTC.string(from: plannedDate)
+    // A Today comparison changes geometry only. Each block still owns
+    // its real task. Untimed tasks join the grid only for this preview.
+    let draft = preview.flatMap { keySet.contains($0.date) ? $0 : nil }
+    let candidates = draft.map { tasks + $0.newToGrid } ?? tasks
+    for task in candidates where task.status != .cancelled && seenTaskIDs.insert(task.id).inserted {
+      if draft?.removed.contains(task.id) == true { continue }
+      let proposed = draft?.addedOrMoved[task.id]
+      if let time = proposed ?? task.plannedTime,
+        let key = proposed != nil ? draft?.date : task.plannedDate.map({ LorvexDateFormatters.ymdUTC.string(from: $0) })
+      {
         guard keySet.contains(key) else { continue }
         let blockID = "task:\(task.id)#\(key)"
         intervalsByKey[key, default: []].append(

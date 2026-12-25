@@ -3278,3 +3278,18 @@ layout and a narrow iPad column in `CalendarHourScaleTests`.
 Compare the “Task collections” and “Large task collections” attachments in
 `TaskPlanningTests`. Capture the `tasks` route with and without
 `-lorvexSeedStressData` on an SE and check the position of Inbox.
+
+### 2026-12-24 · Comparing suggested times on Mac Today
+
+- The list proposed 1:30 PM while the adjacent clock still showed the same
+  task at 9:45 AM. Put a comparison above the clock when something would
+  change. Pin both views to the saved day's scroll anchor. Use the same
+  eligibility rules as acceptance, including tasks changed since planning.
+- In the first render, dashed boxes crowded a 15-minute title and a ring
+  looked actionable. A calendar mark and a dashed leading edge distinguish
+  a suggestion without relying on color. Opening one shows the saved task.
+  Keep the existing list comparison when there is no room for a second pane.
+
+Compare the Mac tour's `today-suggestion` at 1440 and 1010 points and in
+dark Chinese. Run `compareTwoClocksAndOpenTheRealTask` with
+`LORVEX_TEST_TODAY_RAIL=1` for the switch and block clicks.

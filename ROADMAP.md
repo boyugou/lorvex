@@ -69,8 +69,9 @@ person living with the app, and then a decision.
   with unusual schedules or a habit that belongs to both routines.
 - The time grid beside Mac Today's task list
   ([build 172](docs/releases/1.0.0-172.md)): whether it replaces trips to
-  Calendar, and whether suggested times should be drawn on it as draft
-  blocks.
+  Calendar. On `next`, compare Current Schedule with Suggested Times on
+  the same clock. Revisit if opening a proposed block makes someone
+  mistake the saved time in the inspector for a change to the draft.
 - Siri working with tasks ([build 173](docs/releases/1.0.0-173.md)), on a
   device where Siri AI is available: whether Siri picks Lorvex for a request
   that names it; whether a day given to Siri should be the planned day, as

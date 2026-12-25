@@ -3415,3 +3415,16 @@ rendered screen as well as whether a tap registers.
 
 Check the two sync layouts in FirstRunTests, including a return to the
 draft and a single save. Use the setup-cloudSync tour on each platform.
+
+### 2026-12-24 · Reading a plan and a deadline together
+
+On iPhone and iPad, someone deciding when to work needs the deadline in
+sight. Give the dates adjacent, independent targets with their own names
+above the values. If either full phrase would be cut short, use two rows.
+A time range and the warning about planning after a deadline must stay
+readable. Leave the space to the work date when there is no deadline.
+
+Keep the full Add Detail menu. The note, checklist and reminder symbols
+alongside it only start missing items. At accessibility sizes the named
+menu choices take over. Check both layouts with task-detail-repeat,
+including adding a time and clearing the plan in TaskPlanningTests.

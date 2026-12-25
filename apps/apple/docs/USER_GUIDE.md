@@ -3798,11 +3798,13 @@ than normal after the task's title.
   title to start or pause it, defer it, or move it to Someday. The actions
   depend on the task's status. If **Start** is unavailable, check **Waits On**
   below the actions. You can finish a prerequisite right there.
-  A task's set fields are rows —
-  When, Estimate, Due, List, Priority, Repeat, Tags, Hide until — each with its
-  value; tap a row to change only that field. For an open task, choose **When → Set Date** to pick a work day. The deadline stays on its own **Due** row. **Add Detail** lists the other fields
-  the task does not have yet, plus a checklist and a reminder when it has
-  none. Tap a reminder preset to save it immediately. For a different date
+  Tap **When** to choose when to work and **Due** to change the deadline.
+  When both dates fit, they appear side by side. Changing or clearing the
+  plan leaves the deadline alone. Tap any other field to edit its value.
+  Use **Add Detail** for missing fields, notes, a checklist or a reminder.
+  At standard text sizes the icons beside **Add Detail** start a note,
+  checklist or reminder in one tap. Each disappears once the task has that
+  item. Tap a reminder preset to save it immediately. For a different date
   or time, choose **Other Time**, set the date and clock, then tap **Add**.
   **Cancel** returns to the choices without adding a reminder. If notifications
   are off on this device, the saved time stays on the task. Tap **Open Settings**

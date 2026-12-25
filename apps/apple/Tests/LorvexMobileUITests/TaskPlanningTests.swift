@@ -1163,8 +1163,9 @@ final class TaskPlanningTests: XCTestCase {
     app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
     app.launch()
     _ = captureAndOpen("Plan the workshop", in: app)
-    app.buttons["task.detail.add"].tap()
-    app.buttons["Notes"].firstMatch.tap()
+    let note = app.buttons["task.detail.quick.notes"]
+    XCTAssertTrue(note.waitForExistence(timeout: 5))
+    note.tap()
     let editor = app.textViews["task.detail.notes.editor"].firstMatch
     let done = app.buttons["task.detail.writing.done"]
     let notes = app.staticTexts["task.detail.notes"].firstMatch
@@ -1174,6 +1175,7 @@ final class TaskPlanningTests: XCTestCase {
     done.tap()
     XCTAssertTrue(notes.waitForExistence(timeout: 8))
     XCTAssertEqual(notes.label, original)
+    XCTAssertFalse(note.exists)
     attach(app, "Before editing a line")
     // Tap the trailing space on line two, away from any ambiguous word boundary.
     notes.coordinate(withNormalizedOffset: CGVector(dx: 0.84, dy: 0.3)).tap()
@@ -1348,6 +1350,12 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(due.waitForExistence(timeout: 15))
     let deadline = due.label
     let plan = app.buttons["task.detail.row.doOn"]
+    XCTAssertTrue(plan.waitForExistence(timeout: 5))
+    XCTAssertEqual(plan.frame.midY, due.frame.midY, accuracy: 1)
+    XCTAssertLessThanOrEqual(plan.frame.maxX, due.frame.minX)
+    XCTAssertGreaterThanOrEqual(plan.frame.height.rounded(), 44)
+    XCTAssertGreaterThanOrEqual(due.frame.height.rounded(), 44)
+    attach(app, "Plan beside deadline")
     let choose = app.buttons["task.field.day.1"]
     let clear = app.buttons["task.field.day.clear"]
     let remove = app.buttons["task.field.time.remove"]
@@ -1366,6 +1374,9 @@ final class TaskPlanningTests: XCTestCase {
     attach(app, "Time on the planned day")
     save.tap()
     XCTAssertTrue(save.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(plan.waitForExistence(timeout: 8))
+    XCTAssertFalse(plan.frame.intersects(due.frame))
+    attach(app, "Plan with time and separate deadline")
     openPlan()
     XCTAssertTrue(remove.waitForExistence(timeout: 8))
     clear.tap()

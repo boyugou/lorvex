@@ -57,6 +57,7 @@ public struct LorvexProposedScheduleRows: View {
   private let suggestionLabel: String
   private let handoffLabel: (LorvexTaskDelegationMarker) -> String
   private let expandedPreview: Bool
+  private let openTask: ((LorvexTask) -> Void)?
   public var durationLabel: (Int) -> String
 
   public init(
@@ -67,6 +68,7 @@ public struct LorvexProposedScheduleRows: View {
     busyLabel: String,
     handoffLabel: @escaping (LorvexTaskDelegationMarker) -> String,
     expandedPreview: Bool = false,
+    openTask: ((LorvexTask) -> Void)? = nil,
     durationLabel: @escaping (Int) -> String
   ) {
     self.proposal = proposal
@@ -77,6 +79,7 @@ public struct LorvexProposedScheduleRows: View {
     self.suggestionLabel = suggestionLabel
     self.handoffLabel = handoffLabel
     self.expandedPreview = expandedPreview
+    self.openTask = openTask
     self.durationLabel = durationLabel
   }
 
@@ -119,19 +122,21 @@ public struct LorvexProposedScheduleRows: View {
         let handoff = ScheduleHandoff(task: placement.task, label: handoffLabel)
         let change = proposal.change(for: placement)
         let saved = change == .unchanged
-        LorvexTimelineRow(
-          time: lorvexClockTimeLabel(minutes: placement.time.lowerBound),
-          title: placement.task.title,
-          duration: durationLabel(placement.time.count),
-          isCurrent: false, isQuiet: saved, expandedPreview: expandedPreview,
-          handoff: handoff, previousTime: previousTime(change), isSuggested: !saved
-        ) {
-          if saved {
-            Image(systemName: "clock").foregroundStyle(.secondary)
-              .accessibilityLabel(currentLabel)
-          } else {
-            Image(systemName: "circle.dashed").foregroundStyle(.tint)
-              .accessibilityLabel(suggestionLabel)
+        taskRow(placement.task) {
+          LorvexTimelineRow(
+            time: lorvexClockTimeLabel(minutes: placement.time.lowerBound),
+            title: placement.task.title,
+            duration: durationLabel(placement.time.count),
+            isCurrent: false, isQuiet: saved, expandedPreview: expandedPreview,
+            handoff: handoff, previousTime: previousTime(change), isSuggested: !saved
+          ) {
+            if saved {
+              Image(systemName: "clock").foregroundStyle(.secondary)
+                .accessibilityLabel(currentLabel)
+            } else {
+              Image(systemName: "circle.dashed").foregroundStyle(.tint)
+                .accessibilityLabel(suggestionLabel)
+            }
           }
         }
         .accessibilityIdentifier("today.suggestion.task")
@@ -151,6 +156,29 @@ public struct LorvexProposedScheduleRows: View {
       }
     }
 
+  }
+
+  @ViewBuilder
+  private func taskRow(_ task: LorvexTask, @ViewBuilder content: () -> some View) -> some View {
+    if let openTask {
+      Button {
+        openTask(task)
+      } label: {
+        HStack(spacing: 0) {
+          content()
+          Image(systemName: "chevron.forward")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.tertiary)
+            .padding(.trailing, LorvexTimelineMetrics.horizontalPadding)
+            .accessibilityHidden(true)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+    } else {
+      content()
+    }
   }
 
   private func previousTime(_ change: DayTimesProposal.Change) -> String? {

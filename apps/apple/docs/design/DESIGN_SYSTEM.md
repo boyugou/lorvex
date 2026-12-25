@@ -99,6 +99,12 @@ Let its calendar bar distinguish it from a checkbox. Emphasize the meeting
 that Today identifies as current and give it the same spoken state. A
 passed event can recede without losing its time.
 
+In the iPhone and iPad preview, give each task a disclosure arrow and
+make the whole row open it. The assistant's reply should be readable
+without giving up the draft. Put a proposed time below the task title,
+separate from the editable, saved time. Omit it when both times agree
+or a subsequent edit makes the proposal inapplicable.
+
 Keep the journal date and ratings together where they fit. Move the ratings
 below a long date, then stack them individually if needed. Keep the user's
 writing below this heading. Use the same secondary text color for small

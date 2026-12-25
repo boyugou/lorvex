@@ -239,6 +239,43 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(app.buttons["today.suggestion.use"].isHittable)
   }
 
+  @MainActor func testInspectUntimedReplyWithoutSavingTheDraft() throws {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData",
+      "-lorvexPreviewNow", "10:00", "-lorvexUIPreviewSuggestedTimes", "-lorvexOpenURL", "lorvex://tab/today",
+      "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let reply = app.buttons.matching(identifier: "today.suggestion.task")
+      .matching(NSPredicate(format: "label CONTAINS %@", "Assistant replied")).firstMatch
+    XCTAssertTrue(reply.waitForExistence(timeout: 15))
+    let draft = reply.label
+    XCTAssertGreaterThanOrEqual(reply.frame.height, 44)
+    captureSchedule("Draft tasks")
+    reply.tap()
+    let title = "Reply to the investor update email"
+    XCTAssertTrue(app.showsTask(title, timeout: 8))
+    XCTAssertTrue(app.buttons["task.detail.markRead"].waitForExistence(timeout: 5))
+    captureSchedule("Reply before confirming")
+    let time = app.staticTexts["task.detail.suggestedTime"]
+    XCTAssertTrue(time.exists)
+    XCTAssertTrue(time.label.contains("Suggested Times"), time.label)
+    let start = try XCTUnwrap(draft.range(of: #"[0-9]{1,2}:[0-9]{2}"#, options: .regularExpression))
+    XCTAssertTrue(time.label.contains(String(draft[start])), time.label)
+    app.backButton.tap()
+    XCTAssertTrue(reply.waitForExistence(timeout: 6))
+    XCTAssertEqual(reply.label, draft)
+    XCTAssertTrue(app.buttons["today.suggestion.use"].isHittable)
+    app.buttons["today.suggestion.dismiss"].tap()
+    XCTAssertTrue(app.buttons["today.schedule.done"].waitForExistence(timeout: 6))
+    XCTAssertFalse(
+      app.buttons.matching(
+        NSPredicate(format: "identifier BEGINSWITH 'today.schedule.task.' AND label CONTAINS %@", title)
+      ).firstMatch.exists)
+  }
+
   @MainActor func testSuggestedScheduleDistinguishesSavedHandoffFromReply() {
     continueAfterFailure = false
     let app = LorvexApp()
@@ -319,6 +356,16 @@ final class TodayScheduleButtonTests: XCTestCase {
     let plan = app.buttons["today.suggestion.moveToTomorrow"]
     XCTAssertTrue(plan.waitForExistence(timeout: 5))
     capture("Overflow")
+    let row = app.buttons.matching(identifier: "today.suggestion.wontFit").firstMatch
+    XCTAssertTrue(row.isHittable)
+    let label = row.label
+    row.tap()
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 8))
+    XCTAssertTrue(label.contains(app.taskTitle.value as? String ?? "-"), label)
+    XCTAssertFalse(app.staticTexts["task.detail.suggestedTime"].exists)
+    app.backButton.tap()
+    XCTAssertTrue(plan.waitForExistence(timeout: 6))
+    XCTAssertEqual(row.label, label)
     plan.tap()
     let forecast = app.staticTexts["review.plan.forecast"]
     XCTAssertTrue(forecast.waitForExistence(timeout: 8))

@@ -1,5 +1,5 @@
 import Foundation
-import LorvexCore
+@testable import LorvexCore
 import Testing
 
 /// Rules for the Today page (``LorvexCalmToday/build``): the list keeps
@@ -168,6 +168,34 @@ func calmTodayWorkMinutes() {
   // 20 left of the running hour, the passed task's 45-minute estimate, the
   // unsized passed task's 30-minute time, and the 45-minute time still ahead.
   #expect(page.workMinutes == 20 + 45 + 30 + 45)
+}
+
+@Test("Today compares tasks with the working window outside the union of appointments")
+func todayAvailableTime() {
+  let hours = 540..<720
+  func day(at now: Int?, work: Int = 15) -> LorvexCalmToday {
+    Fixture.page(
+      tasks: [Fixture.task("Draft", estimate: work), Fixture.task("Check in")],
+      events: [
+        Fixture.event("Early", start: "08:00", end: "09:30"),
+        Fixture.event("Overlap", start: "09:15", end: "10:00"),
+        Fixture.event("Late", start: "11:30", end: "13:00"),
+        Fixture.event("Holiday", start: nil, allDay: true),
+      ], now: now, workingHours: hours)
+  }
+  let morning = day(at: 510)
+  #expect(morning.workWindow?.hours == hours)
+  #expect(morning.workWindow?.availableMinutes == 90)
+  #expect(morning.overbooked == nil)
+  #expect(day(at: 560).workWindow?.availableMinutes == 90)
+  let late = day(at: 630, work: 100)
+  #expect(late.workWindow?.hours == 630..<720)
+  #expect(late.workWindow?.availableMinutes == 60)
+  #expect(late.overbooked?.freeMinutes == late.workWindow?.availableMinutes)
+  #expect(day(at: 700).workWindow?.availableMinutes == 0)
+  #expect(day(at: 720).workWindow == nil)
+  #expect(day(at: nil).workWindow == nil)
+  #expect(Fixture.page(now: 570).workWindow == nil)
 }
 
 @Test("an overbooked day offers the least urgent untimed, estimated tasks that cover the excess")

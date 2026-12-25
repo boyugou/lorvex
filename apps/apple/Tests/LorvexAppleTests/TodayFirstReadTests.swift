@@ -1,5 +1,5 @@
 import Foundation
-import LorvexCore
+@testable import LorvexCore
 import Testing
 
 @testable import LorvexApple
@@ -17,6 +17,29 @@ struct TodayFirstReadTests {
       title: "Standup", startDate: seedToday(), endDate: seedToday(), startTime: "15:00", endTime: "15:30",
       allDay: false, location: nil, notes: nil)
     return core
+  }
+
+  @Test("An incomplete calendar cannot promise the whole working day on either screen")
+  func availabilityRequiresCalendar() async throws {
+    let core = try await makeCore()
+    let phone = MobileStore(core: core)
+    let mac = AppStore(core: core)
+    await phone.refresh()
+    await mac.refresh()
+    let day = phone.logicalTodayString
+    let calendar = LorvexDateFormatters.gregorianCalendar(timeZone: phone.logicalTimeZone)
+    let tick = try #require(calendar.date(bySettingHour: 10, minute: 0, second: 0, of: Date()))
+    let partial = CalendarTimelineSnapshot(from: day, to: day, events: [], truncated: true, nextOffset: 1)
+    phone.separateTodayTimeline = nil
+    phone.calendarTimeline = partial
+    mac.calendarTimeline = partial
+    #expect(phone.calmToday(at: tick).workWindow == nil)
+    #expect(mac.calmToday(nowMinutes: 600).workWindow == nil)
+    let complete = CalendarTimelineSnapshot(from: day, to: day, events: [], truncated: false, nextOffset: nil)
+    phone.separateTodayTimeline = complete
+    mac.calendarTimeline = complete
+    #expect(phone.calmToday(at: tick).workWindow != nil)
+    #expect(mac.calmToday(nowMinutes: 600).workWindow != nil)
   }
 
   @Test("The iPhone shows the day's events, habits, and hours with its tasks")

@@ -47,7 +47,7 @@ import SwiftUI
         #if os(macOS)
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
             Text(verbatim: title).font(LorvexDesign.Typography.primaryEmphasis)
-            totals(estimate).font(LorvexDesign.Typography.primaryEmphasis)
+            totals(estimate).font(LorvexDesign.Typography.sectionHeader)
           }
           .padding(LorvexDesign.Spacing.m)
           Divider()
@@ -74,45 +74,83 @@ import SwiftUI
           .padding(LorvexDesign.Spacing.s)
         }
         .scrollBounceBehavior(.basedOnSize)
-        #if os(macOS)
-          .frame(maxHeight: 380)
-          .fixedSize(horizontal: false, vertical: true)
-        #endif
       }
+      #if os(macOS)
+        // A longer localized summary takes space from the scrolling list.
+        .frame(maxHeight: 450)
+        .fixedSize(horizontal: false, vertical: true)
+      #endif
     }
 
     @ViewBuilder private func totals(_ estimate: TodayWorkloadEstimate) -> some View {
-      if let total = estimate.minutes {
+      if let window = page.workWindow, estimate.minutes != nil || estimate.missing != nil {
         ViewThatFits(in: .horizontal) {
-          HStack(spacing: LorvexDesign.Spacing.m) {
-            totalText(total)
-            Spacer(minLength: 0)
-            missingCount(estimate)
+          HStack(alignment: .top, spacing: LorvexDesign.Spacing.l) {
+            needed(estimate)
+            available(window)
           }
-          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-            totalText(total)
-            missingCount(estimate)
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+            needed(estimate)
+            available(window)
           }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+      } else if let total = estimate.minutes {
+        HStack(spacing: LorvexDesign.Spacing.s) {
+          Image(systemName: "clock").accessibilityHidden(true).foregroundStyle(LorvexDesign.Palette.accent)
+          duration(total, partial: estimate.missing != nil)
+          Spacer(minLength: 0)
+          if let missing = estimate.missing { caption(missing) }
         }
         .fixedSize(horizontal: false, vertical: true)
       }
     }
 
-    @ViewBuilder private func missingCount(_ estimate: TodayWorkloadEstimate) -> some View {
-      if let missing = estimate.missing {
-        Text(verbatim: missing)
+    private func needed(_ estimate: TodayWorkloadEstimate) -> some View {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+        heading(
+          "checklist", String(localized: "today.workload.needed", defaultValue: "Time needed", bundle: CoreL10n.bundle))
+        if let total = estimate.minutes { duration(total, partial: estimate.missing != nil) }
+        if let missing = estimate.missing { caption(missing) }
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .accessibilityElement(children: .combine)
+      .accessibilityIdentifier("today.workload.needed")
+    }
+
+    private func available(_ window: LorvexCalmToday.WorkWindow) -> some View {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+        heading(
+          "calendar",
+          String(localized: "today.workload.available", defaultValue: "Time available", bundle: CoreL10n.bundle))
+        duration(window.availableMinutes)
+        caption(lorvexClockRangeLabel(startMinutes: window.hours.lowerBound, endMinutes: window.hours.upperBound))
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      .accessibilityElement(children: .combine)
+      .accessibilityIdentifier("today.workload.available")
+    }
+
+    private func heading(_ symbol: String, _ text: String) -> some View {
+      HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
+        Image(systemName: symbol)
           .font(LorvexDesign.Typography.secondaryText)
-          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+          .accessibilityHidden(true)
+          .foregroundStyle(LorvexDesign.Palette.accent)
+        caption(text)
       }
     }
 
-    private func totalText(_ total: Int) -> some View {
-      HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {
-        Image(systemName: "clock").accessibilityHidden(true).foregroundStyle(LorvexDesign.Palette.accent)
-        Text(verbatim: LorvexDurationFormat.minutes(total))
-          .monospacedDigit()
-          .accessibilityLabel(Text(verbatim: LorvexDurationFormat.minutes(total, style: .spoken)))
-      }
+    private func caption(_ value: String) -> some View {
+      Text(verbatim: value)
+        .font(LorvexDesign.Typography.secondaryText)
+        .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+    }
+
+    private func duration(_ total: Int, partial: Bool = false) -> some View {
+      Text(verbatim: LorvexDurationFormat.minutes(total) + (partial ? "+" : ""))
+        .monospacedDigit()
+        .accessibilityLabel(Text(verbatim: LorvexDurationFormat.minutes(total, style: .spoken)))
     }
   }
 

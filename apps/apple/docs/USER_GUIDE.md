@@ -3304,7 +3304,11 @@ day's schedule beside it where the window has room:
 - The date, remaining tasks and timed events, and the assistant's briefing
   when it wrote one. Choose the task count below the date to see how much
   time each task contributes. For a 9–10 AM task at 9:40 AM, that is 20
-  minutes. Tasks without an estimate or a time still appear. Choose any
+  minutes. During the workday, compare **Time needed** with **Time available**.
+  The latter counts working time from now until the end of your working hours,
+  excluding calendar events. Before work starts it counts the whole working
+  window outside events. Overlapping events count only once. A **+** beside
+  the total means some tasks still need an estimate. Choose any
   row to open the task and adjust its plan. On iPhone and narrower iPad
   layouts, tap the event count to open **Schedule**, even after finishing
   the last task. On larger screens the schedule is already alongside.

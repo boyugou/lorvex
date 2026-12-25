@@ -784,7 +784,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     let summary = app.buttons["today.workload"]
     XCTAssertTrue(summary.waitForExistence(timeout: 12))
     XCTAssertGreaterThanOrEqual(summary.frame.height, 44)
-    XCTAssertTrue(summary.label.contains("No Estimate"))
+    XCTAssertTrue(summary.label.contains("No estimate"))
     let standing = app.descendants(matching: .any)["today.schedulePane"].firstMatch.exists
     let events = (standing ? app.staticTexts : app.buttons)["today.headline.events"]
     XCTAssertTrue(events.waitForExistence(timeout: 10))
@@ -794,6 +794,11 @@ final class TodayScheduleButtonTests: XCTestCase {
       XCTAssertEqual(events.frame.midY, summary.frame.midY, accuracy: 3)
     }
     summary.tap()
+    let needed = app.descendants(matching: .any)["today.workload.needed"].firstMatch
+    let available = app.descendants(matching: .any)["today.workload.available"].firstMatch
+    XCTAssertTrue(available.waitForExistence(timeout: 6), app.debugDescription)
+    XCTAssertTrue(needed.label.contains("No estimate"), needed.label)
+    XCTAssertTrue(available.label.contains("Time available"), available.label)
     let reply = app.buttons.matching(
       NSPredicate(format: "identifier BEGINSWITH 'today.workload.task.' AND label CONTAINS 'Reply to the investor'")
     ).firstMatch

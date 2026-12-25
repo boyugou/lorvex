@@ -301,6 +301,32 @@ func mobileReviewPresentsOnlyTheLatestDayRequestedDuringASave() async throws {
 
 @MainActor
 @Test
+func mobileRepeatedBackStepsDuringSaveKeepTheOriginalEdit() async throws {
+  let core = StubCoreService(preview: try makeInMemoryCore())
+  let store = MobileStore(core: core)
+  await store.refresh()
+  let today = store.selectedReviewDate
+  await store.loadDailyReviewDraft()
+  store.dailyReviewDraft.summary = "First page"
+  let saving = ReviewGate()
+  core.upsertDailyReviewGate = { await saving.hold() }
+  let first = Task { await store.stepReviewDay(by: -1) }
+  await saving.waitUntilHeld()
+  let selecting = store.reviewDaySelectionID
+  let second = Task { await store.stepReviewDay(by: -1) }
+  let deadline = ContinuousClock.now + .seconds(10)
+  while store.reviewDaySelectionID == selecting && ContinuousClock.now < deadline { await Task.yield() }
+  #expect(store.selectedReviewDate == today)
+  await saving.release()
+  await first.value
+  await second.value
+  #expect(store.selectedReviewDate == LorvexDateFormatters.ymdUTCAddingDays(today, days: -2))
+  #expect(store.pendingReviewDate == nil)
+  #expect(try await core.loadDailyReview(date: today)?.summary == "First page")
+}
+
+@MainActor
+@Test
 func mobileOpeningPastDayKeepsPeerUpdateReceivedDuringItsFirstRead() async throws {
   let core = StubCoreService(preview: try makeInMemoryCore())
   let store = MobileStore(core: core, todayString: { "2026-05-23" })

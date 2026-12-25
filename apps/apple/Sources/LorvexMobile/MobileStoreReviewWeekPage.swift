@@ -12,7 +12,6 @@ struct MobileStoreReviewWeekPage: View {
   let openEvent: (CalendarTimelineEvent) -> Void
   let openDay: (String) -> Void
   @State private var weekAhead: [LorvexAgendaDay]?
-  @Environment(\.dynamicTypeSize) private var typeSize
   @State private var choosingWeek = false
   @State private var shape: LorvexWeekShape?
 
@@ -104,25 +103,8 @@ struct MobileStoreReviewWeekPage: View {
       goToToday: { Task { await store.selectReviewWeek(endingOn: store.logicalTodayString) } },
       next: { Task { await store.stepReviewWeek(by: 1) } }
     )
-    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-    .fixedSize()
-    // Keep both arrows stationary even when a range spans two years.
-    return Group {
-      if typeSize > .xLarge {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-          controls
-          dateButton
-        }
-        .padding(.bottom, LorvexDesign.Spacing.s)
-      } else {
-        HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
-          dateButton
-          controls
-        }
-      }
-    }
-    .disabled(store.isNavigatingReviewWeek)
-    .frame(maxWidth: LorvexDesign.TextColumn.page, alignment: .leading)
+    return MobileReviewPeriodHeader(pager: controls, dateButton: dateButton)
+      .disabled(store.isNavigatingReviewWeek)
   }
 
   private var dateButton: some View {

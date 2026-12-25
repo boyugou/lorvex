@@ -145,6 +145,8 @@ extension MobileStore {
     if forEditing, !DailyReviewEntry.canEdit(on: date, today: logicalTodayString) { return }
     reviewDaySelectionID &+= 1
     let request = reviewDaySelectionID
+    pendingReviewDate = date
+    defer { if request == reviewDaySelectionID { pendingReviewDate = nil } }
     // A body-only edit (mood / energy / wins / blockers / learnings with no
     // summary) is a valid, savable review, so it never holds the user on the
     // current day. A write that fails does: the review stays on its day with the
@@ -153,10 +155,22 @@ extension MobileStore {
     guard await finishDailyReviewEdits(), request == reviewDaySelectionID, !Task.isCancelled else { return }
     editingPastReviewDate = forEditing && date != logicalTodayString ? date : nil
     selectedReviewDate = date
+    pendingReviewDate = nil
     // The destination owns its loading and retry UI. Move there once the previous
     // draft is safe, even while the new day's entry and activity are still on disk.
     onSelect()
     await loadDailyReviewDraft()
+  }
+
+  /// Repeated taps during a save advance from the requested day, while the
+  /// editor stays on the original date until the save succeeds.
+  func stepReviewDay(by days: Int) async {
+    let start = pendingReviewDate ?? selectedReviewDate
+    guard let day = LorvexDateFormatters.ymdUTCAddingDays(start, days: days) else { return }
+    let target = min(day, logicalTodayString)
+    guard target != start else { return }
+    let edit = selectedReviewDayIsEditable && DailyReviewEntry.canEdit(on: target, today: logicalTodayString)
+    await selectReviewDay(target, forEditing: edit)
   }
 
   public func returnReviewToToday() async {

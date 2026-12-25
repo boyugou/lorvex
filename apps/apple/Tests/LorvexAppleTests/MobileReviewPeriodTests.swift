@@ -9,6 +9,8 @@ struct MobileReviewPeriodTests {
   func headings() {
     let locale = Locale(identifier: "en_US")
     let today = "2027-01-02"
+    #expect(MobileReviewCalmCopy.shortDayHeading("2026-12-31", today: today, locale: locale).contains("2026"))
+    #expect(!MobileReviewCalmCopy.shortDayHeading(today, today: today, locale: locale).contains("2027"))
     let span = MobileReviewCalmCopy.weekHeading(endingOn: today, today: today, locale: locale)
     #expect(span.contains("2026") && span.contains("2027") && span.contains("27"))
     #expect(!MobileReviewCalmCopy.dayHeading(today, today: today, locale: locale).contains("2027"))
@@ -16,6 +18,32 @@ struct MobileReviewPeriodTests {
     let chinese = MobileReviewCalmCopy.weekHeading(
       endingOn: "2024-03-06", today: today, locale: Locale(identifier: "zh_CN"))
     #expect(chinese.contains("2月29") && chinese.contains("3月6"))
+  }
+
+  @Test("Day steps cross leap day, preserve read mode and stop at the logical day")
+  @MainActor func stepDay() async throws {
+    let core = try await makeSeededInMemoryCore()
+    let store = MobileStore(core: core, todayString: { seedToday() })
+    await store.refresh()
+    let today = store.logicalTodayString
+    await store.selectReviewDay("2000-03-01")
+    await store.stepReviewDay(by: -1)
+    #expect(store.selectedReviewDate == "2000-02-29")
+    #expect(!store.selectedReviewDayIsEditable)
+    await store.stepReviewDay(by: 1)
+    #expect(store.selectedReviewDate == "2000-03-01")
+    await store.returnReviewToToday()
+    await store.stepReviewDay(by: -1)
+    #expect(store.selectedReviewDayIsEditable)
+    store.dailyReviewDraft.summary = "Yesterday only"
+    let yesterday = store.selectedReviewDate
+    await store.stepReviewDay(by: 1)
+    await store.stepReviewDay(by: 1)
+    #expect(store.selectedReviewDate == today)
+    #expect(try await core.loadDailyReview(date: yesterday)?.summary == "Yesterday only")
+    await store.selectReviewDay(yesterday)
+    await store.stepReviewDay(by: -1)
+    #expect(!store.selectedReviewDayIsEditable)
   }
 
   @Test("Choosing an end day loads exactly its seven days and leaves the open daily entry intact")

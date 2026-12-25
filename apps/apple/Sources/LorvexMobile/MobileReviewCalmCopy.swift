@@ -3,6 +3,12 @@ import LorvexCore
 
 /// The words of the iPhone day and week reviews.
 enum MobileReviewCalmCopy {
+  static func shortDayHeading(_ key: String, today: String, locale: Locale = .autoupdatingCurrent) -> String {
+    guard let date = LorvexDateFormatters.ymdUTC.date(from: key) else { return key }
+    let template = key.prefix(4) == today.prefix(4) ? "EEEMMMd" : "yMMMd"
+    return LorvexDateFormatters.string(date, template: template, timeZone: .gmt, locale: locale, position: .leading)
+  }
+
   static func dayHeading(_ key: String, today: String, locale: Locale = .autoupdatingCurrent) -> String {
     guard key.prefix(4) != today.prefix(4), let day = LorvexDateFormatters.ymdUTC.date(from: key) else {
       return lorvexDayLine(logicalDay: key, position: .leading, locale: locale)

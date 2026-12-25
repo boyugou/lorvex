@@ -14,6 +14,7 @@ struct InspectorActionChip: View {
   /// Whether the chip draws the on state of a toggle.
   var isActive = false
   var isPrimary = false
+  var wrapsTitle = false
   @State private var hovering = false
   @Environment(\.isEnabled) private var isEnabled
   @Environment(\.colorSchemeContrast) private var contrast
@@ -26,7 +27,7 @@ struct InspectorActionChip: View {
       if let title {
         Text(title)
           .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-          .fixedSize()
+          .fixedSize(horizontal: !wrapsTitle, vertical: true)
       }
     }
     .foregroundStyle(isPrimary ? LorvexDesign.Palette.card : Color.primary)

@@ -98,7 +98,7 @@ enum HabitDisplayText {
   static func ringProgress(_ progress: HabitPeriodProgress.Value, habit: LorvexHabit) -> String {
     if HabitPeriodProgress.isSetAside(habit) { return HabitSkipText.skippedToday }
     let period = HabitPeriodProgress.period(for: habit)
-    let checkedToday = period != .day && HabitRingAction.action(habit: habit) == .undoToday
+    let checkedToday = period != .day && habit.completionsToday >= max(1, habit.targetCount)
     let status: String
     if progress.isComplete && !checkedToday {
       status = periodDoneLabel(period)

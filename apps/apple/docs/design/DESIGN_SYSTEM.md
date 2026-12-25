@@ -3511,3 +3511,17 @@ groups dates by the rows already on screen. A shortcut and its date share
 a line when both would be in the same menu. Keep the four shortcuts within
 one menu in Month. Check a cross-year week, a search that matches only notes,
 and Undo after the last result leaves the column.
+
+### 2026-12-25 · Checking in from a habit on Mac
+
+The only named action on an open daily habit was Skip Today. Checking in
+required recognizing the icon as a button. Keep that shortcut and lead with
+Check In. The first pass used Complete Today, which moved Skip Today to a
+second line in the standard English inspector. Check In keeps the two actions
+side by side and leaves the details below in place when the habit is done.
+Keep the full date scope in help and speech.
+
+Put Undo at the trailing edge, clear of the check-in target. Continue to
+show a weekly or monthly count even when today is done or skipped. Keep
+the stepper for a daily count above one. When translations need more space,
+move the second action below the first and let its words wrap.

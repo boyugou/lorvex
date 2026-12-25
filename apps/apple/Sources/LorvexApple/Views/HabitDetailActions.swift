@@ -1,33 +1,10 @@
 import LorvexCore
 import SwiftUI
 
-/// The row under the habit inspector's header, laid out like the task
-/// inspector's action row: where the habit stands in its current period at
-/// the leading edge, and the overflow menu at the trailing edge.
-///
-/// A habit checked in once per period states its standing in words ("Done
-/// today", "1 of 3 this week", "Not done yet today"); the header's ring is the
-/// control that changes it. A habit counted several times a day shows the
-/// day's count between a remove-one and an add-one button instead, since the
-/// ring only adds. A habit set aside for today says "Skipped today" in place
-/// of either, since nothing is asked of it that day.
-///
-/// Between the standing and the overflow menu sits the skip chip: Skip Today,
-/// or Undo Skip once the day is set aside, absent while today holds a
-/// check-in, which a skip cannot share the day with.
-///
-/// The overflow menu holds the rest: the check-in and skip commands the ring
-/// and the buttons also offer (so the keyboard and VoiceOver reach them),
-/// Reset Today, Icon and Color…, Archive Habit, and Delete Habit…, which asks
-/// first. A reset that would clear more than one check-in asks first too. The
-/// menu and the skip button wear the task inspector's quiet chip
-/// (``InspectorActionChip``), as tall as the row's other control.
-///
-/// The standing, the skip chip, and the overflow menu share one line while
-/// they fit it. A translation too long for that at the inspector's narrowest
-/// width puts the standing on a line of its own, wrapping if it must, with the
-/// chips below it, so the row never asks for more width than the inspector
-/// has.
+/// A daily check-in should not require discovering the header ring. Match
+/// the task inspector's primary action and preserve the count for a week or
+/// month, even when today has been set aside. Keep Undo away from Complete
+/// so a second click at the same spot cannot silently undo a check-in.
 struct HabitDetailActions: View {
   let store: AppStore
   let habit: LorvexHabit
@@ -37,26 +14,40 @@ struct HabitDetailActions: View {
   @State private var isConfirmingDelete = false
   @State private var isConfirmingReset = false
 
-  private var isMultiCount: Bool { habit.targetCount > 1 }
   private var ringAction: HabitRingAction { HabitRingAction.action(habit: habit) }
 
+  private var offersCheckIn: Bool { !habit.isSkipped && ringAction == .checkIn }
+
+  private var showsStepper: Bool { !habit.isSkipped && habit.usesCheckInCount }
+
+  private var completeTitle: String {
+    String(
+      localized: "habits.row.complete_today.title_case", defaultValue: "Complete Today", table: "Localizable",
+      bundle: LorvexL10n.bundle)
+  }
+
   var body: some View {
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        leading(wrapping: false)
-        Spacer(minLength: 0)
-        skipChip
-        overflowMenu
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+      if (offersCheckIn || showsStepper) && HabitPeriodProgress.period(for: habit) != .day {
+        standing(wrapping: true)
       }
-      .fixedSize(horizontal: false, vertical: true)
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        leading(wrapping: true)
+      ViewThatFits(in: .horizontal) {
         HStack(spacing: LorvexDesign.Spacing.s) {
-          skipChip
+          leading(wrapping: false)
+          if offersCheckIn { skipChip }
           Spacer(minLength: 0)
+          if !offersCheckIn { secondaryAction }
           overflowMenu
         }
-        .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+          leading(wrapping: true)
+          HStack(spacing: LorvexDesign.Spacing.s) {
+            if ringAction == .undoToday { Spacer(minLength: 0) }
+            secondaryAction
+            if ringAction != .undoToday { Spacer(minLength: 0) }
+            overflowMenu
+          }
+        }
       }
     }
     // The overflow chip fills the row's height, which is the tallest control's.
@@ -116,18 +107,44 @@ struct HabitDetailActions: View {
 
   // MARK: - Standing
 
-  /// What the row says at its leading edge: a day set aside, the day's count
-  /// to step, or the period's standing. With `wrapping`, a standing's words
-  /// may break across lines in the width they are given; otherwise they keep
-  /// their own length, which the row's one-line layout measures.
   @ViewBuilder
   private func leading(wrapping: Bool) -> some View {
-    if HabitPeriodProgress.isSetAside(habit) {
-      skippedStanding(wrapping: wrapping)
-    } else if isMultiCount {
+    if offersCheckIn {
+      Button {
+        Task { await store.completeHabit(habit) }
+      } label: {
+        InspectorActionChip(
+          systemImage: "checkmark", title: ReviewCalmCopy.checkIn, isPrimary: true, wrapsTitle: wrapping)
+      }
+      .buttonStyle(.plain)
+      .help(completeTitle)
+      .accessibilityLabel(completeTitle)
+      .accessibilityIdentifier("habit.detail.complete")
+    } else if showsStepper {
       dayCountStepper
     } else {
       standing(wrapping: wrapping)
+    }
+  }
+
+  @ViewBuilder
+  private var secondaryAction: some View {
+    if ringAction == .undoToday {
+      Button {
+        Task { await store.uncompleteHabit(habit) }
+      } label: {
+        InspectorActionChip(
+          systemImage: "arrow.uturn.backward",
+          title: String(
+            localized: "habit_detail.history.undo", defaultValue: "Undo", table: "Localizable",
+            bundle: LorvexL10n.bundle), wrapsTitle: true)
+      }
+      .buttonStyle(.plain)
+      .help(ringAction.label(for: habit))
+      .accessibilityLabel(ringAction.label(for: habit))
+      .accessibilityIdentifier("habit.detail.undo")
+    } else if habit.isSkipped || !progress.isComplete {
+      skipChip
     }
   }
 
@@ -144,22 +161,11 @@ struct HabitDetailActions: View {
       }
     }
     .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-    .foregroundStyle(LorvexDesign.Palette.taskMetadata)
-    .accessibilityIdentifier("habit.detail.standing")
-  }
-
-  /// The statement of a habit set aside for today, in the quiet secondary
-  /// style: nothing is asked of it, so it is neither green nor open.
-  private func skippedStanding(wrapping: Bool) -> some View {
-    Label {
-      Text(HabitSkipText.skippedToday)
-        .fixedSize(horizontal: !wrapping, vertical: true)
-    } icon: {
-      Image(systemName: LorvexHabitSkip.glyph)
-    }
-    .font(LorvexDesign.Typography.secondaryText.weight(.medium))
-    .foregroundStyle(.secondary)
-    .accessibilityIdentifier("habit.detail.skipped")
+    .foregroundStyle(
+      !habit.isSkipped && (progress.isComplete || ringAction == .undoToday)
+        ? LorvexDesign.Palette.textTint(LorvexDesign.Palette.done) : LorvexDesign.Palette.taskMetadata
+    )
+    .accessibilityIdentifier(HabitPeriodProgress.isSetAside(habit) ? "habit.detail.skipped" : "habit.detail.standing")
   }
 
   /// The day's count between a remove-one and an add-one button, on the same
@@ -180,7 +186,7 @@ struct HabitDetailActions: View {
       )
       .font(LorvexDesign.Typography.tertiaryText.weight(.medium).monospacedDigit())
       .foregroundStyle(
-        progress.isComplete
+        habit.completionsToday >= habit.targetCount
           ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.done)) : AnyShapeStyle(.primary)
       )
       .fixedSize()
@@ -191,7 +197,7 @@ struct HabitDetailActions: View {
         label: String(
           localized: "habits.row.add_one", defaultValue: "Add one", table: "Localizable", bundle: LorvexL10n.bundle),
         identifier: "habit.detail.increment",
-        isDisabled: progress.isComplete
+        isDisabled: habit.completionsToday >= habit.targetCount
       ) { Task { await store.adjustHabitCompletion(habit, delta: 1) } }
     }
     .background {
@@ -227,7 +233,7 @@ struct HabitDetailActions: View {
       } label: {
         InspectorActionChip(
           systemImage: HabitSkipText.systemImage(for: action),
-          title: HabitSkipText.title(for: action))
+          title: HabitSkipText.title(for: action), wrapsTitle: true)
       }
       .buttonStyle(.plain)
       .help(HabitSkipText.title(for: action))
@@ -293,7 +299,7 @@ struct HabitDetailActions: View {
   /// check-in.
   @ViewBuilder
   private var checkInItems: some View {
-    if isMultiCount {
+    if habit.usesCheckInCount {
       Button {
         Task { await store.adjustHabitCompletion(habit, delta: 1) }
       } label: {
@@ -303,7 +309,7 @@ struct HabitDetailActions: View {
             bundle: LorvexL10n.bundle),
           systemImage: "plus")
       }
-      .disabled(progress.isComplete)
+      .disabled(habit.completionsToday >= habit.targetCount)
       Button {
         Task { await store.adjustHabitCompletion(habit, delta: -1) }
       } label: {
@@ -342,11 +348,7 @@ struct HabitDetailActions: View {
       Button {
         Task { await store.completeHabit(habit) }
       } label: {
-        Label(
-          String(
-            localized: "habits.row.complete_today.title_case", defaultValue: "Complete Today", table: "Localizable",
-            bundle: LorvexL10n.bundle),
-          systemImage: "checkmark.circle")
+        Label(completeTitle, systemImage: "checkmark.circle")
       }
       .disabled(ringAction == .none)
     }

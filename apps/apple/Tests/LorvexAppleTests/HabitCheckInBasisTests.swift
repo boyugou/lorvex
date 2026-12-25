@@ -1,5 +1,7 @@
 import LorvexCore
 import Testing
+@testable import LorvexApple
+@testable import LorvexMobile
 
 /// `LorvexHabitCheckIn` on its two bases: the day a check-in is made on (a day's
 /// list of open habits) and the habit's period (the Habits screens). They agree
@@ -19,6 +21,45 @@ struct HabitCheckInBasisTests {
   }
 
   private static let none = LorvexHabitCheckIn.none
+
+  @Test(
+    "Lowering the goal after three check-ins preserves the count until corrected one at a time",
+    arguments: [false, true])
+  @MainActor
+  func reducedGoal(mobile: Bool) async throws {
+    let core = try makeInMemoryCore()
+    let item = try await core.createHabit(
+      name: "Read", cue: nil, icon: nil, color: nil, targetCount: 4, cadence: .daily)
+    let today = try #require(try await core.loadToday().logicalDay)
+    _ = try await core.adjustHabitCompletion(id: item.id, date: today, delta: 3)
+    let reduced = try await core.updateHabit(
+      id: item.id, name: nil, cue: .unset, color: nil, icon: nil, targetCount: 1, archived: nil)
+    try #require(reduced.completionsToday == 3)
+    #expect(HabitRingAction.action(habit: reduced) == .none)
+    #expect(reduced.periodCheckIn == Self.none)
+    func current() async throws -> LorvexHabit {
+      let rows = try await core.loadHabits(date: today)
+      return try #require(rows.habits.first { $0.id == item.id })
+    }
+    if mobile {
+      let store = MobileStore(core: core)
+      await store.refresh()
+      #expect(await store.checkInHabit(reduced, on: today) == false)
+      try #require(try await current().completionsToday == 3)
+      await store.undoOneHabitCheckIn(reduced)
+    } else {
+      let store = AppStore(core: core)
+      await store.refresh()
+      await store.checkInHabit(reduced, on: today)
+      try #require(try await current().completionsToday == 3)
+      await store.adjustHabitCompletion(reduced, delta: -1)
+    }
+    let two = try await current()
+    #expect(two.completionsToday == 2)
+    #expect(LorvexHabitCheckIn.action(for: two) == Self.none)
+    _ = try await core.adjustHabitCompletion(id: item.id, date: today, delta: -1)
+    #expect(LorvexHabitCheckIn.action(for: try await current()) == .uncomplete)
+  }
 
   @Test("The day basis is the default and ignores the period")
   func dayBasisIgnoresThePeriod() {

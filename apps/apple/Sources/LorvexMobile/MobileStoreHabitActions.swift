@@ -132,7 +132,7 @@ extension MobileStore {
   }
 
   func undoOneHabitCheckIn(_ habit: LorvexHabit) async {
-    guard habit.targetCount > 1, habit.completionsToday > 0 else { return }
+    guard habit.usesCheckInCount, habit.completionsToday > 0 else { return }
     _ = await mutateHabit {
       habits = try await core.adjustHabitCompletion(id: habit.id, date: logicalTodayString, delta: -1)
     } afterWrite: {

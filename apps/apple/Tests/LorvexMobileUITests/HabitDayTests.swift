@@ -197,6 +197,35 @@ final class HabitDayTests: XCTestCase {
     XCTAssertTrue(reminder.waitForExistence(timeout: 8))
   }
 
+  func testLoweringDailyGoalKeepsBothCheckIns() {
+    let app = launch()
+    let edit = app.buttons["mobileHabits.detail.edit"]
+    let stepper = app.steppers["mobileEditHabit.targetCount"]
+    let save = app.buttons["mobileEditHabit.confirm"]
+    tap(edit)
+    XCTAssertTrue(stepper.waitForExistence(timeout: 8))
+    tap(stepper.buttons["mobileEditHabit.targetCount-Increment"])
+    tap(save)
+    let add = app.buttons["mobileHabits.detail.increment"]
+    let count = app.staticTexts["mobileHabits.detail.count"]
+    XCTAssertTrue(add.waitForExistence(timeout: 8))
+    for value in 1...2 {
+      tap(add)
+      XCTAssertTrue(count.wait(for: \.label, toEqual: "\(value) / 2", timeout: 8))
+    }
+    tap(edit)
+    XCTAssertTrue(stepper.waitForExistence(timeout: 8))
+    tap(stepper.buttons["mobileEditHabit.targetCount-Decrement"])
+    tap(save)
+    XCTAssertTrue(count.wait(for: \.label, toEqual: "2 / 1", timeout: 8))
+    XCTAssertFalse(add.isEnabled)
+    attach(app, "Two check-ins kept after changing the goal")
+    tap(app.buttons["mobileHabits.detail.decrement"])
+    XCTAssertTrue(count.waitForNonExistence(timeout: 8))
+    XCTAssertTrue(app.buttons["mobileHabits.detail.complete"].waitForExistence(timeout: 8))
+    XCTAssertEqual(days(app).element(boundBy: 6).value as? String, "1 / 1")
+  }
+
   func testEditTargetThenRemoveOneFromAFullDay() {
     let app = launch()
     tap(app.buttons["mobileHabits.detail.edit"])

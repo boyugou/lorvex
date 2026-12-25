@@ -354,6 +354,11 @@ struct HabitRingActionTests {
     swim.completionsToday = 1
     #expect(HabitRingAction.action(habit: swim) == .undoToday)
     #expect(reading(swim) == "Done today · 1 of 3 this week")
+    swim.targetCount = 2
+    #expect(reading(swim) == "1 of 2 today")
+    swim.completionsToday = 2
+    #expect(reading(swim) == "Done today")
+    swim.targetCount = 1
     swim.periodMetDays = 3
     #expect(reading(swim) == "Done today · 3 of 3 this week")
     swim.completionsToday = 0

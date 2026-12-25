@@ -71,7 +71,7 @@ enum MobileHabitCheckInCopy {
   static func periodValue(for habit: LorvexHabit) -> String {
     let period = HabitPeriodProgress.period(for: habit)
     let progress = habit.periodProgress
-    let checkedToday = period != .day && habit.periodCheckIn == .uncomplete
+    let checkedToday = period != .day && habit.completionsToday > 0
     if progress.isComplete && !checkedToday { return periodDone(period) }
     let count =
       switch period {

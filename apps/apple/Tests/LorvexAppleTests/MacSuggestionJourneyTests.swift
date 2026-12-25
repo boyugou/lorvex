@@ -67,6 +67,7 @@ struct MacSuggestionJourneyTests {
     let card = try #require(store.today.suggestions.first { $0.proposal?.draft.recurrence != nil })
     var proposal = try #require(card.proposal)
     proposal.draft.title = "Send the weekly studio notes"
+    proposal.draft.estimatedMinutes = 40
     let initial = store.selectedTaskID
     let result = await store.resolveTaskSuggestion(id: card.id, decision: .edited(proposal))
     guard case .added(let task) = result else {
@@ -79,6 +80,8 @@ struct MacSuggestionJourneyTests {
     #expect(!store.today.tasks.contains { $0.id == task.id })
     let saved = try await store.core.loadTask(id: task.id)
     #expect(saved.title == proposal.draft.title)
+    #expect(saved.estimatedMinutes == 40)
+    #expect(saved.plannedTime == nil)
     #expect(saved.checklistItems.count == 2)
     let other = try #require(store.today.suggestions.first)
     #expect(other.reviewID != card.reviewID)
@@ -282,6 +285,7 @@ struct MacSuggestionJourneyTests {
     var moved = proposal
     moved.draft.plannedDate = moved.draft.dueDate
     moved.draft.plannedTime = 900..<925
+    moved.draft.estimatedMinutes = 40
     moved.reminders = [try #require(TaskReminderDateTime.instant(from: "2025-01-08T13:45:00Z"))]
     let changed = SuggestionDraftEdit(version: card.id, original: proposal, value: moved)
     let reminder = TaskSuggestionsReview(

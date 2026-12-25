@@ -26,6 +26,7 @@ struct MobileSuggestionFields: View {
   var readOnly = false
   let reminders: SuggestionReminderReview
   @State private var editingTime = false
+  @State private var editingEstimate = false
 
   var body: some View {
     Section {
@@ -92,15 +93,9 @@ struct MobileSuggestionFields: View {
         date(.due, $proposal.draft.dueDate)
       }
       plan
+      estimate
       reminderRows
       date(.hideUntil, $proposal.draft.availableFrom)
-      if let minutes = proposal.draft.estimatedMinutes {
-        LabeledContent {
-          Text(LorvexDurationFormat.minutes(minutes))
-        } label: {
-          field(.estimate)
-        }
-      }
       if readOnly {
         LabeledContent {
           Text(proposal.draft.priority.localizedName)
@@ -154,6 +149,47 @@ struct MobileSuggestionFields: View {
         } else {
           TextField(Copy.notes, text: $proposal.draft.notes, axis: .vertical)
         }
+      }
+    }
+  }
+
+  @ViewBuilder private var estimate: some View {
+    let minutes = proposal.draft.estimatedMinutes
+    if readOnly {
+      if let minutes {
+        LabeledContent {
+          Text(LorvexDurationFormat.minutes(minutes))
+        } label: {
+          field(.estimate)
+        }
+      }
+    } else {
+      Button {
+        editingEstimate = true
+      } label: {
+        LabeledContent {
+          HStack(spacing: LorvexDesign.Spacing.s) {
+            if let minutes {
+              Text(LorvexDurationFormat.minutes(minutes)).monospacedDigit()
+            }
+            Image(systemName: minutes == nil ? "plus" : "chevron.down")
+              .imageScale(.small).accessibilityHidden(true)
+          }
+        } label: {
+          field(.estimate)
+        }
+        .contentShape(Rectangle())
+      }
+      .buttonStyle(.plain)
+      .accessibilityLabel(Property.label(.estimate))
+      .accessibilityValue(
+        minutes.map { LorvexDurationFormat.minutes($0, style: .spoken) } ?? MobileTaskFieldCopy.noLength
+      )
+      .accessibilityIdentifier("suggestions.estimate")
+      .sheet(isPresented: $editingEstimate) {
+        SuggestionEstimateSheet(
+          minutes: minutes, scheduled: proposal.draft.plannedTime?.count
+        ) { proposal.draft.estimatedMinutes = $0 }
       }
     }
   }
@@ -281,6 +317,48 @@ struct MobileSuggestionFields: View {
     .buttonStyle(.borderless)
     .foregroundStyle(.secondary)
     .accessibilityLabel(Copy.remove + " " + text)
+  }
+}
+
+/// A partial number must never be accepted as an edit to a suggestion.
+private struct SuggestionEstimateSheet: View {
+  private typealias Choices = LorvexTaskFieldChoices
+  @Environment(\.dismiss) private var dismiss
+  @State private var text: String
+  private let original: String
+  private let scheduled: Int?
+  private let apply: (Int?) -> Void
+
+  init(minutes: Int?, scheduled: Int?, apply: @escaping (Int?) -> Void) {
+    original = Choices.text(forMinutes: minutes ?? 0)
+    _text = State(initialValue: original)
+    self.scheduled = scheduled
+    self.apply = apply
+  }
+
+  var body: some View {
+    let value = Choices.estimate(from: text)
+    NavigationStack {
+      Form {
+        MobileTaskLengthEditor(minutesText: $text, scheduledMinutes: scheduled)
+      }
+      .mobileSheetTitle(Choices.estimateTitle)
+      .toolbar {
+        ToolbarItem(placement: .cancellationAction) {
+          MobileDraftCancelButton(requiresConfirmation: { text != original }, discard: { dismiss() })
+        }
+        ToolbarItem(placement: .confirmationAction) {
+          Button(MobileTaskFieldCopy.done) {
+            apply(value)
+            dismiss()
+          }
+          .disabled(value == nil && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+          .accessibilityIdentifier("suggestions.estimate.done")
+        }
+      }
+    }
+    .interactiveDismissDisabled(text != original)
+    .mobileCompactEditorSheetPresentation()
   }
 }
 

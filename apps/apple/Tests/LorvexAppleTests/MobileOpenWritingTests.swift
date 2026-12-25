@@ -97,6 +97,36 @@ struct MobileOpenWritingTests {
     #expect(saved.status.isResolved && saved.notes == "Adapter and cable")
   }
 
+  @Test(
+    "Reopening from history waits for the open notes and leaves the row in place on failure", arguments: [false, true])
+  func reopenWithEdits(batch: Bool) async throws {
+    let preview = try makeInMemoryCore()
+    let created = try await preview.createTask(title: "Pack supplies", notes: "Adapter")
+    _ = try await preview.completeTask(id: created.id)
+    let task = try await preview.loadTask(id: created.id)
+    let core = StubCoreService(preview: preview)
+    let store = MobileStore(core: core)
+    await store.refresh()
+    let field = NotesField()
+    field.open(in: store, for: task)
+    field.draft.text = "Adapter and cable"
+    core.updateTaskGate = { throw LorvexCoreError.validation(field: "notes", message: "Write failed") }
+    func reopen() async -> Bool {
+      if batch { return await store.reopenTasks([task.id]) }
+      return await store.reopenTask(task.id)
+    }
+    #expect(await !reopen())
+    let unchanged = try await preview.loadTask(id: task.id)
+    #expect(unchanged.status == .completed)
+    #expect(unchanged.notes == "Adapter")
+    #expect(field.draft.text == "Adapter and cable")
+    #expect(store.hasUnsavedDrafts)
+    core.updateTaskGate = nil
+    #expect(await reopen())
+    let saved = try await preview.loadTask(id: task.id)
+    #expect(saved.status == .open && saved.notes == "Adapter and cable")
+  }
+
   @Test("A title emptied for a moment stays empty on the page and is not saved")
   func emptiedTitle() {
     var draft = MobileInlineText("Pack the demo")

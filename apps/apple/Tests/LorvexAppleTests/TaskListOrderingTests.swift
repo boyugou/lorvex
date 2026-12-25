@@ -113,8 +113,8 @@ func scheduledSectionUsesTheLogicalDayAtTheYearBoundary() throws {
   let today = "2026-12-31"
   let day = try #require(LorvexDateFormatters.ymdUTC.date(from: today))
   let next = try #require(LorvexDateFormatters.ymdUTC.date(from: "2027-01-01"))
-  let current = MobileAgendaHeading(scheduledDate: day, today: today)
-  let tomorrow = MobileAgendaHeading(scheduledDate: next, today: today)
+  let current = MobileAgendaHeading(storageDate: day, today: today)
+  let tomorrow = MobileAgendaHeading(storageDate: next, today: today)
   #expect(current.highlighted)
   #expect(!tomorrow.highlighted)
   #expect(current.name == LorvexDayPhrase.phrase(for: day, logicalDay: today, position: .leading))

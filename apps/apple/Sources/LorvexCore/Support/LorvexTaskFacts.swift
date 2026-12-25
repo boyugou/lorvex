@@ -205,8 +205,13 @@ extension LorvexTask {
   }
 
   /// The day a completed task was completed on in `timeZone`, as a stored day.
-  func completionDay(timeZone: TimeZone) -> Date? {
+  public func completionDay(timeZone: TimeZone) -> Date? {
     completionMoment.map { PlannedDayBridge.storageDate(forLocalInstant: $0, timeZone: timeZone) }
+  }
+
+  /// The local time for a row already grouped under its completion day.
+  public func completionTime(timeZone: TimeZone) -> String? {
+    completionMoment.map { LorvexDateFormatters.clockTime($0, timeZone: timeZone) }
   }
 
   /// "Completed · Dec 18, 2026 at 3:15 PM" for a completed task, else `nil`.

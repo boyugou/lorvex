@@ -3847,7 +3847,9 @@ than normal after the task's title.
   The count covers the whole collection, and searching it narrows that
   same collection.
 - **Mobile task rows.** Tap a task's priority-colored circle to complete
-  it. Under the title, labels mark started tasks and tasks waiting on
+  it. In Today and collections that span lists, a folder under the title
+  names the list. In a single list, its name stays at the top.
+  Labels mark started tasks and tasks waiting on
   another task. Today also marks tasks with a time limit or a history of
   being pushed back. The metadata includes a repeat indicator, the estimate
   and up to two tags when they fit.
@@ -3982,8 +3984,10 @@ and Cancelled. The folder beside a task names its list. Tags start with
 results.
 
 Completed and Cancelled list what you finished last first, so a task you
-checked off by mistake is at the top. A completed task says the day it was
-completed, and its page the time too.
+checked off by mistake is at the top. In **Completed**, each day has its
+own heading and each task shows the time you checked it off. Tap the green
+check to reopen it or tap the title to read the task. In **Cancelled**,
+swipe for **Reopen**.
 
 Searching inside a list or collection checks only that view. For example,
 **All** shows open tasks and labels its search results **Open**.

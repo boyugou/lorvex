@@ -599,7 +599,7 @@ public struct MobileStoreTasksHomeView: View {
                   isBlocked: page.blockedTaskIDs.contains(task.id),
                   isMutating: store.taskIsMutating(task.id),
                   actions: store.rowActions(for: task.id),
-                  searchQuery: trimmedQuery, searchList: store.owningListName(for: task)
+                  searchQuery: trimmedQuery, listName: store.owningListName(for: task)
                 )
               }
             } header: {

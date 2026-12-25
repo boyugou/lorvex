@@ -8,7 +8,7 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
   public let work: String
   /// The day as a label beside the calendar symbol ("Tomorrow · 9:00 AM").
   public let rowWork: String
-  /// False when the page's heading already names the day, which leaves
+  /// False when a heading or the matching due flag names the day, leaving
   /// `rowWork` the time alone.
   public let namesDay: Bool
   public let deadline: String?
@@ -49,7 +49,7 @@ public struct LorvexTaskRowPlan: Equatable, Sendable {
         Self.dueLabel(LorvexDayPhrase.deadline($0, storageToday: today))
       }
     }
-    namesDay = key != dayInHeading
+    namesDay = key != dayInHeading && !(sharesDeadline && clock != nil)
     let name = LorvexDayPhrase.phrase(for: planned, storageToday: today, position: .leading)
     rowWork = [namesDay ? name : nil, clock].compactMap { $0 }.joined(separator: " · ")
     overdue = task.isOverdue(now: now, timeZone: timeZone)

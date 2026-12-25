@@ -103,13 +103,12 @@ struct TaskDelegationPresentationTests {
   }
 
   @Test("VoiceOver hears the marker's words on an iPhone row, and nothing for an own task")
-  func mobileSpokenLabelNamesTheHandOff() {
+  @MainActor func mobileSpokenLabelNamesTheHandOff() {
     let replied = Self.task(delegation: .returned)
     #expect(MobileTaskRowContent.delegationDetails(for: replied) == ["Assistant replied"])
     #expect(MobileTaskRowContent.delegationDetails(for: Self.task(delegation: .assistant)) == ["With assistant"])
     #expect(MobileTaskRowContent.delegationDetails(for: Self.task(delegation: nil)).isEmpty)
-    let label = MobileTaskWorkspaceSelectableRow.spokenLabel(
-      for: replied, isBlocked: false, searchMatch: nil, timeZone: .gmt)
+    let label = MobileTaskRowContent(task: replied, timeZone: .gmt).spokenLabel
     #expect(label.contains("Assistant replied"))
   }
 }

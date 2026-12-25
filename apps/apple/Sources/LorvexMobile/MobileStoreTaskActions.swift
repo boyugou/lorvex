@@ -78,6 +78,8 @@ extension MobileStore {
 
   @discardableResult
   public func reopenTask(_ id: LorvexTask.ID) async -> Bool {
+    // Leaving Completed can dismiss the editor holding the latest notes.
+    guard await openWriting.save(for: id) else { return false }
     let result = await mutateTaskReturningToday(id: id, changesSearch: true) {
       try await core.reopenTask(id: id)
     }
@@ -184,6 +186,7 @@ extension MobileStore {
   public func reopenTasks(_ ids: [LorvexTask.ID]) async -> Bool {
     let uniqueIDs = stableUniqueTaskIDs(ids)
     guard !uniqueIDs.isEmpty else { return false }
+    for id in uniqueIDs { guard await openWriting.save(for: id) else { return false } }
     let didMutate = await mutateTaskReturningToday(affectedIDs: uniqueIDs, changesSearch: true) {
       try await core.batchReopenTasks(ids: uniqueIDs).snapshot
     }

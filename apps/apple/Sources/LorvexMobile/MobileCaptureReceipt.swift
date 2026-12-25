@@ -96,11 +96,7 @@ struct MobileCapturedTasksView: View {
   // Keep membership and order fixed, but reflect edits made after opening a row.
   private func current(_ saved: MobileCaptureReceipt.Entry) -> MobileCaptureReceipt.Entry {
     guard let task = store.resolveTask(saved.id) else { return saved }
-    let id = task.listID ?? LorvexListNaming.inboxID
-    let name =
-      store.lists?.lists.first { $0.id == id }?.displayName
-      ?? (id == LorvexListNaming.inboxID ? LorvexListNaming.localizedInboxName : nil)
-    return .init(task, listName: name)
+    return .init(task, listName: store.owningListName(for: task))
   }
 
   var body: some View {

@@ -29,6 +29,18 @@ A new sort deviation is allowed when:
 
 **Apple file:** `Sources/LorvexApple/Stores/AppStoreTaskDerivedState.swift`
 
+### Mobile Scheduled collection and lists ordered by date
+
+The store orders by `COALESCE(planned_date, due_date) ASC NULLS LAST`,
+then `planned_start_minutes ASC NULLS LAST`, then
+`NULLIF(priority_effective, 4) ASC NULLS LAST` and `id ASC`.
+Timed work leads each day, followed by flexible work. The Scheduled
+collection excludes undated tasks. Group after paging and preserve
+the database order within each day. Search keeps its relevance order.
+
+See `apps/apple/core/Sources/LorvexStore/TaskRepoReadList.swift` and
+`apps/apple/Sources/LorvexMobile/MobileStoreTaskWorkspaceActions.swift`.
+
 ### Upcoming task buckets
 
 **Sort:** `COALESCE(planned_date, due_date) ASC, priority_effective ASC, created_at DESC, id ASC`

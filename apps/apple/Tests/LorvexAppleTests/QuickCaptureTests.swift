@@ -296,6 +296,52 @@ func aFailedEarlierCaptureCanBeRecoveredWithoutLosingEitherLine() async throws {
 
 @MainActor
 @Test
+func menuBarKeepsBothLinesWhenAnEarlierSaveFails() async throws {
+  let core = StubCoreService(preview: try await makeSeededInMemoryCore())
+  let gate = WriteGate()
+  core.createTaskGate = { await gate.hold() }
+  core.createTaskError = .validation(field: "title", message: "Try again.")
+  let (store, shortcut) = await makeCaptureModel(core: core)
+  let panel = QuickCaptureModel(store: store, surface: .menuBar, confirmationHold: .zero)
+  shortcut.text = "Separate shortcut draft"
+  store.inlineDraft(for: .inbox).title = "Separate list draft"
+  panel.text = "Tomorrow is a new day"
+  panel.keepsOriginalTitle = true
+  let first = try #require(panel.submit())
+  #expect(panel.submit() == nil)
+  await gate.waitUntilHeld()
+  panel.text = "Buy milk"
+  await gate.release()
+  await first.value
+
+  #expect(panel.text == "Buy milk")
+  #expect(store.errorMessage == nil)
+  let failed = try #require(panel.unsent.first)
+  panel.resume(failed)
+  #expect(panel.keepsOriginalTitle)
+  #expect(panel.text == "Tomorrow is a new day")
+  #expect(panel.unsent.map(\.text) == ["Buy milk"])
+  await panel.submit()?.value
+  #expect(panel.phase == .failed(message: "Try again."))
+  #expect(panel.text == "Tomorrow is a new day")
+  let target = try #require(store.orderedLists.first { $0.id != LorvexListNaming.inboxID })
+  panel.corrections.chooseList(id: target.id, name: target.displayName, for: store.captureParse(panel.text))
+  #expect(panel.phase == .editing)
+  core.createTaskError = nil
+  await panel.submit()?.value
+  #expect(panel.phase == .editing)
+  #expect(panel.text.isEmpty)
+  let saved = try await core.listTasks(
+    status: "open", listID: target.id, priority: nil, text: nil, limit: 50, offset: 0)
+  #expect(saved.tasks.filter { $0.title == "Tomorrow is a new day" }.count == 1)
+  #expect(panel.unsent.map(\.text) == ["Buy milk"])
+  #expect(store.toastMessage == nil)
+  #expect(shortcut.text == "Separate shortcut draft")
+  #expect(store.inlineDraft(for: .inbox).title == "Separate list draft")
+}
+
+@MainActor
+@Test
 func typingDuringAQuickCaptureReceiptCancelsItsDismissal() async throws {
   let (_, model) = await makeCaptureModel(
     core: try await makeSeededInMemoryCore(), hold: .seconds(3600))

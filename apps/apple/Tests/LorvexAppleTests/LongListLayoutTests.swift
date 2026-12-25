@@ -117,7 +117,7 @@
 
     // Measure final sizes, even when offscreen panels receive no animation frames.
     private func menu(_ store: AppStore) -> some View {
-      MenuBarStatusView(store: store)
+      MenuBarStatusView(capture: QuickCaptureModel(store: store, surface: .menuBar))
         .defaultAppStorage(defaults)
         .transaction { $0.disablesAnimations = true }
     }

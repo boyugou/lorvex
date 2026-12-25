@@ -143,6 +143,55 @@ struct MacQuickAddTests {
     await write.value
   }
 
+  @Test("Menu bar keeps the same field and width across capture, confirmation and a long line")
+  func menuBarEditor() async throws {
+    let store = AppStore(core: try await makeSeededInMemoryCore())
+    await store.refresh()
+    let model = QuickCaptureModel(store: store, surface: .menuBar, confirmationHold: .seconds(3600))
+    let host = NSHostingView(
+      rootView: QuickCaptureEditor(model: model).padding(.horizontal, LorvexDesign.Spacing.m).frame(width: 340))
+    let panel = NSPanel(
+      contentRect: NSRect(origin: .zero, size: host.fittingSize),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    panel.contentView = host
+    defer { panel.contentView = nil }
+    host.layoutSubtreeIfNeeded()
+    let field = try #require(editableField(host))
+    let blank = host.fittingSize
+    let initialField = field.convert(field.bounds, to: host)
+    model.text = "Order flowers"
+    _ = try await waitForUIState { host.fittingSize.height > blank.height }
+    host.setFrameSize(host.fittingSize)
+    host.layoutSubtreeIfNeeded()
+    // Date and list choices appear below the field, even on an undated
+    // line. The Add target must leave the full typing width available.
+    let typing = field.convert(field.bounds, to: host)
+    #expect(typing.width == initialField.width)
+    #expect(typing.minX == initialField.minX)
+    #expect(host.fittingSize.height <= blank.height + CaptureChip.height + LorvexDesign.Spacing.s)
+    model.text = "Order flowers tomorrow"
+    let write = try #require(model.submit())
+    defer { write.cancel() }
+    _ = try await waitForUIState { model.phase != .editing }
+    guard case .captured = model.phase else {
+      Issue.record("The menu bar should show where the task landed")
+      return
+    }
+    host.layoutSubtreeIfNeeded()
+    #expect(editableField(host) === field)
+    #expect(host.fittingSize == blank)
+    model.text = "Plan tomorrow " + (0..<60).map { "#tag\($0)" }.joined(separator: " ")
+    #expect(model.phase == .editing)
+    _ = try await waitForUIState { host.fittingSize.height > blank.height }
+    host.layoutSubtreeIfNeeded()
+    #expect(host.fittingSize.width == 340)
+    #expect(host.fittingSize.height <= blank.height + QuickAddRowMetrics.previewLimit + 80)
+    #expect(editableField(host) === field)
+    write.cancel()
+    await write.value
+    #expect(model.text.hasPrefix("Plan tomorrow"))
+  }
+
   private func measure(_ store: AppStore, title: String, edge: VerticalEdge) throws -> (height: CGFloat, inset: CGFloat)
   {
     let draft = InlineCaptureDraft()

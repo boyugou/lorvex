@@ -132,7 +132,9 @@ struct ViewSnapshotTests {
   func menuBarStatusViewRendersWithPreviewStore() async throws {
     let store = try await makeStore()
     await store.refresh()
-    let data = renderSnapshot(MenuBarStatusView(store: store), size: CGSize(width: 280, height: 400))
+    let data = renderSnapshot(
+      MenuBarStatusView(capture: QuickCaptureModel(store: store, surface: .menuBar)),
+      size: CGSize(width: 280, height: 400))
     #expect(data != nil)
     #expect((data?.count ?? 0) > 1024)
   }

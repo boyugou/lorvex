@@ -19,7 +19,7 @@ extension AppStore {
     return true
   }
 
-  /// Global quick capture from the command palette and the menu bar: get the
+  /// Global quick capture from the command palette: get the
   /// thought out of the user's head and into the default list (the Inbox unless
   /// the user chose another), then leave them exactly where they were.
   ///
@@ -67,7 +67,7 @@ extension AppStore {
   /// The write of ``captureLine(_:)``, without the toast and the
   /// fan-out: the line is read, the task is created and shown in the surfaces
   /// that list it, and the capture feedback plays. A caller with its own
-  /// confirmation, such as the Quick Capture window, shows it as soon as this
+  /// confirmation, like the menu bar or Quick Capture window, shows it as soon as this
   /// returns, then runs ``publishAfterTaskCreate()`` on its own time. Returns
   /// nil for a blank line, and otherwise where the task landed or why the
   /// write failed. A failure is not presented: the caller shows it, in the

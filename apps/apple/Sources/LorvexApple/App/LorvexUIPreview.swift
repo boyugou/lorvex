@@ -445,8 +445,10 @@
     ) async -> NSWindow {
       // The tour fixes the panel height at its first measurement.
       let schedule = await MenuBarSchedule.read(.init(store), store: store)
+      let capture = QuickCaptureModel(store: store, surface: .menuBar)
+      capture.text = typed
       let hostingView = NSHostingView(
-        rootView: MenuBarStatusView(store: store, initialQuickAdd: typed, initialSchedule: schedule)
+        rootView: MenuBarStatusView(capture: capture, initialSchedule: schedule)
           .defaultAppStorage(previewDefaults).lorvexClockLocale()
           .lorvexProductTimeZone(from: store))
       // Measure before disabling constraints. Reversing these steps reports

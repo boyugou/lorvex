@@ -174,7 +174,7 @@ struct MacAccessibilityStructureTests {
   @Test("decorative glyphs beside a field or a title are not read")
   func decorativeGlyphsAreHidden() throws {
     let pins = [
-      ("Views/MenuBarStatusView.swift", "Image(systemName: \"plus.circle.fill\")"),
+      ("Views/QuickCaptureCard.swift", "Image(systemName: message == nil ? \"plus.circle.fill\""),
       ("Views/LorvexDateChip.swift", "Image(systemName: includesTime ? \"bell\" : \"calendar\")"),
     ]
     for (path, image) in pins {

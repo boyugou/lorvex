@@ -15,17 +15,10 @@ import SwiftUI
 /// A task or an event clicked in either opens in the main window. The panel
 /// advances with the clock while it is open.
 struct MenuBarStatusView: View {
-  @Bindable var store: AppStore
+  let capture: QuickCaptureModel
+  private var store: AppStore { capture.store }
   @Environment(\.openWindow) private var openWindow
   @Environment(\.undoManager) private var undoManager
-  /// Claimed when the panel opens so the user can type a capture immediately.
-  @FocusState private var quickAddFocused: Bool
-  /// The menu-bar capture's own draft, so half-typed text here never bleeds
-  /// into a capture field in the main window.
-  @State private var corrections = MacCaptureChoices()
-  @State private var keepsOriginalTitle = false
-  @State private var captureSubmission = 0
-  @State private var quickAddText: String
   @State private var schedule: MenuBarSchedule?
   @State private var retry = 0
   /// The scope the panel last showed, kept across openings.
@@ -35,12 +28,9 @@ struct MenuBarStatusView: View {
   /// whole panel near 600pt.
   private static let bodyMaxHeight: CGFloat = 440
 
-  /// `initialQuickAdd` opens the panel with a capture line already typed; the
-  /// preview tour uses it to capture the recognized-details state.
-  init(store: AppStore, initialQuickAdd: String = "", initialSchedule: MenuBarSchedule? = nil) {
+  init(capture: QuickCaptureModel, initialSchedule: MenuBarSchedule? = nil) {
     _schedule = State(initialValue: initialSchedule)
-    self.store = store
-    _quickAddText = State(initialValue: initialQuickAdd)
+    self.capture = capture
   }
 
   var body: some View {
@@ -60,9 +50,6 @@ struct MenuBarStatusView: View {
     .frame(width: 340)
     .tint(.accentColor)
     .task {
-      quickAddFocused = false
-      await Task.yield()
-      quickAddFocused = true
       async let doneCount: Void = store.loadDoneTodayCount()
       async let hours = store.loadWorkdayWindow()
       _ = await (doneCount, hours)
@@ -91,7 +78,7 @@ struct MenuBarStatusView: View {
         .padding(.top, LorvexDesign.Spacing.m)
         .padding(.bottom, LorvexDesign.Spacing.s)
 
-      quickAdd
+      QuickCaptureEditor(model: capture)
         .padding(.horizontal, LorvexDesign.Spacing.m)
         .padding(.bottom, LorvexDesign.Spacing.m)
 
@@ -243,72 +230,6 @@ struct MenuBarStatusView: View {
       // An event spanning several days appears under each; count it once.
       let events = Set(weekDays.flatMap { $0.events.map(\.id) }).count
       return TodayCalmCopy.weekSentence(tasks: weekDays.reduce(0) { $0 + $1.tasks.count }, events: events)
-    }
-  }
-
-  // MARK: - Quick add
-
-  /// One field: type a line and press Return to capture a task into the inbox.
-  /// The line may carry details ("Call mom tomorrow 5pm"); once one is
-  /// recognized, the words it will become show under the field, as in the
-  /// main window's quick-add rows. No notes field and no separate button — the
-  /// lightest possible capture.
-  private var quickAdd: some View {
-    let reading = store.captureReading(quickAddText, corrections: corrections, keepOriginalTitle: keepsOriginalTitle)
-    return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        Image(systemName: "plus.circle.fill")
-          .foregroundStyle(.tint)
-          .accessibilityHidden(true)
-        TextField(
-          String(
-            localized: "menubar.quick_add", defaultValue: "Add a task, then press Return",
-            table: "Localizable",
-            bundle: LorvexL10n.bundle),
-          text: $quickAddText
-        )
-        .textFieldStyle(.plain)
-        .font(LorvexDesign.Typography.secondaryText)
-        .focused($quickAddFocused)
-        .onSubmit { submitQuickAdd() }
-        .lorvexSingleLine($quickAddText)
-        .onChange(of: quickAddText) { _, text in
-          corrections.retainMatches(in: reading.original)
-          if text.trimmedNilIfEmpty == nil { keepsOriginalTitle = false; corrections = .init() }
-        }
-        .accessibilityIdentifier("menubar.quickAdd")
-      }
-      .padding(.horizontal, LorvexDesign.Spacing.s)
-      .padding(.vertical, LorvexDesign.Spacing.sm)
-      .background(.quaternary.opacity(0.5), in: Capsule())
-
-      if quickAddText.trimmedNilIfEmpty != nil {
-        QuickAddCaptureOptions(reading: reading, corrections: $corrections, keepsOriginalTitle: $keepsOriginalTitle)
-          .padding(.horizontal, LorvexDesign.Spacing.s)
-          .transition(.opacity)
-      }
-    }
-    .reduceMotionAnimation(LorvexDesign.Motion.quick, value: reading.hasDetails)
-  }
-
-  /// Capture the typed line (like the command palette), then clear the field.
-  private func submitQuickAdd() {
-    let line = quickAddText.trimmingCharacters(in: .whitespacesAndNewlines)
-    guard !line.isEmpty else { return }
-    let keep = keepsOriginalTitle
-    let edits = corrections
-    corrections = .init()
-    captureSubmission += 1
-    let attempt = captureSubmission
-    keepsOriginalTitle = false
-    quickAddText = ""
-    Task {
-      let created = await store.captureLine(line, keepOriginalTitle: keep, corrections: edits)
-      if !created, captureSubmission == attempt, quickAddText.isEmpty {
-        corrections = edits
-        keepsOriginalTitle = keep
-        quickAddText = line
-      }
     }
   }
 

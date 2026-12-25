@@ -1,15 +1,5 @@
 import SwiftUI
 
-struct LorvexMenuBarExtraView: View {
-  let store: AppStore
-
-  var body: some View {
-    MenuBarStatusView(store: store)
-      .tint(.accentColor)
-      .background(MenuBarPanelTopAnchor())
-  }
-}
-
 /// The menu-bar status-item glyph: the app mark, with the attention count
 /// (tasks due today or overdue) appended like a peer task manager's tray badge
 /// when there's something to act on. Renders as a template image so it inverts

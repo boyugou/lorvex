@@ -2,17 +2,20 @@ import Foundation
 import LorvexCore
 import Observation
 
-/// The state behind the Quick Capture window: the line being typed and how far
-/// the capture has come.
+/// Shared by the Quick Capture window and menu bar, each with its own draft.
 ///
-/// One model serves every presentation of the window. A presentation starts
-/// from ``prepare()``; a capture ends in ``submit()``, which writes
-/// the task through ``AppStore/commitCapture(_:)`` (the same reading of
-/// the line as the menu bar's field and the command palette) and shows where it
-/// landed before asking the window to close.
+/// The shortcut window closes after a successful write. In the menu bar
+/// the confirmation clears in place, leaving the agenda and editor open.
 @MainActor
 @Observable
 final class QuickCaptureModel {
+  enum Surface {
+    case window
+    case menuBar
+  }
+
+  let surface: Surface
+
   enum Phase: Equatable {
     /// Typing, or ready to retry after a failure was edited away.
     case editing
@@ -26,7 +29,10 @@ final class QuickCaptureModel {
   var unsent: [InlineCaptureDraft.Line] { draft.unsent }
   var keepsOriginalTitle: Bool {
     get { draft.keepsOriginalTitle }
-    set { draft.keepsOriginalTitle = newValue }
+    set {
+      if draft.keepsOriginalTitle != newValue { clearFailure() }
+      draft.keepsOriginalTitle = newValue
+    }
   }
 
   var text: String {
@@ -68,18 +74,25 @@ final class QuickCaptureModel {
   let store: AppStore
   private let confirmationHold: Duration
 
-  /// `confirmationHold` is how long the confirmation shows before the window
-  /// closes.
-  init(store: AppStore, confirmationHold: Duration = .milliseconds(800)) {
+  init(store: AppStore, surface: Surface = .window, confirmationHold: Duration? = nil) {
     self.store = store
-    self.confirmationHold = confirmationHold
+    self.surface = surface
+    // The panel stays open, so leave time to read where an off-screen task went.
+    self.confirmationHold = confirmationHold ?? (surface == .menuBar ? .seconds(4) : .milliseconds(800))
   }
 
   /// What the capture will create from the typed line, for the preview under
   /// the field.
   var corrections: MacCaptureChoices {
     get { draft.corrections }
-    set { draft.corrections = newValue }
+    set {
+      if draft.corrections != newValue { clearFailure() }
+      draft.corrections = newValue
+    }
+  }
+
+  private func clearFailure() {
+    if case .failed = phase { continueEditing() }
   }
 
   func preview() -> LorvexCapturePreview { store.captureReading(text, corrections: corrections).preview }
@@ -130,12 +143,20 @@ final class QuickCaptureModel {
       guard owner == generation else { return }
       phase = .captured(listName: receipt.listName)
       try? await Task.sleep(for: confirmationHold)
-      guard owner == generation, unsent.isEmpty else { return }
-      onFinish?()
+      guard owner == generation else { return }
+      if surface == .menuBar {
+        phase = .editing
+      } else if unsent.isEmpty {
+        onFinish?()
+      }
     case .failure(let error):
       draft.recover(line, restoringIfEmpty: owner == generation)
       if owner == generation {
         phase = .failed(message: store.userFacingMessage(for: error))
+        await store.logUserFacingFailure(error)
+      } else if surface == .menuBar {
+        // The panel offers the failed line under Unsent drafts. Leave
+        // the main window and the next line alone.
         await store.logUserFacingFailure(error)
       } else {
         // The panel may already be closed. Keep the failed line available

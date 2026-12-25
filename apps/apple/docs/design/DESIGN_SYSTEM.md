@@ -2295,6 +2295,15 @@ Run `bash script/verify_swift.sh --no-parallel --filter 'QuickCapture|MacQuickAd
 Also type a second line during the first receipt and wait past its original
 dismissal time before pressing Return again. Verify both titles in Inbox.
 
+### Quick Capture in the Mac menu bar
+
+Use the same writing surface, Add action and confirmation as the shortcut
+window. Keep the schedule open after a capture. The receipt takes the place
+of the prompt so the next keystroke goes straight into the next task.
+A failed line returns with its corrections. If the user is already typing,
+put the earlier line in Unsent drafts. Keep these drafts for the current app
+session, separate from the shortcut window and the main window.
+
 ### 2026-12-15 · Writing a daily review on Mac
 
 Keep the first line in place while the person writes. Reserve the

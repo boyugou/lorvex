@@ -123,7 +123,7 @@ func lorvexSystemSurfaceViewsAcceptStoreAndSettings() async throws {
   defer { defaults.removePersistentDomain(forName: suiteName) }
   let settings = AppSettingsStore(defaults: defaults)
 
-  _ = LorvexMenuBarExtraView(store: store)
+  _ = MenuBarStatusView(capture: QuickCaptureModel(store: store, surface: .menuBar))
   _ = LorvexSettingsWindowView(settings: settings, store: store)
 }
 

@@ -59,22 +59,12 @@ extension MobileStoreTasksView {
     return await store.listHistoryCounts(listID)
   }
 
-  /// Both layouts only ever *drop* a stale selection (its task left the page);
-  /// neither auto-picks one. Regular width waits for the placeholder→detail tap;
-  /// narrow width uses tap-to-push, where a `List` selection would only paint a
-  /// confusing persistent highlight — so no row reads as selected until the user
-  /// drives it (touch push, or keyboard nav, which lazily starts from the first).
+  /// Keep the choice across reloads and history visits while the task
+  /// belongs to the page. Only the wide layout supplies a new selection.
   private func reconcileSelectionAfterLoad() {
-    if horizontalSizeClass == .regular {
-      if let current = regularSelection.wrappedValue,
-        !page.tasks.contains(where: { $0.id == current })
-      {
-        store.selectTask(nil)
-      }
-      return
-    }
-    if let selectedTaskID, !page.tasks.contains(where: { $0.id == selectedTaskID }) {
-      self.selectedTaskID = nil
+    guard let selectedTaskID, !page.tasks.contains(where: { $0.id == selectedTaskID }) else { return }
+    self.selectedTaskID = nil
+    if store.selectedTaskID == selectedTaskID && !store.showsTaskPage {
       store.selectTask(nil)
     }
   }
@@ -209,19 +199,15 @@ extension MobileStoreTasksView {
     }
   }
 
-  var keyboardSelectedTaskID: LorvexTask.ID? {
-    horizontalSizeClass == .regular ? store.selectedTaskID : selectedTaskID
-  }
-
   func seedTaskListFocusIfNeeded() {
-    guard !isTaskListFocused, keyboardSelectedTaskID == nil, !page.tasks.isEmpty else { return }
+    guard !isTaskListFocused, selectedTaskID == nil, !page.tasks.isEmpty else { return }
     isTaskListFocused = true
   }
 
   func moveTaskSelection(by offset: Int) -> Bool {
     guard !page.tasks.isEmpty else { return false }
     let ids = page.tasks.map(\.id)
-    let currentIndex = keyboardSelectedTaskID.flatMap { ids.firstIndex(of: $0) }
+    let currentIndex = selectedTaskID.flatMap { ids.firstIndex(of: $0) }
     let nextIndex: Int
     if let currentIndex {
       if offset > 0, currentIndex == ids.index(before: ids.endIndex),
@@ -247,7 +233,7 @@ extension MobileStoreTasksView {
   }
 
   func openSelectedTaskFromKeyboard() -> Bool {
-    guard let taskID = keyboardSelectedTaskID ?? page.tasks.first?.id,
+    guard let taskID = selectedTaskID ?? page.tasks.first?.id,
       page.tasks.contains(where: { $0.id == taskID })
     else { return false }
     selectTaskForKeyboard(taskID)

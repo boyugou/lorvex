@@ -37,18 +37,17 @@ import SwiftUI
 ///
 /// A single `selection` binding drives both modes, so rotating wide↔narrow keeps
 /// the selection and renders the detail in whichever shape the new width calls
-/// for. The threshold is `700pt`: an iPad in portrait is ~768pt wide, which is
-/// too narrow for a usable list+detail split once the outer shell sidebar is
-/// also on screen, so portrait falls into the narrow (pushed-detail) layout
-/// while landscape (~1024pt+) and full-screen multitasking stay side-by-side.
+/// for. Allow at least 320 points for rows and 380 for detail at the default
+/// text size. Larger text needs more room for both titles and actions.
 @MainActor
 struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placeholder: View>: View {
   /// Width at or above which the side-by-side layout is used; below it, the
   /// list is full-width and the detail is pushed onto the enclosing stack.
-  static var widthThreshold: CGFloat { 700 }
+  @ScaledMetric(relativeTo: .body) private var widthThreshold: CGFloat = 700
 
   @Binding var selection: ID?
   private let first: ID?
+  private let listOnly: Bool
   private let list: List
   private let detail: (ID) -> Detail
   private let placeholder: Placeholder
@@ -67,12 +66,14 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
   init(
     selection: Binding<ID?>,
     first: ID? = nil,
+    listOnly: Bool = false,
     @ViewBuilder list: () -> List,
     @ViewBuilder detail: @escaping (ID) -> Detail,
     @ViewBuilder placeholder: () -> Placeholder
   ) {
     self._selection = selection
     self.first = first
+    self.listOnly = listOnly
     self.list = list()
     self.detail = detail
     self.placeholder = placeholder()
@@ -86,7 +87,7 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
 
   private var isWide: Bool {
     guard let measuredWidth else { return horizontalSizeClass == .regular }
-    return measuredWidth >= Self.widthThreshold
+    return measuredWidth >= max(700, widthThreshold)
   }
 
   var body: some View {
@@ -110,7 +111,8 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
         measuredWidth = width
       }
     }
-    .onChange(of: isWide && measuredWidth != nil && selection == nil ? first : nil, initial: true) { _, first in
+    .onChange(of: isWide && !listOnly && measuredWidth != nil && selection == nil ? first : nil, initial: true) {
+      _, first in
       guard let first else { return }
       preselected = first
       selection = first
@@ -129,24 +131,29 @@ struct MobileAdaptiveListDetail<ID: Hashable, List: View, Detail: View, Placehol
 
   private var wideBody: some View {
     HStack(spacing: 0) {
+      // Keep the same list and scroll position when there is no individual
+      // detail to show. The wider column includes the list's own insets.
       list
-        .frame(minWidth: listMinWidth, idealWidth: listIdealWidth, maxWidth: listMaxWidth)
+        .frame(minWidth: listMinWidth, idealWidth: listIdealWidth, maxWidth: listOnly ? 800 : listMaxWidth)
 
-      Divider()
+      if !listOnly {
+        Divider()
 
-      Group {
-        if let selection {
-          // One identity per item: text typed into a composer for one task
-          // must not stay open over the next and be saved to it.
-          detail(selection)
-            .id(selection)
-        } else {
-          placeholder
+        Group {
+          if let selection {
+            // One identity per item: text typed into a composer for one task
+            // must not stay open over the next and be saved to it.
+            detail(selection)
+              .id(selection)
+          } else {
+            placeholder
+          }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .environment(\.mobileDetailPresentation, .pane)
       }
-      .frame(maxWidth: .infinity, maxHeight: .infinity)
-      .environment(\.mobileDetailPresentation, .pane)
     }
+    .frame(maxWidth: .infinity)
     // One ground under both panes and the divider, so the divider is the only
     // seam. It runs under the bar, where the divider does not reach and the
     // window would show as a white line between the panes.

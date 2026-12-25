@@ -5,6 +5,7 @@ import SwiftUI
 /// the week to a list are separate actions at the trailing edge.
 struct MobileCalendarDateButton: View {
   let title: String
+  var compactTitle: String? = nil
   let selectedDay: Date
   let today: Date
   let choose: (Date) -> Void
@@ -15,11 +16,20 @@ struct MobileCalendarDateButton: View {
       browsing = true
     } label: {
       HStack(spacing: LorvexDesign.Spacing.xs) {
-        Text(verbatim: title)
-          .font(LorvexDesign.Typography.sectionHeader)
-          .monospacedDigit()
-          .multilineTextAlignment(.leading)
-          .fixedSize(horizontal: false, vertical: true)
+        Group {
+          if let compactTitle {
+            ViewThatFits(in: .horizontal) {
+              Text(verbatim: title).fixedSize()
+              Text(verbatim: compactTitle)
+            }
+          } else {
+            Text(verbatim: title)
+          }
+        }
+        .font(LorvexDesign.Typography.sectionHeader)
+        .monospacedDigit()
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
         Image(systemName: "chevron.down")
           .font(LorvexDesign.Typography.tertiaryText.weight(.semibold))
           .foregroundStyle(.secondary)

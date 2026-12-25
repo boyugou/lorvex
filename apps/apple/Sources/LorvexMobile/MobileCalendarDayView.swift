@@ -272,9 +272,17 @@ public struct MobileCalendarDayView: View {
   func dayGrid(dayCount: Int) -> some View {
     VStack(spacing: 0) {
       MobileCalendarHeaderRow(
-        title: headerTitle, selectedDay: visibleDate, today: today, choose: jump,
-        isOnToday: dayOffset == 0, goToToday: { jump(to: today) },
-        modePicker: horizontalSizeClass == .regular ? modePicker : nil)
+        title: headerTitle,
+        compactTitle: LorvexDateFormatters.string(
+          visibleDate, template: "yMMM", timeZone: calendar.timeZone, position: .leading),
+        selectedDay: visibleDate, today: today, choose: jump,
+        paging: MobilePeriodPager(
+          today: today, step: .day, identifier: "mobileCalendar", canGoBack: dayOffset > pageRange.lowerBound,
+          canGoForward: dayOffset < pageRange.upperBound, isOnToday: dayOffset == 0,
+          previous: { jump(to: date(forOffset: dayOffset - 1)) }, goToToday: { jump(to: today) },
+          next: { jump(to: date(forOffset: dayOffset + 1)) }),
+        modePicker: horizontalSizeClass == .regular ? modePicker : nil
+      ) { EmptyView() }
       if showsWeekStrip {
         MobileCalendarWeekStripPager(
           visibleDate: visibleDate, today: today, calendar: calendar,

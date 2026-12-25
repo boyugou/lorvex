@@ -373,6 +373,61 @@ final class CalendarWeekTests: XCTestCase {
     XCTAssertLessThan(end.frame.midY - start.frame.midY, 80)
   }
 
+  @MainActor func testMonthAndDayButtonsKeepTheSelectedDateAcrossNewYear() {
+    continueAfterFailure = false
+    // Use a year away from today. Entering the current month would select today.
+    let year = Calendar(identifier: .gregorian).component(.year, from: Date()) + 1
+    let app = launchMonth(dayKey: "\(year)-12-31")
+    let title = app.buttons["mobileCalendar.header"]
+    let home = app.buttons["mobileCalendar.today"]
+    let next = app.buttons["mobileCalendar.month.next"]
+    let fold = app.buttons["mobileCalendar.month.disclosure"]
+    XCTAssertTrue(next.waitForExistence(timeout: 15))
+    let anchor = next.frame
+    XCTAssertEqual(next.label, "Next month")
+    XCTAssertEqual(home.label, "Today")
+    for button in [title, app.buttons["mobileCalendar.month.previous"], home, next, fold] {
+      XCTAssertTrue(button.isHittable)
+      XCTAssertGreaterThanOrEqual(button.frame.height, 44)
+      XCTAssertTrue(app.frame.contains(button.frame))
+    }
+    keepWeek(app, "December")
+    next.tap()
+    let january = "\(year + 1)-01-01"
+    let first = app.buttons["mobileCalendar.month.day." + january]
+    XCTAssertTrue(first.wait(for: \.isSelected, toEqual: true, timeout: 8))
+    XCTAssertTrue(title.label.contains(String(year + 1)))
+    XCTAssertEqual(next.frame.midX, anchor.midX, accuracy: 1)
+    XCTAssertEqual(next.frame.midY, anchor.midY, accuracy: 1)
+    keepWeek(app, "January")
+    fold.tap()
+    let forward = app.buttons["mobileCalendar.week.next"]
+    XCTAssertTrue(forward.waitForExistence(timeout: 6))
+    XCTAssertEqual(forward.label, "Next week")
+    XCTAssertEqual(forward.frame.midX, anchor.midX, accuracy: 1)
+    forward.tap()
+    let eighth = app.buttons["mobileCalendar.month.day.\(year + 1)-01-08"]
+    XCTAssertTrue(eighth.wait(for: \.isSelected, toEqual: true, timeout: 8))
+    keepWeek(app, "January one week later")
+    app.buttons["mobileCalendar.week.previous"].tap()
+    XCTAssertTrue(first.wait(for: \.isSelected, toEqual: true, timeout: 8))
+    let day = app.segmentedControls["mobileCalendar.presentationToggle"].buttons.element(boundBy: 0)
+    day.tap()
+    let back = app.buttons["mobileCalendar.day.previous"]
+    XCTAssertTrue(back.waitForExistence(timeout: 8))
+    XCTAssertEqual(back.label, "Previous day")
+    back.tap()
+    let end = app.buttons["mobileCalendar.strip.\(year)-12-31"]
+    XCTAssertTrue(end.wait(for: \.isSelected, toEqual: true, timeout: 8))
+    keepWeek(app, "Last day")
+    app.buttons["mobileCalendar.day.next"].tap()
+    XCTAssertTrue(app.buttons["mobileCalendar.strip." + january].wait(for: \.isSelected, toEqual: true, timeout: 8))
+    home.tap()
+    XCTAssertTrue(home.wait(for: \.isEnabled, toEqual: false, timeout: 8))
+    XCTAssertTrue(app.buttons["mobileCalendar.day.next"].isEnabled)
+    keepWeek(app, "Today")
+  }
+
   @MainActor func testDistantMonthKeepsItsDayThroughDayAndWeek() {
     continueAfterFailure = false
     let calendar = Calendar(identifier: .gregorian)

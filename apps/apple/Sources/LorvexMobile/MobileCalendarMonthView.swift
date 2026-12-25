@@ -176,12 +176,15 @@ struct MobileCalendarMonthView: View {
     return VStack(spacing: 0) {
       MobileCalendarHeaderRow(
         title: LorvexDateFormatters.string(
-          visibleMonth, template: typeSize.isAccessibilitySize ? "yMMM" : "yMMMM",
-          timeZone: calendar.timeZone, position: .leading),
+          visibleMonth, template: "yMMMM", timeZone: calendar.timeZone, position: .leading),
+        compactTitle: LorvexDateFormatters.string(
+          visibleMonth, template: "yMMM", timeZone: calendar.timeZone, position: .leading),
         selectedDay: selectedDay, today: today, choose: choose,
-        isOnToday: monthOffset == 0 && selectedKey == store.logicalTodayString,
-        goToToday: { choose(today) }, showsFullMonth: disclosure,
-        modePicker: horizontalSizeClass == .regular ? modePicker : nil)
+        paging: paging(folded: disclosure?.wrappedValue == false),
+        modePicker: horizontalSizeClass == .regular ? modePicker : nil
+      ) {
+        if let disclosure { MobileCalendarMonthDisclosure(showsFullMonth: disclosure) }
+      }
       weekdayRow
       // Only the seven fixed-width cells need a ceiling. Let the heading,
       // weekday initials and the reading surface follow the full text size.
@@ -210,6 +213,31 @@ struct MobileCalendarMonthView: View {
       }
       .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
+  }
+
+  private func paging(folded: Bool) -> MobilePeriodPager {
+    let isToday = monthOffset == 0 && selectedKey == store.logicalTodayString
+    if folded {
+      let span = MobileCalendarSpan(today: today, calendar: calendar)
+      let start = CalendarGridModel.startOfWeek(containing: selectedDay, calendar: calendar)
+      let end = calendar.date(byAdding: .day, value: 6, to: start) ?? start
+      func step(_ weeks: Int) {
+        if let day = calendar.date(byAdding: .day, value: 7 * weeks, to: selectedDay) { choose(day) }
+      }
+      return MobilePeriodPager(
+        today: today, step: .week, identifier: "mobileCalendar", canGoBack: start > span.days.lowerBound,
+        canGoForward: end < span.days.upperBound, isOnToday: isToday,
+        previous: { step(-1) }, goToToday: { choose(today) }, next: { step(1) })
+    }
+    func move(_ distance: Int) {
+      let target = monthOffset + distance
+      guard pageRange.contains(target) else { return }
+      lorvexAnimated(LorvexDesign.Motion.page) { page(to: target) }
+    }
+    return MobilePeriodPager(
+      today: today, step: .month, identifier: "mobileCalendar", canGoBack: monthOffset > pageRange.lowerBound,
+      canGoForward: monthOffset < pageRange.upperBound, isOnToday: isToday,
+      previous: { move(-1) }, goToToday: { choose(today) }, next: { move(1) })
   }
 
   /// The weekday names over the grid's columns, in the locale's week order.

@@ -20,43 +20,14 @@ struct MobileCalendarWeekHeader: View {
   @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
-    Group {
-      if typeSize > .xLarge {
-        VStack(alignment: .leading, spacing: 0) {
-          HStack(spacing: LorvexDesign.Spacing.s) {
-            paging
-            Spacer(minLength: 0)
-            modePicker?.fixedSize()
-            layoutButton
-          }
-          // Only the symbols share this cap. The full date below scales freely.
-          .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-          dateTitle
-        }
-      } else {
-        HStack(alignment: .top, spacing: LorvexDesign.Spacing.s) {
-          dateTitle
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-          modePicker?.fixedSize().frame(minHeight: 44).padding(.trailing, LorvexDesign.Spacing.s)
-          paging.fixedSize()
-          layoutButton
-        }
-      }
-    }
-    .frame(maxWidth: .infinity, alignment: .leading)
-    .padding(.horizontal, LorvexDesign.Spacing.m)
-  }
-
-  private var dateTitle: some View {
-    MobileCalendarDateButton(title: title, selectedDay: selectedDay, today: today, choose: choose)
-      .accessibilityIdentifier("mobileCalendar.header")
-  }
-
-  private var paging: some View {
-    MobileWeekPager(
-      identifier: "mobileCalendar", canGoBack: offset > pageRange.lowerBound,
-      canGoForward: offset < pageRange.upperBound, isOnToday: isOnToday,
-      previous: { offset -= 1 }, goToToday: goToToday, next: { offset += 1 })
+    MobileCalendarHeaderRow(
+      title: title, selectedDay: selectedDay, today: today, choose: choose,
+      paging: MobilePeriodPager(
+        today: today, step: .week, identifier: "mobileCalendar", canGoBack: offset > pageRange.lowerBound,
+        canGoForward: offset < pageRange.upperBound, isOnToday: isOnToday,
+        previous: { offset -= 1 }, goToToday: goToToday, next: { offset += 1 }),
+      modePicker: modePicker
+    ) { layoutButton }
   }
 
   private var layoutButton: some View {

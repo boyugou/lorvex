@@ -94,6 +94,7 @@ final class HabitDayTests: XCTestCase {
     let picker = app.buttons["mobileHabits.detail.chooseDate"]
     let complete = app.buttons["mobileHabits.detail.complete"]
     XCTAssertTrue(complete.isHittable)
+    XCTAssertGreaterThanOrEqual(complete.frame.height, 44)
     let today = picker.label
     attach(app, "Large type")
     tap(picker)
@@ -111,6 +112,7 @@ final class HabitDayTests: XCTestCase {
     let today = days(app).element(boundBy: 6)
     let complete = app.buttons["mobileHabits.detail.complete"]
     let skip = app.buttons["mobileHabits.detail.skip"]
+    XCTAssertGreaterThanOrEqual(complete.frame.height, 44)
     XCTAssertEqual(days(app).count, 7)
     let dates = days(app).allElementsBoundByIndex
     var edge: CGFloat = 0
@@ -148,6 +150,7 @@ final class HabitDayTests: XCTestCase {
     XCTAssertEqual(complete.label, "Complete")
     tap(yesterday)
     XCTAssertEqual(complete.label, "Reset")
+    XCTAssertGreaterThanOrEqual(complete.frame.height, 44)
     tap(complete)
     XCTAssertTrue(complete.wait(for: \.label, toEqual: "Complete", timeout: 8))
   }

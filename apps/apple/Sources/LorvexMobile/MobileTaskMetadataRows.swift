@@ -4,6 +4,7 @@ import SwiftUI
 struct MobileChecklistItemRow: View {
   let item: TaskChecklistItem
   let toggleChecklistItem: ((TaskChecklistItem) async -> Void)?
+  let editChecklistItem: ((TaskChecklistItem) -> Void)?
   let removeChecklistItem: ((TaskChecklistItem) async -> Void)?
 
   var body: some View {
@@ -34,7 +35,8 @@ struct MobileChecklistItemRow: View {
     )
     .accessibilityIdentifier("task.detail.checklist.item.\(item.id)")
     .lorvexSensoryFeedback(.success, trigger: item.completedAt != nil) { _, isDone in isDone }
-    .swipeActions(edge: .trailing, allowsFullSwipe: true) {
+    .contextMenu { editButton }
+    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
       if let removeChecklistItem {
         Button(role: .destructive) {
           Task { await removeChecklistItem(item) }
@@ -46,6 +48,20 @@ struct MobileChecklistItemRow: View {
         }
         .mobileDestructiveSwipeStyle()
       }
+      editButton.tint(Color.accentColor)
+    }
+  }
+
+  @ViewBuilder private var editButton: some View {
+    if let editChecklistItem {
+      Button {
+        editChecklistItem(item)
+      } label: {
+        Label(
+          String(localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: MobileL10n.bundle),
+          systemImage: "pencil")
+      }
+      .accessibilityIdentifier("task.detail.checklist.edit")
     }
   }
 

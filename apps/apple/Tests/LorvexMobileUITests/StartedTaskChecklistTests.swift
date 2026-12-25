@@ -120,6 +120,79 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
+  func testEditStepKeepsItsPlaceAndUpdatesToday() {
+    let app = checklistToday()
+    let next = app.buttons["today.work.nextStep"]
+    XCTAssertTrue(next.waitForExistence(timeout: 35))
+    let resume = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'today.work.action.'")).firstMatch
+    resume.tap()
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 8))
+    let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm session topics'")).firstMatch
+    XCTAssertTrue(first.waitForExistence(timeout: 8))
+    let original = first.label
+    let id = first.identifier
+    first.swipeLeft()
+    let edit = app.buttons["Edit"].firstMatch
+    XCTAssertTrue(edit.waitForExistence(timeout: 5), app.debugDescription)
+    func record(_ name: String) {
+      let shot = XCTAttachment(screenshot: app.screenshot())
+      shot.name = name
+      shot.lifetime = .keepAlways
+      add(shot)
+    }
+    record("Step actions")
+    edit.tap()
+    let done = app.buttons["task.detail.checklist.done"]
+    XCTAssertTrue(done.waitForExistence(timeout: 5), app.debugDescription)
+    XCTAssertFalse(done.isEnabled)
+    let editor = app.textViews.matching(NSPredicate(format: "value == %@", original)).firstMatch
+    XCTAssertTrue(editor.waitForExistence(timeout: 5), app.debugDescription)
+    editor.typeText(" by Friday")
+    record("Step editor")
+    done.tap()
+    XCTAssertTrue(done.waitForNonExistence(timeout: 8))
+    XCTAssertEqual(first.identifier, id)
+    XCTAssertEqual(first.label, original + " by Friday")
+    XCTAssertEqual(first.value as? String, "Not Completed")
+    record("Saved step")
+    app.backButton.tap()
+    XCTAssertTrue(next.waitForExistence(timeout: 8))
+    XCTAssertTrue(next.label.contains(original + " by Friday"), next.label)
+    XCTAssertEqual(next.value as? String, "0/2")
+    record("Today updated")
+  }
+
+  @MainActor
+  func testLongPressStepAndDiscardEditAtLargeText() {
+    let app = checklistToday(largeText: true)
+    let resume = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'today.work.action.'")).firstMatch
+    XCTAssertTrue(resume.waitForExistence(timeout: 35))
+    resume.tap()
+    XCTAssertTrue(app.taskTitle.waitForExistence(timeout: 8))
+    let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Confirm session topics'")).firstMatch
+    XCTAssertTrue(first.waitForExistence(timeout: 8))
+    let original = first.label
+    first.press(forDuration: 0.8)
+    let edit = app.buttons["Edit"].firstMatch
+    XCTAssertTrue(edit.waitForExistence(timeout: 5), app.debugDescription)
+    edit.tap()
+    let editor = app.textViews.matching(NSPredicate(format: "value == %@", original)).firstMatch
+    XCTAssertTrue(editor.waitForExistence(timeout: 5), app.debugDescription)
+    editor.typeText(" tomorrow")
+    let proof = XCTAttachment(screenshot: app.screenshot())
+    proof.name = "Step editor"
+    proof.lifetime = .keepAlways
+    add(proof)
+    app.buttons["Cancel"].firstMatch.tap()
+    let discard = app.alerts.firstMatch.buttons["Discard"]
+    XCTAssertTrue(discard.waitForExistence(timeout: 5))
+    discard.tap()
+    XCTAssertTrue(app.buttons["task.detail.checklist.done"].waitForNonExistence(timeout: 5))
+    XCTAssertEqual(first.label, original)
+    XCTAssertEqual(first.value as? String, "Not Completed")
+  }
+
+  @MainActor
   func testAddCompleteAndReopenTheFirstStepOfAStartedTask() {
     continueAfterFailure = false
     let app = LorvexApp()

@@ -341,7 +341,7 @@ struct MobileTodayPage: View {
       },
       timeIsRunning: item.isRunning && item.time != nil,
       pushedLabel: item.task.deferCount >= LorvexCalmToday.deferredOftenThreshold
-        ? MobileTodayCalmCopy.pushedLabel(item.task.deferCount) : nil)
+        ? MobileTodayCalmCopy.pushedLabel(item.task.deferCount) : nil, listName: store.owningListName(for: item.task))
   }
 
   /// A new workspace gets inline entry. On a free day offer a task
@@ -561,7 +561,7 @@ struct MobileTodayPage: View {
         ForEach(store.doneTodayTasks) { task in
           MobileTodayDoneRow(
             task: task, isMutating: store.taskIsMutating(task.id),
-            reopen: { await store.reopenTask(task.id) })
+            reopen: { await store.reopenTask(task.id) }, listName: store.owningListName(for: task))
         }
       }
     } header: {
@@ -598,12 +598,13 @@ struct MobileTodayDoneRow: View {
   let task: LorvexTask
   let isMutating: Bool
   let reopen: () async -> Void
+  var listName: String? = nil
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
 
   var body: some View {
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
-      MobileTaskCompletionCircle(task: task, isMutating: isMutating, complete: {}, reopen: reopen)
-      MobileTaskRow(task: task, showsLeadingCircle: false, timeZone: productTimeZone)
+      MobileTaskCompletionCircle(task: task, isMutating: isMutating, complete: {}, reopen: reopen, listName: listName)
+      MobileTaskRow(task: task, showsLeadingCircle: false, listName: listName, timeZone: productTimeZone)
         .equatable()
     }
     .accessibilityIdentifier("today.done.row")

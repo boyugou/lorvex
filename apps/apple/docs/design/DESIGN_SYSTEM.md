@@ -3471,3 +3471,16 @@ Reuse Calendar's trailing start and end times. They belong to the task's
 tap target, including in Select mode. Keep the completion circle separate.
 At accessibility sizes, give the title the full width and put the time
 below it. Keep the full spoken time range once in either layout.
+
+### 2026-12-25 · Identifying and reopening tasks
+
+Two tasks with the same title can belong to different lists. Give the
+row and its completion button the same list context on Today and across
+lists. Use the folder after the deadline, ahead of optional tags. Leave
+it out when the page already identifies the list. If work and deadline
+fall on the same day, show the time range and let the flag name the day.
+
+In Completed, let people read the titles without a line through every
+word. Keep the green check and use it to reopen the task. Group by the
+actual completion day in the workspace time zone, with the time below
+each title. Search keeps its result order and each result's own date.

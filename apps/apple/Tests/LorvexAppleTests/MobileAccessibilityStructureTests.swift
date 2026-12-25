@@ -88,7 +88,7 @@ struct MobileAccessibilityStructureTests {
       #expect(label.contains(title), "\(status)")
       #expect(label != title)
     }
-    // A resolved task's circle is disabled and says the state its glyph shows.
+    // Without a reopen action the disabled circle only announces the state.
     #expect(
       !MobileTaskCompletionCircle.spokenLabel(for: Self.task(.completed)).contains("investor"))
     #expect(
@@ -103,6 +103,54 @@ struct MobileAccessibilityStructureTests {
     #expect(label.hasPrefix(MobileTodayCalmCopy.reopen))
   }
 
+  @Test("completion history uses the workspace zone for both date and clock")
+  func completionHistoryDayAndTime() throws {
+    var task = Self.task(.completed)
+    task.completedAt = "2027-01-01T07:45:00.000Z"
+    let west = try #require(TimeZone(identifier: "America/Los_Angeles"))
+    let east = try #require(TimeZone(identifier: "Asia/Tokyo"))
+    for (zone, day, minutes) in [(west, "2026-12-31", 1425), (east, "2027-01-01", 1005)] {
+      let date = try #require(task.completionDay(timeZone: zone))
+      #expect(LorvexDateFormatters.ymdUTC.string(from: date) == day)
+      let time = try #require(task.completionTime(timeZone: zone))
+      #expect(time == lorvexClockTimeLabel(minutes: minutes))
+      let row = MobileTaskRowContent(
+        task: task, timeLabel: time, listName: "Studio", timeZone: zone, rowDay: day)
+      #expect(row.spokenLabel.components(separatedBy: "Studio").count == 2)
+      #expect(row.spokenLabel.components(separatedBy: time).count == 2)
+    }
+    task.status = .open
+    #expect(task.completionTime(timeZone: west) == nil)
+    task.status = .completed
+    task.completedAt = "unknown"
+    #expect(task.completionTime(timeZone: west) == nil)
+    #expect(task.completionDay(timeZone: west) == nil)
+  }
+
+  @Test("identical titles retain their own lists, including a renamed inbox")
+  func mobileTaskListNames() throws {
+    let store = MobileStore(core: try makeInMemoryCore())
+    var task = Self.task(.open)
+    task.listID = nil
+    #expect(store.owningListName(for: task) == LorvexListNaming.localizedInboxName)
+    let inbox = LorvexList(
+      id: LorvexListNaming.inboxID, name: "Incoming", color: nil, icon: nil, description: nil,
+      openCount: 1, totalCount: 1, updatedAt: "")
+    var other = inbox
+    other.id = "studio"
+    other.name = "Studio"
+    store.lists = ListCatalogSnapshot(lists: [inbox, other])
+    #expect(store.owningListName(for: task) == "Incoming")
+    var copy = task
+    copy.listID = other.id
+    let row = MobileTaskRowContent(task: task, listName: store.owningListName(for: task))
+    let second = MobileTaskRowContent(task: copy, listName: store.owningListName(for: copy))
+    #expect(row.spokenLabel.contains("Incoming"))
+    #expect(second.spokenLabel.contains("Studio"))
+    copy.listID = "unknown"
+    #expect(store.owningListName(for: copy) == nil)
+  }
+
   @Test("a selectable task row reads as its list row does, with no loose fragments")
   func selectableRowReadsAsItsTask() throws {
     let task = LorvexTask(
@@ -114,8 +162,9 @@ struct MobileAccessibilityStructureTests {
     let time = lorvexClockRangeLabel(startMinutes: 585, endMinutes: 630)
     let match = try #require(task.mobileSearchMatch(for: "agenda"))
 
-    let label = MobileTaskWorkspaceSelectableRow.spokenLabel(
-      for: task, isBlocked: true, searchMatch: match, timeZone: zone)
+    let label = MobileTaskRowContent(
+      task: task, isBlocked: true, searchMatch: match, timeZone: zone
+    ).spokenLabel
 
     #expect(
       label
@@ -233,7 +282,7 @@ struct MobileAccessibilityStructureTests {
   func selectableRowStructure() throws {
     let row = try Self.source("Sources/LorvexMobile/MobileTaskWorkspaceSelectableRow.swift")
     #expect(Self.follows(".accessibilityHidden(true)", "Image(systemName: isBatchSelected", in: row, within: 300))
-    #expect(row.components(separatedBy: ".accessibilityLabel(spokenLabel)").count - 1 == 2)
+    #expect(row.components(separatedBy: ".accessibilityLabel(content.spokenLabel)").count - 1 == 2)
     #expect(row.contains(".accessibilityHint(selectionHint)"))
   }
 

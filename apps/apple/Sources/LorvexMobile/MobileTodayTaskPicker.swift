@@ -2,11 +2,6 @@ import LorvexCore
 import SwiftUI
 
 extension MobileStore {
-  func owningListName(for task: LorvexTask) -> String? {
-    lists?.lists.first { $0.id == task.listID }?.displayName
-      ?? (task.listID == LorvexListNaming.inboxID ? LorvexListNaming.localizedInboxName : nil)
-  }
-
   func planningDetail(_ task: LorvexTask, blocked: Set<String>, day: String) -> String? {
     let list = owningListName(for: task)
     let deadline = task.dueDate.map {

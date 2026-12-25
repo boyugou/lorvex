@@ -223,8 +223,8 @@ public struct MobileStoreTasksView: View {
       // The pane's buttons drive selection. Native solid selection turns
       // titles white but leaves due dates and other colored labels on blue.
       List(selection: horizontalSizeClass == .regular ? nil : $selectedTaskID) {
-        if scope == .scheduled, query.isEmpty, !page.tasks.isEmpty {
-          scheduledSections
+        if query.isEmpty, !page.tasks.isEmpty, scope == .scheduled || scope.baseStatus == .completed {
+          datedSections
           if !results.failed, page.nextOffset != nil {
             Section { loadingMore }
           }
@@ -338,17 +338,21 @@ public struct MobileStoreTasksView: View {
     }
   }
 
-  private var scheduledSections: some View {
+  private var datedSections: some View {
+    let history = scope.baseStatus == .completed
+    let zone = store.logicalTimeZone
     let groups = Dictionary(grouping: page.tasks) { task in
-      (task.plannedDate ?? task.dueDate).map(LorvexDateFormatters.ymdUTC.string(from:)) ?? ""
+      let date = history ? task.completionDay(timeZone: zone) : (task.plannedDate ?? task.dueDate)
+      return date.map(LorvexDateFormatters.ymdUTC.string(from:)) ?? ""
     }
-    return ForEach(groups.keys.sorted(), id: \.self) { day in
+    let days = history ? groups.keys.sorted(by: >) : groups.keys.sorted()
+    return ForEach(days, id: \.self) { day in
       Section {
         taskRows(groups[day] ?? [], on: day)
           .environment(\.lorvexTaskRowDay, day)
       } header: {
         if let date = LorvexDateFormatters.ymdUTC.date(from: day) {
-          MobileAgendaHeading(scheduledDate: date, today: store.logicalTodayString)
+          MobileAgendaHeading(storageDate: date, today: store.logicalTodayString)
         }
       }
       .mobileListSectionSpacing(LorvexDesign.Spacing.l)
@@ -358,7 +362,8 @@ public struct MobileStoreTasksView: View {
   private func taskRows(_ tasks: [LorvexTask], on day: String? = nil) -> some View {
     ForEach(tasks) { task in
       let clock = typeSize.isAccessibilitySize ? nil : day.flatMap { MobileAgendaClock(task: task, day: $0) }
-      taskRow(task, clock: clock)
+      let finished = day == nil ? nil : task.completionTime(timeZone: store.logicalTimeZone)
+      taskRow(task, clock: clock, finished: finished)
         .id(task.id)
     }
   }
@@ -395,7 +400,8 @@ public struct MobileStoreTasksView: View {
   }
 
   @ViewBuilder
-  private func taskRow(_ task: LorvexTask, clock: MobileAgendaClock?) -> some View {
+  private func taskRow(_ task: LorvexTask, clock: MobileAgendaClock?, finished: String?) -> some View {
+    let listName = scope.listID == nil ? store.owningListName(for: task) : nil
     if horizontalSizeClass == .regular || isBatchSelecting {
       let previewed = horizontalSizeClass == .regular && regularSelection.wrappedValue == task.id
       MobileTaskWorkspaceSelectableRow(
@@ -413,7 +419,7 @@ public struct MobileStoreTasksView: View {
         isPreviewed: previewed,
         actions: store.rowActions(for: task.id) { await load() },
         isBlocked: page.blockedTaskIDs.contains(task.id),
-        searchQuery: query, clock: clock
+        timeLabel: finished, searchQuery: query, listName: listName, clock: clock
       )
       .tag(task.id)
       .listRowBackground(previewed ? previewBackground : nil)
@@ -423,7 +429,7 @@ public struct MobileStoreTasksView: View {
         isBlocked: page.blockedTaskIDs.contains(task.id),
         isMutating: store.taskIsMutating(task.id),
         actions: store.rowActions(for: task.id) { await load() },
-        searchQuery: query, clock: clock
+        timeLabel: finished, searchQuery: query, listName: listName, clock: clock
       )
     }
   }
@@ -445,8 +451,8 @@ extension View {
 }
 
 extension MobileAgendaHeading {
-  /// Planned dates and deadlines represent whole days stored at UTC midnight.
-  init(scheduledDate date: Date, today: String) {
+  /// All three day keys already represent whole days stored at UTC midnight.
+  init(storageDate date: Date, today: String) {
     let offset = lorvexDayOffset(from: today, to: date)
     let name: String
     if let offset, (-1...1).contains(offset) {

@@ -1490,6 +1490,7 @@ final class TaskPlanningTests: XCTestCase {
       )
     ).firstMatch
     XCTAssertTrue(sent.waitForExistence(timeout: 8))
+    XCTAssertFalse(sent.label.contains("Inbox"), sent.label)
     attach(app, "Completed tasks of a list")
     app.navigationBars["Completed"].backButton.tap()
     XCTAssertTrue(app.navigationBars["Inbox"].waitForExistence(timeout: 8))

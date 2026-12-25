@@ -139,6 +139,8 @@ struct LorvexTaskFactsTests {
     #expect(facts().map(\.text) == ["Due yesterday"])
     row.plannedTime = 540..<585
     #expect(facts().map(\.kind) == [.planned, .due])
+    #expect(facts().map(\.text) == [lorvexClockRangeLabel(startMinutes: 540, endMinutes: 585), "Due yesterday"])
+    #expect(facts().map(\.symbol) == ["clock", "flag.fill"])
   }
 
   @Test("A completed task says the day it was completed in place of its plan and deadline")

@@ -11,39 +11,14 @@ struct MobileTaskWorkspaceSelectableRow: View {
   let actions: MobileTaskRowActions
   /// See ``MobileTaskRowContent/isBlocked``. A blocked row offers no Start.
   var isBlocked = false
+  var timeLabel: String? = nil
   /// The search the list is filtered by; empty outside a search. See
   /// ``LorvexTask/mobileSearchMatch(for:)``.
   var searchQuery = ""
+  var listName: String? = nil
   var clock: MobileAgendaClock? = nil
   @Environment(\.lorvexTaskRowDay) private var rowDay
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
-
-  private var searchMatch: LorvexTaskSearchMatch? {
-    task.mobileSearchMatch(for: searchQuery)
-  }
-
-  /// What VoiceOver reads for the row: the task's own label, which names its
-  /// priority, status, time, estimate, due day, and tags in words, then what
-  /// the row adds to the task's fields, the search excerpt, the blocked
-  /// badge, and the hand-off marker. Left to itself, VoiceOver would speak the
-  /// metadata's "·" separators and leave out the priority and the estimate.
-  nonisolated static func spokenLabel(
-    for task: LorvexTask, isBlocked: Bool, searchMatch: LorvexTaskSearchMatch?,
-    timeZone: TimeZone
-  ) -> String {
-    taskAccessibilityLabel(
-      task,
-      details: [searchMatch?.additionalTaskDetail].compactMap { $0 }
-        + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
-        + MobileTaskRowContent.delegationDetails(for: task),
-      timeZone: timeZone)
-  }
-
-  private var spokenLabel: String {
-    Self.spokenLabel(
-      for: task, isBlocked: isBlocked, searchMatch: searchMatch,
-      timeZone: productTimeZone)
-  }
 
   var body: some View {
     rowBody
@@ -64,38 +39,37 @@ struct MobileTaskWorkspaceSelectableRow: View {
   ///   task while the rest of the row still opens it.
   @ViewBuilder
   private var rowBody: some View {
+    let content = MobileTaskRowContent(
+      task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
+      searchMatch: task.mobileSearchMatch(for: searchQuery), searchQuery: searchQuery, listName: listName,
+      timeZone: productTimeZone, rowDay: rowDay, clock: clock)
+
     if isBatchSelecting {
       Button(action: select) {
         HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
           batchSelectionCheckbox
             .padding(.top, LorvexDesign.Spacing.xs)
-          MobileTaskRowContent(
-            task: task, isBlocked: isBlocked, showsLeadingCircle: false,
-            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay, clock: clock
-          )
-          .equatable()
+          content.equatable()
         }
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
-      .accessibilityLabel(spokenLabel)
+      .accessibilityLabel(content.spokenLabel)
       .accessibilityHint(selectionHint)
       .accessibilityAddTraits(isBatchSelected ? [.isSelected] : [])
       .accessibilityIdentifier("mobile.tasks.selectable.\(task.id)")
     } else {
       HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
-        MobileTaskCompletionCircle(task: task, isMutating: isMutating, complete: actions.complete)
+        MobileTaskCompletionCircle(
+          task: task, isMutating: isMutating, complete: actions.complete,
+          reopen: task.status == .completed ? actions.reopen : nil, listName: listName)
         Button(action: select) {
-          MobileTaskRowContent(
-            task: task, isBlocked: isBlocked, showsLeadingCircle: false,
-            searchMatch: searchMatch, searchQuery: searchQuery, timeZone: productTimeZone, rowDay: rowDay, clock: clock
-          )
-          .equatable()
-          .frame(maxWidth: .infinity, alignment: .leading)
-          .contentShape(Rectangle())
+          content.equatable()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(spokenLabel)
+        .accessibilityLabel(content.spokenLabel)
         .accessibilityAddTraits(isPreviewed ? [.isSelected] : [])
         .accessibilityIdentifier("mobile.tasks.selectable.\(task.id)")
       }

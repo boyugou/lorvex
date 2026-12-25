@@ -6,7 +6,7 @@ import SwiftUI
 ///
 /// - a leading completion circle tinted by priority (P1 red, P2 orange, P3 quiet),
 ///   its glyph carrying status (open / done / cancelled / someday);
-/// - the title at body size, struck through and dimmed once resolved, on up
+/// - the title at body size, struck through outside dedicated completion history, on up
 ///   to three lines at larger sizes and unlimited at accessibility sizes;
 /// - the facts line every surface shares (``LorvexTaskFactsLine``), only when
 ///   there is something to say.
@@ -31,7 +31,7 @@ struct MobileTaskRow: View, Equatable {
   /// See ``MobileTaskRowContent/searchMatch``.
   var searchMatch: LorvexTaskSearchMatch? = nil
   var searchQuery = ""
-  var searchList: String? = nil
+  var listName: String? = nil
   /// See ``MobileTaskRowContent/timeZone``.
   var timeZone: TimeZone = .autoupdatingCurrent
   var rowDay: String? = nil
@@ -42,7 +42,7 @@ struct MobileTaskRow: View, Equatable {
     let content = MobileTaskRowContent(
       task: task, isBlocked: isBlocked, showsLeadingCircle: showsLeadingCircle,
       timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
-      searchMatch: searchMatch, searchQuery: searchQuery, searchList: searchList,
+      searchMatch: searchMatch, searchQuery: searchQuery, listName: listName,
       timeZone: timeZone, rowDay: rowDay, clock: clock, isFeatured: isFeatured)
     MobileRowLink(value: .task(task.id)) { content.equatable() }
       .draggable(LorvexTaskRef(id: task.id, title: task.title))
@@ -72,7 +72,7 @@ struct MobileTaskRowContent: View, Equatable {
   var showsLeadingCircle: Bool = true
   /// The task's time today ("10:55 AM – 11:55 AM"), leading the metadata line.
   /// Only Today supplies a live label. Other lists read the saved time
-  /// from the task together with its planned day.
+  /// from the task together with its planned day. Completed shows the time it was checked off.
   var timeLabel: String? = nil
   /// The time is running now, so `timeLabel` reads "Until 12:30 PM" and is
   /// drawn in the accent color.
@@ -84,7 +84,7 @@ struct MobileTaskRowContent: View, Equatable {
   /// title. `nil` outside a search and for a task whose title explains it.
   var searchMatch: LorvexTaskSearchMatch? = nil
   var searchQuery = ""
-  var searchList: String? = nil
+  var listName: String? = nil
   /// The zone the due facts count days in: the product time zone the host
   /// reads from the environment (`lorvexProductTimeZone`), so they agree with
   /// the lists the product's logical day builds. A stored
@@ -101,7 +101,8 @@ struct MobileTaskRowContent: View, Equatable {
   private var isDone: Bool { task.status == .completed }
   private var isCancelled: Bool { task.status == .cancelled }
   private var isSomeday: Bool { task.status == .someday }
-  private var isInactive: Bool { isDone || isCancelled }
+  // In completion history the title is what people came to read.
+  private var isInactive: Bool { (isDone && timeLabel == nil) || isCancelled }
   private var isDormant: Bool { isInactive || isSomeday }
 
   var body: some View {
@@ -137,8 +138,10 @@ struct MobileTaskRowContent: View, Equatable {
       parts.append(estimate)
     }
     for tag in task.metadataTags(limit: Self.tagLimit, excluding: searchMatch) {
-      // In a mixed search result a bare tag can look like a list name.
-      parts.append(searchQuery.isEmpty || tag.hasPrefix("#") ? tag : "#" + tag)
+      // The folder already names a matching tag in a mixed collection.
+      // Keep a search hit identifiable even when it matches the list.
+      if searchQuery.isEmpty, let listName, tag.localizedCaseInsensitiveCompare(listName) == .orderedSame { continue }
+      parts.append((searchQuery.isEmpty && listName == nil) || tag.hasPrefix("#") ? tag : "#" + tag)
     }
     return parts
   }
@@ -151,7 +154,7 @@ struct MobileTaskRowContent: View, Equatable {
         task, timeZone: timeZone, dayInHeading: rowDay, timeAlreadyShown: timeLabel != nil)
     return LorvexTaskFact.row(
       task, plan: plan, words: MobileTaskDisplayText.facts, isBlocked: isBlocked,
-      timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, list: searchList,
+      timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel, list: listName,
       dayInHeading: rowDay, isFeatured: isFeatured, timeZone: timeZone)
   }
 
@@ -160,7 +163,7 @@ struct MobileTaskRowContent: View, Equatable {
   var spokenLabel: String {
     taskAccessibilityLabel(
       task, timeLabel: timeLabel,
-      details: [searchList, searchMatch?.additionalTaskDetail, pushedLabel].compactMap { $0 }
+      details: [listName, searchMatch?.additionalTaskDetail, pushedLabel].compactMap { $0 }
         + (isBlocked ? [MobileTaskDisplayText.blocked] : [])
         + Self.delegationDetails(for: task)
         + [task.hiddenUntilShortLabel(timeZone: timeZone).map(MobileTaskDisplayText.hiddenUntil)].compactMap { $0 },
@@ -199,7 +202,7 @@ struct MobileActionTaskRow: View {
   /// The search the list is filtered by; empty outside a search. See
   /// ``LorvexTask/mobileSearchMatch(for:)``.
   var searchQuery = ""
-  var searchList: String? = nil
+  var listName: String? = nil
   var clock: MobileAgendaClock? = nil
   @Environment(\.lorvexFeaturedTask) private var isFeatured
   @Environment(\.lorvexTaskRowDay) private var rowDay
@@ -207,7 +210,9 @@ struct MobileActionTaskRow: View {
 
   var body: some View {
     HStack(alignment: .top, spacing: LorvexDesign.Spacing.m) {
-      MobileTaskCompletionCircle(task: task, isMutating: isMutating, complete: actions.complete)
+      MobileTaskCompletionCircle(
+        task: task, isMutating: isMutating, complete: actions.complete,
+        reopen: task.status == .completed ? actions.reopen : nil, listName: listName)
       // `MobileTaskRow` is itself a `NavigationLink(value: .task(id))`; it pushes
       // the detail onto the active stack (`routePath` / `tasksRoutePath`). It
       // must NOT carry a competing tap gesture — a `simultaneousGesture`
@@ -217,7 +222,7 @@ struct MobileActionTaskRow: View {
       MobileTaskRow(
         task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
         timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
-        searchMatch: task.mobileSearchMatch(for: searchQuery), searchQuery: searchQuery, searchList: searchList,
+        searchMatch: task.mobileSearchMatch(for: searchQuery), searchQuery: searchQuery, listName: listName,
         timeZone: productTimeZone, rowDay: rowDay, clock: clock, isFeatured: isFeatured
       )
       .equatable()
@@ -244,6 +249,7 @@ struct MobileTaskCompletionCircle: View {
   let isMutating: Bool
   let complete: () async -> Void
   var reopen: (() async -> Void)? = nil
+  var listName: String? = nil
   var font: Font = .title3
   /// Drives the tap-to-complete animation: the circle springs to a filled check
   /// and pops before the row actually resolves and leaves the list.
@@ -265,10 +271,15 @@ struct MobileTaskCompletionCircle: View {
     .padding(-MobileTaskCircleFrame.tapOutset)
     .disabled(isMutating || (task.status.isResolved && reopen == nil))
     .lorvexSensoryFeedback(.success, trigger: isCompleting) { _, now in now }
-    .accessibilityLabel(
-      reopen != nil && task.status.isResolved ? MobileTodayDoneRow.reopenLabel(for: task) : Self.spokenLabel(for: task)
-    )
+    .accessibilityLabel(actionLabel)
     .accessibilityIdentifier("mobile.task.complete.\(task.id)")
+  }
+
+  private var actionLabel: String {
+    let canReopen = reopen != nil && task.status.isResolved
+    let action = canReopen ? MobileTodayDoneRow.reopenLabel(for: task) : Self.spokenLabel(for: task)
+    guard let listName, canReopen || !task.status.isResolved else { return action }
+    return [action, listName].joined(separator: ", ")
   }
 
   /// The circle to VoiceOver: the Complete action, naming the task, while the

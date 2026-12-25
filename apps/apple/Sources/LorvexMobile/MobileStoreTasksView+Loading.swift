@@ -3,7 +3,7 @@ import SwiftUI
 
 extension MobileStoreTasksView {
   var loadKey: MobileScopedTaskResults.Key {
-    .init(scope: scope, query: query, revision: store.taskWorkspaceRevision, order: store.listOrdering[scope.listID])
+    .init(scope: scope, query: query, revision: store.taskWorkspaceRevision, order: store.browsingOrder(for: scope))
   }
 
   func load() async {

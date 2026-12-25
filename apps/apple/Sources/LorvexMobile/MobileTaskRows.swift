@@ -35,6 +35,7 @@ struct MobileTaskRow: View, Equatable {
   /// See ``MobileTaskRowContent/timeZone``.
   var timeZone: TimeZone = .autoupdatingCurrent
   var rowDay: String? = nil
+  var clock: MobileAgendaClock? = nil
   var isFeatured = false
 
   var body: some View {
@@ -42,7 +43,7 @@ struct MobileTaskRow: View, Equatable {
       task: task, isBlocked: isBlocked, showsLeadingCircle: showsLeadingCircle,
       timeLabel: timeLabel, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
       searchMatch: searchMatch, searchQuery: searchQuery, searchList: searchList,
-      timeZone: timeZone, rowDay: rowDay, isFeatured: isFeatured)
+      timeZone: timeZone, rowDay: rowDay, clock: clock, isFeatured: isFeatured)
     MobileRowLink(value: .task(task.id)) { content.equatable() }
       .draggable(LorvexTaskRef(id: task.id, title: task.title))
       .lorvexRowHoverEffect()
@@ -91,7 +92,7 @@ struct MobileTaskRowContent: View, Equatable {
   /// lets the row skip redraws also notices a change of zone.
   var timeZone: TimeZone = .autoupdatingCurrent
   var rowDay: String? = nil
-  var planInSeparateColumn = false
+  var clock: MobileAgendaClock? = nil
   var isFeatured = false
 
   /// Maximum number of tags in optional metadata. Narrow rows may show none.
@@ -121,6 +122,8 @@ struct MobileTaskRowContent: View, Equatable {
         if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
         LorvexTaskFactsLine(facts, labels: labels)
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      if let clock { clock }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, LorvexDesign.Spacing.xs)
@@ -142,7 +145,7 @@ struct MobileTaskRowContent: View, Equatable {
 
   private var facts: [LorvexTaskFact] {
     let plan =
-      planInSeparateColumn
+      clock != nil
       ? nil
       : LorvexTaskRowPlan(
         task, timeZone: timeZone, dayInHeading: rowDay, timeAlreadyShown: timeLabel != nil)
@@ -197,6 +200,7 @@ struct MobileActionTaskRow: View {
   /// ``LorvexTask/mobileSearchMatch(for:)``.
   var searchQuery = ""
   var searchList: String? = nil
+  var clock: MobileAgendaClock? = nil
   @Environment(\.lorvexFeaturedTask) private var isFeatured
   @Environment(\.lorvexTaskRowDay) private var rowDay
   @Environment(\.lorvexProductTimeZone) private var productTimeZone
@@ -214,7 +218,7 @@ struct MobileActionTaskRow: View {
         task: task, isBlocked: isBlocked, showsLeadingCircle: false, timeLabel: timeLabel,
         timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
         searchMatch: task.mobileSearchMatch(for: searchQuery), searchQuery: searchQuery, searchList: searchList,
-        timeZone: productTimeZone, rowDay: rowDay, isFeatured: isFeatured
+        timeZone: productTimeZone, rowDay: rowDay, clock: clock, isFeatured: isFeatured
       )
       .equatable()
     }

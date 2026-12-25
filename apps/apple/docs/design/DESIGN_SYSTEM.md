@@ -3459,3 +3459,15 @@ Today, the inline form still gives its place directly to the saved row.
 Check the trip through the iCloud choice and back, then open the task,
 return to Today and scroll to its row. Dismissing the confirmation
 leaves the task in place.
+
+### 2026-12-25 · Reading Scheduled on iPhone and iPad
+
+Give each day one name and date. Keep deadlines visible even when they
+match the heading. An item planned for Friday can still be due Thursday.
+Show timed work in start order across page boundaries, using priority
+to break ties and order flexible work within the day.
+
+Reuse Calendar's trailing start and end times. They belong to the task's
+tap target, including in Select mode. Keep the completion circle separate.
+At accessibility sizes, give the title the full width and put the time
+below it. Keep the full spoken time range once in either layout.

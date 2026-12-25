@@ -3841,8 +3841,11 @@ than normal after the task's title.
   a shortened task title to see it in full.
 - **Scheduled on iPhone and iPad.** In Tasks, open **Scheduled** to find
   open and in-progress tasks with either date, including a next step
-  created from Weekly Review. The count covers the whole collection, and
-  searching it narrows that same collection.
+  created from Weekly Review. Tasks appear under their planned day or,
+  if there isn't one, their due day. Each day starts with timed tasks in
+  start order, followed by flexible tasks. Tap a time to open that task.
+  The count covers the whole collection, and searching it narrows that
+  same collection.
 - **Mobile task rows.** Tap a task's priority-colored circle to complete
   it. Under the title, labels mark started tasks and tasks waiting on
   another task. Today also marks tasks with a time limit or a history of

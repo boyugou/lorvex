@@ -80,3 +80,45 @@ func listSchedulePreferenceIsLocalAndIndependentForEachList() throws {
   #expect(TaskListOrdering(defaults: defaults)["A"] == .date)
   #expect(restored[nil] == .priority)
 }
+
+@MainActor
+@Test
+func scheduledBrowseOrdersTimeBlocksBeforeFlexibleWorkAcrossPages() async throws {
+  let core = try makeInMemoryCore()
+  let phone = MobileStore(core: core)
+  let day = try #require(LorvexDateFormatters.ymdUTC.date(from: "2027-01-01"))
+  let prior = try #require(PlannedDayBridge.storageDate(forLogicalDay: "2026-12-31"))
+  let drafts: [TaskCreateDraft] = [
+    .init(title: "Unscheduled", priority: .p1),
+    .init(title: "Flexible", priority: .p2, plannedDate: day),
+    .init(title: "Deadline", priority: .p1, dueDate: day),
+    .init(title: "Afternoon", priority: .p1, dueDate: prior, plannedDate: day, plannedTime: 840..<900),
+    .init(title: "Morning", priority: .p3, plannedDate: day, plannedTime: 480..<510),
+    .init(title: "Same start", priority: .p2, plannedDate: day, plannedTime: 480..<510),
+    .init(title: "Earlier day", priority: .p3, dueDate: prior),
+  ]
+  for draft in drafts { _ = try await core.createTask(draft) }
+  let first = await phone.taskWorkspacePage(scope: .scheduled, query: "", limit: 2)
+  let offset = try #require(first.nextOffset)
+  let rest = await phone.taskWorkspacePage(scope: .scheduled, query: "", limit: 4, offset: offset)
+  let combined = first.appending(rest)
+  #expect(combined.totalMatching == 6)
+  #expect(combined.nextOffset == nil)
+  #expect(combined.tasks.map(\.title) == ["Earlier day", "Same start", "Morning", "Afternoon", "Deadline", "Flexible"])
+}
+
+@MainActor
+@Test
+func scheduledSectionUsesTheLogicalDayAtTheYearBoundary() throws {
+  let today = "2026-12-31"
+  let day = try #require(LorvexDateFormatters.ymdUTC.date(from: today))
+  let next = try #require(LorvexDateFormatters.ymdUTC.date(from: "2027-01-01"))
+  let current = MobileAgendaHeading(scheduledDate: day, today: today)
+  let tomorrow = MobileAgendaHeading(scheduledDate: next, today: today)
+  #expect(current.highlighted)
+  #expect(!tomorrow.highlighted)
+  #expect(current.name == LorvexDayPhrase.phrase(for: day, logicalDay: today, position: .leading))
+  #expect(tomorrow.name == LorvexDayPhrase.phrase(for: next, logicalDay: today, position: .leading))
+  #expect(current.dateText == LorvexDateFormatters.string(day, template: "MMMd", timeZone: .gmt))
+  #expect(tomorrow.dateText == LorvexDateFormatters.string(next, template: "yMMMd", timeZone: .gmt))
+}

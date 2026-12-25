@@ -342,22 +342,23 @@ public struct MobileStoreTasksView: View {
     let groups = Dictionary(grouping: page.tasks) { task in
       (task.plannedDate ?? task.dueDate).map(LorvexDateFormatters.ymdUTC.string(from:)) ?? ""
     }
-    var dayStyle = Date.FormatStyle().weekday(.wide).month(.abbreviated).day().year()
-    dayStyle.timeZone = store.logicalTimeZone
     return ForEach(groups.keys.sorted(), id: \.self) { day in
       Section {
-        taskRows(groups[day] ?? [])
+        taskRows(groups[day] ?? [], on: day)
+          .environment(\.lorvexTaskRowDay, day)
       } header: {
-        if let date = PlannedDayBridge.displayDate(forLogicalDay: day, timeZone: store.logicalTimeZone) {
-          Text(date.formatted(dayStyle))
+        if let date = LorvexDateFormatters.ymdUTC.date(from: day) {
+          MobileAgendaHeading(scheduledDate: date, today: store.logicalTodayString)
         }
       }
+      .mobileListSectionSpacing(LorvexDesign.Spacing.l)
     }
   }
 
-  private func taskRows(_ tasks: [LorvexTask]) -> some View {
+  private func taskRows(_ tasks: [LorvexTask], on day: String? = nil) -> some View {
     ForEach(tasks) { task in
-      taskRow(task)
+      let clock = typeSize.isAccessibilitySize ? nil : day.flatMap { MobileAgendaClock(task: task, day: $0) }
+      taskRow(task, clock: clock)
         .id(task.id)
     }
   }
@@ -394,7 +395,7 @@ public struct MobileStoreTasksView: View {
   }
 
   @ViewBuilder
-  private func taskRow(_ task: LorvexTask) -> some View {
+  private func taskRow(_ task: LorvexTask, clock: MobileAgendaClock?) -> some View {
     if horizontalSizeClass == .regular || isBatchSelecting {
       let previewed = horizontalSizeClass == .regular && regularSelection.wrappedValue == task.id
       MobileTaskWorkspaceSelectableRow(
@@ -412,7 +413,7 @@ public struct MobileStoreTasksView: View {
         isPreviewed: previewed,
         actions: store.rowActions(for: task.id) { await load() },
         isBlocked: page.blockedTaskIDs.contains(task.id),
-        searchQuery: query
+        searchQuery: query, clock: clock
       )
       .tag(task.id)
       .listRowBackground(previewed ? previewBackground : nil)
@@ -422,7 +423,7 @@ public struct MobileStoreTasksView: View {
         isBlocked: page.blockedTaskIDs.contains(task.id),
         isMutating: store.taskIsMutating(task.id),
         actions: store.rowActions(for: task.id) { await load() },
-        searchQuery: query
+        searchQuery: query, clock: clock
       )
     }
   }
@@ -440,5 +441,26 @@ extension View {
         localized: "tasks.search.prompt", defaultValue: "Search tasks",
         table: "Localizable", bundle: MobileL10n.bundle)
     return mobileCatalogSearch(text: text, prompt: prompt, isPresented: presentHomeSearch)
+  }
+}
+
+extension MobileAgendaHeading {
+  /// Planned dates and deadlines represent whole days stored at UTC midnight.
+  init(scheduledDate date: Date, today: String) {
+    let offset = lorvexDayOffset(from: today, to: date)
+    let name: String
+    if let offset, (-1...1).contains(offset) {
+      name = LorvexDayPhrase.phrase(for: date, logicalDay: today, position: .leading)
+    } else {
+      name = LorvexDateFormatters.string(date, template: "EEEE", timeZone: .gmt, position: .leading)
+    }
+    var calendar = Calendar.autoupdatingCurrent
+    calendar.timeZone = .gmt
+    let thisYear =
+      LorvexDateFormatters.ymdUTC.date(from: today).map {
+        calendar.isDate(date, equalTo: $0, toGranularity: .year)
+      } ?? false
+    let stamp = LorvexDateFormatters.string(date, template: thisYear ? "MMMd" : "yMMMd", timeZone: .gmt)
+    self.init(name: name, dateText: stamp, highlighted: offset == 0)
   }
 }

@@ -10,7 +10,7 @@ import SwiftUI
 /// 2. the title on one line, with the time under it;
 /// 3. one line: the title with the time beside it when both fit whole,
 ///    otherwise the title alone;
-/// 4. that line without the padding, centered in the block;
+/// 4. that line centered in the block (the first single-line choice on iOS);
 /// 5. the title alone, centered and scaled down as far as ``minimumScale``,
 ///    so a block shorter than one line of text still shows the title whole
 ///    instead of clipping its lower half.
@@ -36,6 +36,8 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
   private let title: String
   private let time: String?
   private let range: String?
+  private let location: String?
+  private let titleFont: Font
   private let isDone: Bool
   private let handoff: ScheduleHandoff?
   private let verticalPadding: CGFloat
@@ -49,6 +51,8 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
   ///     that shows no time.
   ///   - range: The time range ("1:00 – 1:30 PM"), drawn instead of `time`
   ///     where it fits the width; nil to always draw `time`.
+  ///   - location: A place to show only when the whole clock and place fit.
+  ///   - titleFont: The reading size available for the lane.
   ///   - isDone: Strikes the title through and draws it secondary.
   ///   - verticalPadding: The space above and below the text in every
   ///     arrangement but the last.
@@ -60,6 +64,8 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
     range: String? = nil,
     isDone: Bool = false,
     handoff: ScheduleHandoff? = nil,
+    location: String? = nil,
+    titleFont: Font = LorvexDesign.Typography.tertiaryText,
     verticalPadding: CGFloat = 2,
     accessorySpacing: CGFloat = 3,
     @ViewBuilder accessory: () -> Accessory
@@ -67,6 +73,8 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
     self.title = title
     self.time = time
     self.range = range
+    self.location = location?.trimmingCharacters(in: .whitespacesAndNewlines)
+    self.titleFont = titleFont
     self.isDone = isDone
     self.handoff = handoff
     self.verticalPadding = verticalPadding
@@ -90,7 +98,9 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
         padded(titleText.lineLimit(3))
         padded(titleText.lineLimit(2))
       }
-      padded(oneLine)
+      #if !os(iOS)
+        padded(oneLine)
+      #endif
       centered(oneLine)
       centered(titleText.lineLimit(1).minimumScaleFactor(Self.minimumScale))
     }
@@ -147,6 +157,16 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.hairline) {
       titleText.lineLimit(titleLines)
       ViewThatFits(in: .horizontal) {
+        if let location, !location.isEmpty, !location.contains(where: \.isNewline) {
+          HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
+            timeText(range ?? time)
+            Image(systemName: "mappin").accessibilityHidden(true)
+            Text(userContent: location).lineLimit(1)
+          }
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+          .fixedSize()
+        }
         if let range { timeText(range) }
         timeText(time)
         // A lane narrower than the single time: "11:00 A" tells less than no
@@ -158,7 +178,7 @@ public struct LorvexCalendarBlockText<Accessory: View>: View {
 
   private var titleText: some View {
     Text(userContent: title)
-      .font(LorvexDesign.Typography.tertiaryText.weight(LorvexDesign.CalendarMetrics.blockTitleWeight))
+      .font(titleFont.weight(LorvexDesign.CalendarMetrics.blockTitleWeight))
       .foregroundStyle(isDone ? AnyShapeStyle(.secondary) : AnyShapeStyle(.primary))
       .strikethrough(isDone)
   }
@@ -193,11 +213,14 @@ extension View {
   /// Keep the label inside the visible part of a long appointment. Apply this
   /// before the fixed block frame so only the label and its accessory move.
   /// The time axis, hit area, resize grips and drag coordinates stay put.
-  public func lorvexCalendarScrollingLabel(blockHeight: CGFloat) -> some View {
+  /// On the phone the scroll coordinate space starts after its content
+  /// margin. That margin is visible too, including a :45 start above the
+  /// hour the grid first scrolled to.
+  public func lorvexCalendarScrollingLabel(blockHeight: CGFloat, topMargin: CGFloat = 0) -> some View {
     visualEffect { content, proxy in
       let top = proxy.frame(in: .scrollView(axis: .vertical)).minY
       let room = max(0, blockHeight - proxy.size.height)
-      return content.offset(y: min(room, max(0, -top)))
+      return content.offset(y: min(room, max(0, -top - topMargin)))
     }
   }
 }

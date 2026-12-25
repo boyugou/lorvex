@@ -47,8 +47,9 @@ extension MobileCalendarDayColumn {
           time: lorvexClockTimeLabel(minutes: block.startMin),
           range: lorvexClockRangeLabel(startMinutes: block.startMin, endMinutes: block.endMin),
           isDone: block.isDone, handoff: handoff,
+          titleFont: blockTitleFont,
           verticalPadding: 3,
-          accessorySpacing: 2
+          accessorySpacing: LorvexDesign.Spacing.xs
         ) {
           MobileCalendarTaskRing(
             task: block.task, font: LorvexDesign.Typography.secondaryText, width: 20
@@ -58,9 +59,10 @@ extension MobileCalendarDayColumn {
         }
       }
     }
-    .padding(.leading, LorvexDesign.Spacing.xxs)
-    .padding(.trailing, isCompact ? LorvexDesign.Spacing.xxs : LorvexDesign.Spacing.xs)
-    .lorvexCalendarScrollingLabel(blockHeight: height)
+    .padding(.horizontal, isCompact ? LorvexDesign.Spacing.xxs : LorvexDesign.Spacing.xs)
+    .lorvexCalendarScrollingLabel(
+      blockHeight: height, topMargin: LorvexCalendarHourScale.topClearance(hourHeight: hourHeight)
+    )
     .frame(width: blockWidth, height: height, alignment: .topLeading)
     .clipped()
     .lorvexCalendarTaskSurface(

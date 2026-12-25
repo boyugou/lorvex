@@ -133,6 +133,36 @@ final class CalendarWeekTests: XCTestCase {
     return app
   }
 
+  @MainActor func testDayMakesRoomForLargerTypeAndOpensTheRightPlace() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    var ordinaryHeight: CGFloat = 0
+    for large in [false, true] {
+      app.launchArguments = [
+        "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewNow", "15:05",
+        "-lorvexOpenURL", "lorvex://tab/calendar", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+        "-UIPreferredContentSizeCategoryName", large ? "UICTContentSizeCategoryXXXL" : "UICTContentSizeCategoryL",
+      ]
+      app.launch()
+      let review = app.buttons.matching(
+        NSPredicate(format: "label BEGINSWITH 'Design review' AND label CONTAINS 'Studio'")
+      ).firstMatch
+      XCTAssertTrue(review.waitForExistence(timeout: 30))
+      XCTAssertTrue(review.isHittable)
+      keepWeek(app, large ? "Day with larger text" : "Day at reading size")
+      if !large {
+        ordinaryHeight = review.frame.height
+        app.terminate()
+        continue
+      }
+      XCTAssertGreaterThan(review.frame.height, ordinaryHeight)
+      review.tap()
+      let place = app.textFields["mobileEditCalendarEvent.location"]
+      XCTAssertTrue(place.waitForExistence(timeout: 8))
+      XCTAssertEqual(place.value as? String, "Studio")
+    }
+  }
+
   @MainActor func testOpenMeetingAlreadyUnderwayAtTopOfWeek() {
     continueAfterFailure = false
     let app = LorvexApp()

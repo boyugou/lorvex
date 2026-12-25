@@ -28,16 +28,18 @@ extension MobileCalendarDayColumn {
       onReschedule != nil && block.canEditOnGrid
     // Clear the color rail and keep narrow lanes for the title.
     let railWidth: CGFloat = isCompact ? 2 : 3
-    let leadingPadding = railWidth + LorvexDesign.Spacing.xxs
+    let leadingPadding = railWidth + (isCompact ? LorvexDesign.Spacing.xxs : LorvexDesign.Spacing.sm)
     let trailingPadding: CGFloat = isCompact ? 1 : 5
     let blockWidth = max(laneWidth - 2, 10)
     return blockContent(
       isCompact: isCompact, isTight: isTight, title: block.event.title, time: block.timeLabel,
-      range: block.rangeLabel, combined: !block.event.combinedEventCopies.isEmpty,
+      range: block.rangeLabel, location: block.event.location, combined: !block.event.combinedEventCopies.isEmpty,
       textWidth: blockWidth - leadingPadding - trailingPadding
     )
     .padding(.leading, leadingPadding).padding(.trailing, trailingPadding)
-    .lorvexCalendarScrollingLabel(blockHeight: height)
+    .lorvexCalendarScrollingLabel(
+      blockHeight: height, topMargin: LorvexCalendarHourScale.topClearance(hourHeight: hourHeight)
+    )
     .frame(width: blockWidth, height: height, alignment: .topLeading)
     .clipped()
     .lorvexOpaqueTintBackground(
@@ -109,14 +111,18 @@ extension MobileCalendarDayColumn {
   /// (``LorvexCalendarBlockText``).
   @ViewBuilder
   private func blockContent(
-    isCompact: Bool, isTight: Bool, title: String, time: String?, range: String?, combined: Bool,
+    isCompact: Bool, isTight: Bool, title: String, time: String?, range: String?, location: String?, combined: Bool,
     textWidth: CGFloat
   ) -> some View {
     if isCompact {
       LorvexCalendarCompactBlockTitle(title, width: textWidth)
         .padding(.vertical, isTight ? 0 : LorvexDesign.Spacing.xxs)
     } else {
-      LorvexCalendarBlockText(title: title, time: time, range: range, verticalPadding: 3) {
+      LorvexCalendarBlockText(
+        title: title, time: time, range: range, location: location,
+        titleFont: blockTitleFont,
+        verticalPadding: 3
+      ) {
         if combined { CalendarCombinedEventMark() }
       }
     }

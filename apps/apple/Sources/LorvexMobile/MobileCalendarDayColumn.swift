@@ -53,12 +53,23 @@ struct MobileCalendarDayColumn: View {
   /// is 0 until the pager has measured, which keeps the strip full-size.
   var pageWidth: CGFloat = 0
 
-  let hourHeight: CGFloat = 56
+  @Environment(\.verticalSizeClass) private var verticalSizeClass
 
-  /// A quarter hour gives a compact title 14 points per line. Reserve all
-  /// of that space for its first three lines before adding vertical padding.
+  /// One quarter hour gets a footnote line with breathing room. A short
+  /// landscape viewport keeps the denser clock. Hold the limit at the grid's
+  /// largest type size so a few appointments don't fill an entire screen.
+  var hourHeight: CGFloat {
+    let base: CGFloat = verticalSizeClass == .compact ? 56 : 72
+    return min(104, (base * max(1, gutterScale)).rounded())
+  }
+
+  var blockTitleFont: Font {
+    dayCount == 1 ? LorvexDesign.Typography.secondaryText : LorvexDesign.Typography.tertiaryText
+  }
+
+  /// Omit padding when it would displace one of four caption lines.
   func compactTitleNeedsFullHeight(_ height: CGFloat) -> Bool {
-    height <= hourHeight * 0.75
+    height <= 56 * gutterScale
   }
 
   /// Widens with the footnote style of the hour labels, so "10 AM" and the

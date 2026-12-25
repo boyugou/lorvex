@@ -8,7 +8,7 @@ import Testing
 @Suite("Calendar hour scale")
 struct CalendarHourScaleTests {
   @Test func clockStaysOnItsMinuteExceptWhereItWouldClip() throws {
-    for pitch: CGFloat in [48, 56] {
+    for pitch: CGFloat in [48, 56, 72, 104] {
       for height: CGFloat in [18, 24] {
         for minute in 0..<1440 {
           let mark = try #require(

@@ -3341,3 +3341,27 @@ Look for the end of the sentence including its period. The accessibility
 label alone can include words that were never drawn. Check “Large reply”
 for separate targets and “After reading” for the still-open task and its
 assistant context.
+
+### 2026-12-24 · Reading a day on the phone
+
+1. At 56 points per hour, a 45-minute task in the iPhone week showed
+   “Review the Q3 plannin…” even with a short last word. At 80 in Day,
+   the last meeting in the sample went under the tabs. The first task
+   also left a blank quarter hour above its title. Scrolling treated the
+   visible margin before the hour as though it were offscreen.
+2. Give a quarter hour 18 points in portrait and let it grow with the hour
+   labels. Keep the denser base in a short landscape window. The whole
+   timeline, including taps and drag distances, follows the same scale.
+   Reserve four caption lines before spending space on week padding. On
+   one day, set the title a step above the time and keep a short place
+   beside the full clock range only if both fit. A one-line meeting sits
+   in the middle. The visible margin now counts for scrolling titles.
+3. In a German week, “Sprint-Planung” still lost the last word with an
+   entire line free below it. Measure the two parts separately at a
+   hyphen between letters. Leave dates and nonbreaking hyphens alone.
+
+Compare `calendar` and `calendar-week` at 11:20 with `CalendarWeekTests`
+“Day at reading size” and “Day with larger text”. Check the 9:45 start,
+the last word in the week, and the address after opening Design review.
+Long titles can still shorten in a narrow week. Use the day or agenda for
+the full text.

@@ -41,6 +41,16 @@ struct LorvexCalendarCompactTitleFitTests {
     #expect(fit.lineLimit > 1)
   }
 
+  @Test("A title can use the next line after a hyphen without losing the second word")
+  func hyphenatedTitleKeepsItsEnding() {
+    for title in ["Design-Review", "Design‐Review", "  Re-check  follow-up  "] {
+      let fit = LorvexCalendarCompactTitleFit.presentation(title: title, size: 11, width: 39)
+      #expect(fit.text == title)
+    }
+    let words = LorvexCalendarCompactTitleFit.words(in: "Check-in 2027-01-05 A‑B").map(\.text)
+    #expect(words == ["Check-", "in", "2027-01-05", "A‑B"])
+  }
+
   @Test("Chinese text keeps its natural wrapping and original size")
   func chineseKeepsItsSize() {
     let title = "季度规划研讨会议安排"

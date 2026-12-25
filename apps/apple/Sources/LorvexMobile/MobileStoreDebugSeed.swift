@@ -296,7 +296,8 @@
       for (offset, title, start, end, recurrence) in events {
         _ = try? await core.createCalendarEvent(
           title: text(title), startDate: ymd.string(from: day(offset)), endDate: nil,
-          startTime: start, endTime: end, allDay: false, location: nil, notes: nil,
+          startTime: start, endTime: end, allDay: false, location: title == "Design review" ? "Studio" : nil,
+          notes: nil,
           recurrence: recurrence, timezone: TimeZone.current.identifier, url: nil, color: nil,
           eventType: nil, personName: nil, attendees: nil)
       }

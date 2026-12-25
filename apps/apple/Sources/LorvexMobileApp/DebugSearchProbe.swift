@@ -11,6 +11,7 @@
       CommandLine.arguments.contains("-lorvexFreshStore")
       && CommandLine.arguments.contains("-lorvexTraceSearch")
     static let log = Logger(subsystem: "com.lorvex.search-test", category: "publication")
+    @MainActor private static var lastPublishedID: String?
     private let live = SpotlightTaskSearchIndexer()
 
     func replaceIndexedTasks(_ tasks: [TaskSearchIndexEntry]) async throws {
@@ -24,7 +25,23 @@
       }
       Self.log.notice("write finished")
       guard let target, let id = LorvexDeepLinkRoute.task(target.id).spotlightIdentifier else { return }
+      await MainActor.run { Self.lastPublishedID = id }
+      Self.check(id, phase: "publication")
+    }
+
+    /// iOS can suspend the first query immediately after the write. On a
+    /// return to the same process, distinguish its answer from a new read.
+    @MainActor static func didBecomeActive() {
+      guard let lastPublishedID else {
+        log.notice("active without a confirmed capture")
+        return
+      }
+      check(lastPublishedID, phase: "foreground")
+    }
+
+    private static func check(_ id: String, phase: String) {
       Task.detached {
+        log.notice("\(phase, privacy: .public) query started")
         let query = CSSearchQuery(queryString: "title == '*project timesheet*'cd", queryContext: CSSearchQueryContext())
         var current = 0
         var other = 0
@@ -32,9 +49,9 @@
           for try await result in query.results {
             if result.item.uniqueIdentifier == id { current += 1 } else { other += 1 }
           }
-          Self.log.notice("read back current: \(current), other: \(other)")
+          log.notice("\(phase, privacy: .public) read back current: \(current), other: \(other)")
         } catch {
-          Self.log.error("read failed")
+          log.error("\(phase, privacy: .public) read failed")
         }
       }
     }

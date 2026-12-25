@@ -1,5 +1,6 @@
 import CoreSpotlight
 import Foundation
+import LorvexCloudSync
 import LorvexCore
 import Testing
 
@@ -68,6 +69,42 @@ struct MobileSystemSearchTests {
       title: "Dentist", startDate: store.logicalTodayString, endDate: nil, startTime: "09:00", endTime: "09:30",
       allDay: false, location: nil, notes: nil, recurrence: nil, timezone: nil, url: nil, color: nil,
       eventType: nil, personName: nil, attendees: nil)
+  }
+
+  @Test("A task arriving from a peer reaches Search while the app is still open")
+  func foregroundPeerTask() async throws {
+    let store = try makeStore()
+    await store.updateSystemSearch()
+    var report = CloudSyncCycleReport.empty
+    report.inbound = InboundApplyReport(applied: 1, appliedEntityTypes: [.habit])
+    await store.reloadInboundSurfacesIfNeeded(after: .newData, report: report)
+    #expect(await recorder.taskWrites == 1)
+
+    // Simulate the committed row, bypassing the capture flow like a sync apply.
+    let task = try await store.core.createTask(TaskCreateDraft(title: "Prepare the map"))
+    report.inbound = InboundApplyReport(applied: 1, appliedEntityTypes: [.task])
+    await store.reloadInboundSurfacesIfNeeded(after: .newData, report: report)
+    try #require(await recorder.sawTasks(["Prepare the map"]))
+    #expect(await recorder.eventWrites == 1)
+
+    _ = try await store.core.cancelTask(id: task.id)
+    await store.reloadInboundSurfacesIfNeeded(after: .newData, report: report)
+    #expect(try await recorder.sawTasks([]))
+  }
+
+  @Test("An external task write refreshes Search before the next background transition")
+  func foregroundExternalTask() async throws {
+    let store = try makeStore()
+    let task = try await store.core.createTask(TaskCreateDraft(title: "Reserve the ferry"))
+    await store.updateSystemSearch()
+    _ = try await store.core.cancelTask(id: task.id)
+    _ = await store.refreshAfterDatabaseChange(LocalChangeScope(changedTables: ["tasks"]))
+    try #require(await recorder.sawTasks([]))
+
+    _ = try await store.core.createTask(TaskCreateDraft(title: "Reserve the train"))
+    _ = await store.refreshAfterDatabaseChange(nil)
+    #expect(try await recorder.sawTasks(["Reserve the train"]))
+    #expect(await recorder.eventWrites == 1)
   }
 
   @Test("Saving a capture updates Search before leaving the app and preserves earlier tasks")

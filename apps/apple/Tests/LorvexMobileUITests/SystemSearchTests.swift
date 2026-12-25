@@ -185,7 +185,21 @@ final class SystemSearchTests: XCTestCase {
       field.typeText("project timesheet")
       _ = result.waitForExistence(timeout: 12)
     }
-    XCTAssertTrue(result.exists, search.debugDescription)
+    guard result.exists else {
+      // Keep the original failure. Reopening the app only lets its
+      // simulator probe report whether this ID is in its own index.
+      let screen = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+      screen.name = "Missing Spotlight result"
+      screen.lifetime = .keepAlways
+      add(screen)
+      let failure = search.debugDescription
+      if app.state == .runningBackground || app.state == .runningBackgroundSuspended {
+        app.activate()
+        try? await Task.sleep(for: .seconds(3))
+      }
+      XCTFail("Spotlight did not offer the saved task. " + failure)
+      return
+    }
     XCTAssertFalse(result.label.contains("12:00"), result.label)
     // Top Hit can show a different task opened on a prior run. Count
     // copies of this task and preserve the whole result screen for review.

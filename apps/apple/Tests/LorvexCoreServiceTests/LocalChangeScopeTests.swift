@@ -38,6 +38,7 @@ struct LocalChangeScopeTests {
     #expect(completion.domains.isSuperset(of: [.today, .tasks, .lists, .calendar, .reviews]))
     #expect(completion.domains.isDisjoint(with: [.habits, .memory]))
     #expect(!completion.changesSearchedContent)
+    #expect(completion.changesSearchedTasks)
 
     var habit: LorvexHabit?
     let creation = try await scope {
@@ -80,5 +81,9 @@ struct LocalChangeScopeTests {
     #expect(merged.domains == habits.domains.union(reminders.domains))
     #expect(merged.changesSearchedContent)
     #expect(!reminders.changesSearchedContent)
+    #expect(!merged.changesSearchedTasks)
+    let tasks = try #require(LocalChangeScope(changedTables: ["tasks"]))
+    #expect(merged.merged(with: tasks).changesSearchedTasks)
+    #expect(tasks.merged(with: merged).changesSearchedTasks)
   }
 }

@@ -3920,9 +3920,9 @@ a short message names the list it landed in. Press ⌘Z (**Edit → Undo Move to
 List**) to put it back. Dragging a row that is part of a multi-task selection
 moves the whole selection, and dropping the tasks on **Today** instead plans
 them for today. To move one task without dragging, right-click it and choose
-**Move to List**; to reassign several at once, select them and use the **Lists**
-submenu in the workspace selection menu — the batch menu that appears in the
-header while a selection is active. Each of these moves shows the same message
+**Move to List**. For several tasks, use the folder beside the selection
+count. In a narrow window, click the count and choose **Move to List**.
+Each of these moves shows the same message
 and can be undone with ⌘Z. On iPhone and iPad, tap **Select** in the Tasks
 toolbar, tap the tasks, then choose **List** in the bottom bar and pick the list
 to file them in.
@@ -4018,16 +4018,19 @@ show no tags, they quote a tag too.
 ### Batch Operations
 
 Select multiple tasks by ⌘-clicking rows (⇧-click extends a range, and ⌘A
-selects every task the focused list shows). The
-workspace selection menu — the batch menu in the header while a selection is
-active — also offers **Select All** and **Clear Selection**. With tasks selected:
+selects every task the focused list shows). On Mac, the count appears when
+you select two or more tasks. Click it for **Select All** and other actions.
+Click the × beside the count and its actions to clear the selection without
+changing the tasks. In a narrow window, look in the count menu for actions
+that no longer fit alongside it.
 
-- **Complete** — marks all selected tasks complete.
-- **Defer** — defers all selected tasks to tomorrow.
-- **Move to List** — reassigns all selected tasks to a different list.
-- **Cancel** — marks all selected tasks cancelled.
-- **Reopen** — reopens tasks in the selection that are completed, cancelled, or
-  deferred.
+- **Complete** finishes open and started tasks.
+- **Move to Tomorrow** reschedules open and started tasks for tomorrow.
+- **Move to List** files the selection together. A list that already holds
+  the whole selection is omitted.
+- **Move to Someday** sets open tasks aside.
+- **Reopen** brings back completed and cancelled tasks.
+- **Cancel Tasks** asks for confirmation before cancelling active tasks.
 
 On iPhone and iPad, tap **Select** in the Tasks workspace toolbar, then tap task
 rows to select them; a bottom action bar offers Complete, Defer, Reopen, and

@@ -3428,3 +3428,21 @@ Keep the full Add Detail menu. The note, checklist and reminder symbols
 alongside it only start missing items. At accessibility sizes the named
 menu choices take over. Check both layouts with task-detail-repeat,
 including adding a time and clearing the plan in TaskPlanningTests.
+
+### 2026-12-25 · Working with several Mac tasks
+
+Keep View Options and the search field still when a second row joins the
+selection. Show the number selected with the actions in the page header.
+While selecting search results, show one count, for the selection. Restore
+the match count when selection ends. Clear Selection and Cancel Tasks have
+different consequences. Give the former a direct exit and leave the latter
+behind the menu and its confirmation.
+
+Promote actions only when they apply to every row. In tighter panes, keep
+the same order with symbols and named help, then put the commands in the
+count menu. A destination that already contains every selected task would
+leave nothing to move. Still offer it for a selection from several lists.
+
+Check the tasks-selection and today-selection stops in the Mac tour. In
+MacSelectionBarTests check the short filtered header, a list with a long
+title and description, and the wide layout. Click Clear in each.

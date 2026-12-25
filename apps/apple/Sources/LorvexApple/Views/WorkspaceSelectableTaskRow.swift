@@ -153,6 +153,8 @@ struct WorkspaceSelectableTaskRow<Supplement: View>: View {
         contextInset: batchIsActive ? WorkspaceSelectableTaskRowMetrics.batchControlWidth : 0,
         showsSelectionBackground: false
       )
+      // The inspector follows one task, but every checked row belongs to the selection.
+      .accessibilityAddTraits(isBatchSelected && batchIsActive ? .isSelected : [])
       .environment(\.lorvexFeaturedTask, style == .featured)
       .overlay(alignment: Alignment(horizontal: .taskRowActions, vertical: .top)) {
         TaskRowControls(showsActions: showsTodayActions, hover: hover) { isHovering in
@@ -279,7 +281,7 @@ private struct TaskRowBackdrop: View {
           : hover.visible && style == .row ? LorvexDesign.Palette.insetFill : style.fill)
     }
     if isBatchSelected && !isSelected {
-      shape.fill(.tint.opacity(0.035))
+      shape.fill(LorvexDesign.Palette.selectionFill.opacity(0.6))
     }
     if style == .featured {
       shape.strokeBorder(LorvexDesign.Palette.separator.opacity(0.5), lineWidth: 0.5)

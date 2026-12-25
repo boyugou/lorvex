@@ -306,22 +306,13 @@ private struct TodayPage: View {
   /// complete, defer, move, cancel, and reopen actions over the selection.
   private var todaySelectionBar: some View {
     HStack(spacing: LorvexDesign.Spacing.s) {
-      TodaySelectionActionMenu(store: store)
-      Button {
-        store.setTodaySelection([])
-      } label: {
-        Label(
-          String(
-            localized: "common.clear", defaultValue: "Clear", table: "Localizable",
-            bundle: LorvexL10n.bundle), systemImage: "xmark.circle")
-      }
-      .buttonStyle(.bordered)
-      .accessibilityIdentifier("today.selection.clear")
+      TaskSelectionControls(store: store, surface: .today)
       Spacer(minLength: 0)
     }
     .controlSize(.small)
     .padding(.horizontal, LorvexDesign.Spacing.m)
     .padding(.vertical, LorvexDesign.Spacing.xs)
+    .accessibilityElement(children: .contain)
     .accessibilityIdentifier("today.selection.bar")
   }
 }

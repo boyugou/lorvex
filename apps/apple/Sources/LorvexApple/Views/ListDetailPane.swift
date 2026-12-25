@@ -109,14 +109,15 @@ struct ListDetailPane: View {
           title: detail.list.displayName,
           subtitle: detail.list.description?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "",
           icon: detail.list.icon ?? "folder",
-          accessibilityIdentifier: "listDetail.header.identity"
+          accessibilityIdentifier: "listDetail.header.identity",
+          sharesSpaceWithSelection: store.selectedListTaskSelectionCount > 1
         )
         .tint(selectedListTint)
 
         Spacer(minLength: 0)
 
         if store.selectedListTaskSelectionCount > 1 {
-          ListDetailSelectionActionMenu(store: store)
+          TaskSelectionControls(store: store, surface: .selectedList).layoutPriority(1)
         }
       }
     }
@@ -154,60 +155,6 @@ struct ListDetailPane: View {
       tint: selectedListTint,
       action: nil
     )
-  }
-}
-
-/// The batch actions for the detached list window's selected rows: complete,
-/// defer, cancel, reopen, Someday, and moving them to another list.
-private struct ListDetailSelectionActionMenu: View {
-  @Bindable var store: AppStore
-  @Environment(\.undoManager) private var undoManager
-
-  var body: some View {
-    Menu {
-      TaskBatchActionMenuContent(
-        store: store,
-        selectionSurface: .selectedList,
-        canActOnSelection: store.selectedListTasksForBatch.contains {
-          $0.status.isActive
-        },
-        canReopenSelection: store.selectedListTasksForBatch.contains {
-          $0.status.isResolved
-        },
-        canMoveSelectionToSomeday: store.selectedListTasksForBatch.contains { $0.status == .open },
-        complete: { Task { await store.completeSelectedListTaskSelection(undoManager: undoManager) } },
-        deferToTomorrow: { Task { await store.deferSelectedListTaskSelection(undoManager: undoManager) } },
-        cancel: { Task { await store.cancelSelectedListTaskSelection() } },
-        reopen: { Task { await store.reopenSelectedListTaskSelection() } },
-        moveToSomeday: { Task { await store.markSelectedListTaskSelectionSomeday(undoManager: undoManager) } },
-        move: { listID in
-          Task {
-            await store.moveSelectedListTaskSelection(toListID: listID, undoManager: undoManager)
-          }
-        },
-        excludeListID: store.selectedListID
-      )
-    } label: {
-      Label(selectionActionsLabel, systemImage: "checklist.checked")
-        .labelStyle(.titleAndIcon)
-    }
-    .menuStyle(.button)
-    .buttonStyle(.bordered)
-    .fixedSize()
-    .help(selectionActionsLabel)
-    .accessibilityLabel(
-      String(
-        localized: "tasks.selection.count",
-        defaultValue: "\(store.selectedListTaskSelectionCount) selected",
-        table: "Localizable", bundle: LorvexL10n.bundle)
-    )
-    .accessibilityIdentifier("listDetail.batchTaskSelection")
-  }
-
-  private var selectionActionsLabel: String {
-    String(
-      localized: "tasks.header.selection_actions", defaultValue: "Selection Actions", table: "Localizable",
-      bundle: LorvexL10n.bundle)
   }
 }
 

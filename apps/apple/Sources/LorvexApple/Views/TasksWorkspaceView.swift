@@ -213,9 +213,6 @@ struct TasksView: View {
     .toolbar {
       // Leading edge: the window's search field holds the trailing one.
       ToolbarItemGroup(placement: .primaryAction) {
-        if store.taskWorkspaceSelectionCount > 1 {
-          TasksSelectionActionMenu(store: store)
-        }
         TasksReviewOptionsMenu(
           isTableMode: $isTableMode,
           listOrder: store.taskWorkspaceListScopeID != nil && !store.hasActiveSearch

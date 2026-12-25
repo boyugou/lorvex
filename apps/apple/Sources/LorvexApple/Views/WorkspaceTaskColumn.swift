@@ -144,6 +144,7 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
   let accessibilityIdentifier: String
   let subtitleAccessibilityIdentifier: String?
   let subtitleLineLimit: Int
+  let sharesSpaceWithSelection: Bool
   @ViewBuilder let accessory: () -> Accessory
 
   init(
@@ -153,6 +154,7 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
     accessibilityIdentifier: String,
     subtitleAccessibilityIdentifier: String? = nil,
     subtitleLineLimit: Int = 1,
+    sharesSpaceWithSelection: Bool = false,
     @ViewBuilder accessory: @escaping () -> Accessory
   ) {
     self.title = title
@@ -161,6 +163,7 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
     self.accessibilityIdentifier = accessibilityIdentifier
     self.subtitleAccessibilityIdentifier = subtitleAccessibilityIdentifier
     self.subtitleLineLimit = subtitleLineLimit
+    self.sharesSpaceWithSelection = sharesSpaceWithSelection
     self.accessory = accessory
   }
 
@@ -197,7 +200,9 @@ struct WorkspaceHeaderIdentity<Accessory: View>: View {
       }
     }
     .frame(
-      minWidth: WorkspaceHeaderTitleMetrics.minimumIdentityWidth, idealWidth: 360, maxWidth: 560, alignment: .leading
+      // Leave room for the selection count and clear action even when a priority filter is active.
+      minWidth: sharesSpaceWithSelection ? 160 : WorkspaceHeaderTitleMetrics.minimumIdentityWidth, idealWidth: 360,
+      maxWidth: 560, alignment: .leading
     )
     .accessibilityElement(children: .combine)
     .accessibilityIdentifier(accessibilityIdentifier)
@@ -211,7 +216,8 @@ extension WorkspaceHeaderIdentity where Accessory == EmptyView {
     icon: String? = nil,
     accessibilityIdentifier: String,
     subtitleAccessibilityIdentifier: String? = nil,
-    subtitleLineLimit: Int = 1
+    subtitleLineLimit: Int = 1,
+    sharesSpaceWithSelection: Bool = false
   ) {
     self.init(
       title: title,
@@ -219,7 +225,8 @@ extension WorkspaceHeaderIdentity where Accessory == EmptyView {
       icon: icon,
       accessibilityIdentifier: accessibilityIdentifier,
       subtitleAccessibilityIdentifier: subtitleAccessibilityIdentifier,
-      subtitleLineLimit: subtitleLineLimit
+      subtitleLineLimit: subtitleLineLimit,
+      sharesSpaceWithSelection: sharesSpaceWithSelection
     ) {
       EmptyView()
     }

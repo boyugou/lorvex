@@ -64,6 +64,7 @@
 # Output: <outdir>/<workspace>-<appearance>.png for today, today-suggestion
 # (Today with suggested times waiting above its task list), today-event (a
 # timed event from Today's schedule open in the inspector), tasks,
+# today-selection and tasks-selection (multi-select),
 # tasks-inspector, tasks-inspector-completed (the task finished last),
 # tasks-inspector-waiting (a task that waits on an unfinished
 # one, so its Start is unavailable), tasks-inspector-assistant (a task the

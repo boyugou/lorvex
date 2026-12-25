@@ -112,6 +112,7 @@ struct MobileDraftCancelButton: View {
     Button(cancel) {
       if requiresConfirmation() { confirmsDiscard = true } else { discard() }
     }
+    .keyboardShortcut(.cancelAction)
     .alert(
       String(
         localized: "capture.discard_title", defaultValue: "Discard unsaved changes?",

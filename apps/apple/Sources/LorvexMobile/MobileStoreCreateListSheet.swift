@@ -43,6 +43,7 @@ struct MobileStoreCreateListSheet: View {
             }
           }
           .mobileProminentToolbarButtonStyle()
+          .keyboardShortcut(.return, modifiers: .command)
           .disabled(!store.canCreateListDraft || saved)
           .accessibilityIdentifier("mobileCreateList.confirm")
         }

@@ -11,10 +11,13 @@ struct MobileStoreCaptureSheet: View {
   /// passes it in.
   var showsAsCard = false
 
-  /// Points the form needs as a card at the default text size: the title and a
-  /// two-line preview, the notes box, and the hint under it in a script whose
-  /// lines run tall, such as Telugu.
-  private static let cardHeight: CGFloat = 530
+  // Leave room for the title bar, fields and two lines of guidance.
+  // A second detent lets the keyboard promote even a one-line draft to
+  // full screen. Offer it only once the form has outgrown the short card.
+  private static let shortCard: CGFloat = 340
+  private static let tallCard: CGFloat = 530
+  @ScaledMetric(relativeTo: .body) private var shortFormHeight: CGFloat = MobileStoreCaptureSheet.shortCard - 72
+  @State private var needsTallCard = false
 
   private func discard() {
     store.closeCaptureEmptyingDraft()
@@ -116,6 +119,13 @@ struct MobileStoreCaptureSheet: View {
         ) {
           await store.submitCaptureDraft()
         }
+        .onGeometryChange(for: Bool.self) { proxy in
+          showsAsCard && proxy.size.height > shortFormHeight
+        } action: { overflow in
+          // Removing a word or changing a date must not move the cursor
+          // back down the screen while the user is still typing.
+          if overflow { needsTallCard = true }
+        }
       }
       .onChange(of: lines) {
         guard !draft.wrappedValue.keepsOriginalTitle, draft.wrappedValue.corrections != .init() else { return }
@@ -151,6 +161,7 @@ struct MobileStoreCaptureSheet: View {
             }
           }
           .mobileProminentToolbarButtonStyle()
+          .keyboardShortcut(.return, modifiers: .command)
           .disabled(!draft.wrappedValue.canSubmit || store.isCapturing)
           .accessibilityLabel(
             store.isCapturing
@@ -167,6 +178,8 @@ struct MobileStoreCaptureSheet: View {
       }
     }
     .interactiveDismissDisabled(store.isCapturing || store.captureDraft.requiresDiscardConfirmation)
-    .mobileCompactEditorSheetPresentation(cardHeight: showsAsCard ? Self.cardHeight : nil)
+    .mobileCompactEditorSheetPresentation(
+      cardHeight: showsAsCard ? (needsTallCard ? Self.tallCard : Self.shortCard) : nil,
+      allowsExpansion: !showsAsCard || needsTallCard)
   }
 }

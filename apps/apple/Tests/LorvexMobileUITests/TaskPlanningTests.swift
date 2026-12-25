@@ -808,6 +808,72 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  private func keyboardDraft() throws -> (XCUIApplication, XCUIElement) {
+    try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = ["-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+    app.launch()
+    let capture = app.buttons["Capture"].firstMatch
+    XCTAssertTrue(capture.waitForExistence(timeout: 15))
+    capture.tap()
+    let title = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 10))
+    // A digit exercises the hardware path without depending on Caps Lock.
+    app.typeText("Read chapter ")
+    title.typeKey("2", modifierFlags: [])
+    XCTAssertEqual(title.value as? String, "Read chapter 2")
+    XCTAssertTrue(app.buttons["mobileCapture.confirm"].isEnabled)
+    return (app, title)
+  }
+
+  @MainActor
+  func testCaptureKeyboardSave() throws {
+    let (app, title) = try keyboardDraft()
+    attach(app, "Short draft")
+    title.typeKey("\n", modifierFlags: .command)
+    let receipt = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(receipt.waitForExistence(timeout: 6))
+    receipt.tap()
+    XCTAssertTrue(app.showsTask("Read chapter 2", timeout: 8))
+  }
+
+  @MainActor
+  func testCaptureKeyboardNotes() throws {
+    let (app, _) = try keyboardDraft()
+    let notes = app.descendants(matching: .any).matching(identifier: "mobileCapture.notes").firstMatch
+    notes.tap()
+    app.typeText("One")
+    // On iPadOS 26.5 XCTest sends HID Return for LF. Its .return constant
+    // sends no Return to the editor. Check the unmodified key before ⌘Return.
+    notes.typeKey("\n", modifierFlags: [])
+    app.typeText("Two")
+    XCTAssertEqual(notes.value as? String, "One\nTwo")
+    notes.typeKey("\n", modifierFlags: .command)
+    let receipt = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(receipt.waitForExistence(timeout: 6))
+    receipt.tap()
+    XCTAssertTrue(app.showsTask("Read chapter 2", timeout: 8))
+    let saved = app.staticTexts["task.detail.notes"].firstMatch
+    XCTAssertTrue(saved.waitForExistence(timeout: 5))
+    XCTAssertEqual(saved.label, "One\nTwo")
+  }
+
+  @MainActor
+  func testListKeyboardSave() throws {
+    try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad)
+    let app = launchTasksHome()
+    app.buttons["mobileTasks.newList"].tap()
+    XCTAssertTrue(app.buttons["mobileCreateList.confirm"].waitForExistence(timeout: 6))
+    let name = app.descendants(matching: .any).matching(identifier: "mobileCreateList.name").firstMatch
+    app.typeText("Sketches")
+    XCTAssertEqual(name.value as? String, "Sketches")
+    XCTAssertTrue(app.buttons["mobileCreateList.confirm"].isEnabled)
+    name.typeKey("\n", modifierFlags: .command)
+    XCTAssertTrue(app.navigationBars["Sketches"].waitForExistence(timeout: 8))
+  }
+
+  @MainActor
   func testCaptureCancelProtectsTheDraftAndCanDiscardIt() {
     continueAfterFailure = false
     let app = LorvexApp()

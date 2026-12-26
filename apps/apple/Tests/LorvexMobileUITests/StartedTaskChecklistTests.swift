@@ -258,7 +258,7 @@ final class StartedTaskChecklistTests: XCTestCase {
 
   @MainActor
   func testTaskShareWithoutAssistantContextHasOneChoice() {
-    let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
+    let app = openBlockedTask()
     XCTAssertTrue(app.buttons["task.detail.more"].waitForExistence(timeout: 35))
     defer { app.terminate() }
     app.buttons["task.detail.more"].tap()
@@ -587,7 +587,7 @@ final class StartedTaskChecklistTests: XCTestCase {
   @MainActor
   func testBlockedTaskShowsItsPrerequisiteBeforePlanningFields() {
     continueAfterFailure = false
-    let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
+    let app = openBlockedTask()
     let start = app.buttons["task.detail.start"]
     let reason = app.staticTexts["task.detail.start.heldUpReason"]
     XCTAssertTrue(reason.waitForExistence(timeout: 10))
@@ -605,7 +605,7 @@ final class StartedTaskChecklistTests: XCTestCase {
   @MainActor
   func testEditAndRemoveLastPrerequisite() {
     continueAfterFailure = false
-    let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
+    let app = openBlockedTask()
     let edit = app.buttons["task.detail.waitsOn.edit"]
     let start = app.buttons["task.detail.start"]
     let original = app.buttons["task.detail.waitsOn.row"].firstMatch
@@ -633,7 +633,7 @@ final class StartedTaskChecklistTests: XCTestCase {
   @MainActor
   func testReopenPrerequisiteFromTheDependentTask() {
     continueAfterFailure = false
-    let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
+    let app = openBlockedTask()
     let start = app.buttons["task.detail.start"]
     let circle = app.buttons.matching(
       NSPredicate(format: "identifier BEGINSWITH 'mobile.task.complete.' AND label CONTAINS 'spring offsite'")
@@ -655,7 +655,7 @@ final class StartedTaskChecklistTests: XCTestCase {
   @MainActor
   func testDiscardAnotherPrerequisiteKeepsOriginalLink() {
     continueAfterFailure = false
-    let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
+    let app = openBlockedTask()
     let edit = app.buttons["task.detail.waitsOn.edit"]
     XCTAssertTrue(edit.waitForExistence(timeout: 10))
     edit.tap()
@@ -683,6 +683,13 @@ final class StartedTaskChecklistTests: XCTestCase {
     XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 6))
     XCTAssertEqual(rows.count, 1)
     XCTAssertTrue(rows.firstMatch.label.contains("spring offsite"), rows.firstMatch.label)
+  }
+
+  @MainActor
+  private func openBlockedTask(file: StaticString = #filePath, line: UInt = #line) -> XCUIApplication {
+    let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
+    XCTAssertTrue(app.showsTask("Book the offsite venue", timeout: 25), file: file, line: line)
+    return app
   }
 
   @MainActor

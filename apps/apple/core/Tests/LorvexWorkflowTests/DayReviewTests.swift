@@ -53,7 +53,7 @@ final class DayReviewTests: XCTestCase {
     try db.execute(
       sql: "INSERT INTO habits (id, name, frequency_type, target_count, archived, lookup_key, "
         + "day_of_month, version, created_at, updated_at) "
-        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '2026-04-01T00:00:00Z', '2026-04-01T00:00:00Z')",
+        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')",
       arguments: [id, id, frequencyType, target, archived, id, dayOfMonth, Self.version])
     for weekday in weekdays {
       try db.execute(
@@ -274,6 +274,31 @@ final class DayReviewTests: XCTestCase {
       try DayReview.loadDaySummary(db, date: Self.day, completedLimit: 5, dueOpenLimit: 5)
     }
     XCTAssertEqual(inherited.eventCount, 1)
+  }
+
+  func testHabitHistoryUsesTheWorkspaceMidnightAndScheduledBackfills() throws {
+    let store = try WorkflowTestSupport.freshStore()
+    try store.writer.write { db in
+      try setLosAngelesTimezone(db)
+      try insertHabit(db, id: "early", target: 1)
+      try insertHabit(db, id: "later", target: 1, frequencyType: "weekly", weekdays: [6])
+      // April 5 ends at 07:00 UTC. The Saturday check-in is off schedule.
+      try db.execute(sql: "UPDATE habits SET created_at = '2026-04-06T06:59:59.999Z' WHERE id = 'early'")
+      try db.execute(sql: "UPDATE habits SET created_at = '2026-04-06T07:00:00.000Z' WHERE id = 'later'")
+      try insertHabitCompletion(db, habitId: "later", date: "2026-04-04", value: 1)
+    }
+    try store.writer.read { db in
+      let summary = try DayReview.loadDaySummary(db, date: Self.day, completedLimit: 5, dueOpenLimit: 5)
+      XCTAssertEqual(summary.habitsTotal, 1)
+      XCTAssertEqual(try DayReview.reviewedHabitIDs(db, on: Self.day), ["early"])
+      XCTAssertEqual(try DayReview.reviewedHabitIDs(db, on: "2026-04-04"), ["later"])
+    }
+    try store.writer.write { db in
+      try insertHabitCompletion(db, habitId: "later", date: "2026-03-29", value: 1)
+    }
+    try store.writer.read { db in
+      XCTAssertEqual(try DayReview.reviewedHabitIDs(db, on: Self.day), ["early", "later"])
+    }
   }
 
   /// A habit counts on the days its cadence makes it due: a daily habit and a

@@ -20,12 +20,9 @@ extension AppStore {
       review: weeklyReview, taskRevision: taskDataGeneration, inboundRevision: reviewReadGeneration)
   }
 
-  /// The active habits that count in `date`'s review
-  /// (``LorvexHabit/isReviewed(on:)``), with their completions that day, or
-  /// nil when the read fails, so the page keeps what it shows.
+  /// A failed read leaves the existing list in place.
   func loadReviewHabits(date: String) async -> [LorvexHabit]? {
-    guard let snapshot = try? await core.loadHabits(date: date) else { return nil }
-    return snapshot.habits.filter { !$0.archived }.reviewed(on: date)
+    try? await core.loadReviewHabits(date: date)
   }
 
   /// Tomorrow's events and scheduled tasks, read for the day after the

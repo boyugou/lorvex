@@ -4,6 +4,9 @@ import LorvexDomain
 public protocol LorvexHabitServicing: Sendable {
   func loadHabits(date: String) async throws -> HabitCatalogSnapshot
 
+  /// Active habits relevant to a particular review, in catalog order.
+  func loadReviewHabits(date: String) async throws -> [LorvexHabit]
+
   /// Read just the active habit being inspected on a given date.
   func loadActiveHabit(id: LorvexHabit.ID, date: String) async throws -> LorvexHabit?
 
@@ -205,6 +208,11 @@ public protocol LorvexHabitServicing: Sendable {
 }
 
 extension LorvexHabitServicing {
+  /// In-memory presentation fixtures may have no creation history.
+  public func loadReviewHabits(date: String) async throws -> [LorvexHabit] {
+    try await loadHabits(date: date).habits.filter { !$0.archived }.reviewed(on: date)
+  }
+
   public func loadActiveHabit(id: LorvexHabit.ID, date: String) async throws -> LorvexHabit? {
     try await loadHabits(date: date).habits.first { $0.id == id && !$0.archived }
   }

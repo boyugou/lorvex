@@ -21,12 +21,9 @@ extension MobileStore {
       inboundRevision: reviewReadRevision)
   }
 
-  /// The active habits that count in `date`'s review
-  /// (``LorvexHabit/isReviewed(on:)``), with their completions that day, or
-  /// nil when the read fails, so the page keeps what it shows.
+  /// A failed read leaves the existing list in place.
   func loadReviewHabits(date: String) async -> [LorvexHabit]? {
-    guard let snapshot = try? await core.loadHabits(date: date) else { return nil }
-    return snapshot.habits.filter { !$0.archived }.reviewed(on: date)
+    try? await core.loadReviewHabits(date: date)
   }
 
   /// The events that occupy the reviewed day, in agenda order. Use the same

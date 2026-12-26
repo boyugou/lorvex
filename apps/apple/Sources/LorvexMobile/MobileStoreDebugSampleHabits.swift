@@ -44,6 +44,11 @@
           _ = try? await core.completeHabit(id: run.id, date: ymd.string(from: day(-offset)))
         }
       }
+      // Leave yesterday open on a previously tracked habit. Meditate is
+      // brand new, so it appears only from today onward.
+      if let review = createdHabits["Review the day"] {
+        _ = try? await core.completeHabit(id: review.id, date: ymd.string(from: day(-2)))
+      }
       // One archived habit, so the Habits screen's archived section has a row
       // to restore.
       if let journal = try? await core.createHabit(

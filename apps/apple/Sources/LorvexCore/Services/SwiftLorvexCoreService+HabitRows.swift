@@ -13,10 +13,8 @@ extension SwiftLorvexCoreService {
     "id, name, icon, color, cue, frequency_type, per_period_target, day_of_month, "
     + "target_count, milestone_target, archived, position, created_at"
 
-  static func loadHabitsSnapshot(
-    _ db: Database, date: String, archived: Bool = false
-  ) throws -> HabitCatalogSnapshot {
-    let rows = try Row.fetchAll(
+  static func habitRows(_ db: Database, archived: Bool) throws -> [Row] {
+    try Row.fetchAll(
       db,
       sql: """
         SELECT \(habitRowColumns)
@@ -24,6 +22,12 @@ extension SwiftLorvexCoreService {
         ORDER BY position ASC, name COLLATE NOCASE ASC, id ASC
         """,
       arguments: [archived ? 1 : 0])
+  }
+
+  static func loadHabitsSnapshot(
+    _ db: Database, date: String, archived: Bool = false
+  ) throws -> HabitCatalogSnapshot {
+    let rows = try habitRows(db, archived: archived)
     let habits = try rows.map { try mapHabitRow(db, row: $0, date: date) }
     var routines = HabitRoutines()
     if !archived {

@@ -14,13 +14,14 @@ struct DayReviewHabitScopeTests {
   @Test("a weekday-pinned habit is counted on its days, and on a rest day only once checked in")
   func pinnedHabitIsCountedOnItsDaysOrWhenCheckedIn() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
-    _ = try await service.createHabit(
-      name: "Water", cue: nil, icon: nil, color: nil, targetCount: 1, cadence: .daily,
-      milestoneTarget: nil)
-    let gym = try await service.createHabit(
-      name: "Gym", cue: nil, icon: nil, color: nil, targetCount: 1,
-      cadence: HabitCadenceInput(frequencyType: "weekly", weekdays: [0, 2, 4]),
-      milestoneTarget: nil)
+    _ = try await service.importHabit(
+      id: UUID().uuidString.lowercased(), name: "Water", icon: nil, color: nil, cue: nil,
+      frequencyType: "daily", weekdays: [], perPeriodTarget: nil, dayOfMonth: nil,
+      targetCount: 1, milestoneTarget: nil, archived: false, position: 0, createdAt: "2026-04-01T12:00:00Z")
+    let gym = try await service.importHabit(
+      id: UUID().uuidString.lowercased(), name: "Gym", icon: nil, color: nil, cue: nil,
+      frequencyType: "weekly", weekdays: [0, 2, 4], perPeriodTarget: nil, dayOfMonth: nil,
+      targetCount: 1, milestoneTarget: nil, archived: false, position: 0, createdAt: "2026-04-01T12:00:00Z")
 
     let monday = try await service.loadDaySummary(date: Self.monday)
     let tuesday = try await service.loadDaySummary(date: Self.tuesday)
@@ -37,10 +38,10 @@ struct DayReviewHabitScopeTests {
   @Test("a day on which no habit is due names no habits in its sentence")
   func restDayWithNoHabitsDueSaysNothingAboutHabits() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
-    _ = try await service.createHabit(
-      name: "Gym", cue: nil, icon: nil, color: nil, targetCount: 1,
-      cadence: HabitCadenceInput(frequencyType: "weekly", weekdays: [0, 2, 4]),
-      milestoneTarget: nil)
+    _ = try await service.importHabit(
+      id: UUID().uuidString.lowercased(), name: "Gym", icon: nil, color: nil, cue: nil,
+      frequencyType: "weekly", weekdays: [0, 2, 4], perPeriodTarget: nil, dayOfMonth: nil,
+      targetCount: 1, milestoneTarget: nil, archived: false, position: 0, createdAt: "2026-04-01T12:00:00Z")
 
     let tuesday = try await service.loadDaySummary(date: Self.tuesday)
 

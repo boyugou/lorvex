@@ -168,9 +168,13 @@ final class ReviewRecentDayTests: XCTestCase {
     openReview(app)
     let header = app.buttons["review.day.date"]
     let back = app.buttons["review.today"]
-    let habit = app.buttons.matching(
-      NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "review.day.habits.", "Meditate")
-    ).firstMatch
+    func reviewHabit(_ name: String) -> XCUIElement {
+      app.buttons.matching(
+        NSPredicate(format: "identifier BEGINSWITH %@ AND label == %@", "review.day.habits.", name)
+      ).firstMatch
+    }
+    let habit = reviewHabit("Review the day")
+    let newHabit = reviewHabit("Meditate")
     func yesterday() {
       for _ in 0..<5 where !header.isHittable { app.swipeDown() }
       header.tap()
@@ -182,6 +186,7 @@ final class ReviewRecentDayTests: XCTestCase {
       for _ in 0..<5 where !habit.isHittable { app.swipeUp() }
       // Bring the second line of names clear of the floating tab bar.
       if habit.frame.maxY > app.frame.midY { app.swipeUp() }
+      XCTAssertFalse(newHabit.exists)
       XCTAssertTrue(habit.isEnabled)
       XCTAssertFalse((habit.value as? String ?? "").isEmpty)
     }
@@ -198,6 +203,7 @@ final class ReviewRecentDayTests: XCTestCase {
     XCTAssertTrue(habit.waitForExistence(timeout: 8))
     XCTAssertFalse(habit.isSelected)
     for _ in 0..<5 where !habit.isHittable { app.swipeUp() }
+    XCTAssertTrue(newHabit.waitForExistence(timeout: 5))
     capture("Today remains open")
     yesterday()
     XCTAssertTrue(habit.isSelected)

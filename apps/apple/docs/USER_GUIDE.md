@@ -4457,6 +4457,11 @@ an older entry. Pause while writing to see **Saved** beside
 and you can finish writing. When you scroll down, the date beside **Habits**
 tells you which day you’re changing. Earlier tasks stay visible for reference.
 
+**Day** counts a habit from the day you created it. To log an earlier
+check-in, open **Habits** and choose the date. A check-in on a scheduled
+day moves the start back to that day. A check-in on a rest day appears
+only on that date.
+
 Select a date in the weekly journal to read its writing and ratings. On mobile,
 choose **Edit** to amend a recent entry. On Mac, reopening a saved entry, including today’s, shows the
 fields you filled in. Choose **Edit** to amend a recent entry and **Done** to

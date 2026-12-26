@@ -283,7 +283,7 @@
         "tab_app": "Uygulama",
         "tab_site": "Site",
         "jump": "Atla",
-        "v1_0_8_summary": "Mac’te asistanınızdan gelecek hafta toplantılar ve planlanmış görevler arasında 45 dakikalık boş bir zaman bulmasını isteyin. Görevi erteleme işlemini geri aldığınızda eski saat ve anımsatıcılar geri gelir. Mac’te etkinlik ayrıntılarını açtığınızda takvim artık kaymaz.",
+        "v1_0_8_summary": "Mac’te menü çubuğundan bir görev eklediğinizde hangi listeye kaydedildiğini görürsünüz. Kaydetme işlemi başarısız olursa metniniz kaybolmaz. Mac’te asistanınızdan gelecek hafta toplantılar ve planlanmış görevler arasında 45 dakikalık boş bir zaman bulmasını isteyin. Görevi erteleme işlemini geri aldığınızda eski saat ve anımsatıcılar geri gelir. Mac’te etkinlik ayrıntılarını açtığınızda takvim artık kaymaz.",
         "v1_0_7_summary": "Mac’te OpenAI Tunnel veya SSH ile asistanınız için uzaktan erişimi ayarlayın. iCloud ile eşzamanlanmayı bekleyen değişiklikler olup olmadığını sorabilirsiniz.",
         "v1_0_6_summary": "Görev notlarındaki web adresini açabilir, her listede planlanmış görevleri en üstte görebilirsiniz. Mac’te Bugün görünümünde tamamlanan görevler kısa bir süre yerinde kalır.",
         "v1_0_5_summary": "Mac’te asistanınızın önerdiği görevleri eklemeden önce gözden geçirip düzenleyebilirsiniz. Her hafta tekrarlanan görevler de buna dahildir.",

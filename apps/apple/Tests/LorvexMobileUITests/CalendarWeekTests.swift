@@ -63,8 +63,10 @@ final class CalendarWeekTests: XCTestCase {
         let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 8))
         let sentence = "\(title) today"
-        app.typeText(sentence)
-        XCTAssertEqual(field.value as? String, sentence)
+        field.tap()
+        field.typeText(sentence)
+        let typed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", sentence), object: field)
+        XCTAssertEqual(XCTWaiter.wait(for: [typed], timeout: 5), .completed)
         app.buttons["mobileCapture.confirm"].tap()
         XCTAssertTrue(field.waitForNonExistence(timeout: 8))
       }

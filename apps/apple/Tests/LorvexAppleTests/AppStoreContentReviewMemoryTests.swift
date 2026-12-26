@@ -117,8 +117,8 @@ func inMemoryLoadDaySummaryReturnsSeededDayEvidence() async throws {
     title: "Due open", priority: .p2, status: .open,
     dueDate: dueDate, createdAt: "2026-04-05T09:00:00Z")
 
-  // Seed habit fixtures: the Daily Review habit (target 1) met the day's
-  // target; the Evening walk habit (target 1) logged nothing.
+  // Both habits were tracked by April 5. The walk was last done on April 4.
+  _ = try await core.completeHabit(id: LorvexPreviewSeedID.eveningWalkHabit, date: "2026-04-04")
   _ = try await core.completeHabit(id: LorvexPreviewSeedID.dailyReviewHabit, date: day)
 
   // A same-day event plus a multi-day event spanning the day.

@@ -523,7 +523,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     field.tap()
     field.typeText("\(title) today at 9am for 30 min")
     app.buttons["mobileCapture.confirm"].tap()
-    let complete = app.buttons["Complete \(title)"]
+    let complete = app.buttons["Complete \(title), Inbox"]
     XCTAssertTrue(complete.waitForExistence(timeout: 10), app.debugDescription)
     complete.tap()
     XCTAssertTrue(complete.waitForNonExistence(timeout: 10))
@@ -733,7 +733,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     app.backButton.tap()
     XCTAssertTrue(next.waitForExistence(timeout: 8))
     XCTAssertEqual(app.buttons[currentID].label, currentAction)
-    let complete = app.buttons["Complete \(title)"]
+    let complete = app.buttons["Complete \(title), Inbox"]
     XCTAssertTrue(complete.waitForExistence(timeout: 8), app.debugDescription)
     // Rows pass under the floating tab bar, where a tap would reach the bar.
     if complete.frame.maxY > app.buttons["Capture"].firstMatch.frame.minY { app.swipeUp() }

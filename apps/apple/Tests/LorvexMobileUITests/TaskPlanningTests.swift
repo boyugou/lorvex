@@ -908,11 +908,11 @@ final class TaskPlanningTests: XCTestCase {
     }
     XCTAssertLessThan(length.frame.maxY, literal.frame.minY)
     XCTAssertLessThan(literal.frame.maxY, notes.frame.minY)
-    literal.tap()
+    literal.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     XCTAssertTrue(length.waitForNonExistence(timeout: 5))
     XCTAssertFalse(literal.label.contains("Read"), literal.label)
     XCTAssertEqual(title.value as? String, sentence)
-    literal.tap()
+    literal.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     XCTAssertTrue(length.waitForExistence(timeout: 5))
     XCTAssertEqual(literal.label, recognized)
     app.typeText("\nCall every Wednesday")

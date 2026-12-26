@@ -13,7 +13,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    CURRENT_PROJECT_VERSION: "255"
+    CURRENT_PROJECT_VERSION: "256"
     MARKETING_VERSION: "1.0.8"
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic

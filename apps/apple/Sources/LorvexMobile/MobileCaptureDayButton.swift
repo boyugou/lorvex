@@ -1,37 +1,38 @@
 import LorvexCore
 import SwiftUI
 
-/// Only the two editable destinations get a surface and a disclosure mark.
+/// Keep the field name visible as its value changes. Only editors get a disclosure mark.
 struct MobileCaptureOption: View {
+  let header: String
   let title: String
   let symbol: String
   let tint: Color
+  let isEmpty: Bool
 
-  init(title: String, icon: String? = nil, fallback: String, tint: Color) {
+  init(header: String, title: String, icon: String? = nil, fallback: String, tint: Color, isEmpty: Bool = false) {
+    self.header = header
     self.title = title
     self.symbol = LorvexSymbol.name(for: icon, fallback: fallback)
     self.tint = tint
+    self.isEmpty = isEmpty
   }
 
   var body: some View {
-    HStack(spacing: LorvexDesign.Spacing.xs) {
-      Image(systemName: symbol)
-        .foregroundStyle(tint)
-        .accessibilityHidden(true)
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      HStack(spacing: LorvexDesign.Spacing.xs) {
+        Image(systemName: symbol).foregroundStyle(tint).accessibilityHidden(true)
+        Text(header)
+        Image(systemName: "chevron.down").imageScale(.small).accessibilityHidden(true)
+      }
+      .font(.caption.weight(.semibold))
+      .foregroundStyle(.secondary)
       Text(userContent: title)
-        .foregroundStyle(.primary)
+        .font(.subheadline.weight(.medium))
+        .foregroundStyle(isEmpty ? Color.secondary : Color.primary)
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
-      Image(systemName: "chevron.down")
-        .font(.caption.weight(.semibold))
-        .foregroundStyle(.secondary)
-        .accessibilityHidden(true)
     }
-    .font(.subheadline.weight(.medium))
-    .padding(.horizontal, LorvexDesign.Spacing.m)
-    .padding(.vertical, LorvexDesign.Spacing.s)
-    .background(.quaternary, in: Capsule())
-    .frame(minHeight: 44)
+    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
     .contentShape(Rectangle())
   }
 }
@@ -41,15 +42,22 @@ struct MobileCaptureDayButton: View {
   /// uses the local time zone.
   @Binding var selection: Date?
   let logicalDay: String
-  let hasTime: Bool
-  let replacesDay: Bool
-  var formRow = false
+  enum Field: Equatable {
+    case plan(hasTime: Bool)
+    case deadline
+    case suggestion
+  }
+  let field: Field
+  private var isDeadline: Bool { field == .deadline }
+  private var hasTime: Bool { field == .plan(hasTime: true) }
+  private var identifier: String { isDeadline ? "mobileCapture.due" : "mobileCapture.day" }
+  private var hint: String { isDeadline ? MobileTaskFieldCopy.dueHint : MobileTaskFieldCopy.doOnHint }
   @State private var editing = false
   @Environment(\.calendar) private var calendar
 
   private var today: Date? { PlannedDayBridge.storageDate(forLogicalDay: logicalDay) }
   private var day: Date? { selection ?? (hasTime ? today : nil) }
-  private var label: String { MobileTaskFieldCopy.title(.doOn) }
+  private var label: String { MobileTaskFieldCopy.title(isDeadline ? .due : .doOn) }
   private var value: String {
     day.map { LorvexDayPhrase.phrase(for: $0, logicalDay: logicalDay, position: .leading) }
       ?? MobileTaskFieldCopy.noDate
@@ -59,7 +67,7 @@ struct MobileCaptureDayButton: View {
     Button {
       editing = true
     } label: {
-      if formRow {
+      if field == .suggestion {
         LabeledContent {
           HStack(spacing: LorvexDesign.Spacing.s) {
             Text(value)
@@ -71,15 +79,16 @@ struct MobileCaptureDayButton: View {
         .contentShape(Rectangle())
       } else {
         MobileCaptureOption(
-          title: day == nil && !replacesDay ? label : value, fallback: "calendar",
-          tint: day == nil ? .secondary : LorvexDesign.Palette.accent)
+          header: label, title: value, fallback: isDeadline ? "flag" : "calendar",
+          tint: day == nil ? .secondary : isDeadline ? LorvexDesign.Palette.dueSoon : LorvexDesign.Palette.accent,
+          isEmpty: day == nil)
       }
     }
     .buttonStyle(.plain)
     .accessibilityLabel(label)
     .accessibilityValue(value)
-    .accessibilityHint(MobileTaskFieldCopy.doOnHint)
-    .accessibilityIdentifier(formRow ? "suggestions.day" : "mobileCapture.day")
+    .accessibilityHint(hint)
+    .accessibilityIdentifier(field == .suggestion ? "suggestions.day" : identifier)
     .popover(isPresented: $editing) {
       ScrollView {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
@@ -96,7 +105,7 @@ struct MobileCaptureDayButton: View {
             quickDay(MobileCaptureCopy.tomorrow, offset: 1)
             if selection != nil && !hasTime {
               MobileFieldChip(title: MobileTaskFieldCopy.noDate, isSelected: false) { choose(nil) }
-                .accessibilityIdentifier("mobileCapture.day.clear")
+                .accessibilityIdentifier(identifier + ".clear")
             }
           }
           #if os(iOS)
@@ -110,7 +119,7 @@ struct MobileCaptureDayButton: View {
             .frame(maxWidth: 380)
             .frame(maxWidth: .infinity)
           #endif
-          Text(MobileTaskFieldCopy.doOnHint)
+          Text(hint)
             .font(.footnote)
             .foregroundStyle(.secondary)
         }
@@ -128,7 +137,7 @@ struct MobileCaptureDayButton: View {
   @ViewBuilder private func quickDay(_ title: String, offset: Int) -> some View {
     if let date = PlannedDayBridge.storageDate(forLogicalDay: logicalDay, addingDays: offset) {
       MobileFieldChip(title: title, isSelected: day == date) { choose(date) }
-        .accessibilityIdentifier("mobileCapture.day.\(offset)")
+        .accessibilityIdentifier(identifier + ".\(offset)")
     }
   }
 

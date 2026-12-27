@@ -278,3 +278,88 @@ func mobileNewListFromCaptureBatch() async throws {
   #expect(page.tasks.first { $0.title == "Sketch" }?.listID == studio.id)
   #expect(page.tasks.first { $0.title == "Print" }?.listID == work.id)
 }
+
+extension MobileCaptureDayTests {
+  @Test("Correcting just the deadline preserves the typed sentence, work time and notes through storage")
+  func correctDeadline() async throws {
+    let core = try makeInMemoryCore()
+    let store = MobileStore(core: core)
+    await store.refresh()
+    let input = "Review outline tomorrow 3pm 20 min due tomorrow"
+    let parsed = store.captureParse(input)
+    try #require(parsed.plannedDayOffset == 1 && parsed.dueDayOffset == 1)
+    let planned = try store.captureStorageDate(daysFromLogicalToday: 1)
+    let deadline = try store.captureStorageDate(daysFromLogicalToday: 4)
+    store.captureDraft = MobileCaptureDraft(title: input, notes: "Notify the team")
+    store.captureDraft.chooseDeadline(deadline, for: parsed, logicalDay: store.logicalTodayString)
+    let preview = store.capturePreview(input)
+    #expect(preview.words.map(\.id) == ["when", "time", "due"])
+    #expect(store.captureDraft.title == input)
+    await store.submitCaptureDraft()
+    #expect(store.errorMessage == nil)
+    let rows = try await core.listTasks(status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0)
+    let saved = try #require(rows.tasks.first { $0.rawInput == input })
+    #expect(saved.title == "Review outline" && saved.title == preview.title)
+    #expect(saved.dueDate == deadline && saved.plannedDate == planned)
+    #expect(saved.plannedTime == 900..<920 && saved.notes == "Notify the team")
+    #expect(store.captureDraft == MobileCaptureDraft())
+  }
+
+  @Test("The end of a range can be cleared without clearing its start or restoring a sheet default")
+  func deadlineRange() throws {
+    let store = MobileStore(core: try makeInMemoryCore(), todayString: { "2026-12-31" })
+    let line = "Trip May 3-5"
+    let input = store.captureParse(line)
+    try #require(input.dueDayOffset != nil && input.plannedDayOffset != nil)
+    let chosen = try store.captureStorageDate(daysFromLogicalToday: 1)
+    let today = store.logicalTodayString
+    store.captureDraft.chooseDeadline(chosen, for: nil, logicalDay: today)
+    #expect(store.captureDraft.requiresDiscardConfirmation && !store.captureDraft.canSubmit)
+    store.captureDraft.title = line
+    store.captureDraft.chooseDay(chosen, for: input, logicalDay: today)
+    store.captureDraft.chooseDeadline(nil, for: input, logicalDay: today)
+    let corrected = try store.captureTaskDraft(line: line, notes: "")
+    #expect(corrected.plannedDate == chosen && corrected.dueDate == nil)
+    let literal = try store.captureTaskDraft(line: line, notes: "", keepOriginalTitle: true)
+    #expect(literal.title == line && literal.dueDate == chosen && literal.plannedDate == nil)
+    let changed = "Trip May 3-6"
+    store.captureDraft.corrections.retainMatches(in: store.captureParse(changed))
+    #expect(store.captureDraft.corrections == .init())
+    #expect(try store.captureTaskDraft(line: changed, notes: "").dueDate != chosen)
+  }
+
+  @Test("A pasted batch inherits only missing deadlines and leaves repeat anchors alone")
+  func deadlinePerLine() async throws {
+    let core = try makeInMemoryCore()
+    let store = MobileStore(core: core)
+    await store.refresh()
+    let chosen = try store.captureStorageDate(daysFromLogicalToday: 10)
+    let tomorrow = try store.captureStorageDate(daysFromLogicalToday: 1)
+    let repeated = "Standup every Wednesday 9am"
+    let anchor = try store.captureStorageDate(
+      daysFromLogicalToday: #require(store.captureParse(repeated).resolvedDueDayOffset))
+    let explicit = "Write due tomorrow"
+    let today = store.logicalTodayString
+    store.captureDraft.chooseDeadline(chosen, for: nil, logicalDay: today)
+    store.captureDraft.title = [explicit, "Read", repeated].joined(separator: "\n")
+    store.captureDraft.asOneTask = true
+    store.captureDraft.chooseDeadline(nil, for: store.captureParse(explicit), logicalDay: today)
+    #expect(try store.captureTaskDraft(line: explicit, notes: "").dueDate == nil)
+    store.captureDraft.asOneTask = false
+    let previews = store.captureDraft.parsedTitles.map { store.batchPreview($0, draft: store.captureDraft) }
+    let explicitDue = try #require(previews[0].words.first { $0.id == "due" })
+    let inheritedDue = try #require(previews[1].words.first { $0.id == "due" })
+    #expect(explicitDue.label != inheritedDue.label)
+    #expect(previews[2].words.contains { $0.id == "repeats" })
+    store.captureDraft.asOneTask = true
+    #expect(try store.captureTaskDraft(line: explicit, notes: "").dueDate == nil)
+    store.captureDraft.asOneTask = false
+    await store.submitCaptureDraft()
+    let rows = try await core.listTasks(status: "open", listID: nil, priority: nil, text: nil, limit: 10, offset: 0)
+      .tasks
+    #expect(rows.first { $0.title == "Write" }?.dueDate == tomorrow)
+    let read = try #require(rows.first { $0.title == "Read" })
+    #expect(read.dueDate == chosen && read.plannedDate == nil)
+    #expect(rows.first { $0.title == "Standup" }?.dueDate == anchor)
+  }
+}

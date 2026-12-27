@@ -30,9 +30,9 @@ struct QuickAddCaptureOptions: View {
   @Binding var corrections: MacCaptureChoices
   @Binding var keepsOriginalTitle: Bool
   var previewLimit: CGFloat? = nil
-  var embeddedDay: Binding<Bool>? = nil
-  @State private var popoverDay = false
-  private var editingDay: Binding<Bool> { embeddedDay ?? $popoverDay }
+  var embeddedDay: Binding<QuickAddDateField?>? = nil
+  @State private var popoverDay: QuickAddDateField?
+  private var editingDay: Binding<QuickAddDateField?> { embeddedDay ?? $popoverDay }
 
   var body: some View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
@@ -68,13 +68,16 @@ struct QuickAddCaptureOptions: View {
           }
         }
       }
-      if let embeddedDay, embeddedDay.wrappedValue {
+      if let field = embeddedDay?.wrappedValue {
         Divider()
-        QuickAddDayPicker(reading: reading, corrections: $corrections, editingDay: editingDay, inline: true)
+        QuickAddDayPicker(
+          field: field, reading: reading, corrections: $corrections, editingDay: editingDay, inline: true
+        )
+        .id(field)
       }
     }
-    .onChange(of: reading.original) { editingDay.wrappedValue = false }
-    .onChange(of: keepsOriginalTitle) { editingDay.wrappedValue = false }
+    .onChange(of: reading.original) { editingDay.wrappedValue = nil }
+    .onChange(of: keepsOriginalTitle) { editingDay.wrappedValue = nil }
   }
 }
 

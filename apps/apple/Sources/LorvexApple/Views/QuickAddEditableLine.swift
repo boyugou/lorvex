@@ -1,6 +1,25 @@
 import LorvexCore
 import SwiftUI
 
+enum QuickAddDateField {
+  case plan, deadline
+
+  var label: String { self == .plan ? TaskDetailSentenceCopy.addWhen : TaskDetailSentenceCopy.addDue }
+  var symbol: String { self == .plan ? "calendar" : "flag" }
+  var identifier: String { self == .plan ? "workspace.quickAdd.day" : "workspace.quickAdd.due" }
+
+  func canClear(_ reading: QuickAddReading) -> Bool {
+    reading.canChooseDay && (self == .deadline || reading.original.startMinutes == nil)
+  }
+
+  func apply(_ date: Date?, to choices: inout MacCaptureChoices, reading: QuickAddReading) {
+    switch self {
+    case .plan: choices.chooseDay(date, for: reading.original, logicalDay: reading.logicalDay)
+    case .deadline: choices.chooseDeadline(date, for: reading.original, logicalDay: reading.logicalDay)
+    }
+  }
+}
+
 struct QuickAddReading {
   let original: LorvexCaptureParse
   let resolved: LorvexCaptureParse
@@ -16,8 +35,11 @@ struct QuickAddReading {
   }
 
   var canChooseDay: Bool { original.recurrence == nil }
-  var day: Date? {
-    resolved.resolvedPlannedDayOffset.flatMap {
+  var day: Date? { date(for: .plan) }
+
+  func date(for field: QuickAddDateField) -> Date? {
+    let offset = field == .plan ? resolved.resolvedPlannedDayOffset : resolved.dueDayOffset
+    return offset.flatMap {
       PlannedDayBridge.storageDate(forLogicalDay: logicalDay, addingDays: $0)
     }
   }
@@ -39,23 +61,35 @@ extension AppStore {
   }
 }
 
-/// Keep the plan and filing controls together. Passive details can wrap
-/// without moving either edit target when a deadline or a tag is recognized.
+/// Keep the date and list controls visible while the sentence changes.
+/// Recurring dates stay with the rule that owns them.
 struct QuickAddEditableLine: View {
   let reading: QuickAddReading
   @Binding var corrections: MacCaptureChoices
-  @Binding var editingDay: Bool
+  @Binding var editingDay: QuickAddDateField?
   let embedsCalendar: Bool
 
   var body: some View {
-    LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
-      if reading.canChooseDay {
-        dayButton
+    let details = facts
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      LorvexFlowLayout(spacing: LorvexDesign.Spacing.xs, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
+        if reading.canChooseDay {
+          dateButton(.plan)
+          dateButton(.deadline)
+        }
+        if !reading.lists.isEmpty { listMenu }
       }
-      if !reading.lists.isEmpty { listMenu }
-      ForEach(reading.preview.words) { word in
-        if word.id != "list" && (word.id != "when" || !reading.canChooseDay) {
-          CaptureChip(word)
+      if !details.isEmpty {
+        LorvexFlowLayout(spacing: LorvexDesign.Spacing.m, lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true) {
+          ForEach(details) { word in
+            HStack(spacing: LorvexDesign.Spacing.xs) {
+              if let icon = word.systemImage { Image(systemName: icon).imageScale(.small).accessibilityHidden(true) }
+              Text(userContent: word.label).lineLimitUnlessAccessibilitySize(1)
+            }
+            .font(LorvexDesign.Typography.secondaryText)
+            .foregroundStyle(LorvexDesign.Palette.taskMetadata)
+            .frame(minHeight: CaptureChip.height)
+          }
         }
       }
     }
@@ -63,28 +97,43 @@ struct QuickAddEditableLine: View {
     .accessibilityIdentifier("workspace.quickAdd.preview")
   }
 
-  @ViewBuilder private var dayButton: some View {
+  private var facts: [LorvexCapturePreview.Word] {
+    reading.preview.words.filter { word in
+      word.id != "list" && !(reading.canChooseDay && (word.id == "when" || word.id == "due"))
+    }
+  }
+
+  @ViewBuilder private func dateButton(_ field: QuickAddDateField) -> some View {
+    let date = reading.date(for: field)
+    let empty = String(
+      localized: "task_detail.picker.no_date", defaultValue: "No Date",
+      table: "Localizable", bundle: LorvexL10n.bundle)
+    let day = date.map { LorvexDayPhrase.phrase(for: $0, logicalDay: reading.logicalDay, position: .leading) }
     let title =
-      reading.day.map { LorvexDayPhrase.phrase(for: $0, logicalDay: reading.logicalDay, position: .leading) }
-      ?? String(
-        localized: "task_detail.picker.no_date", defaultValue: "No Date",
-        table: "Localizable", bundle: LorvexL10n.bundle)
+      field == .plan
+      ? day ?? field.label
+      : date.map {
+        LorvexTaskRowPlan.dueLabel(LorvexDayPhrase.deadline($0, logicalDay: reading.logicalDay))
+      } ?? field.label
+    let tint = field == .plan ? LorvexDesign.Palette.accent : LorvexDesign.Palette.dueSoon
     let button = Button {
-      editingDay.toggle()
+      editingDay = editingDay == field ? nil : field
     } label: {
       CaptureChip(
-        title, symbol: "calendar",
-        tint: reading.day == nil ? LorvexDesign.Palette.neutral : LorvexDesign.Palette.accent, opensEditor: true)
+        title, symbol: field.symbol, tint: date == nil ? LorvexDesign.Palette.neutral : tint, opensEditor: true)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(TaskDetailSentenceCopy.addWhen)
-    .accessibilityValue(title)
-    .accessibilityIdentifier("workspace.quickAdd.day")
+    .accessibilityLabel(field.label)
+    .accessibilityValue(day ?? empty)
+    .accessibilityIdentifier(field.identifier)
     if embedsCalendar {
       button
     } else {
-      button.popover(isPresented: $editingDay) {
-        QuickAddDayPicker(reading: reading, corrections: $corrections, editingDay: $editingDay)
+      let presented = Binding(
+        get: { editingDay == field },
+        set: { if !$0 && editingDay == field { editingDay = nil } })
+      button.popover(isPresented: presented) {
+        QuickAddDayPicker(field: field, reading: reading, corrections: $corrections, editingDay: $editingDay)
       }
     }
   }
@@ -114,29 +163,32 @@ struct QuickAddEditableLine: View {
     .accessibilityValue(Text(userContent: reading.listTitle))
     .accessibilityIdentifier("workspace.quickAdd.list")
   }
-
 }
 
 /// Keep the nonactivating Quick Capture panel key by expanding its
 /// calendar inside the panel. A separate popover can dismiss the panel.
 struct QuickAddDayPicker: View {
+  let field: QuickAddDateField
   let reading: QuickAddReading
   @Binding var corrections: MacCaptureChoices
-  @Binding var editingDay: Bool
+  @Binding var editingDay: QuickAddDateField?
 
   var inline = false
 
+  private var selected: Date? { reading.date(for: field) }
   private var today: Date? { PlannedDayBridge.storageDate(forLogicalDay: reading.logicalDay) }
 
   var body: some View {
     Group {
       if inline, let today {
         HStack(alignment: .top, spacing: LorvexDesign.Spacing.l) {
-          LorvexMiniMonth(selectedDay: reading.day ?? today, minDate: nil, history: nil, referenceDay: today) {
+          LorvexMiniMonth(selectedDay: selected ?? today, minDate: nil, history: nil, referenceDay: today) {
             choose($0)
           }
           .frame(width: 238)
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+            Label(field.label, systemImage: field.symbol).fontWeight(.semibold)
+              .padding(.leading, LorvexDesign.Spacing.s)
             shortcut(
               String(
                 localized: "date_chip.today", defaultValue: "Today",
@@ -149,7 +201,7 @@ struct QuickAddDayPicker: View {
               String(
                 localized: "date_chip.next_week", defaultValue: "Next Week",
                 table: "Localizable", bundle: LorvexL10n.bundle), offset: 7)
-            if reading.original.startMinutes == nil, reading.day != nil {
+            if field.canClear(reading), selected != nil {
               Divider()
               Button {
                 choose(nil)
@@ -171,8 +223,8 @@ struct QuickAddDayPicker: View {
         }
       } else {
         LorvexDateChipPopover(
-          date: reading.day, includesTime: false, minDate: nil, history: nil,
-          referenceDay: today, onClear: reading.original.startMinutes == nil ? { choose(nil) } : nil,
+          date: selected, includesTime: false, minDate: nil, history: nil,
+          referenceDay: today, onClear: field.canClear(reading) ? { choose(nil) } : nil,
           onSet: { choose($0) })
       }
     }
@@ -193,18 +245,18 @@ struct QuickAddDayPicker: View {
         .padding(.horizontal, LorvexDesign.Spacing.s)
         .frame(minHeight: 30)
         .background(
-          reading.day == day ? Color.accentColor.opacity(0.12) : LorvexDesign.Palette.insetFill,
+          selected == day ? Color.accentColor.opacity(0.12) : LorvexDesign.Palette.insetFill,
           in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.s, style: .continuous)
         )
         .contentShape(Rectangle())
       }
       .buttonStyle(.plain)
-      .accessibilityAddTraits(reading.day == day ? .isSelected : [])
+      .accessibilityAddTraits(selected == day ? .isSelected : [])
     }
   }
 
   private func choose(_ date: Date?) {
-    corrections.chooseDay(date, for: reading.original, logicalDay: reading.logicalDay)
-    editingDay = false
+    field.apply(date, to: &corrections, reading: reading)
+    editingDay = nil
   }
 }

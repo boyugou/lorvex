@@ -779,7 +779,7 @@ them and in the platform module otherwise.
 | Component | Role |
 |---|---|
 | `LorvexChip` | the one tinted capsule for status pills, count badges, and signal chips: `tertiaryText`, 12% tint fill, tint foreground |
-| `CaptureChip` (macOS) | one detail read out of a capture line, in the command palette, Quick Capture, the quick-add fields and the menu bar: 22 pt tall at `Radius.s`, `secondaryText`, a 10% tint fill in the color of the detail's role. It leads with the detail's symbol from the task's own fields (the calendar for the planned day, the flag for the deadline; a tag brings its `#`) and ends in a small chevron when it opens an editor |
+| `CaptureChip` (macOS) | In Quick Capture, quick-add and the menu bar, reserve the tint and chevron for editable fields. Use the same symbols as task details. The command palette can still use static chips without chevrons. Use `secondaryText`, a minimum height of 22 pt, `Radius.s` and a 10% tint fill. |
 | `.lorvexCard()` / `.lorvexInsetPanel()` | the two panel chromes |
 | `LorvexListIconView` (macOS) / `MobileIconTile` (mobile) | the colored rounded-square icon tile that leads catalog rows, destination rows, and section leaders |
 | `LorvexEmptyStatePanel` (macOS) / `MobileEmptyState` (mobile) | calm empty states: a tinted glyph tile, a title, one line of copy, at most one action — and none when the toolbar ＋ already owns it, in which case the copy points at the ＋ (on mobile the tab bar holds a second ＋ that opens task capture, so a row whose copy names the toolbar ＋ sets `pointsAtToolbarAdd` and the copy's ＋ is drawn in the accent color the toolbar ＋ wears); `MobileEmptyState.search(text:)` is the no-results row for `.searchable` lists; never a bare `ContentUnavailableView` inside a `List` |
@@ -3187,18 +3187,21 @@ Compare `assistant-activity`, `assistant-activity-event`,
 `assistant-activity-batch` and `settings-mcpHost`, in both appearances.
 
 
-### 2026-12-23 · Capture on iPhone and iPad
+### 2026-12-27 · Capture on iPhone and iPad
 
-The list and planned day open editors. A neutral background, a chevron and
-a 44-point target identify both. A duration, deadline or priority read from
-the sentence used to look equally tappable and push Notes behind the keyboard.
-Show these as a wrapping line of text with colored symbols, the same as in
-a batch preview. Keep the input above both rows as the sentence changes.
+A row of buttons fit List and When, but adding Due pushed the deadline onto
+a second line as soon as both dates had values. Keep the three field names
+above their values with a disclosure mark and at least 44 points to tap.
+Stack them at larger text sizes. Repeat schedules own their first date.
 
-Check the plain, filled and recurring captures in both appearances, and
-`TaskPlanningTests` for the order of typing, touch targets and batch preview.
-See [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
-and [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields).
+Keep the sentence still. Separate the saved title from the switch that
+keeps the entire sentence. A duration, priority or tag stays plain text
+with a colored symbol, as in a batch preview.
+
+Compare `capture`, `capture-filled` and `capture-repeat` with the keyboard up.
+`MobileCaptureDayTests` and `TaskPlanningTests` check the dates and saved result.
+See [Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data)
+and [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers).
 
 ### 2026-12-24 · Choosing a review period on iPhone and iPad
 
@@ -3224,19 +3227,27 @@ event and habit inspectors. A new revision of the current task leaves the
 reader in place. Check both paths in `TaskInspectorReadingTests` and typing
 across selections in `TaskNotesCompositionTests`.
 
-### 2026-12-24 · Choosing a day and list in Mac capture
+### 2026-12-27 · Planning and setting a deadline in Mac capture
 
-A plain title used to reveal neither control. Keep the calendar and folder
-together at the start of one line as soon as a title has content. The day
-shows the plan (including Today or No Date) and the folder names the
-destination. Only these editable values have chevrons. Leave the passive
-details to wrap after them. Show the title comparison only when there are
-words to interpret. The empty field and the confirmation stay one line.
+Keep the work date and deadline next to each other, followed by the folder.
+Typing a title is enough to reveal all three. Giving every detail a tinted
+background made tags and duration look clickable. Put read-only information
+on its own line in the same quiet type as task metadata. The empty field
+and confirmation stay one line.
 
-Compare the Mac palette tour stops quick-capture-plain, quick-capture-filed,
-quick-capture-clock, quick-capture-kept and quick-add-plain in both appearances.
-MacQuickAddTests checks that details grow away from the field at either edge.
-MacCaptureCorrectionTests checks the saved day and list against the preview.
+Use one calendar at a time. In the floating window, keep it inside the
+panel so the window keeps keyboard focus. Identify the active field by
+name and symbol. Elsewhere anchor the popover to its button. A timed task
+needs a work date, but can still lose its deadline. A series owns its dates.
+A typed date overrides the draft default while its words are present.
+
+Compare quick-capture-plain, quick-capture-clock, quick-capture-many,
+menubar-capture and quick-add in both appearances. MacQuickAddTests checks
+that the field stays in place. MacCaptureCorrectionTests checks the saved
+dates, time and list against the preview. See Apple's guidance on
+[buttons](https://developer.apple.com/design/human-interface-guidelines/buttons),
+[pickers](https://developer.apple.com/design/human-interface-guidelines/pickers)
+and [popovers](https://developer.apple.com/design/human-interface-guidelines/popovers).
 
 ### 2026-12-24 · Opening a task from Today widgets
 

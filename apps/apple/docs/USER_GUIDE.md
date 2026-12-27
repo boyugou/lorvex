@@ -225,15 +225,17 @@ In a separate list window, **⌘N** keeps you in that list. From a page
 without a task field, Lorvex opens Tasks in the main window.
 
 Click **Add** or press **Return** to save. You can type the next task
-immediately. To plan or file a task first, type a title and click the
-calendar or folder beside the field. These choices also appear in Quick
-Capture and the menu bar. Try “Call the caterer”, pick **Tomorrow**, then
-type “3pm”. The call stays on tomorrow's plan.
+immediately. In a task list, Quick Capture or the menu bar, type a
+title. Use the calendar to plan when to work, the folder to file the
+task and the flag to set a deadline. Try “Call the caterer tomorrow
+3pm by Friday”. Click the flag and choose another deadline. The call
+stays at 3 PM tomorrow. You can also clear the deadline and keep the
+call. For a repeating task, edit the rule in the sentence.
 
 Today starts with today's date. Clear it to leave a task unplanned. An
 open list starts with that list. Elsewhere the folder shows your default
-list, usually Inbox. A day or list in the text takes precedence. Delete those
-words to return to your choice. The next task starts fresh.
+list, usually Inbox. Dates and lists you type take precedence over previous
+choices. Remove those words to return to your choices. The next task starts fresh.
 
 On Mac, a checkmark briefly shows where the task went. Click it to open
 the task, even if you scheduled it for another day or sent it to another
@@ -246,27 +248,31 @@ On iPhone or iPad the choice also applies to each line of a pasted batch.
 In the Mac command palette, choose the **Keep title as typed** result. A task
 whose title already contains the whole line comes before both.
 
-### Choose a list and a day on iPhone or iPad
+### Choose a list, a work day and a deadline on iPhone or iPad
 
-Open **Capture** and type a title. Above Notes, choose a list and tap
-**When** to plan the task for **Today**, **Tomorrow**, or a day on the
-calendar. To remove a chosen day, tap its name and choose **No Date**.
-A time needs a day, so “Call at 3pm” uses today unless you pick another day.
-The planned day leaves the deadline alone.
+Open **Capture** and type “Send proofs today due tomorrow”. **When** shows
+when you plan to work on it (today). **Due** shows when it must be finished
+(tomorrow). Tap **Due** and pick Friday to move the deadline. The work stays
+on today's plan, the sentence stays in the editor and the saved title is
+“Send proofs”.
+
+Tap either date to choose **Today**, **Tomorrow**, a calendar day or
+**No Date**. A time needs a day, so “Call at 3pm” uses today unless you
+pick another day. You can set a deadline without scheduling any work.
 
 The list button shows where the task will go. If you need a new list, tap
 that button, choose **New List**, name it and tap **Create**. The list is
 saved immediately and selected in your draft. Check the details and tap
 **Add** to save the task. Cancelling the task leaves the new list in place.
 
-When Lorvex recognizes details, they appear beside the list and the day, and
-the title it will save appears below them. For example, “Read tomorrow
-20 min” shows a duration of 20 minutes and adds “Read”. Tap the list or day to
-change it, and change the sentence to correct the rest. A repeating
-task shows its first occurrence and schedule in place of the day picker.
+To change a duration, priority or tag, edit the sentence. For example,
+“Read tomorrow 20 min” shows a duration of 20 minutes and adds “Read”.
+Repeating tasks show the first occurrence and schedule in place of the
+date pickers. Edit the repeat phrase to change the schedule.
 
-Paste one task per line to use the same choices for several tasks. A day,
-repeat schedule, or list written into a line takes precedence for that line.
+Paste one task per line to use the same choices for several tasks. A list,
+work day or deadline in a line takes precedence for that field. Repeating
+tasks keep their own schedule.
 For example, with **Tomorrow** selected, “Buy paper” goes on tomorrow's plan
 and “Print tickets today” stays on today's. Tap the task count to check
 each title, list and schedule. Blank lines are skipped. Notes you add below

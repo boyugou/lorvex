@@ -168,7 +168,7 @@ holds tasks). The search results list on the home shows
 
 | Sheet | Raised by | Confirm |
 |---|---|---|
-| `MobileStoreCaptureSheet` | the tab bar's round ＋ (every tab), ⌘N | Title and Notes fields; Cancel / Add in the navigation bar, Add prominent and disabled until the title has text |
+| `MobileStoreCaptureSheet` | the tab bar's round ＋ (every tab), ⌘N | Title, List, When, Due and Notes. A repeat schedule replaces both dates. Cancel / Add in the navigation bar, Add prominent and disabled until the title has text |
 | `MobileStoreCreateListSheet`, `MobileStoreEditListSheet` | Lists header ＋; list row leading swipe Edit; a list screen's ⋯ Edit List | Create / Save prominent |
 | `MobileStoreCreateCalendarEventSheet`, `MobileStoreEditCalendarEventSheet` | Create: the Calendar tab's toolbar ＋ (New Event) or a tap on an empty stretch of its day grid. Edit: a tap on an event in the Calendar tab, in Today's schedule sheet, or in the iPad schedule pane | Save prominent |
 | `MobileStoreEditHabitSheet` | A Habits catalog row's leading swipe or context menu; the habit page's Edit; Open Details in the context menu of a habit on Today | Save prominent |

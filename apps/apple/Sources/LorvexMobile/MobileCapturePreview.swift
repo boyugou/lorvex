@@ -79,10 +79,9 @@ extension MobileStore {
   }
 }
 
-/// The switch that keeps the sentence as the title, with the title the task
-/// gets otherwise under it; the details sit above. A paste of several
-/// lines lists its tasks, folded, so moving the insertion point doesn't parse
-/// the whole clipboard each time.
+/// Show the saved title independently of the switch that keeps the whole
+/// sentence. Keep a batch folded until requested so moving the insertion
+/// point doesn't parse the whole clipboard each time.
 struct MobileCaptureSummary: View {
   let lines: [String]
   let preview: LorvexCapturePreview
@@ -115,20 +114,26 @@ struct MobileCaptureSummary: View {
         .tint(.primary)
         .accessibilityIdentifier("mobileCapture.preview")
       }
+      let showsTitle = !isBatch && !keepsOriginalTitle
+      if showsTitle {
+        Text(preview.addsLine)
+          .font(.subheadline.weight(.medium))
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityHidden(true)
+      }
       Toggle(isOn: $keepsOriginalTitle) {
-        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
-          Text(LorvexCaptureTitleToggle.title)
-            .font(.subheadline)
-          if !isBatch, !keepsOriginalTitle {
-            Text(preview.addsLine)
-              .font(.footnote)
-              .foregroundStyle(Color.primary.opacity(0.68))
-          }
-        }
-        .fixedSize(horizontal: false, vertical: true)
+        Text(LorvexCaptureTitleToggle.title)
+          .font(.subheadline)
+          .fixedSize(horizontal: false, vertical: true)
       }
       .toggleStyle(.switch)
       .frame(minHeight: 44)
+      .accessibilityLabel(
+        Text(
+          verbatim: showsTitle
+            ? "\(LorvexCaptureTitleToggle.title), \(preview.addsLine)"
+            : LorvexCaptureTitleToggle.title)
+      )
       .accessibilityIdentifier("capture.keepOriginalTitle")
     }
     .frame(maxWidth: .infinity, alignment: .leading)

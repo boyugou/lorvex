@@ -29,7 +29,17 @@ final class TodayScheduleButtonTests: XCTestCase {
     let suggestions = app.buttons["suggestions.open"].firstMatch
     XCTAssertTrue(suggestions.waitForExistence(timeout: 20))
     XCTAssertGreaterThanOrEqual(suggestions.frame.height, 44)
+    XCTAssertTrue(suggestions.isHittable)
+    let preview = try XCTUnwrap(suggestions.value as? String)
+    XCTAssertTrue(preview.contains("Prepare the weekly studio brief"), preview)
+    XCTAssertTrue(preview.contains("Wed"), preview)
+    let task = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'mobile.task.row.'")).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 5))
+    XCTAssertLessThanOrEqual(suggestions.frame.maxY, task.frame.minY)
     suggestions.tap()
+    let title = app.descendants(matching: .any).matching(identifier: "suggestions.title").firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 8))
+    XCTAssertEqual(title.value as? String, "Prepare the weekly studio brief")
     XCTAssertTrue(app.buttons["suggestions.accept"].firstMatch.waitForExistence(timeout: 8))
   }
 

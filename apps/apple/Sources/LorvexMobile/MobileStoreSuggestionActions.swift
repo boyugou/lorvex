@@ -164,27 +164,3 @@ extension MobileStore {
     }
   }
 }
-
-#if DEBUG
-  extension MobileStore {
-    static func seedSuggestions(in service: SwiftLorvexCoreService) async {
-      let day = LorvexDateFormatters.utcMidnight(ofDayKey: "2038-01-06")
-      _ = try? await service.proposeTaskForMcp(
-        draft: .init(
-          title: "Prepare the weekly studio brief", estimatedMinutes: 25,
-          dueDate: day, plannedDate: day, plannedTime: 840..<865, recurrence: .init(freq: .weekly, byDay: ["WE"])),
-        checklist: ["Choose three highlights", "Include a link to the prototype"],
-        reminders: ["2038-01-06T13:45:00-08:00"],
-        reason: "The studio meets every Thursday. A short brief on Wednesday gives everyone time to read it.",
-        reference: "sample-brief")
-      _ = try? await service.proposeTaskForMcp(
-        draft: .init(title: "Collect the print samples"),
-        reason: "The printer confirmed the new proofs are ready for pickup.", reference: "sample-proofs")
-      if let task = try? await service.createTask(title: "Reserve the gallery", notes: "") {
-        _ = try? await service.proposeDeadlineForMcp(
-          taskID: task.id, expected: nil, proposed: "2038-01-08",
-          reason: "Reservations close on Friday.", reference: "sample-gallery")
-      }
-    }
-  }
-#endif

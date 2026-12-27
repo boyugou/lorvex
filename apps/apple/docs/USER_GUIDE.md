@@ -3396,10 +3396,15 @@ excuses that day's step. A habit in both routines carries its count from the
 morning into the evening. Habits and Daily Review read those same check-ins.
 The order and start times follow you when iCloud sync is enabled.
 
-On Mac, open **Assistant suggestions** in **All Tasks** or below your work
-in **Today**. Both open the same drafts from your connected assistant. The
-entry appears only when there is something to consider. A suggestion shows
-the reason, destination list and timing. **No Date** keeps it off Today.
+On Mac, look for **Assistant suggestions** near the top of **Today**,
+just below the briefing if you have one. The link shows how many decisions
+are waiting and names the first task. When space allows, you can also see
+whether it repeats or changes a due date. Open the link or go to **All Tasks**
+to review the same suggestions. Opening them changes nothing. The link
+disappears when you’re done.
+
+Each suggestion shows the reason, destination list and timing.
+**No Date** keeps a new task off Today.
 
 **Add** saves a simple task as shown. Use the pencil to change it first.
 **Review** opens a more detailed proposal, including any notes or checklist.

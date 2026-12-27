@@ -344,14 +344,12 @@ struct MobileTodayPage: View {
         ? MobileTodayCalmCopy.pushedLabel(item.task.deferCount) : nil, listName: store.owningListName(for: item.task))
   }
 
-  /// A new workspace gets inline entry. On a free day offer a task
-  /// planned for this day, leaving the global Capture shortcut undated.
+  /// After Welcome, a free day uses the same dated Capture action even
+  /// when there are no other tasks. The global shortcut stays undated.
   private var emptyDaySection: some View {
     Section {
       let entry = store.emptyDayEntry
-      if entry == .firstTask {
-        LorvexTodayTaskForm { title in try await store.addTaskForToday(title) }
-      } else if appointment == nil, let nowMinutes {
+      if appointment == nil, let nowMinutes {
         LorvexSunArc(
           nowMinutes: nowMinutes, startLabel: MobileTodayCalmCopy.sunStart,
           endLabel: MobileTodayCalmCopy.sunEnd
@@ -360,7 +358,7 @@ struct MobileTodayPage: View {
         .padding(.horizontal, LorvexDesign.Spacing.m)
         .accessibilityIdentifier("today.sun")
       }
-      if entry == .plan {
+      if entry != .quiet {
         MobileTodayPlanActions(store: store, openPicker: chooseTask)
       }
     }

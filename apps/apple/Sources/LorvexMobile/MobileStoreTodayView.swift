@@ -82,14 +82,14 @@ struct MobileStoreTodayView: View {
         Divider().ignoresSafeArea()
       }
 
-      // Keep the list that owns the first-task draft mounted across resizes.
+      // Keep the main list mounted as the day gains its first appointment.
       todayList(
         layout == .briefBesideTasks ? .tasks : .whole,
         openSchedule: layout == .single ? { isShowingSchedule = true } : nil
       )
       .mobileReadableWidth(LorvexDesign.TextColumn.page)
 
-      if layout == .scheduleBesideTasks {
+      if layout == .scheduleBesideTasks, store.hasTodayScheduleContent {
         Divider().ignoresSafeArea()
         MobileTodayScheduleList(
           store: store,

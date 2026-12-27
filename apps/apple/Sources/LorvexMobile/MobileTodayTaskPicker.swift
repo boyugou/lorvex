@@ -129,7 +129,7 @@ struct MobileTodayPlanActions: View {
       .disabled(!store.canStartScopedCapture)
       .accessibilityIdentifier("today.newTask")
 
-      if hasCandidates {
+      if store.emptyDayEntry == .plan, hasCandidates {
         Button(action: openPicker) {
           Text(MobileTodayPlanMenu.choose)
             .font(.subheadline.weight(.medium))
@@ -144,7 +144,11 @@ struct MobileTodayPlanActions: View {
     .fixedSize(horizontal: false, vertical: true)
     .frame(maxWidth: .infinity)
     .padding(.top, LorvexDesign.Spacing.s)
-    .task(id: store.taskWorkspaceRevision) {
+    .task(id: store.emptyDayEntry == .plan ? store.taskWorkspaceRevision : nil) {
+      guard store.emptyDayEntry == .plan else {
+        hasCandidates = false
+        return
+      }
       if let page = try? await store.unplannedTodayCandidates(limit: 1), !Task.isCancelled {
         hasCandidates = !page.tasks.isEmpty
       }

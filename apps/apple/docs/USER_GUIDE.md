@@ -26,7 +26,8 @@ and schedule work. Open Today to see what it scheduled and adjust it there.
    to see the task even if it’s farther down the list. Closing the
    confirmation leaves the task on Today.
    **Skip** opens the workspace. If Today is empty on iPhone or iPad,
-   you can enter your first task there too.
+   tap **New Task for Today** to choose a list, change the day or add notes
+   before saving your first task.
 4. On Mac, **Connect an Assistant…** opens **Settings → Assistant** directly from Welcome. Copy the setup prompt there to connect your client.
 5. To bring over an existing plan, choose **Sync with iCloud** on Welcome,
    then **Turn On iCloud Sync**. With accessibility text sizes or in landscape
@@ -3373,12 +3374,12 @@ handoff changed in the meantime, Lorvex keeps the new version.
 On iPhone or in a narrow iPad window, Today shows the current meeting or the
 next one with its time. Tap it to open the event, or tap **Schedule** for the
 full day. When only all-day events remain, Today shows the first one. A wide
-iPad window puts the full schedule beside the tasks.
+iPad window puts the full schedule beside the tasks. When the day is
+empty, Today uses a single column.
 
-On iPhone and iPad, if your tasks are all planned for other days or still
-unscheduled, tap **New Task for Today** to start with today selected. This
-sets the planned day and leaves the deadline open. You can change or clear
-the day before saving. To jot something down without a date, use the **+**
+On iPhone and iPad, when the day is free, tap **New Task for Today**
+to open Capture. The planned day is today and the deadline is blank.
+You can change or clear the day before saving. To jot something down without a date, use the **+**
 in the tab bar.
 
 When unscheduled tasks are available, **Choose Existing Task** also appears.

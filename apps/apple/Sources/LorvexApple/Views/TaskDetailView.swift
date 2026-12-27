@@ -24,8 +24,13 @@ struct TaskDetailView: View {
             headerActions(task: task)
             if leadsWithReply { assistantContextSection(task: task) }
             properties(task: task)
-            checklistSection(task: task)
-            notesSection(task: task)
+            InspectorPanel(accessibilityIdentifier: "task.detail.writing") {
+              VStack(alignment: .leading, spacing: LorvexDesign.Spacing.m) {
+                checklistSection(task: task)
+                Divider()
+                notesSection(task: task)
+              }
+            }
             if !leadsWithReply { assistantContextSection(task: task) }
           }
         }

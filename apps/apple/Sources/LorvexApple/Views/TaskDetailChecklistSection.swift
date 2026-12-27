@@ -7,112 +7,112 @@ extension TaskDetailView {
     let totalCount = task.checklistItems.count
     let completionFraction = totalCount == 0 ? 0 : Double(completedCount) / Double(totalCount)
 
-    return InspectorPanel(accessibilityIdentifier: "task.detail.checklist.panel") {
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        // Keep the heading and entry in place when the first step is added.
+    return VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+      // Keep the heading and entry in place when the first step is added.
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        Label(
+          String(
+            localized: "task_detail.checklist.title", defaultValue: "Checklist", table: "Localizable",
+            bundle: LorvexL10n.bundle),
+          systemImage: "checklist"
+        )
+        .labelStyle(.inspectorPanelTitle)
+        .font(LorvexDesign.Typography.primaryEmphasis)
+        .accessibilityAddTraits(.isHeader)
+        .fixedSize(horizontal: false, vertical: true)
+
+        Spacer(minLength: 0)
+        // Reserve room even in a language whose heading wraps beside the count.
         HStack(spacing: LorvexDesign.Spacing.s) {
-          Label(
-            String(
-              localized: "task_detail.checklist.title", defaultValue: "Checklist", table: "Localizable",
-              bundle: LorvexL10n.bundle),
-            systemImage: "checklist"
-          )
-          .labelStyle(.inspectorPanelTitle)
-          .font(LorvexDesign.Typography.primaryEmphasis)
-          .accessibilityAddTraits(.isHeader)
-          .fixedSize(horizontal: false, vertical: true)
-
-          Spacer(minLength: 0)
-          // Reserve room even in a language whose heading wraps beside the count.
-          HStack(spacing: LorvexDesign.Spacing.s) {
-            LorvexProgressBar(value: completionFraction)
-              .frame(minWidth: 32, maxWidth: 68)
-              .accessibilityHidden(true)
-              .accessibilityIdentifier("task.detail.checklist.progress")
-
-            Text("\(completedCount)/\(totalCount)")
-              .font(LorvexDesign.Typography.secondaryText)
-              .foregroundStyle(.secondary)
-              .monospacedDigit()
-              .accessibilityIdentifier("task.detail.checklist.count")
-              .fixedSize()
-          }
-          .opacity(totalCount == 0 ? 0 : 1)
-          .accessibilityHidden(totalCount == 0)
-        }
-
-        HStack(spacing: LorvexDesign.Spacing.s) {
-          Image(systemName: "plus")
-            .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
-            .foregroundStyle(LorvexDesign.Palette.accent)
-            .frame(width: 14)
+          LorvexProgressBar(value: completionFraction)
+            .frame(minWidth: 32, maxWidth: 68)
             .accessibilityHidden(true)
-          let placeholder = String(
-            localized: "task_detail.checklist.new_placeholder",
-            defaultValue: "New checklist item", table: "Localizable", bundle: LorvexL10n.bundle)
-          TextField(
-            placeholder, text: newChecklistBinding(for: task),
-            prompt: Text(verbatim: placeholder).foregroundColor(.secondary)
-          )
-          .font(LorvexDesign.Typography.primaryText)
-          .textFieldStyle(.plain)
-          .frame(minWidth: 0, maxWidth: .infinity)
-          .layoutPriority(1)
-          .focused($newStepFocused)
-          .accessibilityLabel(
-            String(
-              localized: "task_detail.checklist.new_a11y", defaultValue: "New checklist item", table: "Localizable",
-              bundle: LorvexL10n.bundle)
-          )
-          .onSubmit {
-            Task { await store.addChecklistItem(to: task.id) }
-          }
-          if !newChecklistBinding(for: task).wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            Button {
-              Task { await store.addChecklistItem(to: task.id) }
-            } label: {
-              Label(
-                String(
-                  localized: "task_detail.checklist.add", defaultValue: "Add",
-                  table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "return")
-            }
-            .labelStyle(.iconOnly)
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
+            .accessibilityIdentifier("task.detail.checklist.progress")
+
+          Text("\(completedCount)/\(totalCount)")
+            .font(LorvexDesign.Typography.secondaryText)
+            .foregroundStyle(.secondary)
+            .monospacedDigit()
+            .accessibilityIdentifier("task.detail.checklist.count")
             .fixedSize()
-            .help(
-              String(
-                localized: "task_detail.checklist.add_help", defaultValue: "Add checklist item",
-                table: "Localizable", bundle: LorvexL10n.bundle))
-          }
         }
-        .frame(minHeight: 24)
-        .padding(.horizontal, LorvexDesign.Spacing.s)
-        .padding(.vertical, LorvexDesign.Spacing.sm)
-        .workspaceWritingSurface(focused: newStepFocused)
-        .contentShape(Rectangle())
-        .onTapGesture { newStepFocused = true }
-        .accessibilityIdentifier(totalCount == 0 ? "task.detail.checklist.emptyInput" : "task.detail.checklist.newRow")
-        .help(
-          totalCount == 0
-            ? String(
-              localized: "task_detail.checklist.empty",
-              defaultValue: "Add the first checklist item to break this task into concrete steps.",
-              table: "Localizable", bundle: LorvexL10n.bundle)
-            : String(
+        .opacity(totalCount == 0 ? 0 : 1)
+        .accessibilityHidden(totalCount == 0)
+      }
+
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        Image(systemName: "plus")
+          .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
+          .foregroundStyle(LorvexDesign.Palette.accent)
+          .frame(width: 14)
+          .accessibilityHidden(true)
+        let placeholder = String(
+          localized: "task_detail.checklist.new_placeholder",
+          defaultValue: "New checklist item", table: "Localizable", bundle: LorvexL10n.bundle)
+        TextField(
+          placeholder, text: newChecklistBinding(for: task),
+          prompt: Text(verbatim: placeholder).foregroundColor(.secondary)
+        )
+        .font(LorvexDesign.Typography.primaryText)
+        .textFieldStyle(.plain)
+        .frame(minWidth: 0, maxWidth: .infinity)
+        .layoutPriority(1)
+        .focused($newStepFocused)
+        .accessibilityLabel(
+          String(
+            localized: "task_detail.checklist.new_a11y", defaultValue: "New checklist item", table: "Localizable",
+            bundle: LorvexL10n.bundle)
+        )
+        .onSubmit {
+          Task { await store.addChecklistItem(to: task.id) }
+        }
+        if !newChecklistBinding(for: task).wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+          Button {
+            Task { await store.addChecklistItem(to: task.id) }
+          } label: {
+            Label(
+              String(
+                localized: "task_detail.checklist.add", defaultValue: "Add",
+                table: "Localizable", bundle: LorvexL10n.bundle), systemImage: "return")
+          }
+          .labelStyle(.iconOnly)
+          .buttonStyle(.borderedProminent)
+          .buttonBorderShape(.capsule)
+          .fixedSize()
+          .help(
+            String(
               localized: "task_detail.checklist.add_help", defaultValue: "Add checklist item",
               table: "Localizable", bundle: LorvexL10n.bundle))
-
-        ForEach(task.checklistItems) { item in
-          ChecklistItemRow(
-            store: store,
-            item: item,
-            isFirst: item.id == task.checklistItems.first?.id,
-            isLast: item.id == task.checklistItems.last?.id
-          )
         }
       }
+      .frame(minHeight: 24)
+      .padding(.horizontal, LorvexDesign.Spacing.s)
+      .padding(.vertical, LorvexDesign.Spacing.sm)
+      .workspaceWritingSurface(focused: newStepFocused, embedded: true)
+      .padding(.horizontal, -LorvexDesign.Spacing.s)
+      .contentShape(Rectangle())
+      .onTapGesture { newStepFocused = true }
+      .accessibilityIdentifier(totalCount == 0 ? "task.detail.checklist.emptyInput" : "task.detail.checklist.newRow")
+      .help(
+        totalCount == 0
+          ? String(
+            localized: "task_detail.checklist.empty",
+            defaultValue: "Add the first checklist item to break this task into concrete steps.",
+            table: "Localizable", bundle: LorvexL10n.bundle)
+          : String(
+            localized: "task_detail.checklist.add_help", defaultValue: "Add checklist item",
+            table: "Localizable", bundle: LorvexL10n.bundle))
+
+      ForEach(task.checklistItems) { item in
+        ChecklistItemRow(
+          store: store,
+          item: item,
+          isFirst: item.id == task.checklistItems.first?.id,
+          isLast: item.id == task.checklistItems.last?.id
+        )
+      }
     }
+    .accessibilityIdentifier("task.detail.checklist.panel")
   }
 }
 

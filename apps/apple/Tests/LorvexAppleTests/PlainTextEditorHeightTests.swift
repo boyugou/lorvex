@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 import Testing
 
 @testable import LorvexApple
@@ -45,10 +46,40 @@ struct PlainTextEditorHeightTests {
     #expect(LorvexPlainTextEditor.fittedHeight(contentHeight: 420, minHeight: 104, maxHeight: 300) == 300)
   }
 
-  @Test("the task inspector's notes grow with their text")
-  func inspectorNotesGrow() throws {
-    let source = try String(
-      contentsOfFile: "Sources/LorvexApple/Views/TaskDetailNotesSection.swift", encoding: .utf8)
-    #expect(source.contains("growsWithContent: true"))
+  @Test("An empty note takes one line and grows in the same editor as a person types")
+  func inspectorNotesGrow() async throws {
+    let (store, _, id) = try await makeInspectorStore()
+    store.selectOnlyTaskInWorkspace(id)
+    let task = try #require(store.selectedTask)
+    let detail = TaskDetailView(store: store)
+    let host = NSHostingView(
+      rootView: detail.notesSection(task: task).frame(width: 250).fixedSize(horizontal: false, vertical: true))
+    let panel = NSPanel(
+      contentRect: NSRect(x: -16000, y: -16000, width: 250, height: 300),
+      styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+    panel.contentView = host
+    panel.orderBack(nil)
+    defer { panel.orderOut(nil); panel.contentView = nil }
+
+    func editor(in view: NSView) -> NSTextView? {
+      if let text = view as? NSTextView { return text }
+      for child in view.subviews {
+        if let text = editor(in: child) { return text }
+      }
+      return nil
+    }
+    host.layoutSubtreeIfNeeded()
+    let text = try #require(editor(in: host))
+    let empty = host.fittingSize.height
+    #expect(empty < 80)
+    let words = "First line\nSecond line\nThird line\nFourth line\nFifth line"
+    text.insertText(words, replacementRange: NSRange(location: 0, length: 0))
+    for _ in 0..<60 where host.fittingSize.height < empty + 40 {
+      try await Task.sleep(for: .milliseconds(25))
+      host.layoutSubtreeIfNeeded()
+    }
+    #expect(store.taskDetailNotes == words)
+    #expect(editor(in: host) === text)
+    #expect(host.fittingSize.height >= empty + 40)
   }
 }

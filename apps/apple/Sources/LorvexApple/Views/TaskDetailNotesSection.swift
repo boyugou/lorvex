@@ -87,55 +87,51 @@ private struct TaskDetailNotesPanel: View {
     characterCount >= ValidationLimits.maxBodyLength * 9 / 10
   }
 
-  // Four lines at rest. Growing the same editor keeps its caret and scroll position.
-  private let editorMinHeight: CGFloat = 68
-
   var body: some View {
-    InspectorPanel(accessibilityIdentifier: "task.detail.notes.panel") {
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
-          Label(
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+      HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+        Label(
+          String(
+            localized: "task_detail.notes.title", defaultValue: "Notes", table: "Localizable",
+            bundle: LorvexL10n.bundle),
+          systemImage: "note.text"
+        )
+        .labelStyle(.inspectorPanelTitle)
+        .font(LorvexDesign.Typography.primaryEmphasis)
+        .accessibilityAddTraits(.isHeader)
+
+        Spacer()
+
+        // The count exists to guard the 50k-codepoint body cap, so it only
+        // appears once the cap is actually near — an always-on "58 chars"
+        // pill is noise that reads as an unexplained UI element.
+        if isApproachingLimit {
+          Text(
             String(
-              localized: "task_detail.notes.title", defaultValue: "Notes", table: "Localizable",
-              bundle: LorvexL10n.bundle),
-            systemImage: "note.text"
+              localized: "task_detail.notes.character_limit",
+              defaultValue: "\(characterCount) / \(ValidationLimits.maxBodyLength) characters",
+              table: "Localizable", bundle: LorvexL10n.bundle)
           )
-          .labelStyle(.inspectorPanelTitle)
-          .font(LorvexDesign.Typography.primaryEmphasis)
-          .accessibilityAddTraits(.isHeader)
-
-          Spacer()
-
-          // The count exists to guard the 50k-codepoint body cap, so it only
-          // appears once the cap is actually near — an always-on "58 chars"
-          // pill is noise that reads as an unexplained UI element.
-          if isApproachingLimit {
-            Text(
-              String(
-                localized: "task_detail.notes.character_limit",
-                defaultValue: "\(characterCount) / \(ValidationLimits.maxBodyLength) characters",
-                table: "Localizable", bundle: LorvexL10n.bundle)
-            )
-            .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(
-              characterCount >= ValidationLimits.maxBodyLength
-                ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.error))
-                : AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
-            )
-            .monospacedDigit()
-            .padding(.horizontal, LorvexDesign.Spacing.s)
-            .padding(.vertical, LorvexDesign.Spacing.xs)
-            .background(.quaternary.opacity(0.35), in: Capsule())
-            .accessibilityIdentifier("task.detail.notes.count")
-          }
+          .font(LorvexDesign.Typography.tertiaryText)
+          .foregroundStyle(
+            characterCount >= ValidationLimits.maxBodyLength
+              ? AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.error))
+              : AnyShapeStyle(LorvexDesign.Palette.textTint(LorvexDesign.Palette.warning))
+          )
+          .monospacedDigit()
+          .padding(.horizontal, LorvexDesign.Spacing.s)
+          .padding(.vertical, LorvexDesign.Spacing.xs)
+          .background(.quaternary.opacity(0.35), in: Capsule())
+          .accessibilityIdentifier("task.detail.notes.count")
         }
-
-        // A single always-on text editor owns both empty and non-empty states;
-        // the editor draws its own placeholder when empty, so focus stays stable
-        // while the user types the first character.
-        notesEditor
       }
+
+      // A single always-on text editor owns both empty and non-empty states;
+      // the editor draws its own placeholder when empty, so focus stays stable
+      // while the user types the first character.
+      notesEditor
     }
+    .accessibilityIdentifier("task.detail.notes.panel")
   }
 
   private var notesEditor: some View {
@@ -145,7 +141,7 @@ private struct TaskDetailNotesPanel: View {
       placeholder: String(
         localized: "task_detail.notes.empty_placeholder", defaultValue: "Add notes", table: "Localizable",
         bundle: LorvexL10n.bundle),
-      minHeight: editorMinHeight,
+      minHeight: 24,
       fontSize: 14,
       growsWithContent: true,
       linksWebAddresses: true,

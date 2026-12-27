@@ -10,7 +10,8 @@ struct TaskReadingLayout: Layout {
   /// Moves the list name off the trailing edge, for a control that needs it.
   var contextInset: CGFloat = 0
 
-  static let minimumReadingWidth: CGFloat = 320
+  // Room for a clock range, a deadline and a checklist count at secondaryText.
+  static let minimumReadingWidth: CGFloat = 260
   static let contextWidth: CGFloat = 128
 
   struct Columns {
@@ -18,15 +19,21 @@ struct TaskReadingLayout: Layout {
     let context: CGFloat
     let stacked: Bool
 
-    init(width: CGFloat, hasContext: Bool) {
+    init(width: CGFloat, listWidth: CGFloat?) {
       let available = max(0, width)
-      let reserve = Self.reserve
-      stacked = hasContext && available < minimumReadingWidth + reserve
-      reading = hasContext && !stacked ? available - reserve : available
-      context = hasContext ? (stacked ? available : contextWidth) : 0
+      let name = min(contextWidth, listWidth ?? 0)
+      let reserve = name + LorvexDesign.Spacing.l
+      stacked = listWidth != nil && available < minimumReadingWidth + reserve
+      reading = listWidth != nil && !stacked ? available - reserve : available
+      context = stacked ? available : name
     }
+  }
 
-    private static var reserve: CGFloat { contextWidth + LorvexDesign.Spacing.l }
+  // Hover, selection and layout must all agree on the space next to the name.
+  // A short name like Inbox should cost only its own width, even in Today.
+  private func columns(_ width: CGFloat, _ subviews: Subviews) -> Columns {
+    let name = subviews.count > 1 ? subviews[1].sizeThatFits(.unspecified).width : nil
+    return Columns(width: width - actionsWidth, listWidth: name)
   }
 
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) -> CGSize {
@@ -35,7 +42,7 @@ struct TaskReadingLayout: Layout {
       proposal.width.flatMap { $0.isFinite ? $0 : nil }
       ?? (text.sizeThatFits(.unspecified).width
         + (subviews.count > 1 ? Self.contextWidth + LorvexDesign.Spacing.l : 0))
-    let columns = Columns(width: width - actionsWidth, hasContext: subviews.count > 1)
+    let columns = columns(width, subviews)
     let height = text.sizeThatFits(.init(width: columns.reading, height: nil)).height
     guard subviews.count > 1 else { return CGSize(width: width, height: height) }
     let listHeight = subviews[1].sizeThatFits(.init(width: columns.context, height: nil)).height
@@ -47,7 +54,7 @@ struct TaskReadingLayout: Layout {
 
   func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Void) {
     guard let text = subviews.first else { return }
-    let columns = Columns(width: bounds.width - actionsWidth, hasContext: subviews.count > 1)
+    let columns = columns(bounds.width, subviews)
     text.place(at: bounds.origin, proposal: .init(width: columns.reading, height: nil))
     guard subviews.count > 1 else { return }
     let point =
@@ -66,10 +73,9 @@ struct TaskReadingLayout: Layout {
     cache: inout Void
   ) -> CGFloat? {
     guard guide == .taskRowActions else { return nil }
-    let columns = Columns(width: bounds.width - actionsWidth, hasContext: subviews.count > 1)
+    let columns = columns(bounds.width, subviews)
     guard subviews.count > 1, !columns.stacked else { return bounds.maxX - contextInset }
-    let name = subviews[1].sizeThatFits(.init(width: columns.context, height: nil)).width
-    return bounds.maxX - contextInset - name - LorvexDesign.Spacing.s
+    return bounds.maxX - contextInset - columns.context - LorvexDesign.Spacing.s
   }
 }
 

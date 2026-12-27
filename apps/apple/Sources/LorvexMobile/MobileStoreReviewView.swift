@@ -2,7 +2,7 @@ import Foundation
 import LorvexCore
 import SwiftUI
 
-enum MobileReviewMode: String, CaseIterable, Identifiable {
+enum MobileReviewMode: String, CaseIterable, Identifiable, Sendable {
   case daily
   case weekly
 
@@ -34,34 +34,6 @@ extension View {
     #else
       self
     #endif
-  }
-}
-
-/// The Day / Week switch. It is a view of its own so that it is drawn again only when the mode
-/// changes. An update of a segmented control during a touch puts the selection back and the tap is
-/// lost, and the page around it updates several times while it loads.
-private struct MobileReviewModePicker: View, Equatable {
-  let mode: MobileReviewMode
-  let select: (MobileReviewMode) -> Void
-
-  // As in Calendar, a fresh binding from the toolbar must not reset the
-  // segmented control while a finger is down. The destination is the same
-  // page's mode for the lifetime of this control.
-  nonisolated static func == (lhs: Self, rhs: Self) -> Bool { lhs.mode == rhs.mode }
-
-  var body: some View {
-    Picker(
-      String(
-        localized: "review.mode.picker", defaultValue: "Review Mode", table: "Localizable",
-        bundle: MobileL10n.bundle), selection: Binding(get: { mode }, set: select)
-    ) {
-      ForEach(MobileReviewMode.allCases) { mode in
-        Text(mode.title).tag(mode)
-      }
-    }
-    .pickerStyle(.segmented)
-    .mobilePeriodWidth(MobileReviewMode.allCases.count, maximum: 280)
-    .accessibilityIdentifier("review.mode.picker")
   }
 }
 
@@ -247,7 +219,12 @@ public struct MobileStoreReviewView: View {
         if searchPresented && editingMatch == nil {
           journalSearchField
         } else {
-          MobileReviewModePicker(mode: mode) { mode = $0 }.equatable()
+          MobilePeriodPicker(
+            label: String(
+              localized: "review.mode.picker", defaultValue: "Review Mode", table: "Localizable",
+              bundle: MobileL10n.bundle),
+            identifier: "review.mode.picker", maximum: 280, selection: mode, title: { $0.title },
+            select: { mode = $0 })
         }
       }
       // Keep the period control between two independent actions, even

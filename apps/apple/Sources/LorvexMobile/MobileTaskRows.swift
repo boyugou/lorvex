@@ -114,20 +114,46 @@ struct MobileTaskRowContent: View, Equatable {
           .accessibilityHidden(true)
       }
 
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-        Text(userContent: task.title, matching: searchQuery)
-          .font(isFeatured ? LorvexDesign.Typography.leadTitle : .body)
-          .foregroundStyle(isDormant ? AnyShapeStyle(LorvexDesign.Palette.taskMetadata) : AnyShapeStyle(.primary))
-          .strikethrough(isInactive, color: .secondary)
-          .modifier(MobileTaskTitleLimit())
-        if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
-        LorvexTaskFactsLine(facts, labels: labels)
-      }
-      .frame(maxWidth: .infinity, alignment: .leading)
+      reading
+        .frame(maxWidth: .infinity, alignment: .leading)
       if let clock { clock }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.vertical, LorvexDesign.Spacing.xs)
+  }
+
+  /// Use the open end of a short title for the list. A time already
+  /// occupies that edge in Agenda. Search excerpts and long titles keep
+  /// their full measure and the folder stays with the other facts.
+  @ViewBuilder private var reading: some View {
+    let facts = self.facts
+    let labels = self.labels
+    let title = Text(userContent: task.title, matching: searchQuery)
+      .font(isFeatured ? LorvexDesign.Typography.leadTitle : .body)
+      .foregroundStyle(isDormant ? AnyShapeStyle(LorvexDesign.Palette.taskMetadata) : AnyShapeStyle(.primary))
+      .strikethrough(isInactive, color: .secondary)
+      .modifier(MobileTaskTitleLimit())
+
+    let stacked = VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      title
+      if let searchMatch { LorvexSearchExcerptLine(match: searchMatch) }
+      LorvexTaskFactsLine(facts, labels: labels)
+    }
+    if clock == nil, searchMatch == nil, let list = facts.first(where: { $0.kind == .list }) {
+      ViewThatFits(in: .horizontal) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+          HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.s) {
+            title.fixedSize()
+            Spacer(minLength: 0)
+            LorvexTaskFactsLine([list]).fixedSize()
+          }
+          LorvexTaskFactsLine(facts.filter { $0.kind != .list }, labels: labels)
+        }
+        stacked
+      }
+    } else {
+      stacked
+    }
   }
 
   /// Drop a redundant estimate when a saved range already gives its

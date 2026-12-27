@@ -665,8 +665,9 @@ Mac task rows have two reading paths. The completion mark and
 `primaryEmphasis` title lead. Keep when, deadlines and assistant handoffs
 below that title in `secondaryText`. Wrap those facts before hiding one.
 Estimates and tags use remaining space and drop from the end as whole labels.
-Set the list's name against the row's trailing edge. Stack it under the title
-when the reading column would shrink below 320 points. Reserve space for
+Set the list's name against the row's trailing edge. Give it its actual
+width up to 128 points. Stack it under the title when the reading
+column would shrink below 260 points. Reserve space for
 actions even at rest so hover and keyboard focus never change the measure;
 they appear just before the name. A batch adds its circle after the name.
 Keep focus color for the active editor. A resting writing surface uses an
@@ -3476,8 +3477,8 @@ below it. Keep the full spoken time range once in either layout.
 
 Two tasks with the same title can belong to different lists. Give the
 row and its completion button the same list context on Today and across
-lists. Use the folder after the deadline, ahead of optional tags. Leave
-it out when the page already identifies the list. If work and deadline
+lists. Keep the folder beside the title when both fit on mobile. Otherwise put
+it after the deadline, ahead of optional tags. Omit it in its own list. If work and deadline
 fall on the same day, show the time range and let the flag name the day.
 
 In Completed, let people read the titles without a line through every
@@ -3540,3 +3541,26 @@ Opening a recent day from a weekly entry starts in reading mode. Preserve
 that mode while paging through earlier entries. A writer changing days
 stays in the editor within the allowed dates. Save to the source day
 before moving, even when a second tap arrives during a write.
+
+### 2026-12-26 · Reading across lists
+
+At 1150 × 740 on Mac, the previous layout gave even Inbox a line of
+its own in Today. Putting deadlines at the right edge made them easy
+to compare but broke a one-line title in two and separated the plan
+from its deadline. Moving folders into the facts saved height but
+put four or five symbols under a short title. Keep a separate place
+for the list. A short name gives unused space back to the title.
+
+A reply and a missed deadline must both be visible. The reply marker
+identifies the handoff, not the age of the assistant notes. A return
+can leave an earlier note unchanged.
+
+### 2026-12-26 · Switching between periods
+
+Calendar and Review use one native segmented control on iPhone and
+iPad. When a share payload or calendar data arrives, keep the current
+press intact. Refresh the destination of the action even if the labels
+stay the same. Verify one tap changes both the selected segment and
+the page, on cold launch and after moving to a different date.
+See [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)
+and [UISegmentedControl](https://developer.apple.com/documentation/uikit/uisegmentedcontrol).

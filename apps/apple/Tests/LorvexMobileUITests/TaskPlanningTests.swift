@@ -519,6 +519,14 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
+  private func waitForTaskScope(_ app: XCUIApplication) -> XCUIElement {
+    let select = app.buttons["mobileTasks.batch.toggle"]
+    XCTAssertTrue(select.waitForExistence(timeout: 35), app.debugDescription)
+    XCTAssertTrue(select.wait(for: \.isEnabled, toEqual: true, timeout: 12), app.debugDescription)
+    return select
+  }
+
+  @MainActor
   func testWideTaskTitleAndBatchSelectionAtLargestTextSize() {
     continueAfterFailure = false
     let app = LorvexApp()
@@ -528,26 +536,16 @@ final class TaskPlanningTests: XCTestCase {
       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
     ]
     app.launch()
-    // The seeded store may already contain the regular day from a previous
-    // test. Follow the first task by ID through both row presentations.
+    // Today renders the same task identifiers while the sample workspace
+    // loads. Only the requested Tasks scope has an enabled Select control.
+    let select = waitForTaskScope(app)
     let prefix = "mobile.task.row."
     let row = app.descendants(matching: .any).matching(
       NSPredicate(
         format: "identifier BEGINSWITH %@", prefix)
     ).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 15))
-    // The long tasks are added after the regular day and can take the first
-    // place from it.
-    var first = row.identifier
-    var isSettled = false
-    for _ in 0..<10 where !isSettled {
-      RunLoop.current.run(until: Date().addingTimeInterval(1))
-      let next = row.exists ? row.identifier : ""
-      isSettled = !next.isEmpty && next == first
-      first = next
-    }
-    XCTAssertTrue(isSettled)
-    let id = String(first.dropFirst(prefix.count))
+    let id = String(row.identifier.dropFirst(prefix.count))
     let circle = app.buttons["mobile.task.complete." + id]
     XCTAssertTrue(circle.isHittable)
     attach(app, "Largest task title")
@@ -557,7 +555,6 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertGreaterThanOrEqual(circle.frame.width, 44)
     XCTAssertGreaterThanOrEqual(circle.frame.height, 44)
     XCTAssertLessThanOrEqual(circle.frame.width, 56)
-    let select = app.buttons["mobileTasks.batch.toggle"]
     select.tap()
     let choice = app.descendants(matching: .any).matching(identifier: "mobile.tasks.selectable." + id).firstMatch
     XCTAssertTrue(choice.waitForExistence(timeout: 6))
@@ -687,6 +684,7 @@ final class TaskPlanningTests: XCTestCase {
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
+    _ = waitForTaskScope(app)
     let row = app.descendants(matching: .any).matching(
       NSPredicate(
         format:

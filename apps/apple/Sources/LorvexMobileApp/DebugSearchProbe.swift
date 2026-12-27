@@ -25,7 +25,16 @@
       }
       Self.log.notice("write finished")
       guard let target, let id = LorvexDeepLinkRoute.task(target.id).spotlightIdentifier else { return }
-      await MainActor.run { Self.lastPublishedID = id }
+      await MainActor.run {
+        guard Self.lastPublishedID != id else { return }
+        Self.lastPublishedID = id
+        if let token = ProcessInfo.processInfo.environment["LORVEX_QA_SEARCH_RUN_ID"],
+          let runID = UUID(uuidString: token)
+        {
+          let name = CFNotificationName("com.lorvex.apple.qa.search.\(runID.uuidString)" as CFString)
+          CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), name, nil, nil, true)
+        }
+      }
       Self.check(id, phase: "publication")
     }
 

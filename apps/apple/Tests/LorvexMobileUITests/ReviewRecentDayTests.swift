@@ -630,7 +630,10 @@ final class ReviewRecentDayTests: XCTestCase {
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     openReview(app)
-    app.buttons["Week"].firstMatch.tap()
+    let week = app.segmentedControls["review.mode.picker"].buttons["Week"]
+    week.tap()
+    XCTAssertTrue(week.wait(for: \.isSelected, toEqual: true, timeout: 5), app.debugDescription)
+    XCTAssertTrue(app.buttons["review.week.date"].waitForExistence(timeout: 8))
 
     let more = app.buttons.matching(
       NSPredicate(

@@ -10,39 +10,12 @@ struct MobileCalendarModePicker: View {
   let switchMode: (MobileCalendarPresentationMode) -> Void
 
   var body: some View {
-    MobileCalendarModeControl(mode: mode, gridDayCount: gridDayCount, switchMode: switchMode).equatable()
-  }
-}
-
-/// The control is drawn again only for another mode or another day count. An update of a segmented
-/// control during a touch puts the selection back and the tap is lost, and the calendar around it
-/// updates while it scrolls and loads.
-private struct MobileCalendarModeControl: View, Equatable {
-  let mode: MobileCalendarPresentationMode
-  let gridDayCount: Int
-  let switchMode: (MobileCalendarPresentationMode) -> Void
-
-  nonisolated static func == (lhs: Self, rhs: Self) -> Bool {
-    lhs.mode == rhs.mode && lhs.gridDayCount == rhs.gridDayCount
-  }
-
-  var body: some View {
-    Picker(
-      String(
+    MobilePeriodPicker(
+      label: String(
         localized: "calendar.view_picker", defaultValue: "View", table: "Localizable",
         bundle: MobileL10n.bundle),
-      selection: Binding(get: { mode }, set: { switchMode($0) })
-    ) {
-      ForEach(MobileCalendarPresentationMode.allCases) { mode in
-        Text(mode.title(gridDayCount: gridDayCount)).tag(mode)
-      }
-    }
-    .pickerStyle(.segmented)
-    // A segmented control in the toolbar keeps the titles it was created
-    // with, so it is rebuilt whenever the grid's day count renames a segment.
-    .id(gridDayCount)
-    .mobilePeriodWidth(MobileCalendarPresentationMode.allCases.count, maximum: 300)
-    .accessibilityIdentifier("mobileCalendar.presentationToggle")
+      identifier: "mobileCalendar.presentationToggle", maximum: 300,
+      selection: mode, title: { $0.title(gridDayCount: gridDayCount) }, select: switchMode)
   }
 }
 

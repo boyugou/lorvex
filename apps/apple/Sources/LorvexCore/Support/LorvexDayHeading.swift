@@ -85,8 +85,9 @@ extension EnvironmentValues {
       #else
         withLandscape {
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
-            dateText
+            dateText.padding(.leading, WorkspaceTaskColumns.dateInset)
             workload
+              .padding(.leading, hasDisclosure ? WorkspaceTaskColumns.rowInset : WorkspaceTaskColumns.dateInset)
           }
         }
       #endif
@@ -132,7 +133,7 @@ extension EnvironmentValues {
           }
           VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
             summaryButton(headline, estimate)
-            if let events = headline.events { eventCount(events) }
+            if let events = headline.events { eventCount(events, startsRow: true) }
           }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -233,6 +234,9 @@ extension EnvironmentValues {
     ) -> some View {
       if page.items.isEmpty {
         Text(verbatim: headline.tasks)
+          #if os(macOS)
+            .padding(.leading, WorkspaceTaskColumns.markerSpan)
+          #endif
           .foregroundStyle(LorvexDesign.Palette.taskMetadata)
           .accessibilityIdentifier("today.headline")
       } else {
@@ -246,14 +250,24 @@ extension EnvironmentValues {
       }
     }
 
-    @ViewBuilder private func eventCount(_ events: String, compact: String? = nil) -> some View {
+    @ViewBuilder private func eventCount(
+      _ events: String, compact: String? = nil, startsRow: Bool = false
+    ) -> some View {
       if let openSchedule {
         DayDisclosure(symbol: "calendar", label: compact ?? events, action: openSchedule)
           .accessibilityLabel(Text(verbatim: events))
           .accessibilityIdentifier("today.headline.events")
       } else {
-        HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.xs) {
+        #if os(macOS)
+          let gap = startsRow ? WorkspaceTaskColumns.markerSpacing : LorvexDesign.Spacing.xs
+        #else
+          let gap = LorvexDesign.Spacing.xs
+        #endif
+        HStack(alignment: .firstTextBaseline, spacing: gap) {
           Image(systemName: "calendar").accessibilityHidden(true)
+            #if os(macOS)
+              .frame(width: startsRow ? WorkspaceTaskColumns.markerWidth : nil)
+            #endif
           Text(verbatim: compact ?? events).accessibilityLabel(Text(verbatim: events))
         }
         .foregroundStyle(LorvexDesign.Palette.taskMetadata)
@@ -306,15 +320,27 @@ extension EnvironmentValues {
       }
     }
 
+    private var summary: some View {
+      words
+        .fixedSize(horizontal: false, vertical: true)
+        .fontWeight(.medium)
+        .multilineTextAlignment(.leading)
+    }
+
     var body: some View {
       Button(action: action) {
         HStack(alignment: .firstTextBaseline, spacing: LorvexDesign.Spacing.sm) {
-          Image(systemName: symbol)
-            .foregroundStyle(LorvexDesign.Palette.accent)
-          words
-            .fixedSize(horizontal: false, vertical: true)
-            .fontWeight(.medium)
-            .multilineTextAlignment(.leading)
+          #if os(macOS)
+            Label {
+              summary
+            } icon: {
+              Image(systemName: symbol).foregroundStyle(LorvexDesign.Palette.accent)
+            }
+            .labelStyle(WorkspaceMarkerLabelStyle())
+          #else
+            Image(systemName: symbol).foregroundStyle(LorvexDesign.Palette.accent)
+            summary
+          #endif
           Image(systemName: "chevron.down")
             .font(.caption.weight(.semibold))
             .foregroundStyle(LorvexDesign.Palette.taskMetadata)

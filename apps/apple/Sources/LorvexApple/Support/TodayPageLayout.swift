@@ -14,8 +14,7 @@ enum TodayPageMetrics {
   static let railMinWidth: CGFloat = MainWindowLayoutMetrics.inspectorIdealWidth
   static let railMaxWidth: CGFloat = 460
 
-  /// The column's leading inset, which puts its rows and its date line on the
-  /// columns every other page uses.
+  /// Inset to the row background. The heading adds the date's optical inset.
   static let columnLeadingInset = WorkspaceTaskColumns.edge
   /// The column's trailing inset beside the rail, where a divider already
   /// separates the two; with the schedule in the column it matches the

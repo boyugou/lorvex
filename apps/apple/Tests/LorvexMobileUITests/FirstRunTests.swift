@@ -160,7 +160,8 @@ final class FirstRunTests: XCTestCase {
     XCTAssertTrue(open.isHittable)
     capture("Saved on a busy morning")
     open.tap()
-    XCTAssertTrue(app.showsTask(title, timeout: 10))
+    // A single accessibility snapshot took over nine seconds on a hosted runner.
+    XCTAssertTrue(app.showsTask(title, timeout: 20), app.debugDescription)
     app.navigationBars.buttons.element(boundBy: 0).tap()
     XCTAssertTrue(app.navigationBars["Today"].waitForExistence(timeout: 10))
     let tasks = app.buttons.matching(

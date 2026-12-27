@@ -17,7 +17,6 @@ extension AppStore {
   func selectTaskFromList(_ id: LorvexTask.ID?) {
     selectedTaskID = id
     if let id { inspectorDidOpen(.task(id)) }
-    syncSelectedTaskDraft()
   }
 
   func loadSelectedTaskDetail() async {

@@ -43,17 +43,43 @@
   {%- set publicCopy = publicInfo[lang.code] -%}
   <main class="page">
     <header class="site-head">
-      <p class="brand"><a href="/{{ lang.code }}/">Lorvex</a></p>
-      {% if pageId != "download" %}
-        <a class="nav-cta" href="/{{ lang.code }}/download/">{{ "common.nav_download" | t(lang.code) }}</a>
-      {% endif %}
+      <p class="brand"><a href="/{{ lang.code }}/"><img src="{{ 'icon-192.png' | assetUrl }}" alt="" width="36" height="36">Lorvex</a></p>
+      <nav class="nav">
+        {% if pageId == 'home' %}
+        <a href="/{{ lang.code }}/" class="current" aria-current="page">{{ "common.nav_home" | t(lang.code) }}</a>
+        {% else %}
+        <a href="/{{ lang.code }}/">{{ "common.nav_home" | t(lang.code) }}</a>
+        {% endif %}
+        <a href="/{{ lang.code }}/mcp/"{% if pageId == "mcp" %} class="current" aria-current="page"{% endif %}>MCP</a>
+        {% if pageId == 'vision' %}
+        <a href="/{{ lang.code }}/vision/" class="current" aria-current="page">{{ "common.nav_vision" | t(lang.code) }}</a>
+        {% else %}
+        <a href="/{{ lang.code }}/vision/">{{ "common.nav_vision" | t(lang.code) }}</a>
+        {% endif %}
+        {% if pageId == 'trust' %}
+        <a href="/{{ lang.code }}/trust/" class="current" aria-current="page">{{ "common.nav_trust" | t(lang.code) }}</a>
+        {% else %}
+        <a href="/{{ lang.code }}/trust/">{{ "common.nav_trust" | t(lang.code) }}</a>
+        {% endif %}
+        {% if pageId == 'download' %}
+        <a href="/{{ lang.code }}/download/" class="current" aria-current="page">{{ "common.nav_download" | t(lang.code) }}</a>
+        {% else %}
+        <a href="/{{ lang.code }}/download/">{{ "common.nav_download" | t(lang.code) }}</a>
+        {% endif %}
+        <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        {% if pageId == 'changelog' %}
+        <a href="/{{ lang.code }}/changelog/" class="current" aria-current="page">{{ "common.nav_changelog" | t(lang.code) }}</a>
+        {% else %}
+        <a href="/{{ lang.code }}/changelog/">{{ "common.nav_changelog" | t(lang.code) }}</a>
+        {% endif %}
+      </nav>
       <div class="lang-switcher">
-        <button class="lang-switcher-btn" aria-expanded="false" aria-label="{{ 'common.lang_label' | t(lang.code) }}">
+        <button class="lang-switcher-btn" aria-haspopup="listbox" aria-controls="languages" aria-expanded="false" aria-label="{{ 'common.lang_label' | t(lang.code) }}">
           <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span class="lang-current">{{ lang.name }}</span>
           <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="lang-switcher-menu" role="listbox" aria-label="{{ 'common.lang_label' | t(lang.code) }}">
+        <div class="lang-switcher-menu" role="listbox" id="languages" aria-label="{{ 'common.lang_label' | t(lang.code) }}">
           {% set switcher = languages | switcherLanguageGroups(lang.code) %}
           <div class="lang-switcher-title">{{ 'common.lang_label' | t(lang.code) }}</div>
           <div class="lang-switcher-divider" aria-hidden="true"></div>
@@ -100,36 +126,6 @@
         </div>
       </div>
     </header>
-
-    <nav class="nav">
-      {% if pageId == 'home' %}
-      <a href="/{{ lang.code }}/" class="current" aria-current="page">{{ "common.nav_home" | t(lang.code) }}</a>
-      {% else %}
-      <a href="/{{ lang.code }}/">{{ "common.nav_home" | t(lang.code) }}</a>
-      {% endif %}
-      <a href="/{{ lang.code }}/mcp/"{% if pageId == "mcp" %} class="current" aria-current="page"{% endif %}>MCP</a>
-      {% if pageId == 'vision' %}
-      <a href="/{{ lang.code }}/vision/" class="current" aria-current="page">{{ "common.nav_vision" | t(lang.code) }}</a>
-      {% else %}
-      <a href="/{{ lang.code }}/vision/">{{ "common.nav_vision" | t(lang.code) }}</a>
-      {% endif %}
-      {% if pageId == 'trust' %}
-      <a href="/{{ lang.code }}/trust/" class="current" aria-current="page">{{ "common.nav_trust" | t(lang.code) }}</a>
-      {% else %}
-      <a href="/{{ lang.code }}/trust/">{{ "common.nav_trust" | t(lang.code) }}</a>
-      {% endif %}
-      {% if pageId == 'download' %}
-      <a href="/{{ lang.code }}/download/" class="current" aria-current="page">{{ "common.nav_download" | t(lang.code) }}</a>
-      {% else %}
-      <a href="/{{ lang.code }}/download/">{{ "common.nav_download" | t(lang.code) }}</a>
-      {% endif %}
-      <a href="https://github.com/boyugou/lorvex">GitHub</a>
-      {% if pageId == 'changelog' %}
-      <a href="/{{ lang.code }}/changelog/" class="current" aria-current="page">{{ "common.nav_changelog" | t(lang.code) }}</a>
-      {% else %}
-      <a href="/{{ lang.code }}/changelog/">{{ "common.nav_changelog" | t(lang.code) }}</a>
-      {% endif %}
-    </nav>
 
     {% block content %}{% endblock %}
 

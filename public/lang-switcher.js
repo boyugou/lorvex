@@ -7,28 +7,12 @@
   var menu = switcher.querySelector('.lang-switcher-menu');
   if (!btn || !menu) return;
 
-  // Add close button for mobile fullscreen mode
-  var titleEl = menu.querySelector('.lang-switcher-title');
-  if (titleEl) {
-    titleEl.style.display = 'flex';
-    titleEl.style.justifyContent = 'space-between';
-    titleEl.style.alignItems = 'center';
-    var closeBtn = document.createElement('button');
-    closeBtn.className = 'lang-switcher-close';
-    closeBtn.setAttribute('aria-label', 'Close');
-    closeBtn.textContent = '\u00d7';
-    titleEl.appendChild(closeBtn);
-    closeBtn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      close();
-    });
-  }
-
   function open() {
     btn.setAttribute('aria-expanded', 'true');
     menu.classList.add('is-open');
     var active = menu.querySelector('.lang-option.is-active');
-    if (active && active.scrollIntoView) {
+    if (active) {
+      active.focus({ preventScroll: true });
       active.scrollIntoView({ block: 'nearest' });
     }
   }
@@ -54,7 +38,30 @@
 
   // Close on Escape
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') close();
+    if (e.key === 'Escape' && menu.classList.contains('is-open')) {
+      close();
+      btn.focus();
+    }
+  });
+
+  switcher.addEventListener('focusout', function (event) {
+    if (event.relatedTarget && !switcher.contains(event.relatedTarget)) close();
+  });
+
+  menu.addEventListener('keydown', function (event) {
+    var links = Array.from(menu.querySelectorAll('.lang-option'));
+    var current = links.indexOf(event.target);
+    if (current < 0) return;
+    var next = {
+      ArrowDown: (current + 1) % links.length,
+      ArrowUp: (current + links.length - 1) % links.length,
+      Home: 0,
+      End: links.length - 1
+    }[event.key];
+    if (typeof next === 'number') {
+      event.preventDefault();
+      links[next].focus();
+    }
   });
 
   // Save language preference on click

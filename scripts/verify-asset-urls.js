@@ -19,11 +19,31 @@ qr.make();
 const scan = qr.createDataURL(4);
 const switcher = publishedUrl('lang-switcher.js');
 const demo = publishedUrl('site.js');
+const galleries = new Map();
+
+function gallery(language) {
+  if (!galleries.has(language)) {
+    const urls = [];
+    for (const view of ['today', 'calendar', 'habits']) {
+      for (const device of ['mac', 'phone']) {
+        for (const suffix of ['', '-dark']) {
+          urls.push(publishedUrl(`screens/${language}-${view}-${device}${suffix}.webp`));
+        }
+      }
+    }
+    const hashes = urls.map(url => url.split('?v=')[1]);
+    assert.equal(new Set(hashes).size, urls.length, language + ' repeated a preview image');
+    galleries.set(language, urls);
+  }
+  return galleries.get(language);
+}
+
 function checkPage(filename, page) {
   const html = fs.readFileSync(path.join('_site', filename), 'utf8');
   const links = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"\s*\/>/g)];
   assert.deepEqual(links.map(match => match[1]), [publishedUrl(styles.filename(page))], filename);
   assert.ok(html.includes(`src="${switcher}"`), filename);
+  assert.ok(html.includes('aria-controls="languages"') && html.includes('id="languages"'), filename);
   if (page === 'mcp') {
     const code = filename.split('/')[0];
     const guide = require('../src/_data/mcp.json')[code];
@@ -56,7 +76,19 @@ function checkPage(filename, page) {
     assert.equal(html.match(/class="release-card"/g)?.length, 2, filename);
     assert.ok(!html.includes('aria-disabled="true"'), filename);
   }
-  if (page === 'home') assert.ok(html.includes(`src="${demo}"`), filename);
+  if (page === 'home') {
+    const code = filename.split('/')[0];
+    const sample = ['zh-Hans', 'zh-Hant'].includes(code) ? code : 'en';
+    assert.ok(html.includes(`src="${demo}"`), filename);
+    assert.ok(html.includes(`href="/${code}/mcp/"`), filename);
+    for (const url of gallery(sample)) assert.ok(html.includes(`"${url}"`), filename + ' missing ' + url);
+    for (const view of ['today', 'calendar', 'habits']) {
+      const pressed = view === 'today';
+      assert.ok(html.includes(`aria-controls="preview-${view}" aria-pressed="${pressed}"`), filename);
+      assert.ok(html.includes(`aria-describedby="note-${view}" id="preview-${view}"`), filename);
+      assert.ok(html.includes(`id="note-${view}"`), filename);
+    }
+  }
 }
 
 for (const {code} of languages) {

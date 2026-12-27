@@ -9,6 +9,14 @@ Check the published GitHub release and US App Store listing before deployment.
 The download and changelog templates read `src/_data/releaseFacts.json`.
 Earlier feature audits covered storage, scheduling and calendar behavior.
 
+## Homepage
+
+The tour uses sample data from the public 1.0.8 build 256 source (`02972cd2`).
+It switches between real screenshots of Today, Calendar and Habits.
+The conversation illustrates an optional workflow in the user's own assistant.
+Mention read, change and delete access and where the user sets approvals
+before linking to the setup guide.
+
 ## Storage and sync
 
 - Lorvex is local-first. Its app-owned planning data is stored in a managed
@@ -65,8 +73,8 @@ write-back rows) and `apps/apple/docs/SURFACE_DESIGN.md`.
   one from each of the 4 weeks before. A deleted item can remain in them, in the
   activity log, and, encrypted, in iCloud until the user deletes Lorvex's iCloud
   data. Do not promise that a deletion removes every copy at once.
-- The current MCP catalog contains 122 tools. Treat the number as a versioned
-  implementation fact, not a timeless marketing promise.
+- Read the MCP tool count from `src/_data/releaseFacts.json`. It changes
+  with the published build.
 
 App sources: `PRIVACY.md`, `apps/apple/docs/reference/FEATURES.md`, and
 `apps/apple/script/mcp_tool_manifest.json`.

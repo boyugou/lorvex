@@ -264,7 +264,7 @@ LEGACY_ROOT_FILES=(
 )
 STATIC_ASSETS=(
   "styles.css"
-  "home-demo.js"
+  "site.js"
   "lang-switcher.js"
   "favicon.svg"
   "CNAME"

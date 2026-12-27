@@ -7,7 +7,7 @@ const I18N_DIR = path.join(__dirname, '..', 'src', '_data', 'i18n');
 const TARGET_KEYS = [
   'home.hero_title',
   'home.hero_subtitle',
-  'home.window_briefing',
+  'home.conversation_desc',
   'home.conversation_user_1',
   'vision.lead',
   'vision.intro_2',

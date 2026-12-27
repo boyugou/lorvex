@@ -13,9 +13,10 @@ Static marketing website for `lorvex.app`, built with Eleventy and generated as 
 - Shared support and privacy markup lives in `src/_includes/*-content.njk`
 - Audited public-claim boundaries live in `docs/PRODUCT_FACTS.md`
 
-The site ships every language listed in `src/_data/languages.json` across 7 public pages:
+The site ships every language listed in `src/_data/languages.json` across 8 public pages:
 
 - Home
+- MCP setup
 - Vision
 - Trust
 - Download
@@ -28,6 +29,20 @@ Simplified and Traditional Chinese use `zh-Hans` and `zh-Hant`. Brazilian Portug
 uses `pt-BR`. Old `/zh/`, `/pt/`, and `/ml/` links still open the corresponding
 page in Simplified Chinese, Brazilian Portuguese, or English respectively.
 The root `/support/` and `/privacy/` URLs render the authoritative English support and privacy pages directly for App Store metadata. Localized equivalents live at `/<lang>/support/` and `/<lang>/privacy/`.
+
+## Homepage screenshots
+
+The homepage shows the public app (1.0.8 build 256, source `02972cd2`). Capture
+only the built-in sample workspace. Use `apps/apple/script/ui_tour_macos.sh`
+at 1150 × 740 points and `apps/apple/script/ios_sim_screenshots.sh` at 402 × 874
+points. Capture Today, Calendar (week) and Habits in light and dark appearances
+for `en`, `zh-Hans` and `zh-Hant`. Other locales use English screenshots with
+localized controls and captions.
+
+Export the original pixels using `cwebp -z 4 -metadata none` into
+`public/screens/<locale>-<today|calendar|habits>-<mac|phone>[-dark].webp`.
+Review every image for private data, missing content and correct language.
+Run `npm run verify` and check the switcher on both sides of 640 px.
 
 ## Commands
 

@@ -150,7 +150,7 @@ struct MacCaptureCorrectionTests {
     #expect(other.plannedDate == (try store.storageDate(daysFromLogicalToday: 1)))
   }
 
-  @Test("No Date overrides Today, Inbox overrides a named list, and a failed line gets both edits back")
+  @Test("A failed Today draft recovers its deadline, cleared plan and Inbox choice")
   func recoverAndRetry() async throws {
     let core = StubCoreService(preview: try await makeSeededInMemoryCore())
     let store = AppStore(core: core)
@@ -164,6 +164,8 @@ struct MacCaptureCorrectionTests {
     try #require(original.listID == list.id)
     draft.corrections.chooseDay(nil, for: original, logicalDay: store.logicalTodayDateString)
     draft.corrections.chooseList(id: nil, name: LorvexListNaming.localizedInboxName, for: original)
+    let due = try store.storageDate(daysFromLogicalToday: 6)
+    draft.corrections.chooseDeadline(due, for: original, logicalDay: store.logicalTodayDateString)
     let edits = draft.corrections
     let create: @MainActor (InlineCaptureDraft.Line) async -> Bool = { line in
       await store.createInlineTask(
@@ -179,13 +181,15 @@ struct MacCaptureCorrectionTests {
     #expect(draft.title == text && draft.corrections == edits)
     let reading = store.captureReading(draft.title, corrections: draft.corrections)
     #expect(reading.day == nil && reading.canChooseDay)
-    #expect(reading.preview.words.map(\.label) == [LorvexListNaming.localizedInboxName])
+    #expect(reading.date(for: .deadline) == due)
+    #expect(reading.preview.words.map(\.id) == ["due", "list"])
     core.createTaskError = nil
     draft.receiptLifetime = nil
     let retry = try #require(draft.submit(using: create))
     await retry.value
     let receipt = try #require(draft.receipt)
     #expect(receipt.task.plannedDate == nil && receipt.task.rawInput == text)
+    #expect(receipt.task.dueDate == due)
     #expect(receipt.listName == LorvexListNaming.localizedInboxName)
   }
 
@@ -209,5 +213,72 @@ struct MacCaptureCorrectionTests {
     #expect(!store.captureReading("Print every Wednesday 9am", corrections: model.corrections).canChooseDay)
     model.cancel()
     #expect(model.corrections == .init())
+  }
+}
+
+extension MacCaptureCorrectionTests {
+  @Test("Both Mac capture panels save the corrected deadline without rewriting the plan or source")
+  func correctedDeadline() async throws {
+    let core = try makeInMemoryCore()
+    let studio = try await core.createList(name: "Studio", description: nil)
+    let store = AppStore(core: core)
+    await store.refresh()
+    let planned = try store.storageDate(daysFromLogicalToday: 1)
+    let chosen = try store.storageDate(daysFromLogicalToday: 4)
+    for surface in [QuickCaptureModel.Surface.window, .menuBar] {
+      let model = QuickCaptureModel(store: store, surface: surface, confirmationHold: .milliseconds(1))
+      let input = "Read tomorrow 3pm 20 min due tomorrow #Studio"
+      model.text = input
+      let reading = store.captureReading(input, corrections: model.corrections)
+      try #require(reading.date(for: .deadline) == planned)
+      #expect(!QuickAddDateField.plan.canClear(reading))
+      #expect(QuickAddDateField.deadline.canClear(reading))
+      QuickAddDateField.deadline.apply(chosen, to: &model.corrections, reading: reading)
+      let ready = store.captureReading(model.text, corrections: model.corrections)
+      #expect(ready.day == planned && ready.date(for: .deadline) == chosen)
+      #expect(model.text == input && ready.selectedListID == studio.id)
+      let save = try #require(model.submit())
+      #expect(model.corrections == .init())
+      await save.value
+    }
+    let rows = try await core.listTasks(
+      status: "open", listID: studio.id, priority: nil, text: nil, limit: 4, offset: 0)
+    try #require(rows.tasks.count == 2)
+    for task in rows.tasks {
+      #expect(task.plannedDate == planned && task.dueDate == chosen)
+      #expect(task.title == "Read" && task.plannedTime == 900..<920)
+      #expect(task.rawInput == "Read tomorrow 3pm 20 min due tomorrow #Studio")
+    }
+  }
+
+  @Test("A deadline can stand alone, yields to typed dates, and cannot change a series")
+  func defaultDeadline() async throws {
+    let store = AppStore(core: try makeInMemoryCore())
+    await store.refresh()
+    let draft = store.inlineDraft(for: .inbox)
+    draft.receiptLifetime = nil
+    func edit(_ text: String) -> QuickAddReading {
+      draft.title = text
+      draft.corrections.retainMatches(in: store.captureParse(text))
+      return store.captureReading(text, corrections: draft.corrections)
+    }
+    let chosen = try store.storageDate(daysFromLogicalToday: 9)
+    let plain = edit("Read")
+    QuickAddDateField.deadline.apply(chosen, to: &draft.corrections, reading: plain)
+    let timed = edit("Read tomorrow 3pm due tomorrow")
+    #expect(timed.date(for: .deadline) == (try store.storageDate(daysFromLogicalToday: 1)))
+    QuickAddDateField.deadline.apply(nil, to: &draft.corrections, reading: timed)
+    let cleared = edit("Read tomorrow 3pm due tomorrow urgent")
+    #expect(cleared.date(for: .deadline) == nil && cleared.resolved.plannedTime == 900..<930)
+    let series = edit("Read every Wednesday")
+    #expect(!series.canChooseDay && !QuickAddDateField.deadline.canClear(series))
+    #expect(series.resolved.resolvedDueDayOffset == series.original.resolvedDueDayOffset)
+    let ready = edit("Read")
+    #expect(ready.date(for: .deadline) == chosen && ready.day == nil)
+    let line = try #require(draft.takeForSubmission())
+    #expect(await store.createInlineTask(line.text, destination: .inbox, corrections: line.corrections))
+    let saved = try #require(draft.receipt).task
+    #expect(saved.dueDate == chosen && saved.plannedDate == nil && saved.rawInput == nil)
+    #expect(edit("Next").date(for: .deadline) == nil)
   }
 }

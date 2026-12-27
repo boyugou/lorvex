@@ -225,15 +225,17 @@ In a separate list window, **⌘N** keeps you in that list. From a page
 without a task field, Lorvex opens Tasks in the main window.
 
 Click **Add** or press **Return** to save. You can type the next task
-immediately. To plan or file a task first, type a title and click the
-calendar or folder beside the field. These choices also appear in Quick
-Capture and the menu bar. Try “Call the caterer”, pick **Tomorrow**, then
-type “3pm”. The call stays on tomorrow's plan.
+immediately. In a task list, Quick Capture or the menu bar, type a
+title. Use the calendar to plan when to work, the folder to file the
+task and the flag to set a deadline. Try “Call the caterer tomorrow
+3pm by Friday”. Click the flag and choose another deadline. The call
+stays at 3 PM tomorrow. You can also clear the deadline and keep the
+call. For a repeating task, edit the rule in the sentence.
 
 Today starts with today's date. Clear it to leave a task unplanned. An
 open list starts with that list. Elsewhere the folder shows your default
-list, usually Inbox. A day or list in the text takes precedence. Delete those
-words to return to your choice. The next task starts fresh.
+list, usually Inbox. Dates and lists you type take precedence over previous
+choices. Remove those words to return to your choices. The next task starts fresh.
 
 On Mac, a checkmark briefly shows where the task went. Click it to open
 the task, even if you scheduled it for another day or sent it to another

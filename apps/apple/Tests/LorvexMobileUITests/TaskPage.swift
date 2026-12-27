@@ -1,6 +1,16 @@
 import XCTest
 
 extension XCUIApplication {
+  /// Seeded launches can show the same task IDs on Today before the deep
+  /// link opens Tasks. Only the loaded scope has an enabled Select button.
+  @discardableResult
+  func waitForTaskScope(file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+    let select = buttons["mobileTasks.batch.toggle"]
+    XCTAssertTrue(select.waitForExistence(timeout: 35), debugDescription, file: file, line: line)
+    XCTAssertTrue(select.wait(for: \.isEnabled, toEqual: true, timeout: 12), debugDescription, file: file, line: line)
+    return select
+  }
+
   /// The open task page's headline, whose value is the title: it is edited in
   /// place, so it is a text field and not a label.
   var taskTitle: XCUIElement {

@@ -46,13 +46,14 @@ final class TaskListContextTests: XCTestCase {
   @MainActor
   func testMixedRowsAndTheirSelectionNameTheList() {
     let app = launch("all")
+    let select = app.waitForTaskScope()
     let task = row("Review the Q3 planning doc", in: app)
     XCTAssertTrue(task.waitForExistence(timeout: 12))
     XCTAssertTrue(task.label.contains("Work"), task.label)
     let home = row("Reply to the investor update email", in: app)
     XCTAssertTrue(home.label.contains("Inbox"), home.label)
     let id = task.identifier.split(separator: ".").last.map(String.init) ?? ""
-    app.buttons["mobileTasks.batch.toggle"].tap()
+    select.tap()
     let choice = app.buttons["mobile.tasks.selectable." + id].firstMatch
     XCTAssertTrue(choice.waitForExistence(timeout: 6))
     XCTAssertTrue(choice.label.contains("Work"), choice.label)

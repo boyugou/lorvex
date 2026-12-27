@@ -519,14 +519,6 @@ final class TaskPlanningTests: XCTestCase {
   }
 
   @MainActor
-  private func waitForTaskScope(_ app: XCUIApplication) -> XCUIElement {
-    let select = app.buttons["mobileTasks.batch.toggle"]
-    XCTAssertTrue(select.waitForExistence(timeout: 35), app.debugDescription)
-    XCTAssertTrue(select.wait(for: \.isEnabled, toEqual: true, timeout: 12), app.debugDescription)
-    return select
-  }
-
-  @MainActor
   func testWideTaskTitleAndBatchSelectionAtLargestTextSize() {
     continueAfterFailure = false
     let app = LorvexApp()
@@ -536,9 +528,7 @@ final class TaskPlanningTests: XCTestCase {
       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
     ]
     app.launch()
-    // Today renders the same task identifiers while the sample workspace
-    // loads. Only the requested Tasks scope has an enabled Select control.
-    let select = waitForTaskScope(app)
+    let select = app.waitForTaskScope()
     let prefix = "mobile.task.row."
     let row = app.descendants(matching: .any).matching(
       NSPredicate(
@@ -684,7 +674,7 @@ final class TaskPlanningTests: XCTestCase {
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
-    _ = waitForTaskScope(app)
+    app.waitForTaskScope()
     let row = app.descendants(matching: .any).matching(
       NSPredicate(
         format:

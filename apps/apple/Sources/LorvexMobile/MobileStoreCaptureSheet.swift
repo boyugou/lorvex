@@ -19,6 +19,13 @@ struct MobileStoreCaptureSheet: View {
   @ScaledMetric(relativeTo: .body) private var shortFormHeight: CGFloat = MobileStoreCaptureSheet.shortCard - 72
   @State private var needsTallCard = false
   @State private var creatingList = false
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  private var fieldLayout: AnyLayout {
+    typeSize >= .xxxLarge
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: LorvexDesign.Spacing.s))
+      : AnyLayout(HStackLayout(alignment: .top, spacing: LorvexDesign.Spacing.m))
+  }
 
   private func discard() {
     store.closeCaptureEmptyingDraft()
@@ -71,7 +78,7 @@ struct MobileStoreCaptureSheet: View {
       .accessibilityIdentifier("mobileCapture.newList")
     } label: {
       MobileCaptureOption(
-        title: current?.displayName ?? inbox,
+        header: label, title: current?.displayName ?? inbox,
         icon: current?.icon, fallback: MobileIconTile.fallbackSymbol(for: current),
         tint: current.flatMap { Color(lorvexHex: $0.color) } ?? LorvexDesign.Palette.accent)
     }
@@ -89,7 +96,7 @@ struct MobileStoreCaptureSheet: View {
     let line = store.captureLine(in: plan, keepTitle: draft.wrappedValue.keepsOriginalTitle)
     let today = store.logicalTodayString
     let resolved = line.map { draft.wrappedValue.resolved($0, logicalDay: today) }
-    let showDay = line?.recurrence == nil
+    let showsDatePickers = line?.recurrence == nil
     let preview = resolved.map { LorvexCapturePreview(parse: $0, logicalDay: today) } ?? .empty
     let day = Binding<Date?>(
       get: {
@@ -99,6 +106,14 @@ struct MobileStoreCaptureSheet: View {
         }
       },
       set: { draft.wrappedValue.chooseDay($0, for: line, logicalDay: today) })
+    let deadline = Binding<Date?>(
+      get: {
+        guard let resolved else { return draft.wrappedValue.defaultDueDate }
+        return resolved.dueDayOffset.flatMap {
+          PlannedDayBridge.storageDate(forLogicalDay: today, addingDays: $0)
+        }
+      },
+      set: { draft.wrappedValue.chooseDeadline($0, for: line, logicalDay: today) })
     NavigationStack {
       ScrollView {
         MobileCaptureSections(
@@ -108,18 +123,20 @@ struct MobileStoreCaptureSheet: View {
           plan: plan,
           previewLine: { store.batchPreview($0, draft: draft.wrappedValue) },
           destinations: {
-            LorvexFlowLayout(
-              spacing: LorvexDesign.Spacing.s,
-              lineSpacing: LorvexDesign.Spacing.xs, fillsWidth: true
-            ) {
+            fieldLayout {
               listMenu(line: line, selection: store.captureListID(for: draft.wrappedValue, parsed: resolved))
-              if showDay {
+              if showsDatePickers {
                 MobileCaptureDayButton(
                   selection: day, logicalDay: today,
-                  hasTime: line?.startMinutes != nil, replacesDay: line?.plannedDayOffset != nil)
+                  field: .plan(hasTime: line?.startMinutes != nil))
+                MobileCaptureDayButton(
+                  selection: deadline, logicalDay: today, field: .deadline)
               }
             }
-            let facts = preview.words.filter { $0.id != "list" && !(showDay && $0.id == "when") }
+            .padding(.vertical, LorvexDesign.Spacing.s)
+            let facts = preview.words.filter {
+              $0.id != "list" && !(showsDatePickers && ($0.id == "when" || $0.id == "due"))
+            }
             if !facts.isEmpty {
               MobileCaptureFacts(words: facts)
             }

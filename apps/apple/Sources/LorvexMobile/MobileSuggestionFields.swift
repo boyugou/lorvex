@@ -253,7 +253,7 @@ struct MobileSuggestionFields: View {
               proposal.draft.plannedTime = nil
               editingTime = false
             }
-          }), logicalDay: logicalDay, hasTime: false, replacesDay: true, formRow: true)
+          }), logicalDay: logicalDay, field: .suggestion)
       if let day = proposal.draft.plannedDate {
         let rows = MobileTaskTimeRows(
           time: Binding(

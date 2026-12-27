@@ -3187,18 +3187,21 @@ Compare `assistant-activity`, `assistant-activity-event`,
 `assistant-activity-batch` and `settings-mcpHost`, in both appearances.
 
 
-### 2026-12-23 · Capture on iPhone and iPad
+### 2026-12-27 · Capture on iPhone and iPad
 
-The list and planned day open editors. A neutral background, a chevron and
-a 44-point target identify both. A duration, deadline or priority read from
-the sentence used to look equally tappable and push Notes behind the keyboard.
-Show these as a wrapping line of text with colored symbols, the same as in
-a batch preview. Keep the input above both rows as the sentence changes.
+A row of buttons fit List and When, but adding Due pushed the deadline onto
+a second line as soon as both dates had values. Keep the three field names
+above their values with a disclosure mark and at least 44 points to tap.
+Stack them at larger text sizes. Repeat schedules own their first date.
 
-Check the plain, filled and recurring captures in both appearances, and
-`TaskPlanningTests` for the order of typing, touch targets and batch preview.
-See [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
-and [Text fields](https://developer.apple.com/design/human-interface-guidelines/text-fields).
+Keep the sentence still. Separate the saved title from the switch that
+keeps the entire sentence. A duration, priority or tag stays plain text
+with a colored symbol, as in a batch preview.
+
+Compare `capture`, `capture-filled` and `capture-repeat` with the keyboard up.
+`MobileCaptureDayTests` and `TaskPlanningTests` check the dates and saved result.
+See [Entering data](https://developer.apple.com/design/human-interface-guidelines/entering-data)
+and [Pickers](https://developer.apple.com/design/human-interface-guidelines/pickers).
 
 ### 2026-12-24 · Choosing a review period on iPhone and iPad
 

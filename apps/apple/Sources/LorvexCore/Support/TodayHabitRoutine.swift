@@ -121,10 +121,28 @@
               }
             }
           } label: {
-            Label(RoutineCopy.setUp, systemImage: "sun.and.horizon")
+            #if os(macOS)
+              Label {
+                HStack(spacing: LorvexDesign.Spacing.sm) {
+                  Text(RoutineCopy.setUp)
+                  Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .accessibilityHidden(true)
+                }
+              } icon: {
+                Image(systemName: "sun.and.horizon").foregroundStyle(LorvexDesign.Palette.accent)
+              }
+              .labelStyle(WorkspaceMarkerLabelStyle())
+              .contentShape(Rectangle())
+            #else
+              Label(RoutineCopy.setUp, systemImage: "sun.and.horizon")
+            #endif
           }
           #if os(macOS)
-            .menuStyle(.borderlessButton)
+            .menuStyle(.button)
+            .menuIndicator(.hidden)
+            .buttonStyle(.plain)
           #endif
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityIdentifier("today.routine.setup")
@@ -133,7 +151,7 @@
       #if os(macOS)
         // The rings stand in the task rows' circle column, the names in
         // their text column.
-        .padding(.horizontal, LorvexDesign.Spacing.s)
+        .padding(.horizontal, WorkspaceTaskColumns.rowInset)
       #endif
       .frame(maxWidth: .infinity, alignment: .leading)
       .onChange(of: current) { _, _ in
@@ -218,7 +236,7 @@
     }
 
     #if os(macOS)
-      private static let ringDiameter: CGFloat = 24
+      private static let ringDiameter = WorkspaceTaskColumns.markerWidth
     #else
       private static let ringDiameter: CGFloat = 26
     #endif

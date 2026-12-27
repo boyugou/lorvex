@@ -145,7 +145,6 @@ struct TodayColumn: View {
         done: TodayCalmCopy.doneTitle,
         open: { id in store.selectOnlyTodayTask(id) }
       )
-      .padding(.leading, LorvexTaskRow.titleInset)
       if let briefing = LorvexCalmToday.briefing(from: store.today.briefing) {
         briefingView(briefing)
           .padding(.top, LorvexDesign.Spacing.s)

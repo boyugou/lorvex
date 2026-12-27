@@ -1,28 +1,6 @@
 import LorvexCore
 import SwiftUI
 
-private enum WorkspaceTaskSectionMetrics {
-  static let iconWidth: CGFloat = 16
-}
-
-/// The two columns every row of a task lane lines up on, measured from the
-/// lane's edge: the marker column, where a task row's completion circle and a
-/// fold row's chevron sit, and the text column, where both titles start.
-enum WorkspaceTaskColumns {
-  /// From the pane's leading edge to a row's highlight, a field or a card.
-  static let edge = LorvexDesign.Spacing.l
-  /// From the pane's leading edge to the marker column: the edge plus the
-  /// row's own inner padding.
-  static let markerLeading = edge + LorvexDesign.Spacing.s
-  /// The marker column's width: a task row's completion circle.
-  static let markerWidth = LorvexTaskRow.completionTarget
-  /// From the marker column to the text column.
-  static let markerSpacing = LorvexDesign.Spacing.m
-  /// From the pane's leading edge to the text column, where every page's
-  /// title, row titles and section labels start.
-  static let textLeading = markerLeading + markerWidth + markerSpacing
-}
-
 private enum WorkspaceTaskSectionTypography {
   static let title = LorvexDesign.Typography.primaryText.weight(.semibold)
   static let foldTitle = LorvexDesign.Typography.secondaryText.weight(.semibold)
@@ -45,7 +23,7 @@ struct WorkspaceTaskSectionHeader: View {
       Image(systemName: systemImage)
         .font(WorkspaceTaskSectionTypography.icon)
         .foregroundStyle(tint)
-        .frame(width: WorkspaceTaskSectionMetrics.iconWidth)
+        .frame(width: WorkspaceTaskColumns.sectionIconWidth)
 
       Text(title)
         .font(WorkspaceTaskSectionTypography.title)

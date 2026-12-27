@@ -265,14 +265,7 @@ public struct LorvexTaskFactsLine: View {
           TaskMetadataLayout(spacing: Self.gap) {
             if !facts.isEmpty {
               LorvexFlowLayout(spacing: Self.gap, lineSpacing: LorvexDesign.Spacing.xxs) {
-                ForEach(facts, id: \.kind) { fact in
-                  text(fact)
-                    // A list can have a name longer than the row.
-                    .lineLimit(fact.kind == .list ? 1 : nil)
-                    .truncationMode(.middle)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityIdentifier("task.fact.\(fact.kind.rawValue)")
-                }
+                ForEach(facts, id: \.kind, content: Self.factView)
               }
             }
             if !labels.isEmpty {
@@ -302,16 +295,27 @@ public struct LorvexTaskFactsLine: View {
     #endif
   }
 
+  // SwiftUI can ask ForEach for an item on its async render thread. Build it
+  // from the fact alone, without capturing the view or reading its environment.
+  nonisolated private static func factView(_ fact: LorvexTaskFact) -> some View {
+    text(fact, wraps: false)
+      // A list can have a name longer than the row.
+      .lineLimit(fact.kind == .list ? 1 : nil)
+      .truncationMode(.middle)
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityIdentifier("task.fact.\(fact.kind.rawValue)")
+  }
+
   /// A no-break space ties the symbol to its words.
-  private func text(_ fact: LorvexTaskFact) -> Text {
+  nonisolated private static func text(_ fact: LorvexTaskFact, wraps: Bool) -> Text {
     let symbol = Text(Image(systemName: fact.symbol))
     guard let label = fact.text else { return symbol.foregroundStyle(fact.style) }
-    let words = Text(verbatim: dynamicTypeSize.isAccessibilitySize ? label : lorvexUnbreakable(label))
+    let words = Text(verbatim: wraps ? label : lorvexUnbreakable(label))
     return Text("\(symbol)\u{00A0}\(words)").monospacedDigit().foregroundStyle(fact.style)
   }
 
   private var sentence: Text {
-    let items = facts.map(text) + labels.map { Text(verbatim: $0) }
+    let items = facts.map { Self.text($0, wraps: true) } + labels.map { Text(verbatim: $0) }
     guard let first = items.first else { return Text(verbatim: "") }
     return items.dropFirst().reduce(first) { line, item in Text("\(line)\(Text(verbatim: "\u{00A0}·")) \(item)") }
   }

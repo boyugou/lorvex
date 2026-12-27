@@ -40,6 +40,13 @@ struct TodayColumn: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       header
+      if suggestionSession.presented || !suggestionSession.added.isEmpty || !store.today.suggestions.isEmpty {
+        TaskSuggestionsEntry(
+          store: store, session: suggestionSession,
+          followsBriefing: LorvexCalmToday.briefing(from: store.today.briefing) != nil
+        )
+        .padding(.top, LorvexDesign.Spacing.s)
+      }
       if let item = content.featured {
         // A held row in the featured place has no cue: its task is done.
         TodayTaskRow(
@@ -87,10 +94,6 @@ struct TodayColumn: View {
         .padding(.horizontal, LorvexDesign.Spacing.xl)
         .padding(.top, LorvexDesign.Spacing.l)
         .accessibilityIdentifier("today.sun")
-      }
-      if suggestionSession.presented || !suggestionSession.added.isEmpty || !store.today.suggestions.isEmpty {
-        TaskSuggestionsEntry(store: store, session: suggestionSession)
-          .padding(.top, LorvexDesign.Spacing.l)
       }
       if !content.doneListTasks.isEmpty {
         doneSection

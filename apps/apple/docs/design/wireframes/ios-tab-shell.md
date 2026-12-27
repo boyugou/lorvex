@@ -68,7 +68,8 @@ tab's ＋.
 │ Friday, September 18                     │
 │ 7 tasks left · 2 meetings                │
 │ ✨ Finish the intro before lunch.        │
-│    Assistant suggestions 2 ›             │
+│    Assistant suggestions 2 · Weekly      │
+│    Prepare the studio brief            › │
 ├──────────────────────────────────────────┤
 │ About 6 hr of work, 4 hr free            │
 │ Moving "<task>" to tomorrow frees        │
@@ -108,7 +109,7 @@ on screen and use pull-to-refresh.
 |---|---|---|---|
 | Toolbar | The gear pushes `MobileRoute.workspace(.settings)` onto Today's stack, at every size class. The principal slot holds a blank, accessibility-hidden label, so no title sits above the date line; the "Today" navigation title names the back button once another screen is pushed. Capture is the tab bar's round ＋ on every tab | `store.routePath` | `MobileTodayPageChrome` |
 | Header | The date line, the facts line built by `MobileTodayCalmCopy.facts(_:workIsStated:)` (tasks left, then "about N of work" and "N meetings" when either applies, or one sentence on an empty or all-done day; the estimate is left out while the overbooked well below states it), and, when the day has one, the assistant's briefing (long text folds at four lines or two at accessibility sizes with a Show more/less toggle; a shorter one has no toggle) | `store.snapshot.today`, `page.facts` | `MobileTodayPage.header` |
-| Assistant suggestions | A single link with the pending count opens the first decision. Tasks home also previews the title. | `store.reviewCards` | `MobileSuggestionLink` |
+| Assistant suggestions | In the development fixture, a single link previews the first decision and the count. The same preview opens that decision on Tasks home. | `store.reviewCards` | `MobileSuggestionLink` |
 | Schedule | The leading toolbar button opens the schedule sheet on layouts without a standing schedule pane. | `openSchedule` | `MobileTodayPage` |
 | Overbooked well | "About X of work, Y free" (for example "About 6 hr of work, 4 hr free"), or "About X of work and no free time left", with a Move to Tomorrow action whose message names the least-urgent movable tasks by title ("Moving “X” to tomorrow frees about Y."). With no movable task it shows the same title and "Defer what can wait, or ask your assistant to plan the day." without the button. Present only when the day holds more estimated work than free working time | `page.overbooked` | `LorvexDecisionWell` |
 | Task list | Every unfinished task on the day, started tasks first, then by priority and due date, no section headers, and no disclosure chevron at a row's end (`MobileTaskRow` hides it); a row's facts line shows Started, a timed task's time, or a passed deadline in red | `page.items` (`LorvexCalmToday`) | `MobileActionTaskRow` |

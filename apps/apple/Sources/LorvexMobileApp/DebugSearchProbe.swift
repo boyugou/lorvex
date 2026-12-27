@@ -25,17 +25,22 @@
       }
       Self.log.notice("write finished")
       guard let target, let id = LorvexDeepLinkRoute.task(target.id).spotlightIdentifier else { return }
-      await MainActor.run {
-        guard Self.lastPublishedID != id else { return }
+      let first = await MainActor.run {
+        guard Self.lastPublishedID != id else { return false }
         Self.lastPublishedID = id
-        if let token = ProcessInfo.processInfo.environment["LORVEX_QA_SEARCH_RUN_ID"],
-          let runID = UUID(uuidString: token)
-        {
-          let name = CFNotificationName("com.lorvex.apple.qa.search.\(runID.uuidString)" as CFString)
-          CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), name, nil, nil, true)
-        }
+        return true
       }
+      guard first else { return }
+      Self.signal("search")
       Self.check(id, phase: "publication")
+    }
+
+    private static func signal(_ phase: String) {
+      guard let token = ProcessInfo.processInfo.environment["LORVEX_QA_SEARCH_RUN_ID"],
+        let runID = UUID(uuidString: token)
+      else { return }
+      let name = CFNotificationName("com.lorvex.apple.qa.\(phase).\(runID.uuidString)" as CFString)
+      CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), name, nil, nil, true)
     }
 
     /// iOS can suspend the first query immediately after the write. On a
@@ -51,14 +56,24 @@
     private static func check(_ id: String, phase: String) {
       Task.detached {
         log.notice("\(phase, privacy: .public) query started")
-        let query = CSSearchQuery(queryString: "title == '*project timesheet*'cd", queryContext: CSSearchQueryContext())
-        var current = 0
-        var other = 0
+        let limit = ContinuousClock.now + .seconds(240)
         do {
-          for try await result in query.results {
-            if result.item.uniqueIdentifier == id { current += 1 } else { other += 1 }
-          }
-          log.notice("\(phase, privacy: .public) read back current: \(current), other: \(other)")
+          repeat {
+            let query = CSSearchQuery(
+              queryString: "title == '*project timesheet*'cd", queryContext: CSSearchQueryContext())
+            var current = 0
+            var other = 0
+            for try await result in query.results {
+              if result.item.uniqueIdentifier == id { current += 1 } else { other += 1 }
+            }
+            log.notice("\(phase, privacy: .public) read back current: \(current), other: \(other)")
+            guard phase == "publication" else { return }
+            if current > 0 {
+              signal("searchable")
+              return
+            }
+            try await Task.sleep(for: .seconds(2))
+          } while ContinuousClock.now < limit
         } catch {
           log.error("\(phase, privacy: .public) read failed")
         }

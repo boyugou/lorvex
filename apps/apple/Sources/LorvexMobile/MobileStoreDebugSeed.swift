@@ -401,7 +401,7 @@
         await prepareSharedSuggestionPreview()
       #endif
       if CommandLine.arguments.contains("-lorvexPreviewSuggestions"), let service = core as? SwiftLorvexCoreService {
-        await Self.seedSuggestions(in: service)
+        await LorvexPreviewCoreFactory.seedSuggestions(in: service)
       }
 
       await refresh()

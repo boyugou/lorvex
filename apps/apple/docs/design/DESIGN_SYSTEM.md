@@ -1858,8 +1858,7 @@ At 10:00 a proposed deadline for a different day occupied a full card
 before the task already on the clock. At 15:40 the morning routine
 still came before every task. At 07:45 that same routine was useful.
 
-Put a count and a link to pending decisions beside the briefing, with
-the full preview on Tasks. Keep a current task, its next appointment
+Keep pending decisions beside the briefing. See the preview below. Keep a current task, its next appointment
 and the remaining work together. A routine can lead when it has steps
 on the day, the clock is in its two-hour window and no task has the
 primary action. Keep other habits below work. Keep the task pane in
@@ -1871,6 +1870,20 @@ open on their steps. The last check-in and its undo stay in place.
 See the local captures in `.build/day264/{before,after,zh}` and
 `TodayScheduleButtonTests`. Revisit the order if someone misses a
 pending decision or has to scroll past unrelated work during a routine.
+
+### Previewing the next assistant decision
+
+Keep the actual task on the clock prominent. On Today, share the briefing’s
+marker and put one link directly below the text, even on a busy Mac day.
+Show the number waiting and the first title. Fit the repeat pattern or
+deadline action when there is room. Tasks opens the same decision with
+its own marker. No pending decisions means no entry. The mobile preview
+uses development fixtures. Pending suggestions still live on the source Mac.
+
+The first draft reused a separate row from Tasks, duplicating the briefing
+marker on Mac. A compact link keeps the action alongside its context and
+lets a reader distinguish a weekly commitment before opening the sheet.
+A tap always opens review. Only the editor can commit a change from here.
 
 ## 8. The calm page grammar
 

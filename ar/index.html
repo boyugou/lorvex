@@ -5,8 +5,8 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
-  <meta name="description" content="مساعد AI يدير المهام، ويحدد الأولويات، ويخطط يومك. تفتح التطبيق فترى بالضبط ما عليك فعله." />
-  <title>Lorvex — المخطط الذي يبقيه AI قائمًا</title>
+  <meta name="description" content="استفد من الوقت بين الاجتماعات. خطط مجانًا دون إنترنت، أو اربط مساعد الذكاء الاصطناعي الخاص بك على Mac." />
+  <title>Lorvex — اعثر على وقت لمهامك.</title>
   
   <link rel="canonical" href="https://lorvex.app/ar/" />
   
@@ -15,8 +15,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <!-- Open Graph -->
-  <meta property="og:title" content="Lorvex — المخطط الذي يبقيه AI قائمًا" />
-  <meta property="og:description" content="مساعد AI يدير المهام، ويحدد الأولويات، ويخطط يومك. تفتح التطبيق فترى بالضبط ما عليك فعله." />
+  <meta property="og:title" content="Lorvex — اعثر على وقت لمهامك." />
+  <meta property="og:description" content="استفد من الوقت بين الاجتماعات. خطط مجانًا دون إنترنت، أو اربط مساعد الذكاء الاصطناعي الخاص بك على Mac." />
   <meta property="og:type" content="website" />
   
   <meta property="og:url" content="https://lorvex.app/ar/" />
@@ -26,10 +26,10 @@
   <meta property="og:locale" content="ar" />
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Lorvex — المخطط الذي يبقيه AI قائمًا" />
-  <meta name="twitter:description" content="مساعد AI يدير المهام، ويحدد الأولويات، ويخطط يومك. تفتح التطبيق فترى بالضبط ما عليك فعله." />
+  <meta name="twitter:title" content="Lorvex — اعثر على وقت لمهامك." />
+  <meta name="twitter:description" content="استفد من الوقت بين الاجتماعات. خطط مجانًا دون إنترنت، أو اربط مساعد الذكاء الاصطناعي الخاص بك على Mac." />
   <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
-  <link rel="stylesheet" href="/css/home.css?v=35e58c3313c5" />
+  <link rel="stylesheet" href="/css/home.css?v=a050e3026311" />
   <link rel="alternate" hreflang="en" href="https://lorvex.app/en/" />
   <link rel="alternate" hreflang="zh-Hans" href="https://lorvex.app/zh-Hans/" />
   <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/" />
@@ -64,17 +64,33 @@
 </head>
 <body><main class="page">
     <header class="site-head">
-      <p class="brand"><a href="/ar/">Lorvex</a></p>
-      
-        <a class="nav-cta" href="/ar/download/">تحميل</a>
-      
+      <p class="brand"><a href="/ar/"><img src="/icon-192.png?v=cc96eb43d702" alt="" width="36" height="36">Lorvex</a></p>
+      <nav class="nav">
+        
+        <a href="/ar/" class="current" aria-current="page">الرئيسية</a>
+        
+        <a href="/ar/mcp/">MCP</a>
+        
+        <a href="/ar/vision/">الرؤية</a>
+        
+        
+        <a href="/ar/trust/">الثقة</a>
+        
+        
+        <a href="/ar/download/">تحميل</a>
+        
+        <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        
+        <a href="/ar/changelog/">سجل التحديثات</a>
+        
+      </nav>
       <div class="lang-switcher">
-        <button class="lang-switcher-btn" aria-expanded="false" aria-label="اللغة">
+        <button class="lang-switcher-btn" aria-haspopup="listbox" aria-controls="languages" aria-expanded="false" aria-label="اللغة">
           <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span class="lang-current">العربية</span>
           <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="lang-switcher-menu" role="listbox" aria-label="اللغة">
+        <div class="lang-switcher-menu" role="listbox" id="languages" aria-label="اللغة">
           
           <div class="lang-switcher-title">اللغة</div>
           <div class="lang-switcher-divider" aria-hidden="true"></div>
@@ -264,289 +280,95 @@
       </div>
     </header>
 
-    <nav class="nav">
-      
-      <a href="/ar/" class="current" aria-current="page">الرئيسية</a>
-      
-      <a href="/ar/mcp/">MCP</a>
-      
-      <a href="/ar/vision/">الرؤية</a>
-      
-      
-      <a href="/ar/trust/">الثقة</a>
-      
-      
-      <a href="/ar/download/">تحميل</a>
-      
-      <a href="https://github.com/boyugou/lorvex">GitHub</a>
-      
-      <a href="/ar/changelog/">سجل التحديثات</a>
-      
-    </nav>
-
     
 
-    
     <section class="hero" aria-label="قسم Lorvex الرئيسي">
       <div class="hero-text">
-        <h1>المخطط الذي يبقيه AI<br>قائمًا.</h1>
-        <p class="hero-subtitle">مساعد AI يدير المهام، ويحدد الأولويات، ويخطط يومك. تفتح التطبيق فترى بالضبط ما عليك فعله.</p>
+        <p class="platforms" dir="ltr">Mac &nbsp;·&nbsp; iPhone &nbsp;·&nbsp; iPad &nbsp;·&nbsp; Apple Watch</p>
+        <h1>اعثر على وقت لمهامك.</h1>
+        <p class="hero-subtitle">استفد من الوقت بين الاجتماعات. خطط مجانًا دون إنترنت، أو اربط مساعد الذكاء الاصطناعي الخاص بك على Mac.</p>
         <div class="hero-buttons">
-          <a class="btn primary btn-lg" href="/ar/download/">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            حمّل Lorvex
-          </a>
-          <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            عرض على GitHub
-          </a>
+          <a class="btn primary btn-lg" href="/ar/download/">حمّل Lorvex</a>
+          <a class="example-link" href="#in-practice">ربط مساعد <span aria-hidden="true">↓</span></a>
         </div>
       </div>
 
-      <div class="hero-visual">
-        <div class="app-mockup">
-          <div class="mockup-bar" aria-hidden="true">
-            <div class="window-dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <div class="mockup-title">Lorvex</div>
-            <div class="window-spacer"></div>
-          </div>
-          <div class="mockup-toast" aria-hidden="true"></div>
-          <div class="mockup-body">
-            <div class="mockup-sidebar" aria-hidden="true">
-              <button class="msb-capture" id="mockup-capture-btn" title="Quick Capture">+</button>
-              <div class="msb-item msb-active" data-view="today">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
-                اليوم
-              </div>
-              <div class="msb-item" data-view="calendar">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-                التقويم
-              </div>
-              <div class="msb-item" data-view="habits">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                العادات
-              </div>
-              <div class="msb-item" data-view="memory">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                ذاكرة الذكاء الاصطناعي
-              </div>
-              <div class="msb-item" data-view="changelog">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                نشاط الذكاء الاصطناعي
-              </div>
-              <div class="msb-divider"></div>
-              <div class="msb-label">القوائم</div>
-              <div class="msb-item" data-view="list-work">
-                <span class="msb-dot" style="background:rgb(var(--accent))"></span>
-                العمل
-              </div>
-              <div class="msb-item" data-view="list-personal">
-                <span class="msb-dot" style="background:rgb(var(--positive))"></span>
-                شخصي
-              </div>
-            </div>
-            <div class="mockup-main">
-              
-              <div class="mockup-view mockup-view-active" data-view-id="today">
-                <div class="mockup-greeting">صباح الخير</div>
-                <div class="mockup-heading">الأربعاء، 12 مارس</div>
-                <div class="mockup-progress">
-                  <div class="mockup-progress-bar"><div class="mockup-progress-fill" style="width:0%"></div></div>
-                  <span class="mockup-progress-text" data-total="5">0/5</span>
-                </div>
-                <div class="mockup-briefing">
-                  <div class="mockup-briefing-icon" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                  </div>
-                  ابدأ بالعرض الرئيسي — موعد الجمعة النهائي يعتمد عليه. الرد على المكان سريع. بعد الظهر يبقى مفتوحًا للعمل العميق.
-                </div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">صياغة افتتاحية العرض الرئيسي</span>
-                    <span class="mockup-task-time">09:00 – 09:45</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">الرد على المكان</span>
-                    <span class="mockup-task-time">11:10 – 11:25</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">فترة عمل عميق</span>
-                    <span class="mockup-task-time">13:30 – 15:00</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">إنهاء العرض التقديمي</span>
-                    <span class="mockup-task-badge">مستحق اليوم</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">إرسال تقرير المصاريف</span>
-                    <span class="mockup-task-badge mockup-badge-warn">متأخر يومين</span>
-                  </label>
-                  <div class="mockup-task mockup-task-deferred">
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">المراجعة ← نُقلت إلى الغد</span>
-                    <span class="mockup-task-time">مؤجّل</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="calendar">
-                <div class="mockup-heading" id="mcal-month-title"></div>
-                <div class="mockup-cal-grid" id="mcal-grid"></div>
-                <div class="mockup-section-label" style="margin-top:10px" id="mcal-events-label">أحداث اليوم</div>
-                <div class="mockup-tasks" id="mcal-events-list">
-                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--accent))"></span><span class="mockup-task-name">اجتماع الفريق</span><span class="mockup-task-time">10:00</span></div>
-                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--warning))"></span><span class="mockup-task-name">مراجعة التصميم</span><span class="mockup-task-time">14:30</span></div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="habits">
-                <div class="mockup-heading">العادات</div>
-                <div class="mockup-heatmap" aria-hidden="true">
-                  <div class="mhm mhm-0"></div><div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-1"></div><div class="mhm mhm-3"></div>
-                  <div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-1"></div><div class="mhm mhm-0"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
-                  <div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-0"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
-                </div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">تمارين</span>
-                    <span class="mockup-streak">12 يوم متتالي</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" checked />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">Duolingo</span>
-                    <span class="mockup-streak">45 يوم متتالي</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">قراءة 30 دقيقة</span>
-                    <span class="mockup-streak">5 أيام متتالية</span>
-                  </label>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="memory">
-                <div class="mockup-greeting">ذاكرة الذكاء الاصطناعي</div>
-                <div class="mockup-heading">ما يعرفه الذكاء الاصطناعي</div>
-                <div class="mockup-mem-grid">
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">أسلوب العمل</div>
-                    <div class="mockup-mem-val">يفضّل العمل العميق صباحاً. الاجتماعات تستنزف الطاقة. الكتابة تأخذ ضعف الوقت.</div>
-                  </div>
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">المشاريع الحالية</div>
-                    <div class="mockup-mem-val">العرض التقديمي (الجمعة)، مراجعة ميزانية Q2، خط التوظيف.</div>
-                  </div>
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">تفضيلات الجدول</div>
-                    <div class="mockup-mem-val">ساعات العمل 9-18. لا اجتماعات قبل 10. غداء محمي 12-13.</div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="changelog">
-                <div class="mockup-greeting">نشاط الذكاء الاصطناعي</div>
-                <div class="mockup-heading">النشاط الأخير</div>
-                <div class="mockup-log-list">
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-create">+</span><span class="mockup-log-text">أُنشئت &quot;تحضير قسم الميزانية&quot; في العمل</span><span class="mockup-log-time" data-log-offset="0"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-update">~</span><span class="mockup-log-text">أولوية P1 على العرض التقديمي</span><span class="mockup-log-time" data-log-offset="1"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-plan">&#9670;</span><span class="mockup-log-text">خُطط اليوم: 3 مهام وإيجاز</span><span class="mockup-log-time" data-log-offset="2"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-defer">&#8594;</span><span class="mockup-log-text">تأجيل مراجعة التصميم إلى الغد</span><span class="mockup-log-time" data-log-offset="3"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-complete">&#10003;</span><span class="mockup-log-text">اكتمل &quot;الرد على المكان&quot;</span><span class="mockup-log-time" data-log-offset="4"></span></div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="list-work">
-                <div class="mockup-heading" style="border-left:3px solid rgb(var(--accent));padding-left:10px">العمل</div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">صياغة افتتاحية العرض الرئيسي</span><span class="mockup-task-badge">P1</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">إنهاء العرض التقديمي</span><span class="mockup-task-badge">P2</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">إرسال تقرير المصاريف</span><span class="mockup-task-badge mockup-badge-warn">P1</span></label>
-                </div>
-              </div>
-              <div class="mockup-view" data-view-id="list-personal">
-                <div class="mockup-heading" style="border-left:3px solid rgb(var(--positive));padding-left:10px">شخصي</div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">الرد على المكان</span><span class="mockup-task-time">11:10 – 11:25</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">فترة عمل عميق</span><span class="mockup-task-time">13:30 – 15:00</span></label>
-                </div>
-              </div>
-            </div>
-          </div>
+      
+      
+      <div class="tour" id="features">
+        <div class="tour-switch" role="group" aria-label="المزايا" hidden>
+          
+          <button type="button" aria-controls="preview-today" aria-pressed="true">
+            اليوم
+          </button>
+          
+          <button type="button" aria-controls="preview-calendar" aria-pressed="false">
+            التقويم
+          </button>
+          
+          <button type="button" aria-controls="preview-habits" aria-pressed="false">
+            العادات
+          </button>
+          
         </div>
-        <p class="mockup-disclaimer">معاينة مبسطة — التطبيق الفعلي يقدم أكثر بكثير.</p>
+        <div class="tour-notes" aria-live="polite" aria-atomic="true">
+          
+          <p id="note-today" >راجع ما اقترب موعده وما ينتظرك قبل أن تبدأ.</p>
+          
+          <p id="note-calendar" hidden>حدّد وقتًا لمهمة بين اجتماعين.</p>
+          
+          <p id="note-habits" hidden>سجّل إتمام عادة وتابع تقدّمك هذا الأسبوع.</p>
+          
+        </div>
+        
+        <figure aria-describedby="note-today" id="preview-today" >
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/en-today-phone-dark.webp?v=1089fd6e9977">
+            <source media="(max-width: 639px)" srcset="/screens/en-today-phone.webp?v=67330fb8db0b">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/en-today-mac-dark.webp?v=f1564626a305">
+            <img src="/screens/en-today-mac.webp?v=32a5075d3d26" alt="Lorvex · اليوم"
+              fetchpriority="high">
+          </picture>
+        </figure>
+        
+        <figure aria-describedby="note-calendar" id="preview-calendar" hidden>
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/en-calendar-phone-dark.webp?v=560588b1f1cb">
+            <source media="(max-width: 639px)" srcset="/screens/en-calendar-phone.webp?v=ce0506eae2a1">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/en-calendar-mac-dark.webp?v=fb28af785be3">
+            <img src="/screens/en-calendar-mac.webp?v=a658e3052bc3" alt="Lorvex · التقويم"
+              loading="lazy">
+          </picture>
+        </figure>
+        
+        <figure aria-describedby="note-habits" id="preview-habits" hidden>
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/en-habits-phone-dark.webp?v=e21ffb9513b4">
+            <source media="(max-width: 639px)" srcset="/screens/en-habits-phone.webp?v=53f94413bac5">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/en-habits-mac-dark.webp?v=492b24940f23">
+            <img src="/screens/en-habits-mac.webp?v=d67dd84a36d0" alt="Lorvex · العادات"
+              loading="lazy">
+          </picture>
+        </figure>
+        
       </div>
     </section>
 
     
-    <section class="section reveal" id="paradigm">
+    <section class="section conversation" id="in-practice">
       <div class="section-intro">
-        <div class="section-kicker">المشكلة</div>
-        <h2>كل تطبيق تخطيط يتراجع. هذا لا يتراجع.</h2>
-        <p>جربت التطبيقات. تعمل لأسبوع ثم تتحول إلى قائمة متراكمة تشعرك بالذنب. المشكلة ليست في الإرادة — بل في أن كل نظام يجعلك المشغّل. Lorvex لا يفعل ذلك.</p>
-      </div>
-
-      <div class="paradigm-grid">
-        <div class="paradigm-col paradigm-traditional">
-          <h3>التطبيقات التقليدية</h3>
-          <ul>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>تنشئ كل مهمة يدويًا</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>تحدد الأولويات والمواعيد النهائية بنفسك</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>تنظّم القائمة المتراكمة بنفسك</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>تخطط كل يوم من الصفر</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>تصون النظام بالكامل بنفسك</li>
-          </ul>
-        </div>
-        <div class="paradigm-col paradigm-lorvex">
-          <h3>مع Lorvex</h3>
-          <ul>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI يلتقط المهام من المحادثة</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI يحدد الأولويات ديناميكيًا</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI يفرز وينظّم</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI يرتّب خطتك اليومية</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>أنت تراجع وتقرر وتنفذ</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    
-    <section class="section reveal" id="in-practice">
-      <div class="section-intro">
-        <div class="section-kicker">عرض توضيحي</div>
-        <h2>هكذا يبدو الأمر.</h2>
-        <p>لا نماذج. لا سحب وإفلات. قل ما يحدث، و AI يبني الخطة.</p>
+        <div class="section-kicker">ربط مساعد · Mac</div>
+        <h2>خطط مع مساعدك</h2>
+        <p>على Mac، يمكنك ربط مساعد تثق به. يمكنه قراءة بيانات Lorvex وتعديلها وحذفها. اضبط الموافقات على استخدام الأدوات في المساعد.</p>
+        <a class="guide-link" href="/ar/mcp/">دليل الإعداد <span aria-hidden="true">↗</span></a>
       </div>
 
       <div class="chat-window">
-        <div class="window-bar" aria-hidden="true">
-          <div class="window-dots">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-          </div>
-          <div class="window-label">المساعد</div>
-          <div class="window-spacer"></div>
-        </div>
-        <div class="chat-body chat-animate">
-          <div class="chat-typing"><div class="chat-typing-dots"><span></span><span></span><span></span></div></div>
+        <div class="window-label">المساعد · عرض توضيحي</div>
+        <div class="chat-body">
           <div class="chat-msg chat-user">
             <div class="chat-bubble">خطط يومي. لدي اجتماعات 10-11 و15-16، وأحتاج إنهاء العرض الرئيسي.</div>
           </div>
@@ -555,22 +377,22 @@
             <div class="chat-bubble">
               <div class="chat-schedule">
                 <div class="chat-schedule-row">
-                  <span class="chat-time">09:00 – 09:45</span>
+                  <span class="chat-time" dir="ltr">09:00 – 09:45</span>
                   <span class="chat-task">صياغة افتتاحية العرض الرئيسي</span>
                   <span class="chat-dur">45 دقيقة</span>
                 </div>
                 <div class="chat-schedule-row">
-                  <span class="chat-time">11:10 – 11:25</span>
+                  <span class="chat-time" dir="ltr">11:10 – 11:25</span>
                   <span class="chat-task">الرد على المكان</span>
                   <span class="chat-dur">15 دقيقة</span>
                 </div>
                 <div class="chat-schedule-row">
-                  <span class="chat-time">13:30 – 15:00</span>
+                  <span class="chat-time" dir="ltr">13:30 – 15:00</span>
                   <span class="chat-task">إعداد شرائح العرض الرئيسي</span>
                   <span class="chat-dur">90 دقيقة</span>
                 </div>
                 <div class="chat-schedule-row chat-schedule-deferred">
-                  <span class="chat-time">16:20</span>
+                  <span class="chat-time" dir="ltr">16:20</span>
                   <span class="chat-task">نقل مراجعة التصميم إلى الغد</span>
                   <span class="chat-dur"></span>
                 </div>
@@ -587,74 +409,6 @@
           </div>
         </div>
       </div>
-    </section>
-
-    
-    <section class="section section-alt reveal" id="how">
-      <div class="section-intro">
-        <div class="section-kicker">طريقة العمل</div>
-        <h2>ثلاث خطوات. بدون منحنى تعلم.</h2>
-      </div>
-
-      <div class="steps-grid">
-        <article class="step-card reveal">
-          <div class="step-num">01</div>
-          <h3>اذكرها في المحادثة</h3>
-          <p>أخبر مساعد AI بما تحتاج فعله — بلغة طبيعية، في أي محادثة. لا نماذج، لا صندوق وارد، لا إدخال يدوي.</p>
-        </article>
-        <article class="step-card reveal">
-          <div class="step-num">02</div>
-          <h3>AI ينظّم كل شيء</h3>
-          <p>مساعدك ينشئ المهام، ويحدد الأولويات، ويقدّر المدد، ويخطط يومك، ويتتبع التبعيات، ويشرح أسبابه.</p>
-        </article>
-        <article class="step-card reveal">
-          <div class="step-num">03</div>
-          <h3>افتح Lorvex ونفّذ</h3>
-          <p>شاهد اليوم كقائمة واحدة، مع إيجاز مساعدك وجدولك بجانبها. أكمل المهام، تحقق من العادات، وراجع أسبوعك.</p>
-        </article>
-      </div>
-    </section>
-
-    
-    <section class="section reveal" id="features">
-      <div class="section-intro">
-        <div class="section-kicker">المزايا</div>
-        <h2>كل ما تحتاجه. لا شيء عليك إدارته.</h2>
-      </div>
-
-      <div class="features-primary">
-        <article class="feature-card feature-large reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-          </div>
-          <h3>عرض اليوم</h3>
-          <p>ليست قائمة مهام خامة — بل قائمة واحدة لليوم مع إيجاز قصير. يقرر مساعدك ما ينتمي إلى اليوم، ويشرح سبب أهميته، ويحذّر من المواعيد النهائية المعرضة للخطر.</p>
-        </article>
-        <article class="feature-card feature-large reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-          </div>
-          <h3>التقويم والجدولة</h3>
-          <p>يقترح Lorvex خطة مقسّمة إلى فترات زمنية حول اجتماعاتك وساعات عملك، ويمكن لمساعدك تعديلها. عرض يومي وأسبوعي وشهري. يمكن ربط المهام بالأحداث.</p>
-        </article>
-      </div>
-      <div class="features-secondary">
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-          </div>
-          <h3>العادات والمراجعات</h3>
-          <p>تتبع العادات بسلاسل متتالية وخرائط حرارية. المراجعات اليومية تسجل المزاج والطاقة والإنجازات.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-          </div>
-          <h3>مصمم لـ AI</h3>
-          <p>واجهة أدوات MCP كاملة تتيح لمساعد AI الخاص بك إنشاء المهام وتحديثها وجدولتها وتنظيمها. لا يوجد AI داخل التطبيق — كل الذكاء يأتي من مساعدك.</p>
-          <p><a href="/ar/mcp/">دليل الإعداد ↗</a></p>
-        </article>
-      </div>
 
       <div class="compat-strip">
         <span class="compat-label">يعمل مع</span>
@@ -670,7 +424,7 @@
     </section>
 
     
-    <section class="section section-alt reveal" id="devices">
+    <section class="section section-alt" id="devices">
       <div class="section-intro">
         <div class="section-kicker">مصمم لأجهزة Apple</div>
         <h2>خطة واحدة على كل أجهزة Apple.</h2>
@@ -678,28 +432,28 @@
       </div>
 
       <div class="devices-grid">
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1.5 20h21"/></svg>
           </div>
           <h3>Mac</h3>
           <p>مساحة العمل الكاملة، و«اليوم» في شريط القائمة، وتحكم كامل بلوحة المفاتيح.</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
           </div>
           <h3>iPhone</h3>
           <p>اليوم كقائمة واحدة، جدولك بنظرة واحدة، والإضافة السريعة.</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
           </div>
           <h3>iPad</h3>
           <p>تخطيط بشريط جانبي يضع الجدول الزمني لليوم بجوار «اليوم»، مع اختصارات لوحة المفاتيح.</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6" width="11" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3"/><path d="M9 18l.5 3h5l.5-3"/></svg>
           </div>
@@ -721,7 +475,7 @@
     </section>
 
     
-    <section class="section reveal" id="trust">
+    <section class="section" id="trust">
       <div class="section-intro">
         <div class="section-kicker">بياناتك</div>
         <h2>بيانات محلية. حدود AI واضحة. تغييرات قابلة للمراجعة.</h2>
@@ -729,22 +483,22 @@
       </div>
 
       <div class="trust-grid">
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           <h3>محلي أولًا</h3>
           <p>SQLite على جهازك. لا حاجة لحساب سحابي.</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <h3>لا AI مدمج</h3>
           <p>Lorvex لا يحتوي على نموذج AI مدمج. مساعد AI يتصل عبر MCP — حد خارجي وواضح تتحكم فيه أنت.</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.66 0 3-4 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4-3-9s1.34-9 3-9"/></svg>
           <h3>مزامنة اختيارية</h3>
           <p>مزامنة iCloud اختيارية بين أجهزة Apple الخاصة بك.</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
           <h3>مفتوح المصدر</h3>
           <p>رخصة Apache 2.0. كل سطر قابل للمراجعة على GitHub.</p>
@@ -753,9 +507,8 @@
     </section>
 
     
-    <section class="section cta-section reveal" id="get-started">
-      <p class="cta-quote">أفضل نظام إنتاجية هو الذي لا تحتاج أبداً لصيانته. افتح التطبيق مرتين في اليوم، شاهد ما يهم، وابدأ العمل.</p>
-      <h2 class="cta-title">توقف عن الترتيب. ابدأ بالإنجاز.</h2>
+    <section class="section cta-section" id="get-started">
+      <p class="cta-quote">مجانًا على Mac وiPhone وiPad وApple Watch. تبقى خططك على جهازك ما لم تختر مزامنتها أو مشاركتها.</p>
       <div class="cta-buttons">
         <a class="btn primary btn-lg" href="/ar/download/">حمّل Lorvex</a>
         <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">أضف نجمة على GitHub</a>
@@ -786,8 +539,8 @@
     </footer>
   </main>
   
-  <script src="/site.js?v=310da90476f2"></script>
+  <script src="/site.js?v=4fe78c920fd3"></script>
 
-  <script src="/lang-switcher.js?v=7f16e03c471d"></script>
+  <script src="/lang-switcher.js?v=f8ce06a9c2c5"></script>
 </body>
 </html>

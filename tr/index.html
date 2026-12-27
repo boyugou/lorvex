@@ -5,8 +5,8 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
-  <meta name="description" content="AI asistanınız görevleri yönetir, öncelikleri belirler ve gününüzü planlar. Uygulamayı açarsınız ve tam olarak ne yapmanız gerektiğini görürsünüz." />
-  <title>Lorvex — AI&#39;ın çalışır tuttuğu planlayıcı</title>
+  <meta name="description" content="Toplantılar arasındaki boşlukları bulun. Ücretsiz olarak çevrimdışı plan yapın veya Mac’te kendi yapay zekâ asistanınızı bağlayın." />
+  <title>Lorvex — Görevlerinize zaman ayırın.</title>
   
   <link rel="canonical" href="https://lorvex.app/tr/" />
   
@@ -15,8 +15,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <!-- Open Graph -->
-  <meta property="og:title" content="Lorvex — AI&#39;ın çalışır tuttuğu planlayıcı" />
-  <meta property="og:description" content="AI asistanınız görevleri yönetir, öncelikleri belirler ve gününüzü planlar. Uygulamayı açarsınız ve tam olarak ne yapmanız gerektiğini görürsünüz." />
+  <meta property="og:title" content="Lorvex — Görevlerinize zaman ayırın." />
+  <meta property="og:description" content="Toplantılar arasındaki boşlukları bulun. Ücretsiz olarak çevrimdışı plan yapın veya Mac’te kendi yapay zekâ asistanınızı bağlayın." />
   <meta property="og:type" content="website" />
   
   <meta property="og:url" content="https://lorvex.app/tr/" />
@@ -26,10 +26,10 @@
   <meta property="og:locale" content="tr" />
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Lorvex — AI&#39;ın çalışır tuttuğu planlayıcı" />
-  <meta name="twitter:description" content="AI asistanınız görevleri yönetir, öncelikleri belirler ve gününüzü planlar. Uygulamayı açarsınız ve tam olarak ne yapmanız gerektiğini görürsünüz." />
+  <meta name="twitter:title" content="Lorvex — Görevlerinize zaman ayırın." />
+  <meta name="twitter:description" content="Toplantılar arasındaki boşlukları bulun. Ücretsiz olarak çevrimdışı plan yapın veya Mac’te kendi yapay zekâ asistanınızı bağlayın." />
   <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
-  <link rel="stylesheet" href="/css/home.css?v=35e58c3313c5" />
+  <link rel="stylesheet" href="/css/home.css?v=a050e3026311" />
   <link rel="alternate" hreflang="en" href="https://lorvex.app/en/" />
   <link rel="alternate" hreflang="zh-Hans" href="https://lorvex.app/zh-Hans/" />
   <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/" />
@@ -64,17 +64,33 @@
 </head>
 <body><main class="page">
     <header class="site-head">
-      <p class="brand"><a href="/tr/">Lorvex</a></p>
-      
-        <a class="nav-cta" href="/tr/download/">İndir</a>
-      
+      <p class="brand"><a href="/tr/"><img src="/icon-192.png?v=cc96eb43d702" alt="" width="36" height="36">Lorvex</a></p>
+      <nav class="nav">
+        
+        <a href="/tr/" class="current" aria-current="page">Ana Sayfa</a>
+        
+        <a href="/tr/mcp/">MCP</a>
+        
+        <a href="/tr/vision/">Vizyon</a>
+        
+        
+        <a href="/tr/trust/">Güven</a>
+        
+        
+        <a href="/tr/download/">İndir</a>
+        
+        <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        
+        <a href="/tr/changelog/">Değişiklik Günlüğü</a>
+        
+      </nav>
       <div class="lang-switcher">
-        <button class="lang-switcher-btn" aria-expanded="false" aria-label="Dil">
+        <button class="lang-switcher-btn" aria-haspopup="listbox" aria-controls="languages" aria-expanded="false" aria-label="Dil">
           <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span class="lang-current">Türkçe</span>
           <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="lang-switcher-menu" role="listbox" aria-label="Dil">
+        <div class="lang-switcher-menu" role="listbox" id="languages" aria-label="Dil">
           
           <div class="lang-switcher-title">Dil</div>
           <div class="lang-switcher-divider" aria-hidden="true"></div>
@@ -262,289 +278,95 @@
       </div>
     </header>
 
-    <nav class="nav">
-      
-      <a href="/tr/" class="current" aria-current="page">Ana Sayfa</a>
-      
-      <a href="/tr/mcp/">MCP</a>
-      
-      <a href="/tr/vision/">Vizyon</a>
-      
-      
-      <a href="/tr/trust/">Güven</a>
-      
-      
-      <a href="/tr/download/">İndir</a>
-      
-      <a href="https://github.com/boyugou/lorvex">GitHub</a>
-      
-      <a href="/tr/changelog/">Değişiklik Günlüğü</a>
-      
-    </nav>
-
     
 
-    
     <section class="hero" aria-label="Lorvex ana bölümü">
       <div class="hero-text">
-        <h1>AI'ın çalışır tuttuğu<br>planlayıcı.</h1>
-        <p class="hero-subtitle">AI asistanınız görevleri yönetir, öncelikleri belirler ve gününüzü planlar. Uygulamayı açarsınız ve tam olarak ne yapmanız gerektiğini görürsünüz.</p>
+        <p class="platforms" dir="ltr">Mac &nbsp;·&nbsp; iPhone &nbsp;·&nbsp; iPad &nbsp;·&nbsp; Apple Watch</p>
+        <h1>Görevlerinize zaman ayırın.</h1>
+        <p class="hero-subtitle">Toplantılar arasındaki boşlukları bulun. Ücretsiz olarak çevrimdışı plan yapın veya Mac’te kendi yapay zekâ asistanınızı bağlayın.</p>
         <div class="hero-buttons">
-          <a class="btn primary btn-lg" href="/tr/download/">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Lorvex&#39;i İndirin
-          </a>
-          <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            GitHub&#39;da Görüntüle
-          </a>
+          <a class="btn primary btn-lg" href="/tr/download/">Lorvex&#39;i İndirin</a>
+          <a class="example-link" href="#in-practice">Asistan bağla <span aria-hidden="true">↓</span></a>
         </div>
       </div>
 
-      <div class="hero-visual">
-        <div class="app-mockup">
-          <div class="mockup-bar" aria-hidden="true">
-            <div class="window-dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <div class="mockup-title">Lorvex</div>
-            <div class="window-spacer"></div>
-          </div>
-          <div class="mockup-toast" aria-hidden="true"></div>
-          <div class="mockup-body">
-            <div class="mockup-sidebar" aria-hidden="true">
-              <button class="msb-capture" id="mockup-capture-btn" title="Quick Capture">+</button>
-              <div class="msb-item msb-active" data-view="today">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
-                Bugün
-              </div>
-              <div class="msb-item" data-view="calendar">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-                Takvim
-              </div>
-              <div class="msb-item" data-view="habits">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                Alışkanlıklar
-              </div>
-              <div class="msb-item" data-view="memory">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                AI Hafızası
-              </div>
-              <div class="msb-item" data-view="changelog">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                AI Etkinliği
-              </div>
-              <div class="msb-divider"></div>
-              <div class="msb-label">Listeler</div>
-              <div class="msb-item" data-view="list-work">
-                <span class="msb-dot" style="background:rgb(var(--accent))"></span>
-                İş
-              </div>
-              <div class="msb-item" data-view="list-personal">
-                <span class="msb-dot" style="background:rgb(var(--positive))"></span>
-                Kişisel
-              </div>
-            </div>
-            <div class="mockup-main">
-              
-              <div class="mockup-view mockup-view-active" data-view-id="today">
-                <div class="mockup-greeting">Günaydın</div>
-                <div class="mockup-heading">Çarşamba, 12 Mar</div>
-                <div class="mockup-progress">
-                  <div class="mockup-progress-bar"><div class="mockup-progress-fill" style="width:0%"></div></div>
-                  <span class="mockup-progress-text" data-total="5">0/5</span>
-                </div>
-                <div class="mockup-briefing">
-                  <div class="mockup-briefing-icon" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                  </div>
-                  Açılış konuşmasıyla başlayın — Cuma&#39;nın son tarihi buna bağlı. Mekana yanıt hızlı. Öğleden sonra derin çalışma için açık.
-                </div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Açılış konuşması taslağı</span>
-                    <span class="mockup-task-time">09:00 – 09:45</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Mekana yanıt ver</span>
-                    <span class="mockup-task-time">11:10 – 11:25</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Derin çalışma bloğu</span>
-                    <span class="mockup-task-time">13:30 – 15:00</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Sunumu tamamla</span>
-                    <span class="mockup-task-badge">Bugün son tarih</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Masraf raporu gönder</span>
-                    <span class="mockup-task-badge mockup-badge-warn">2 gün gecikti</span>
-                  </label>
-                  <div class="mockup-task mockup-task-deferred">
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">İnceleme → yarına taşındı</span>
-                    <span class="mockup-task-time">ertelendi</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="calendar">
-                <div class="mockup-heading" id="mcal-month-title"></div>
-                <div class="mockup-cal-grid" id="mcal-grid"></div>
-                <div class="mockup-section-label" style="margin-top:10px" id="mcal-events-label">Bugünkü etkinlikler</div>
-                <div class="mockup-tasks" id="mcal-events-list">
-                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--accent))"></span><span class="mockup-task-name">Ekip toplantısı</span><span class="mockup-task-time">10:00</span></div>
-                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--warning))"></span><span class="mockup-task-name">Tasarım incelemesi</span><span class="mockup-task-time">14:30</span></div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="habits">
-                <div class="mockup-heading">Alışkanlıklar</div>
-                <div class="mockup-heatmap" aria-hidden="true">
-                  <div class="mhm mhm-0"></div><div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-1"></div><div class="mhm mhm-3"></div>
-                  <div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-1"></div><div class="mhm mhm-0"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
-                  <div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-0"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
-                </div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">Egzersiz</span>
-                    <span class="mockup-streak">12 gün üst üste</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" checked />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">Duolingo</span>
-                    <span class="mockup-streak">45 gün üst üste</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">30 dk okuma</span>
-                    <span class="mockup-streak">5 gün üst üste</span>
-                  </label>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="memory">
-                <div class="mockup-greeting">AI Hafızası</div>
-                <div class="mockup-heading">AI&#39;nin bildikleri</div>
-                <div class="mockup-mem-grid">
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">Çalışma tarzı</div>
-                    <div class="mockup-mem-val">Sabahları derin çalışmayı tercih eder. Toplantılar enerji tüketir. Yazma 2x sürer.</div>
-                  </div>
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">Mevcut projeler</div>
-                    <div class="mockup-mem-val">Sunum (Cuma), Q2 bütçe incelemesi, İşe alım.</div>
-                  </div>
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">Takvim tercihleri</div>
-                    <div class="mockup-mem-val">Çalışma saatleri 9-18. 10 öncesi toplantı yok. Öğle 12-13 korumalı.</div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="changelog">
-                <div class="mockup-greeting">AI Etkinliği</div>
-                <div class="mockup-heading">Son etkinlik</div>
-                <div class="mockup-log-list">
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-create">+</span><span class="mockup-log-text">&quot;Bütçe bölümü hazırla&quot; İş&#39;e eklendi</span><span class="mockup-log-time" data-log-offset="0"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-update">~</span><span class="mockup-log-text">Sunum görevine P1 öncelik atandı</span><span class="mockup-log-time" data-log-offset="1"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-plan">&#9670;</span><span class="mockup-log-text">Bugün planlandı: 3 görev ve bir brifing</span><span class="mockup-log-time" data-log-offset="2"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-defer">&#8594;</span><span class="mockup-log-text">Tasarım incelemesi yarına ertelendi</span><span class="mockup-log-time" data-log-offset="3"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-complete">&#10003;</span><span class="mockup-log-text">&quot;Mekana yanıt ver&quot; tamamlandı</span><span class="mockup-log-time" data-log-offset="4"></span></div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="list-work">
-                <div class="mockup-heading" style="border-left:3px solid rgb(var(--accent));padding-left:10px">İş</div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Açılış konuşması taslağı</span><span class="mockup-task-badge">P1</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Sunumu tamamla</span><span class="mockup-task-badge">P2</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Masraf raporu gönder</span><span class="mockup-task-badge mockup-badge-warn">P1</span></label>
-                </div>
-              </div>
-              <div class="mockup-view" data-view-id="list-personal">
-                <div class="mockup-heading" style="border-left:3px solid rgb(var(--positive));padding-left:10px">Kişisel</div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Mekana yanıt ver</span><span class="mockup-task-time">11:10 – 11:25</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Derin çalışma bloğu</span><span class="mockup-task-time">13:30 – 15:00</span></label>
-                </div>
-              </div>
-            </div>
-          </div>
+      
+      
+      <div class="tour" id="features">
+        <div class="tour-switch" role="group" aria-label="Özellikler" hidden>
+          
+          <button type="button" aria-controls="preview-today" aria-pressed="true">
+            Bugün
+          </button>
+          
+          <button type="button" aria-controls="preview-calendar" aria-pressed="false">
+            Takvim
+          </button>
+          
+          <button type="button" aria-controls="preview-habits" aria-pressed="false">
+            Alışkanlıklar
+          </button>
+          
         </div>
-        <p class="mockup-disclaimer">Basitleştirilmiş önizleme — gerçek uygulama çok daha fazlasını sunar.</p>
+        <div class="tour-notes" aria-live="polite" aria-atomic="true">
+          
+          <p id="note-today" >Başlamadan önce yaklaşan son tarihleri ve sıradaki işi görün.</p>
+          
+          <p id="note-calendar" hidden>Toplantılar arasında bir göreve zaman ayırın.</p>
+          
+          <p id="note-habits" hidden>Bir alışkanlığı işaretleyip haftanın nasıl geçtiğine bakın.</p>
+          
+        </div>
+        
+        <figure aria-describedby="note-today" id="preview-today" >
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/en-today-phone-dark.webp?v=1089fd6e9977">
+            <source media="(max-width: 639px)" srcset="/screens/en-today-phone.webp?v=67330fb8db0b">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/en-today-mac-dark.webp?v=f1564626a305">
+            <img src="/screens/en-today-mac.webp?v=32a5075d3d26" alt="Lorvex · Bugün"
+              fetchpriority="high">
+          </picture>
+        </figure>
+        
+        <figure aria-describedby="note-calendar" id="preview-calendar" hidden>
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/en-calendar-phone-dark.webp?v=560588b1f1cb">
+            <source media="(max-width: 639px)" srcset="/screens/en-calendar-phone.webp?v=ce0506eae2a1">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/en-calendar-mac-dark.webp?v=fb28af785be3">
+            <img src="/screens/en-calendar-mac.webp?v=a658e3052bc3" alt="Lorvex · Takvim"
+              loading="lazy">
+          </picture>
+        </figure>
+        
+        <figure aria-describedby="note-habits" id="preview-habits" hidden>
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/en-habits-phone-dark.webp?v=e21ffb9513b4">
+            <source media="(max-width: 639px)" srcset="/screens/en-habits-phone.webp?v=53f94413bac5">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/en-habits-mac-dark.webp?v=492b24940f23">
+            <img src="/screens/en-habits-mac.webp?v=d67dd84a36d0" alt="Lorvex · Alışkanlıklar"
+              loading="lazy">
+          </picture>
+        </figure>
+        
       </div>
     </section>
 
     
-    <section class="section reveal" id="paradigm">
+    <section class="section conversation" id="in-practice">
       <div class="section-intro">
-        <div class="section-kicker">Sorun</div>
-        <h2>Her planlama uygulaması çürür. Bu çürümez.</h2>
-        <p>Uygulamaları denediniz. Bir hafta çalışır, sonra suçluluk duyduğunuz bir birikmiş iş listesine dönüşür. Sorun irade değil — her sistemin sizi operatör yapmasıdır. Lorvex yapmaz.</p>
-      </div>
-
-      <div class="paradigm-grid">
-        <div class="paradigm-col paradigm-traditional">
-          <h3>Geleneksel uygulamalar</h3>
-          <ul>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Her görevi elle oluşturursunuz</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Öncelikleri ve son tarihleri siz belirlersiniz</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Büyüyen birikmiş işleri siz düzenlersiniz</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Her günü sıfırdan planlarsınız</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Tüm sistemi siz sürdürürsünüz</li>
-          </ul>
-        </div>
-        <div class="paradigm-col paradigm-lorvex">
-          <h3>Lorvex ile</h3>
-          <ul>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI görevleri sohbetten yakalar</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI öncelikleri dinamik belirler</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI sınıflandırır ve düzenler</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI günlük planınızı oluşturur</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>Siz gözden geçirir, karar verir ve uygularsınız</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    
-    <section class="section reveal" id="in-practice">
-      <div class="section-intro">
-        <div class="section-kicker">Demo</div>
-        <h2>İşte böyle hissettiriyor.</h2>
-        <p>Form yok. Sürükle-bırak yok. Ne olduğunu söyleyin, AI planı oluştursun.</p>
+        <div class="section-kicker">Asistan bağla · Mac</div>
+        <h2>Asistanınızla plan yapın.</h2>
+        <p>Mac’te güvendiğiniz bir asistanı bağlayabilirsiniz. Asistan Lorvex verilerini okuyabilir, değiştirebilir ve silebilir. Araç onaylarını asistanınızda yönetin.</p>
+        <a class="guide-link" href="/tr/mcp/">Kurulum kılavuzu <span aria-hidden="true">↗</span></a>
       </div>
 
       <div class="chat-window">
-        <div class="window-bar" aria-hidden="true">
-          <div class="window-dots">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-          </div>
-          <div class="window-label">Asistan</div>
-          <div class="window-spacer"></div>
-        </div>
-        <div class="chat-body chat-animate">
-          <div class="chat-typing"><div class="chat-typing-dots"><span></span><span></span><span></span></div></div>
+        <div class="window-label">Asistan · Demo</div>
+        <div class="chat-body">
           <div class="chat-msg chat-user">
             <div class="chat-bubble">Günümü planla. 10-11 ve 15-16 arası toplantılarım var, açılış konuşmasını bitirmem lazım.</div>
           </div>
@@ -553,22 +375,22 @@
             <div class="chat-bubble">
               <div class="chat-schedule">
                 <div class="chat-schedule-row">
-                  <span class="chat-time">09:00 – 09:45</span>
+                  <span class="chat-time" dir="ltr">09:00 – 09:45</span>
                   <span class="chat-task">Açılış konuşması taslağı</span>
                   <span class="chat-dur">45dk</span>
                 </div>
                 <div class="chat-schedule-row">
-                  <span class="chat-time">11:10 – 11:25</span>
+                  <span class="chat-time" dir="ltr">11:10 – 11:25</span>
                   <span class="chat-task">Mekana yanıt ver</span>
                   <span class="chat-dur">15dk</span>
                 </div>
                 <div class="chat-schedule-row">
-                  <span class="chat-time">13:30 – 15:00</span>
+                  <span class="chat-time" dir="ltr">13:30 – 15:00</span>
                   <span class="chat-task">Açılış konuşması sunumu</span>
                   <span class="chat-dur">90dk</span>
                 </div>
                 <div class="chat-schedule-row chat-schedule-deferred">
-                  <span class="chat-time">16:20</span>
+                  <span class="chat-time" dir="ltr">16:20</span>
                   <span class="chat-task">Tasarım incelemesini yarına taşı</span>
                   <span class="chat-dur"></span>
                 </div>
@@ -585,74 +407,6 @@
           </div>
         </div>
       </div>
-    </section>
-
-    
-    <section class="section section-alt reveal" id="how">
-      <div class="section-intro">
-        <div class="section-kicker">Nasıl Çalışır</div>
-        <h2>Üç adım. Öğrenme eğrisi yok.</h2>
-      </div>
-
-      <div class="steps-grid">
-        <article class="step-card reveal">
-          <div class="step-num">01</div>
-          <h3>Sohbette bahsedin</h3>
-          <p>AI asistanınıza ne yapmanız gerektiğini söyleyin — doğal dilde, herhangi bir sohbette. Form yok, gelen kutusu yok, elle giriş yok.</p>
-        </article>
-        <article class="step-card reveal">
-          <div class="step-num">02</div>
-          <h3>AI her şeyi düzenler</h3>
-          <p>Asistanınız görevler oluşturur, öncelikler belirler, süreleri tahmin eder, gününüzü planlar, bağımlılıkları izler ve gerekçelerini açıklar.</p>
-        </article>
-        <article class="step-card reveal">
-          <div class="step-num">03</div>
-          <h3>Lorvex&#39;i açın ve uygulayın</h3>
-          <p>Bugünü tek bir liste olarak görün; asistanınızın brifingi ve programınız hemen yanında. Görevleri tamamlayın, alışkanlıkları işaretleyin, haftanızı gözden geçirin.</p>
-        </article>
-      </div>
-    </section>
-
-    
-    <section class="section reveal" id="features">
-      <div class="section-intro">
-        <div class="section-kicker">Özellikler</div>
-        <h2>İhtiyacınız olan her şey. Yönetmeniz gereken hiçbir şey.</h2>
-      </div>
-
-      <div class="features-primary">
-        <article class="feature-card feature-large reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-          </div>
-          <h3>Bugün Görünümü</h3>
-          <p>Düzensiz bir birikinti değil — bugün için tek bir liste ve kısa bir brifing. Asistanınız bugüne neyin dahil olduğuna karar verir, neden önemli olduğunu açıklar ve riskli son tarihler konusunda uyarır.</p>
-        </article>
-        <article class="feature-card feature-large reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-          </div>
-          <h3>Takvim ve Zamanlama</h3>
-          <p>Lorvex, toplantılarınız ve çalışma saatleriniz etrafında zaman bloklarından oluşan bir plan önerir; asistanınız bu planı yeniden şekillendirebilir. Gün, hafta ve ay görünümleri. Görevler etkinliklere bağlanır.</p>
-        </article>
-      </div>
-      <div class="features-secondary">
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-          </div>
-          <h3>Alışkanlıklar ve İncelemeler</h3>
-          <p>Alışkanlıkları seriler ve ısı haritalarıyla takip edin. Günlük incelemeler ruh halini, enerjiyi ve kazanımları kaydeder.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-          </div>
-          <h3>AI için Tasarlandı</h3>
-          <p>Full MCP aracı, AI asistanınıza görevler, programlar ve bağlam üzerinde tam kontrol sağlar. Uygulamada AI yok — tüm zekâ asistanınızdan gelir.</p>
-          <p><a href="/tr/mcp/">Kurulum kılavuzu ↗</a></p>
-        </article>
-      </div>
 
       <div class="compat-strip">
         <span class="compat-label">Uyumlu</span>
@@ -668,7 +422,7 @@
     </section>
 
     
-    <section class="section section-alt reveal" id="devices">
+    <section class="section section-alt" id="devices">
       <div class="section-intro">
         <div class="section-kicker">Apple’a özgü</div>
         <h2>Tüm Apple aygıtlarınızda tek bir plan.</h2>
@@ -676,28 +430,28 @@
       </div>
 
       <div class="devices-grid">
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1.5 20h21"/></svg>
           </div>
           <h3>Mac</h3>
           <p>Tam çalışma alanı, menü çubuğunda Bugün ve her yerde klavye denetimi.</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
           </div>
           <h3>iPhone</h3>
           <p>Bugün tek bir liste olarak, programınız tek bakışta ve hızlı ekleme.</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
           </div>
           <h3>iPad</h3>
           <p>Bugün’ün yanında günün zaman çizelgesiyle kenar çubuklu bir düzen ve klavye kestirmeleri.</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6" width="11" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3"/><path d="M9 18l.5 3h5l.5-3"/></svg>
           </div>
@@ -719,7 +473,7 @@
     </section>
 
     
-    <section class="section reveal" id="trust">
+    <section class="section" id="trust">
       <div class="section-intro">
         <div class="section-kicker">Verileriniz</div>
         <h2>Yerel veri. Açık AI sınırı. Denetlenebilir değişiklikler.</h2>
@@ -727,22 +481,22 @@
       </div>
 
       <div class="trust-grid">
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           <h3>Yerel öncelikli</h3>
           <p>Cihazınızda SQLite. Bulut hesabı gerekmez.</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <h3>İçinde AI yok</h3>
           <p>Lorvex&#39;te yerleşik AI modeli yoktur. AI asistanınız MCP aracılığıyla bağlanır — sizin kontrol ettiğiniz harici, açık bir sınır.</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.66 0 3-4 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4-3-9s1.34-9 3-9"/></svg>
           <h3>İsteğe bağlı senkronizasyon</h3>
           <p>Apple aygıtlarınız arasında isteğe bağlı iCloud eşzamanlama.</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
           <h3>Açık kaynak</h3>
           <p>Apache 2.0. Her satır GitHub&#39;da denetlenebilir.</p>
@@ -751,9 +505,8 @@
     </section>
 
     
-    <section class="section cta-section reveal" id="get-started">
-      <p class="cta-quote">En iyi üretkenlik sistemi, hiç bakım gerektirmeyendir. Uygulamayı günde iki kez açın, önemli olanı görün ve işe koyulun.</p>
-      <h2 class="cta-title">Düzenlemeyi bırakın. Yapmaya başlayın.</h2>
+    <section class="section cta-section" id="get-started">
+      <p class="cta-quote">Mac, iPhone, iPad ve Apple Watch’ta ücretsiz. Eşzamanlamayı veya paylaşmayı seçmediğiniz sürece planlarınız aygıtınızda kalır.</p>
       <div class="cta-buttons">
         <a class="btn primary btn-lg" href="/tr/download/">Lorvex&#39;i İndirin</a>
         <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">GitHub&#39;da Yıldızlayın</a>
@@ -784,8 +537,8 @@
     </footer>
   </main>
   
-  <script src="/site.js?v=310da90476f2"></script>
+  <script src="/site.js?v=4fe78c920fd3"></script>
 
-  <script src="/lang-switcher.js?v=7f16e03c471d"></script>
+  <script src="/lang-switcher.js?v=f8ce06a9c2c5"></script>
 </body>
 </html>

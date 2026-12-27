@@ -5,8 +5,8 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
-  <meta name="description" content="你的 AI 助手管理任務、設定優先順序、安排你的一天。打開應用，直接看到該做什麼。" />
-  <title>Lorvex — AI 替你打理的規劃系統</title>
+  <meta name="description" content="在兩場會議之間，為待辦事項留點時間。免費，離線也能用。還能在 Mac 上連接自己的 AI 助理。" />
+  <title>Lorvex — 今天的事，什麼時候做？</title>
   
   <link rel="canonical" href="https://lorvex.app/zh-Hant/" />
   
@@ -15,8 +15,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <!-- Open Graph -->
-  <meta property="og:title" content="Lorvex — AI 替你打理的規劃系統" />
-  <meta property="og:description" content="你的 AI 助手管理任務、設定優先順序、安排你的一天。打開應用，直接看到該做什麼。" />
+  <meta property="og:title" content="Lorvex — 今天的事，什麼時候做？" />
+  <meta property="og:description" content="在兩場會議之間，為待辦事項留點時間。免費，離線也能用。還能在 Mac 上連接自己的 AI 助理。" />
   <meta property="og:type" content="website" />
   
   <meta property="og:url" content="https://lorvex.app/zh-Hant/" />
@@ -26,10 +26,10 @@
   <meta property="og:locale" content="zh-Hant" />
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Lorvex — AI 替你打理的規劃系統" />
-  <meta name="twitter:description" content="你的 AI 助手管理任務、設定優先順序、安排你的一天。打開應用，直接看到該做什麼。" />
+  <meta name="twitter:title" content="Lorvex — 今天的事，什麼時候做？" />
+  <meta name="twitter:description" content="在兩場會議之間，為待辦事項留點時間。免費，離線也能用。還能在 Mac 上連接自己的 AI 助理。" />
   <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
-  <link rel="stylesheet" href="/css/home.css?v=35e58c3313c5" />
+  <link rel="stylesheet" href="/css/home.css?v=a050e3026311" />
   <link rel="alternate" hreflang="en" href="https://lorvex.app/en/" />
   <link rel="alternate" hreflang="zh-Hans" href="https://lorvex.app/zh-Hans/" />
   <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/" />
@@ -64,17 +64,33 @@
 </head>
 <body><main class="page">
     <header class="site-head">
-      <p class="brand"><a href="/zh-Hant/">Lorvex</a></p>
-      
-        <a class="nav-cta" href="/zh-Hant/download/">下載</a>
-      
+      <p class="brand"><a href="/zh-Hant/"><img src="/icon-192.png?v=cc96eb43d702" alt="" width="36" height="36">Lorvex</a></p>
+      <nav class="nav">
+        
+        <a href="/zh-Hant/" class="current" aria-current="page">首頁</a>
+        
+        <a href="/zh-Hant/mcp/">MCP</a>
+        
+        <a href="/zh-Hant/vision/">願景</a>
+        
+        
+        <a href="/zh-Hant/trust/">信任</a>
+        
+        
+        <a href="/zh-Hant/download/">下載</a>
+        
+        <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        
+        <a href="/zh-Hant/changelog/">更新日誌</a>
+        
+      </nav>
       <div class="lang-switcher">
-        <button class="lang-switcher-btn" aria-expanded="false" aria-label="語言">
+        <button class="lang-switcher-btn" aria-haspopup="listbox" aria-controls="languages" aria-expanded="false" aria-label="語言">
           <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span class="lang-current">繁體中文</span>
           <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="lang-switcher-menu" role="listbox" aria-label="語言">
+        <div class="lang-switcher-menu" role="listbox" id="languages" aria-label="語言">
           
           <div class="lang-switcher-title">語言</div>
           <div class="lang-switcher-divider" aria-hidden="true"></div>
@@ -262,289 +278,95 @@
       </div>
     </header>
 
-    <nav class="nav">
-      
-      <a href="/zh-Hant/" class="current" aria-current="page">首頁</a>
-      
-      <a href="/zh-Hant/mcp/">MCP</a>
-      
-      <a href="/zh-Hant/vision/">願景</a>
-      
-      
-      <a href="/zh-Hant/trust/">信任</a>
-      
-      
-      <a href="/zh-Hant/download/">下載</a>
-      
-      <a href="https://github.com/boyugou/lorvex">GitHub</a>
-      
-      <a href="/zh-Hant/changelog/">更新日誌</a>
-      
-    </nav>
-
     
 
-    
     <section class="hero" aria-label="Lorvex 主視覺">
       <div class="hero-text">
-        <h1>AI 替你打理的<br>規劃系統。</h1>
-        <p class="hero-subtitle">你的 AI 助手管理任務、設定優先順序、安排你的一天。打開應用，直接看到該做什麼。</p>
+        <p class="platforms" dir="ltr">Mac &nbsp;·&nbsp; iPhone &nbsp;·&nbsp; iPad &nbsp;·&nbsp; Apple Watch</p>
+        <h1>今天的事，什麼時候做？</h1>
+        <p class="hero-subtitle">在兩場會議之間，為待辦事項留點時間。免費，離線也能用。還能在 Mac 上連接自己的 AI 助理。</p>
         <div class="hero-buttons">
-          <a class="btn primary btn-lg" href="/zh-Hant/download/">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            下載 Lorvex
-          </a>
-          <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            在 GitHub 上檢視
-          </a>
+          <a class="btn primary btn-lg" href="/zh-Hant/download/">下載 Lorvex</a>
+          <a class="example-link" href="#in-practice">連接助理 <span aria-hidden="true">↓</span></a>
         </div>
       </div>
 
-      <div class="hero-visual">
-        <div class="app-mockup">
-          <div class="mockup-bar" aria-hidden="true">
-            <div class="window-dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <div class="mockup-title">Lorvex</div>
-            <div class="window-spacer"></div>
-          </div>
-          <div class="mockup-toast" aria-hidden="true"></div>
-          <div class="mockup-body">
-            <div class="mockup-sidebar" aria-hidden="true">
-              <button class="msb-capture" id="mockup-capture-btn" title="Quick Capture">+</button>
-              <div class="msb-item msb-active" data-view="today">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
-                今天
-              </div>
-              <div class="msb-item" data-view="calendar">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-                行事曆
-              </div>
-              <div class="msb-item" data-view="habits">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                習慣
-              </div>
-              <div class="msb-item" data-view="memory">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                AI 記憶
-              </div>
-              <div class="msb-item" data-view="changelog">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                AI 活動
-              </div>
-              <div class="msb-divider"></div>
-              <div class="msb-label">清單</div>
-              <div class="msb-item" data-view="list-work">
-                <span class="msb-dot" style="background:rgb(var(--accent))"></span>
-                工作
-              </div>
-              <div class="msb-item" data-view="list-personal">
-                <span class="msb-dot" style="background:rgb(var(--positive))"></span>
-                個人
-              </div>
-            </div>
-            <div class="mockup-main">
-              
-              <div class="mockup-view mockup-view-active" data-view-id="today">
-                <div class="mockup-greeting">早安</div>
-                <div class="mockup-heading">3月12日 週三</div>
-                <div class="mockup-progress">
-                  <div class="mockup-progress-bar"><div class="mockup-progress-fill" style="width:0%"></div></div>
-                  <span class="mockup-progress-text" data-total="5">0/5</span>
-                </div>
-                <div class="mockup-briefing">
-                  <div class="mockup-briefing-icon" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                  </div>
-                  先做主題演講——週五的截止日期等著它。場地回覆很快。下午留給深度工作。
-                </div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">起草主題演講開場</span>
-                    <span class="mockup-task-time">09:00 – 09:45</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">回覆場地方</span>
-                    <span class="mockup-task-time">11:10 – 11:25</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">深度工作時段</span>
-                    <span class="mockup-task-time">13:30 – 15:00</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">完成簡報終稿</span>
-                    <span class="mockup-task-badge">今天到期</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">提交報銷單</span>
-                    <span class="mockup-task-badge mockup-badge-warn">逾期2天</span>
-                  </label>
-                  <div class="mockup-task mockup-task-deferred">
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">審查 → 已移至明天</span>
-                    <span class="mockup-task-time">已推遲</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="calendar">
-                <div class="mockup-heading" id="mcal-month-title"></div>
-                <div class="mockup-cal-grid" id="mcal-grid"></div>
-                <div class="mockup-section-label" style="margin-top:10px" id="mcal-events-label">今日行程</div>
-                <div class="mockup-tasks" id="mcal-events-list">
-                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--accent))"></span><span class="mockup-task-name">團隊站會</span><span class="mockup-task-time">10:00</span></div>
-                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--warning))"></span><span class="mockup-task-name">設計評審</span><span class="mockup-task-time">14:30</span></div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="habits">
-                <div class="mockup-heading">習慣</div>
-                <div class="mockup-heatmap" aria-hidden="true">
-                  <div class="mhm mhm-0"></div><div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-1"></div><div class="mhm mhm-3"></div>
-                  <div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-1"></div><div class="mhm mhm-0"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
-                  <div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-0"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
-                </div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">運動</span>
-                    <span class="mockup-streak">連續12天</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" checked />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">Duolingo</span>
-                    <span class="mockup-streak">連續45天</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">閱讀30分鐘</span>
-                    <span class="mockup-streak">連續5天</span>
-                  </label>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="memory">
-                <div class="mockup-greeting">AI 記憶</div>
-                <div class="mockup-heading">AI 了解的</div>
-                <div class="mockup-mem-grid">
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">工作風格</div>
-                    <div class="mockup-mem-val">早上偏好深度工作。會議消耗精力。寫作耗時約為預估的2倍。</div>
-                  </div>
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">當前專案</div>
-                    <div class="mockup-mem-val">主題演講（週五截止）、Q2預算審查、團隊招聘。</div>
-                  </div>
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">日程偏好</div>
-                    <div class="mockup-mem-val">工作時間 9-18。10點前不開會。午休 12-13 受保護。</div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="changelog">
-                <div class="mockup-greeting">AI 活動</div>
-                <div class="mockup-heading">近期活動</div>
-                <div class="mockup-log-list">
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-create">+</span><span class="mockup-log-text">在「工作」中建立了「準備預算部分」</span><span class="mockup-log-time" data-log-offset="0"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-update">~</span><span class="mockup-log-text">將主題演講任務優先級設為 P1</span><span class="mockup-log-time" data-log-offset="1"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-plan">&#9670;</span><span class="mockup-log-text">已規劃今天：3項任務與一則簡報</span><span class="mockup-log-time" data-log-offset="2"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-defer">&#8594;</span><span class="mockup-log-text">將設計評審推遲至明天</span><span class="mockup-log-time" data-log-offset="3"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-complete">&#10003;</span><span class="mockup-log-text">完成了「回覆場地方」</span><span class="mockup-log-time" data-log-offset="4"></span></div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="list-work">
-                <div class="mockup-heading" style="border-left:3px solid rgb(var(--accent));padding-left:10px">工作</div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">起草主題演講開場</span><span class="mockup-task-badge">P1</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">完成簡報終稿</span><span class="mockup-task-badge">P2</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">提交報銷單</span><span class="mockup-task-badge mockup-badge-warn">P1</span></label>
-                </div>
-              </div>
-              <div class="mockup-view" data-view-id="list-personal">
-                <div class="mockup-heading" style="border-left:3px solid rgb(var(--positive));padding-left:10px">個人</div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">回覆場地方</span><span class="mockup-task-time">11:10 – 11:25</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">深度工作時段</span><span class="mockup-task-time">13:30 – 15:00</span></label>
-                </div>
-              </div>
-            </div>
-          </div>
+      
+      
+      <div class="tour" id="features">
+        <div class="tour-switch" role="group" aria-label="功能" hidden>
+          
+          <button type="button" aria-controls="preview-today" aria-pressed="true">
+            今天
+          </button>
+          
+          <button type="button" aria-controls="preview-calendar" aria-pressed="false">
+            行事曆
+          </button>
+          
+          <button type="button" aria-controls="preview-habits" aria-pressed="false">
+            習慣
+          </button>
+          
         </div>
-        <p class="mockup-disclaimer">簡化預覽——實際應用功能遠不止於此。</p>
+        <div class="tour-notes" aria-live="polite" aria-atomic="true">
+          
+          <p id="note-today" >哪些事快到期了？下一場會議幾點開始？</p>
+          
+          <p id="note-calendar" hidden>找出會議之間的空檔，為待辦事項留出時間。</p>
+          
+          <p id="note-habits" hidden>記錄今天的習慣，看看這週堅持了幾天。</p>
+          
+        </div>
+        
+        <figure aria-describedby="note-today" id="preview-today" >
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/zh-Hant-today-phone-dark.webp?v=d7967ae76fab">
+            <source media="(max-width: 639px)" srcset="/screens/zh-Hant-today-phone.webp?v=8aa736257bc9">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/zh-Hant-today-mac-dark.webp?v=b5636c6ef4cd">
+            <img src="/screens/zh-Hant-today-mac.webp?v=2f125d47184d" alt="Lorvex · 今天"
+              fetchpriority="high">
+          </picture>
+        </figure>
+        
+        <figure aria-describedby="note-calendar" id="preview-calendar" hidden>
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/zh-Hant-calendar-phone-dark.webp?v=7d8a04ff14e2">
+            <source media="(max-width: 639px)" srcset="/screens/zh-Hant-calendar-phone.webp?v=77098b832d9e">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/zh-Hant-calendar-mac-dark.webp?v=f17d776c2c85">
+            <img src="/screens/zh-Hant-calendar-mac.webp?v=203e1feee31e" alt="Lorvex · 行事曆"
+              loading="lazy">
+          </picture>
+        </figure>
+        
+        <figure aria-describedby="note-habits" id="preview-habits" hidden>
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/zh-Hant-habits-phone-dark.webp?v=5b698e6e6f52">
+            <source media="(max-width: 639px)" srcset="/screens/zh-Hant-habits-phone.webp?v=c3cddee70cdb">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/zh-Hant-habits-mac-dark.webp?v=78ca90d16b3b">
+            <img src="/screens/zh-Hant-habits-mac.webp?v=7a39f9b1e455" alt="Lorvex · 習慣"
+              loading="lazy">
+          </picture>
+        </figure>
+        
       </div>
     </section>
 
     
-    <section class="section reveal" id="paradigm">
+    <section class="section conversation" id="in-practice">
       <div class="section-intro">
-        <div class="section-kicker">問題</div>
-        <h2>每個規劃應用都會荒廢。這個不會。</h2>
-        <p>你試過那些應用了。用了一週就變成讓你心虛的待辦清單。問題不在自制力——而是每個系統都讓你自己當管理員。Lorvex 不是。</p>
-      </div>
-
-      <div class="paradigm-grid">
-        <div class="paradigm-col paradigm-traditional">
-          <h3>傳統應用</h3>
-          <ul>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>每個任務都得你手動建立</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>優先順序和截止日期你來定</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>越積越多的待辦你來整理</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>每天的計畫你從頭排</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>整個系統你來維護</li>
-          </ul>
-        </div>
-        <div class="paradigm-col paradigm-lorvex">
-          <h3>用 Lorvex</h3>
-          <ul>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI 從對話中擷取任務</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI 動態設定優先順序</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI 分類和整理</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI 編排你的每日計畫</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>你審閱、決策、執行</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    
-    <section class="section reveal" id="in-practice">
-      <div class="section-intro">
-        <div class="section-kicker">示範</div>
-        <h2>用起來就是這種感覺。</h2>
-        <p>不用填表，不用拖拉。直接說發生了什麼，AI 就把計畫排好了。</p>
+        <div class="section-kicker">連接助理 · Mac</div>
+        <h2>和助理一起安排一天</h2>
+        <p>在 Mac 上連接你信任的助理。它能讀取、修改和刪除資料。哪些操作需要你確認，由你在助理中設定。</p>
+        <a class="guide-link" href="/zh-Hant/mcp/">設定指南 <span aria-hidden="true">↗</span></a>
       </div>
 
       <div class="chat-window">
-        <div class="window-bar" aria-hidden="true">
-          <div class="window-dots">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-          </div>
-          <div class="window-label">助手</div>
-          <div class="window-spacer"></div>
-        </div>
-        <div class="chat-body chat-animate">
-          <div class="chat-typing"><div class="chat-typing-dots"><span></span><span></span><span></span></div></div>
+        <div class="window-label">助手 · 示範</div>
+        <div class="chat-body">
           <div class="chat-msg chat-user">
             <div class="chat-bubble">幫我排今天的計畫。10-11 和 15-16 有會，我需要把主題演講搞定。</div>
           </div>
@@ -553,22 +375,22 @@
             <div class="chat-bubble">
               <div class="chat-schedule">
                 <div class="chat-schedule-row">
-                  <span class="chat-time">09:00 – 09:45</span>
+                  <span class="chat-time" dir="ltr">09:00 – 09:45</span>
                   <span class="chat-task">起草主題演講開場</span>
                   <span class="chat-dur">45 分鐘</span>
                 </div>
                 <div class="chat-schedule-row">
-                  <span class="chat-time">11:10 – 11:25</span>
+                  <span class="chat-time" dir="ltr">11:10 – 11:25</span>
                   <span class="chat-task">回覆場地方</span>
                   <span class="chat-dur">15 分鐘</span>
                 </div>
                 <div class="chat-schedule-row">
-                  <span class="chat-time">13:30 – 15:00</span>
+                  <span class="chat-time" dir="ltr">13:30 – 15:00</span>
                   <span class="chat-task">製作主題演講簡報</span>
                   <span class="chat-dur">90 分鐘</span>
                 </div>
                 <div class="chat-schedule-row chat-schedule-deferred">
-                  <span class="chat-time">16:20</span>
+                  <span class="chat-time" dir="ltr">16:20</span>
                   <span class="chat-task">設計審查移至明天</span>
                   <span class="chat-dur"></span>
                 </div>
@@ -581,77 +403,9 @@
           </div>
 
           <div class="chat-msg chat-ai">
-            <div class="chat-bubble">已更新：保留了主題演講工作，推遲了其餘事項，下午安排更輕鬆。</div>
+            <div class="chat-bubble">今天只保留演講準備，其他待辦事項已經往後排了。</div>
           </div>
         </div>
-      </div>
-    </section>
-
-    
-    <section class="section section-alt reveal" id="how">
-      <div class="section-intro">
-        <div class="section-kicker">使用方式</div>
-        <h2>三步上手，零學習門檻。</h2>
-      </div>
-
-      <div class="steps-grid">
-        <article class="step-card reveal">
-          <div class="step-num">01</div>
-          <h3>在對話中提一句</h3>
-          <p>用自然語言告訴你的 AI 助手要做什麼——在任何對話中。不用填表、不用收件匣、不用手動輸入。</p>
-        </article>
-        <article class="step-card reveal">
-          <div class="step-num">02</div>
-          <h3>AI 搞定一切</h3>
-          <p>你的助手建立任務、設定優先順序、估算時長、安排行程、追蹤相依性，並解釋它的判斷。</p>
-        </article>
-        <article class="step-card reveal">
-          <div class="step-num">03</div>
-          <h3>打開 Lorvex 執行</h3>
-          <p>今天的事都在一份清單裡，旁邊是助手的簡報和你的行程。完成任務、打卡習慣、回顧這一週。</p>
-        </article>
-      </div>
-    </section>
-
-    
-    <section class="section reveal" id="features">
-      <div class="section-intro">
-        <div class="section-kicker">功能</div>
-        <h2>你需要的都有。不需要你來管。</h2>
-      </div>
-
-      <div class="features-primary">
-        <article class="feature-card feature-large reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-          </div>
-          <h3>今日檢視</h3>
-          <p>不是一堆未經整理的待辦，而是一份今天的清單和一段簡報。你的助手決定哪些事該放進今天，說明為什麼重要，並提醒有風險的截止日期。</p>
-        </article>
-        <article class="feature-card feature-large reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-          </div>
-          <h3>行事曆與排程</h3>
-          <p>Lorvex 會圍繞你的會議和工作時間，提出按時段排好的計畫，你的助手可以隨時調整。提供日、週、月檢視，任務可連結行事曆事件。</p>
-        </article>
-      </div>
-      <div class="features-secondary">
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-          </div>
-          <h3>習慣與回顧</h3>
-          <p>用連續打卡和熱力圖追蹤習慣。每日回顧記錄心情、精力和收穫。</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-          </div>
-          <h3>為 AI 而生</h3>
-          <p>完整的 MCP 工具介面讓你的 AI 助手可以建立、更新、安排和組織任務。應用內無 AI——所有智慧來自你的助手。</p>
-          <p><a href="/zh-Hant/mcp/">設定指南 ↗</a></p>
-        </article>
       </div>
 
       <div class="compat-strip">
@@ -668,7 +422,7 @@
     </section>
 
     
-    <section class="section section-alt reveal" id="devices">
+    <section class="section section-alt" id="devices">
       <div class="section-intro">
         <div class="section-kicker">Apple 原生</div>
         <h2>一份計畫，貫穿你的每台 Apple 裝置。</h2>
@@ -676,28 +430,28 @@
       </div>
 
       <div class="devices-grid">
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1.5 20h21"/></svg>
           </div>
           <h3>Mac</h3>
           <p>完整的工作區、選單列中的今日概覽，以及全程鍵盤操作。</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
           </div>
           <h3>iPhone</h3>
           <p>今天的一份清單、一目了然的行程，還有快速記錄。</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
           </div>
           <h3>iPad</h3>
           <p>側邊欄版面，當天的時間軸就在「今天」旁邊，並支援鍵盤快速鍵。</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6" width="11" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3"/><path d="M9 18l.5 3h5l.5-3"/></svg>
           </div>
@@ -719,7 +473,7 @@
     </section>
 
     
-    <section class="section reveal" id="trust">
+    <section class="section" id="trust">
       <div class="section-intro">
         <div class="section-kicker">你的資料</div>
         <h2>資料在本地。AI 邊界清晰。變更可追溯。</h2>
@@ -727,22 +481,22 @@
       </div>
 
       <div class="trust-grid">
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           <h3>本地優先</h3>
           <p>SQLite 存在你的裝置上，不需要雲端帳號。</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <h3>無內建 AI</h3>
           <p>Lorvex 沒有內建 AI 模型。你的 AI 助手透過 MCP 連接——一個你控制的外部、明確的邊界。</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.66 0 3-4 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4-3-9s1.34-9 3-9"/></svg>
           <h3>可選同步</h3>
           <p>可選的 iCloud 同步，可在你的 Apple 裝置之間同步資料。</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
           <h3>開源</h3>
           <p>Apache 2.0 授權。每一行程式碼都可以在 GitHub 上審查。</p>
@@ -751,9 +505,8 @@
     </section>
 
     
-    <section class="section cta-section reveal" id="get-started">
-      <p class="cta-quote">最好的效率系統，是你永遠不需要維護的系統。一天打開應用兩次，看到重要的事，然後去做。</p>
-      <h2 class="cta-title">別再整理了。去做事。</h2>
+    <section class="section cta-section" id="get-started">
+      <p class="cta-quote">Mac、iPhone、iPad 和 Apple Watch 皆可免費使用。計畫儲存在裝置上，由你決定是否同步或分享。</p>
       <div class="cta-buttons">
         <a class="btn primary btn-lg" href="/zh-Hant/download/">下載 Lorvex</a>
         <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">在 GitHub 上加星</a>
@@ -784,8 +537,8 @@
     </footer>
   </main>
   
-  <script src="/site.js?v=310da90476f2"></script>
+  <script src="/site.js?v=4fe78c920fd3"></script>
 
-  <script src="/lang-switcher.js?v=7f16e03c471d"></script>
+  <script src="/lang-switcher.js?v=f8ce06a9c2c5"></script>
 </body>
 </html>

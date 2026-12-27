@@ -5,8 +5,8 @@
   <meta name="color-scheme" content="light dark" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
-  <meta name="description" content="Je AI-assistent beheert taken, stelt prioriteiten in en plant je dag. Jij opent de app en ziet precies wat je nu moet doen." />
-  <title>Lorvex — De planner die je AI draaiende houdt</title>
+  <meta name="description" content="Benut de tijd tussen afspraken. Plan gratis offline of koppel je eigen AI-assistent op de Mac." />
+  <title>Lorvex — Vind tijd voor je taken.</title>
   
   <link rel="canonical" href="https://lorvex.app/nl/" />
   
@@ -15,8 +15,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <!-- Open Graph -->
-  <meta property="og:title" content="Lorvex — De planner die je AI draaiende houdt" />
-  <meta property="og:description" content="Je AI-assistent beheert taken, stelt prioriteiten in en plant je dag. Jij opent de app en ziet precies wat je nu moet doen." />
+  <meta property="og:title" content="Lorvex — Vind tijd voor je taken." />
+  <meta property="og:description" content="Benut de tijd tussen afspraken. Plan gratis offline of koppel je eigen AI-assistent op de Mac." />
   <meta property="og:type" content="website" />
   
   <meta property="og:url" content="https://lorvex.app/nl/" />
@@ -26,10 +26,10 @@
   <meta property="og:locale" content="nl" />
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:title" content="Lorvex — De planner die je AI draaiende houdt" />
-  <meta name="twitter:description" content="Je AI-assistent beheert taken, stelt prioriteiten in en plant je dag. Jij opent de app en ziet precies wat je nu moet doen." />
+  <meta name="twitter:title" content="Lorvex — Vind tijd voor je taken." />
+  <meta name="twitter:description" content="Benut de tijd tussen afspraken. Plan gratis offline of koppel je eigen AI-assistent op de Mac." />
   <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
-  <link rel="stylesheet" href="/css/home.css?v=35e58c3313c5" />
+  <link rel="stylesheet" href="/css/home.css?v=a050e3026311" />
   <link rel="alternate" hreflang="en" href="https://lorvex.app/en/" />
   <link rel="alternate" hreflang="zh-Hans" href="https://lorvex.app/zh-Hans/" />
   <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/" />
@@ -64,17 +64,33 @@
 </head>
 <body><main class="page">
     <header class="site-head">
-      <p class="brand"><a href="/nl/">Lorvex</a></p>
-      
-        <a class="nav-cta" href="/nl/download/">Download</a>
-      
+      <p class="brand"><a href="/nl/"><img src="/icon-192.png?v=cc96eb43d702" alt="" width="36" height="36">Lorvex</a></p>
+      <nav class="nav">
+        
+        <a href="/nl/" class="current" aria-current="page">Home</a>
+        
+        <a href="/nl/mcp/">MCP</a>
+        
+        <a href="/nl/vision/">Visie</a>
+        
+        
+        <a href="/nl/trust/">Vertrouwen</a>
+        
+        
+        <a href="/nl/download/">Download</a>
+        
+        <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        
+        <a href="/nl/changelog/">Changelog</a>
+        
+      </nav>
       <div class="lang-switcher">
-        <button class="lang-switcher-btn" aria-expanded="false" aria-label="Taal">
+        <button class="lang-switcher-btn" aria-haspopup="listbox" aria-controls="languages" aria-expanded="false" aria-label="Taal">
           <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span class="lang-current">Nederlands</span>
           <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="lang-switcher-menu" role="listbox" aria-label="Taal">
+        <div class="lang-switcher-menu" role="listbox" id="languages" aria-label="Taal">
           
           <div class="lang-switcher-title">Taal</div>
           <div class="lang-switcher-divider" aria-hidden="true"></div>
@@ -262,289 +278,95 @@
       </div>
     </header>
 
-    <nav class="nav">
-      
-      <a href="/nl/" class="current" aria-current="page">Home</a>
-      
-      <a href="/nl/mcp/">MCP</a>
-      
-      <a href="/nl/vision/">Visie</a>
-      
-      
-      <a href="/nl/trust/">Vertrouwen</a>
-      
-      
-      <a href="/nl/download/">Download</a>
-      
-      <a href="https://github.com/boyugou/lorvex">GitHub</a>
-      
-      <a href="/nl/changelog/">Changelog</a>
-      
-    </nav>
-
     
 
-    
     <section class="hero" aria-label="Lorvex-hoofdsectie">
       <div class="hero-text">
-        <h1>De planner die je AI<br>draaiende houdt.</h1>
-        <p class="hero-subtitle">Je AI-assistent beheert taken, stelt prioriteiten in en plant je dag. Jij opent de app en ziet precies wat je nu moet doen.</p>
+        <p class="platforms" dir="ltr">Mac &nbsp;·&nbsp; iPhone &nbsp;·&nbsp; iPad &nbsp;·&nbsp; Apple Watch</p>
+        <h1>Vind tijd voor je taken.</h1>
+        <p class="hero-subtitle">Benut de tijd tussen afspraken. Plan gratis offline of koppel je eigen AI-assistent op de Mac.</p>
         <div class="hero-buttons">
-          <a class="btn primary btn-lg" href="/nl/download/">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7,10 12,15 17,10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download Lorvex
-          </a>
-          <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/></svg>
-            Bekijk op GitHub
-          </a>
+          <a class="btn primary btn-lg" href="/nl/download/">Download Lorvex</a>
+          <a class="example-link" href="#in-practice">Een assistent verbinden <span aria-hidden="true">↓</span></a>
         </div>
       </div>
 
-      <div class="hero-visual">
-        <div class="app-mockup">
-          <div class="mockup-bar" aria-hidden="true">
-            <div class="window-dots">
-              <span class="dot red"></span>
-              <span class="dot yellow"></span>
-              <span class="dot green"></span>
-            </div>
-            <div class="mockup-title">Lorvex</div>
-            <div class="window-spacer"></div>
-          </div>
-          <div class="mockup-toast" aria-hidden="true"></div>
-          <div class="mockup-body">
-            <div class="mockup-sidebar" aria-hidden="true">
-              <button class="msb-capture" id="mockup-capture-btn" title="Quick Capture">+</button>
-              <div class="msb-item msb-active" data-view="today">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></svg>
-                Vandaag
-              </div>
-              <div class="msb-item" data-view="calendar">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-                Agenda
-              </div>
-              <div class="msb-item" data-view="habits">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                Gewoontes
-              </div>
-              <div class="msb-item" data-view="memory">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                AI-geheugen
-              </div>
-              <div class="msb-item" data-view="changelog">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
-                AI-activiteit
-              </div>
-              <div class="msb-divider"></div>
-              <div class="msb-label">Lijsten</div>
-              <div class="msb-item" data-view="list-work">
-                <span class="msb-dot" style="background:rgb(var(--accent))"></span>
-                Werk
-              </div>
-              <div class="msb-item" data-view="list-personal">
-                <span class="msb-dot" style="background:rgb(var(--positive))"></span>
-                Persoonlijk
-              </div>
-            </div>
-            <div class="mockup-main">
-              
-              <div class="mockup-view mockup-view-active" data-view-id="today">
-                <div class="mockup-greeting">Goedemorgen</div>
-                <div class="mockup-heading">Woensdag 12 mrt</div>
-                <div class="mockup-progress">
-                  <div class="mockup-progress-bar"><div class="mockup-progress-fill" style="width:0%"></div></div>
-                  <span class="mockup-progress-text" data-total="5">0/5</span>
-                </div>
-                <div class="mockup-briefing">
-                  <div class="mockup-briefing-icon" aria-hidden="true">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                  </div>
-                  Begin met de keynote — de deadline van vrijdag hangt ervan af. Het antwoord naar de locatie is snel geregeld. De middag blijft vrij voor diep werk.
-                </div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Concept keynote-opening</span>
-                    <span class="mockup-task-time">09:00 – 09:45</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Antwoord aan locatie</span>
-                    <span class="mockup-task-time">11:10 – 11:25</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Blok voor diep werk</span>
-                    <span class="mockup-task-time">13:30 – 15:00</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Presentatie afronden</span>
-                    <span class="mockup-task-badge">Vervalt vandaag</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Onkostennota indienen</span>
-                    <span class="mockup-task-badge mockup-badge-warn">2 dagen te laat</span>
-                  </label>
-                  <div class="mockup-task mockup-task-deferred">
-                    <span class="mockup-check"></span>
-                    <span class="mockup-task-name">Review → naar morgen verplaatst</span>
-                    <span class="mockup-task-time">uitgesteld</span>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="calendar">
-                <div class="mockup-heading" id="mcal-month-title"></div>
-                <div class="mockup-cal-grid" id="mcal-grid"></div>
-                <div class="mockup-section-label" style="margin-top:10px" id="mcal-events-label">Gebeurtenissen vandaag</div>
-                <div class="mockup-tasks" id="mcal-events-list">
-                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--accent))"></span><span class="mockup-task-name">Team stand-up</span><span class="mockup-task-time">10:00</span></div>
-                  <div class="mockup-task"><span class="mockup-event-dot" style="background:rgb(var(--warning))"></span><span class="mockup-task-name">Design review</span><span class="mockup-task-time">14:30</span></div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="habits">
-                <div class="mockup-heading">Gewoontes</div>
-                <div class="mockup-heatmap" aria-hidden="true">
-                  <div class="mhm mhm-0"></div><div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-1"></div><div class="mhm mhm-3"></div>
-                  <div class="mhm mhm-2"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-1"></div><div class="mhm mhm-0"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
-                  <div class="mhm mhm-1"></div><div class="mhm mhm-2"></div><div class="mhm mhm-0"></div><div class="mhm mhm-3"></div><div class="mhm mhm-3"></div><div class="mhm mhm-2"></div><div class="mhm mhm-3"></div>
-                </div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">Exercise</span>
-                    <span class="mockup-streak">12-day streak</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" checked />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">Duolingo</span>
-                    <span class="mockup-streak">45-day streak</span>
-                  </label>
-                  <label class="mockup-task mockup-task-interactive mockup-habit-row">
-                    <input type="checkbox" class="mockup-checkbox" />
-                    <span class="mockup-check mockup-check-round"></span>
-                    <span class="mockup-task-name">Read 30 min</span>
-                    <span class="mockup-streak">5-day streak</span>
-                  </label>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="memory">
-                <div class="mockup-greeting">AI-geheugen</div>
-                <div class="mockup-heading">Wat AI weet</div>
-                <div class="mockup-mem-grid">
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">Werkstijl</div>
-                    <div class="mockup-mem-val">Verkiest diep werk &#39;s ochtends. Vergaderingen kosten energie. Schrijven duurt 2x.</div>
-                  </div>
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">Huidige projecten</div>
-                    <div class="mockup-mem-val">Presentatie (vrijdag), Q2-budgetreview, Wervingspipeline.</div>
-                  </div>
-                  <div class="mockup-mem-card">
-                    <div class="mockup-mem-key">Agendavoorkeuren</div>
-                    <div class="mockup-mem-val">Werktijden 9-18. Geen vergaderingen voor 10u. Lunch 12-13 beschermd.</div>
-                  </div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="changelog">
-                <div class="mockup-greeting">AI-activiteit</div>
-                <div class="mockup-heading">Recente activiteit</div>
-                <div class="mockup-log-list">
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-create">+</span><span class="mockup-log-text">&quot;Budgetsectie voorbereiden&quot; aangemaakt in Werk</span><span class="mockup-log-time" data-log-offset="0"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-update">~</span><span class="mockup-log-text">Prioriteit P1 ingesteld op presentatie</span><span class="mockup-log-time" data-log-offset="1"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-plan">&#9670;</span><span class="mockup-log-text">Vandaag gepland: 3 taken en een briefing</span><span class="mockup-log-time" data-log-offset="2"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-defer">&#8594;</span><span class="mockup-log-text">Design review uitgesteld naar morgen</span><span class="mockup-log-time" data-log-offset="3"></span></div>
-                  <div class="mockup-log-item"><span class="mockup-log-op mockup-log-complete">&#10003;</span><span class="mockup-log-text">&quot;Antwoord aan locatie&quot; voltooid</span><span class="mockup-log-time" data-log-offset="4"></span></div>
-                </div>
-              </div>
-              
-              <div class="mockup-view" data-view-id="list-work">
-                <div class="mockup-heading" style="border-left:3px solid rgb(var(--accent));padding-left:10px">Werk</div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Concept keynote-opening</span><span class="mockup-task-badge">P1</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Presentatie afronden</span><span class="mockup-task-badge">P2</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Onkostennota indienen</span><span class="mockup-task-badge mockup-badge-warn">P1</span></label>
-                </div>
-              </div>
-              <div class="mockup-view" data-view-id="list-personal">
-                <div class="mockup-heading" style="border-left:3px solid rgb(var(--positive));padding-left:10px">Persoonlijk</div>
-                <div class="mockup-tasks">
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Antwoord aan locatie</span><span class="mockup-task-time">11:10 – 11:25</span></label>
-                  <label class="mockup-task mockup-task-interactive"><input type="checkbox" class="mockup-checkbox" /><span class="mockup-check"></span><span class="mockup-task-name">Blok voor diep werk</span><span class="mockup-task-time">13:30 – 15:00</span></label>
-                </div>
-              </div>
-            </div>
-          </div>
+      
+      
+      <div class="tour" id="features">
+        <div class="tour-switch" role="group" aria-label="Functies" hidden>
+          
+          <button type="button" aria-controls="preview-today" aria-pressed="true">
+            Vandaag
+          </button>
+          
+          <button type="button" aria-controls="preview-calendar" aria-pressed="false">
+            Agenda
+          </button>
+          
+          <button type="button" aria-controls="preview-habits" aria-pressed="false">
+            Gewoontes
+          </button>
+          
         </div>
-        <p class="mockup-disclaimer">Vereenvoudigd voorbeeld — de echte app biedt veel meer.</p>
+        <div class="tour-notes" aria-live="polite" aria-atomic="true">
+          
+          <p id="note-today" >Bekijk voor je begint de deadlines en wat er straks op de planning staat.</p>
+          
+          <p id="note-calendar" hidden>Plan een taak in tussen twee afspraken.</p>
+          
+          <p id="note-habits" hidden>Vink een gewoonte af en bekijk hoe je week verloopt.</p>
+          
+        </div>
+        
+        <figure aria-describedby="note-today" id="preview-today" >
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/en-today-phone-dark.webp?v=1089fd6e9977">
+            <source media="(max-width: 639px)" srcset="/screens/en-today-phone.webp?v=67330fb8db0b">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/en-today-mac-dark.webp?v=f1564626a305">
+            <img src="/screens/en-today-mac.webp?v=32a5075d3d26" alt="Lorvex · Vandaag"
+              fetchpriority="high">
+          </picture>
+        </figure>
+        
+        <figure aria-describedby="note-calendar" id="preview-calendar" hidden>
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/en-calendar-phone-dark.webp?v=560588b1f1cb">
+            <source media="(max-width: 639px)" srcset="/screens/en-calendar-phone.webp?v=ce0506eae2a1">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/en-calendar-mac-dark.webp?v=fb28af785be3">
+            <img src="/screens/en-calendar-mac.webp?v=a658e3052bc3" alt="Lorvex · Agenda"
+              loading="lazy">
+          </picture>
+        </figure>
+        
+        <figure aria-describedby="note-habits" id="preview-habits" hidden>
+          
+          <picture>
+            <source media="(max-width: 639px) and (prefers-color-scheme: dark)" srcset="/screens/en-habits-phone-dark.webp?v=e21ffb9513b4">
+            <source media="(max-width: 639px)" srcset="/screens/en-habits-phone.webp?v=53f94413bac5">
+            <source media="(prefers-color-scheme: dark)" srcset="/screens/en-habits-mac-dark.webp?v=492b24940f23">
+            <img src="/screens/en-habits-mac.webp?v=d67dd84a36d0" alt="Lorvex · Gewoontes"
+              loading="lazy">
+          </picture>
+        </figure>
+        
       </div>
     </section>
 
     
-    <section class="section reveal" id="paradigm">
+    <section class="section conversation" id="in-practice">
       <div class="section-intro">
-        <div class="section-kicker">Het probleem</div>
-        <h2>Elke planningsapp vervalt. Deze niet.</h2>
-        <p>Je hebt de apps geprobeerd. Ze werken een week, en dan worden ze een achterstand waar je je schuldig over voelt. Het probleem is geen wilskracht — het is dat elk systeem jou de operator maakt. Lorvex niet.</p>
-      </div>
-
-      <div class="paradigm-grid">
-        <div class="paradigm-col paradigm-traditional">
-          <h3>Traditionele apps</h3>
-          <ul>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Je maakt elke taak met de hand</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Je stelt prioriteiten en deadlines in</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Je organiseert de groeiende achterstand</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Je plant elke dag opnieuw</li>
-            <li><span class="paradigm-icon traditional" aria-hidden="true"></span>Je onderhoudt het hele systeem</li>
-          </ul>
-        </div>
-        <div class="paradigm-col paradigm-lorvex">
-          <h3>Met Lorvex</h3>
-          <ul>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI vangt taken op uit gesprekken</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI stelt prioriteiten dynamisch in</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI sorteert en organiseert</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>AI stelt je dagelijkse plan samen</li>
-            <li><span class="paradigm-icon lorvex" aria-hidden="true"></span>Jij beoordeelt, beslist en voert uit</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    
-    <section class="section reveal" id="in-practice">
-      <div class="section-intro">
-        <div class="section-kicker">Demo</div>
-        <h2>Zo voelt het.</h2>
-        <p>Geen formulieren. Geen slepen en neerzetten. Zeg gewoon wat er speelt, en je AI bouwt het plan.</p>
+        <div class="section-kicker">Een assistent verbinden · Mac</div>
+        <h2>Plan samen met je assistent.</h2>
+        <p>Op de Mac kun je een assistent koppelen die je vertrouwt. Deze kan Lorvex-gegevens lezen, wijzigen en verwijderen. Beheer de goedkeuringen voor tools in je assistent.</p>
+        <a class="guide-link" href="/nl/mcp/">Configuratiehandleiding <span aria-hidden="true">↗</span></a>
       </div>
 
       <div class="chat-window">
-        <div class="window-bar" aria-hidden="true">
-          <div class="window-dots">
-            <span class="dot red"></span>
-            <span class="dot yellow"></span>
-            <span class="dot green"></span>
-          </div>
-          <div class="window-label">Assistent</div>
-          <div class="window-spacer"></div>
-        </div>
-        <div class="chat-body chat-animate">
-          <div class="chat-typing"><div class="chat-typing-dots"><span></span><span></span><span></span></div></div>
+        <div class="window-label">Assistent · Demo</div>
+        <div class="chat-body">
           <div class="chat-msg chat-user">
             <div class="chat-bubble">Plan mijn dag. Ik heb vergaderingen van 10–11 en 15–16, en ik moet de keynote af krijgen.</div>
           </div>
@@ -553,22 +375,22 @@
             <div class="chat-bubble">
               <div class="chat-schedule">
                 <div class="chat-schedule-row">
-                  <span class="chat-time">09:00 – 09:45</span>
+                  <span class="chat-time" dir="ltr">09:00 – 09:45</span>
                   <span class="chat-task">Concept keynote-opening</span>
                   <span class="chat-dur">45m</span>
                 </div>
                 <div class="chat-schedule-row">
-                  <span class="chat-time">11:10 – 11:25</span>
+                  <span class="chat-time" dir="ltr">11:10 – 11:25</span>
                   <span class="chat-task">Antwoord aan locatie</span>
                   <span class="chat-dur">15m</span>
                 </div>
                 <div class="chat-schedule-row">
-                  <span class="chat-time">13:30 – 15:00</span>
+                  <span class="chat-time" dir="ltr">13:30 – 15:00</span>
                   <span class="chat-task">Keynote-presentatie maken</span>
                   <span class="chat-dur">90m</span>
                 </div>
                 <div class="chat-schedule-row chat-schedule-deferred">
-                  <span class="chat-time">16:20</span>
+                  <span class="chat-time" dir="ltr">16:20</span>
                   <span class="chat-task">Designreview naar morgen verplaatsen</span>
                   <span class="chat-dur"></span>
                 </div>
@@ -585,74 +407,6 @@
           </div>
         </div>
       </div>
-    </section>
-
-    
-    <section class="section section-alt reveal" id="how">
-      <div class="section-intro">
-        <div class="section-kicker">Hoe het werkt</div>
-        <h2>Drie stappen. Geen leercurve.</h2>
-      </div>
-
-      <div class="steps-grid">
-        <article class="step-card reveal">
-          <div class="step-num">01</div>
-          <h3>Noem het in een gesprek</h3>
-          <p>Vertel je AI-assistent wat je moet doen — in gewone taal, in elk gesprek. Geen formulieren, geen inbox, geen handmatige invoer.</p>
-        </article>
-        <article class="step-card reveal">
-          <div class="step-num">02</div>
-          <h3>AI organiseert alles</h3>
-          <p>Je assistent maakt taken, stelt prioriteiten, schat de duur, plant je dag, volgt afhankelijkheden en legt zijn redenering uit.</p>
-        </article>
-        <article class="step-card reveal">
-          <div class="step-num">03</div>
-          <h3>Open Lorvex en ga aan de slag</h3>
-          <p>Bekijk vandaag als één lijst, met de briefing van je assistent en je schema ernaast. Rond taken af, vink gewoontes af, blik terug op je week.</p>
-        </article>
-      </div>
-    </section>
-
-    
-    <section class="section reveal" id="features">
-      <div class="section-intro">
-        <div class="section-kicker">Functies</div>
-        <h2>Alles wat je nodig hebt. Niets dat je hoeft te beheren.</h2>
-      </div>
-
-      <div class="features-primary">
-        <article class="feature-card feature-large reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-          </div>
-          <h3>Dagweergave</h3>
-          <p>Geen ruwe backlog — één lijst voor vandaag met een korte briefing. Je assistent bepaalt wat bij vandaag hoort, legt uit waarom het belangrijk is, en waarschuwt voor risicovolle deadlines.</p>
-        </article>
-        <article class="feature-card feature-large reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>
-          </div>
-          <h3>Agenda &amp; planning</h3>
-          <p>Lorvex stelt een plan in tijdsblokken voor rond je afspraken en werktijden, en je assistent kan het bijsturen. Dag-, week- en maandweergave. Taken koppel je aan agenda-items.</p>
-        </article>
-      </div>
-      <div class="features-secondary">
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-          </div>
-          <h3>Gewoontes &amp; reviews</h3>
-          <p>Volg gewoontes met streaks en heatmaps. Dagelijkse reviews leggen stemming, energie en successen vast.</p>
-        </article>
-        <article class="feature-card reveal">
-          <div class="feature-icon" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-          </div>
-          <h3>Gebouwd voor AI</h3>
-          <p>Full MCP-tools geven je AI-assistent volledige controle over taken, planning en context. Geen AI in de app — alle intelligentie komt van je assistent.</p>
-          <p><a href="/nl/mcp/">Configuratiehandleiding ↗</a></p>
-        </article>
-      </div>
 
       <div class="compat-strip">
         <span class="compat-label">Werkt met</span>
@@ -668,7 +422,7 @@
     </section>
 
     
-    <section class="section section-alt reveal" id="devices">
+    <section class="section section-alt" id="devices">
       <div class="section-intro">
         <div class="section-kicker">Gemaakt voor Apple</div>
         <h2>Eén plan op al je Apple-apparaten.</h2>
@@ -676,28 +430,28 @@
       </div>
 
       <div class="devices-grid">
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M1.5 20h21"/></svg>
           </div>
           <h3>Mac</h3>
           <p>De volledige werkruimte, Vandaag in de menubalk en overal bediening met het toetsenbord.</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>
           </div>
           <h3>iPhone</h3>
           <p>Vandaag als één lijst, je schema in één oogopslag, en snel vastleggen.</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
           </div>
           <h3>iPad</h3>
           <p>Een indeling met navigatiekolom, de tijdlijn van de dag naast Vandaag, plus toetscombinaties.</p>
         </article>
-        <article class="feature-card device-card reveal">
+        <article class="feature-card device-card">
           <div class="feature-icon" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="6" width="11" height="12" rx="3"/><path d="M9 6l.5-3h5l.5 3"/><path d="M9 18l.5 3h5l.5-3"/></svg>
           </div>
@@ -719,7 +473,7 @@
     </section>
 
     
-    <section class="section reveal" id="trust">
+    <section class="section" id="trust">
       <div class="section-intro">
         <div class="section-kicker">Jouw data</div>
         <h2>Lokale data. Expliciete AI-grens. Controleerbare wijzigingen.</h2>
@@ -727,22 +481,22 @@
       </div>
 
       <div class="trust-grid">
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
           <h3>Lokaal eerst</h3>
           <p>SQLite op je apparaat. Geen cloud nodig.</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
           <h3>Geen AI binnenin</h3>
           <p>Lorvex heeft geen ingebouwd AI-model. Je AI-assistent verbindt via MCP — een externe, expliciete grens die jij beheert.</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.66 0 3-4 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4-3-9s1.34-9 3-9"/></svg>
           <h3>Optionele sync</h3>
           <p>Optionele iCloud-synchronisatie tussen je Apple-apparaten.</p>
         </article>
-        <article class="trust-item reveal">
+        <article class="trust-item">
           <svg class="trust-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg>
           <h3>Open source</h3>
           <p>Apache 2.0. Elke regel controleerbaar op GitHub.</p>
@@ -751,9 +505,8 @@
     </section>
 
     
-    <section class="section cta-section reveal" id="get-started">
-      <p class="cta-quote">Het beste productiviteitssysteem is er een dat je nooit hoeft te onderhouden. Open de app twee keer per dag, bekijk wat belangrijk is en ga aan de slag.</p>
-      <h2 class="cta-title">Stop met organiseren. Begin met doen.</h2>
+    <section class="section cta-section" id="get-started">
+      <p class="cta-quote">Gratis op Mac, iPhone, iPad en Apple Watch. Je plannen blijven op je apparaat, tenzij je ze synchroniseert of deelt.</p>
       <div class="cta-buttons">
         <a class="btn primary btn-lg" href="/nl/download/">Download Lorvex</a>
         <a class="btn btn-lg" href="https://github.com/boyugou/lorvex">Ster op GitHub</a>
@@ -784,8 +537,8 @@
     </footer>
   </main>
   
-  <script src="/site.js?v=310da90476f2"></script>
+  <script src="/site.js?v=4fe78c920fd3"></script>
 
-  <script src="/lang-switcher.js?v=7f16e03c471d"></script>
+  <script src="/lang-switcher.js?v=f8ce06a9c2c5"></script>
 </body>
 </html>

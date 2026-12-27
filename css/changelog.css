@@ -21,6 +21,7 @@
   --on-accent: 255 255 255;
   --positive: 46 119 65;
   --on-positive: 255 255 255;
+  --device-rim: 42 39 36;
   --toast: 32 28 22;
   --on-toast: 255 255 255;
   --window-close: 232 106 96;
@@ -340,58 +341,51 @@ html:is(:lang(ar), :lang(fa), :lang(ur)) { --font-mono: var(--font-sans); }
 
 .brand {
   margin: 0;
-  font-family: var(--font-sans);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 13px;
-  font-weight: 700;
-  color: rgb(var(--text-primary));
+  font: 700 23px/1.1 var(--font-serif);
+  flex: none;
+  letter-spacing: -0.04em;
 }
 
-.brand a { color: inherit; text-decoration: none; }
-
-.nav-cta {
-  display: none;
-  padding: 7px 16px;
-  border-radius: 9px;
-  background: rgb(var(--accent));
-  color: rgb(var(--on-accent));
+.brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: inherit;
   text-decoration: none;
-  font-size: 13px;
-  font-weight: 500;
-  transition: background 160ms ease, transform 160ms ease, box-shadow 160ms ease;
-  margin-left: auto;
-  margin-right: 8px;
+  vertical-align: middle;
 }
 
-.nav-cta:hover {
-  background: rgb(var(--accent-hover));
-  color: rgb(var(--on-accent));
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgb(var(--accent) / 0.3);
-}
-
-@media (min-width: 640px) {
-  .nav-cta { display: inline-flex; }
-}
-
-/* ── Navigation ──────────────────────────────────────── */
-
+/* The menu shares the brand line when it fits. It remains visible
+   without a disclosure button on compact screens. */
 .nav {
   margin: 0;
-  padding: 12px 0;
-  border-bottom: 1px solid rgb(var(--surface-3) / 0.35);
   display: flex;
+  align-items: center;
+  justify-content: center;
   flex-wrap: wrap;
-  gap: 20px;
-  font-size: 13.5px;
-  letter-spacing: 0.01em;
+  gap: 2px clamp(12px, 1.75vw, 28px);
+  font-size: 14px;
+}
+
+@media (max-width: 940px) {
+  .site-head {
+    flex-wrap: wrap;
+    row-gap: 6px;
+    padding: 10px 0;
+    position: relative;
+  }
+  .nav {
+    order: 1;
+    flex-basis: 100%;
+    font-size: 13px;
+    padding-block-start: 4px;
+  }
 }
 
 .nav a {
   color: rgb(var(--text-muted));
   text-decoration: none;
-  padding: 4px 0;
+  padding: 7px 0;
   border-bottom: 2px solid transparent;
   transition: color 160ms ease, border-color 160ms ease;
 }
@@ -471,6 +465,7 @@ html:is(:lang(ar), :lang(fa), :lang(ur)) { --font-mono: var(--font-sans); }
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
+  min-height: 36px;
   border-radius: 8px;
   border: 1px solid rgb(var(--surface-3) / 0.5);
   background: rgb(var(--surface-card));
@@ -507,10 +502,10 @@ html:is(:lang(ar), :lang(fa), :lang(ur)) { --font-mono: var(--font-sans); }
   display: none;
   position: absolute;
   top: calc(100% + 6px);
-  right: 0;
+  inset-inline-end: 0;
   z-index: 200;
   min-width: 200px;
-  max-width: 440px;
+  width: min(350px, calc(100vw - 2 * clamp(16px, 4vw, 48px)));
   max-height: 60vh;
   overflow-y: auto;
   border-radius: 12px;
@@ -546,7 +541,7 @@ html:is(:lang(ar), :lang(fa), :lang(ur)) { --font-mono: var(--font-sans); }
 
 .lang-switcher-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 2px;
 }
 
@@ -587,6 +582,19 @@ html:is(:lang(ar), :lang(fa), :lang(ur)) { --font-mono: var(--font-sans); }
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 370px) {
+  .lang-switcher-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (pointer: coarse) {
+  .lang-switcher-btn, .lang-option { min-height: 44px; }
+}
+
+.lang-switcher-btn:focus-visible, .lang-option:focus-visible {
+  outline: 2px solid rgb(var(--accent));
+  outline-offset: -2px;
 }
 
 /* ── Changelog ───────────────────────────────────────── */

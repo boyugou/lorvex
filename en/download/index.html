@@ -29,7 +29,7 @@
   <meta name="twitter:title" content="Lorvex / Download" />
   <meta name="twitter:description" content="Free on Mac, iPhone, iPad and Apple Watch. Your plans stay on your device unless you choose to sync or share them." />
   <meta name="twitter:image" content="https://lorvex.app/icon-512.png" />
-  <link rel="stylesheet" href="/css/download.css?v=6a893c46aea3" />
+  <link rel="stylesheet" href="/css/download.css?v=65b8f6d599f1" />
   <link rel="alternate" hreflang="en" href="https://lorvex.app/en/download/" />
   <link rel="alternate" hreflang="zh-Hans" href="https://lorvex.app/zh-Hans/download/" />
   <link rel="alternate" hreflang="zh-Hant" href="https://lorvex.app/zh-Hant/download/" />
@@ -64,15 +64,33 @@
 </head>
 <body><main class="page">
     <header class="site-head">
-      <p class="brand"><a href="/en/">Lorvex</a></p>
-      
+      <p class="brand"><a href="/en/"><img src="/icon-192.png?v=cc96eb43d702" alt="" width="36" height="36">Lorvex</a></p>
+      <nav class="nav">
+        
+        <a href="/en/">Home</a>
+        
+        <a href="/en/mcp/">MCP</a>
+        
+        <a href="/en/vision/">Vision</a>
+        
+        
+        <a href="/en/trust/">Trust</a>
+        
+        
+        <a href="/en/download/" class="current" aria-current="page">Download</a>
+        
+        <a href="https://github.com/boyugou/lorvex">GitHub</a>
+        
+        <a href="/en/changelog/">Changelog</a>
+        
+      </nav>
       <div class="lang-switcher">
-        <button class="lang-switcher-btn" aria-expanded="false" aria-label="Language">
+        <button class="lang-switcher-btn" aria-haspopup="listbox" aria-controls="languages" aria-expanded="false" aria-label="Language">
           <svg class="lang-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
           <span class="lang-current">English</span>
           <svg class="lang-chevron" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-        <div class="lang-switcher-menu" role="listbox" aria-label="Language">
+        <div class="lang-switcher-menu" role="listbox" id="languages" aria-label="Language">
           
           <div class="lang-switcher-title">Language</div>
           <div class="lang-switcher-divider" aria-hidden="true"></div>
@@ -260,26 +278,6 @@
       </div>
     </header>
 
-    <nav class="nav">
-      
-      <a href="/en/">Home</a>
-      
-      <a href="/en/mcp/">MCP</a>
-      
-      <a href="/en/vision/">Vision</a>
-      
-      
-      <a href="/en/trust/">Trust</a>
-      
-      
-      <a href="/en/download/" class="current" aria-current="page">Download</a>
-      
-      <a href="https://github.com/boyugou/lorvex">GitHub</a>
-      
-      <a href="/en/changelog/">Changelog</a>
-      
-    </nav>
-
     
     <header class="download-intro">
       <img src="/icon-192.png?v=cc96eb43d702" width="84" height="84" alt="" />
@@ -297,7 +295,7 @@
           </svg>
           <h2>iPhone &amp; iPad</h2>
         </div>
-        <p class="release-version">App Store (United States) · <bdi>1.0.7</bdi></p>
+        <p class="release-version">App Store (United States) · <bdi>1.0.8</bdi></p>
         <p class="release-note">Includes the Apple Watch app.</p>
         <p class="release-system"><bdi dir="ltr">iOS / iPadOS 18.0+ · watchOS 26.0+</bdi></p>
         <div class="actions">
@@ -370,6 +368,6 @@
   
   <script src="/download.js?v=6e2aca0cf29a"></script>
 
-  <script src="/lang-switcher.js?v=7f16e03c471d"></script>
+  <script src="/lang-switcher.js?v=f8ce06a9c2c5"></script>
 </body>
 </html>

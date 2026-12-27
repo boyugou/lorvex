@@ -116,9 +116,83 @@
       }
     }
 
+    private enum MarkerRow { case first, last, only }
+
+    /// Read the marker and the first letter on the same line. Checking the
+    /// date alone misses a label that places its icon on the text column.
+    private func inkColumns(_ view: some View, width: CGFloat, row: MarkerRow) throws -> [CGFloat] {
+      let renderer = ImageRenderer(
+        content: view.frame(width: width, alignment: .leading).background(.white).environment(\.colorScheme, .light))
+      renderer.scale = 2
+      let image = NSBitmapImageRep(cgImage: try #require(renderer.cgImage))
+      let third = image.pixelsHigh / 3
+      let rows =
+        switch row {
+        case .first: 0..<third
+        case .last: (image.pixelsHigh - third)..<image.pixelsHigh
+        case .only: 0..<image.pixelsHigh
+        }
+      let text = WorkspaceTaskColumns.textLeading
+      return try (0..<Int((text + 12) * 2)).filter { x in
+        try rows.contains { y in
+          let color = try #require(image.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB))
+          return min(color.redComponent, color.greenComponent, color.blueComponent) < 0.8
+        }
+      }.map { CGFloat($0) / 2 }
+    }
+
+    private func checkMarkerRow(_ view: some View, width: CGFloat, row: MarkerRow) throws {
+      let columns = try inkColumns(view, width: width, row: row)
+      let text = WorkspaceTaskColumns.textLeading
+      let center = WorkspaceTaskColumns.markerLeading + WorkspaceTaskColumns.markerWidth / 2
+      let marker = columns.prefix { $0 < text - 6 }
+      let first = try #require(marker.first)
+      let last = try #require(marker.last)
+      #expect(abs((first + last) / 2 - center) <= 1.5)
+      let letter = try #require(columns.dropFirst(marker.count).first)
+      #expect((0...2.5).contains(letter - text))
+    }
+
+    @Test(arguments: [440, 760] as [CGFloat])
+    func datesAlignWithTheVisibleMarkerAndReviewLabelsStayCompact(width: CGFloat) async throws {
+      let task = try await makeInMemoryCore().createTask(title: "HHH", notes: "")
+      let page = LorvexCalmToday(
+        items: [.init(task: task)], leadID: nil, doneToday: 0, remainingMeetings: 0,
+        workMinutes: nil, overbooked: nil)
+      let today = LorvexDayHeading(
+        logicalDay: "2026-12-27", page: page, facts: ["HHH"], nowMinutes: nil,
+        delegated: "", done: "", open: { _ in }
+      ).padding(.horizontal, TodayPageMetrics.columnLeadingInset)
+      try checkMarkerRow(today, width: width, row: .last)
+
+      let review = ReviewHeading(date: "Sunday", identifier: "review.date") {
+        ReviewHeadingLabel("HHH")
+      }.padding(.leading, ReviewPageLayout.leading)
+      let todayDate = try #require(inkColumns(today, width: width, row: .first).first)
+      let reviewDate = try #require(inkColumns(review, width: width, row: .last).first)
+      let label = try inkColumns(review, width: width, row: .first)
+      let book = try #require(label.first)
+      for start in [todayDate, reviewDate, book] {
+        #expect(abs(start - WorkspaceTaskColumns.dateLeading) <= 3)
+      }
+      // The book and its caption form a single label, not a task row.
+      let caption = try #require(label.first { $0 > book + WorkspaceTaskColumns.sectionIconWidth })
+      #expect(caption < WorkspaceTaskColumns.textLeading - LorvexDesign.Spacing.xs)
+    }
+
+    @Test func routineSetupUsesTheTaskColumns() throws {
+      let setup = TodayHabitRoutine(
+        catalog: .init(habits: []), day: "2026-12-27", nowMinutes: 540,
+        checkIn: { _ in }, undoOne: { _ in }, skip: { _ in }, save: { _, _ in }
+      ).padding(.horizontal, TodayPageMetrics.columnLeadingInset)
+      try checkMarkerRow(setup, width: 440, row: .only)
+    }
+
     @Test func todayReviewAndHabitsUseTheSameColumns() {
       #expect(TodayPageMetrics.columnLeadingInset == WorkspaceTaskColumns.edge)
-      #expect(ReviewPageLayout.leading == WorkspaceTaskColumns.textLeading)
+      #expect(ReviewPageLayout.leading == WorkspaceTaskColumns.dateLeading)
+      #expect(WorkspaceTaskColumns.dateLeading == 34)
+      #expect(WorkspaceTaskColumns.textLeading == 68)
       #expect(
         WorkspaceTaskColumns.edge + HabitBoardMetrics.ringInset + HabitBoardMetrics.ringDiameter
           + HabitBoardMetrics.nameSpacing == WorkspaceTaskColumns.textLeading)

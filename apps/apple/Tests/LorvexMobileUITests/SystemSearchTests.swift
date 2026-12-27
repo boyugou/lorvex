@@ -141,6 +141,11 @@ final class SystemSearchTests: XCTestCase {
     try await requireAnsweringSystemSearch()
     let app = LorvexApp()
     app.usesSystemSearch = true
+    #if targetEnvironment(simulator)
+      let runID = UUID().uuidString
+      let published = XCTDarwinNotificationExpectation(notificationName: "com.lorvex.apple.qa.search.\(runID)")
+      app.launchEnvironment["LORVEX_QA_SEARCH_RUN_ID"] = runID
+    #endif
     app.launchArguments = [
       "-lorvexTraceSearch",
       "-setupCompleted", "YES", "-lorvexSeedSampleData", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
@@ -160,6 +165,12 @@ final class SystemSearchTests: XCTestCase {
     app.typeText(title + " due tomorrow")
     app.buttons["mobileCapture.confirm"].tap()
     XCTAssertTrue(app.buttons["capture.receipt.button"].waitForExistence(timeout: 10))
+    #if targetEnvironment(simulator)
+      // The receipt confirms the save. Keep the app awake until the real
+      // Spotlight write containing this capture finishes, before going Home.
+      let publication = await XCTWaiter().fulfillment(of: [published], timeout: 120)
+      XCTAssertEqual(publication, .completed, "The app did not finish indexing the captured task.")
+    #endif
     XCUIDevice.shared.press(.home)
     let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
     XCTAssertTrue(home.wait(for: .runningForeground, timeout: 10))

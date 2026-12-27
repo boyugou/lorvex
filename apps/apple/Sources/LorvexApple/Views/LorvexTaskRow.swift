@@ -64,10 +64,8 @@ struct LorvexTaskRow: View {
   /// Maximum number of tags in optional metadata. Narrow rows may show none.
   static let tagLimit = 3
 
-  nonisolated static let completionTarget: CGFloat = 24
-  /// From the row's highlight to its title.
-  nonisolated static let titleInset: CGFloat =
-    LorvexDesign.Spacing.s + completionTarget + LorvexDesign.Spacing.m
+  nonisolated static let completionTarget = WorkspaceTaskColumns.markerWidth
+  nonisolated static let titleInset = WorkspaceTaskColumns.titleInset
 
   private var isDone: Bool { task.status == .completed }
   private var isCancelled: Bool { task.status == .cancelled }
@@ -124,12 +122,12 @@ struct LorvexTaskRow: View {
     }
     // Reserve the fixed target up front so the text column only has to
     // lay out at its real width as a new row enters the viewport.
-    .padding(.leading, Self.completionTarget + LorvexDesign.Spacing.m)
+    .padding(.leading, WorkspaceTaskColumns.markerSpan)
     .padding(.top, (Self.completionTarget - LorvexDesign.Spacing.l) / 2)
     .frame(minHeight: Self.completionTarget, alignment: .topLeading)
     .overlay(alignment: .topLeading) { completionCircle }
     .padding(.vertical, LorvexDesign.Spacing.s)
-    .padding(.horizontal, LorvexDesign.Spacing.s)
+    .padding(.horizontal, WorkspaceTaskColumns.rowInset)
     .background(rowBackground)
     .contentShape(Rectangle())
     .draggable(dragPayload?() ?? LorvexTaskRef(id: task.id, title: task.title)) {

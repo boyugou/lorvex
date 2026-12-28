@@ -4717,9 +4717,11 @@ there.
 
 ### Watch App
 
-The Apple Watch app shows a progress ring while your scheduled task is
-under way. **With assistant** keeps its place in the schedule without taking
-over the ring. Tap that row to see its actions, including **Complete**.
+While a scheduled task is under way, the ring beside its end time shows
+how much time has passed. Tap **Complete** below to finish the task.
+Tap the title or time to see other actions. A started task offers **Pause**.
+A task marked **With assistant** keeps its place in the schedule.
+Tap that row to see its actions, including **Complete**.
 **Assistant replied** brings back the completion circle and swipe actions.
 Open the task on your iPhone or Mac to read the reply.
 

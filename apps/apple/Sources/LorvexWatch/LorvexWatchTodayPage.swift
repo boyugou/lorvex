@@ -3,17 +3,14 @@ import SwiftUI
 
 /// The watch's first page: Today's list, in Today's order.
 ///
-/// When the lead task's saved time is running, the lead heads the page: its
-/// title, "Until" and the time its time ends, and its ring, which fills as the
-/// time passes and completes the task when tapped. A task held by the
-/// assistant keeps its time but moves quick actions into its sheet. Tapping a
-/// task's title opens its actions (Complete, Start or Pause, Tomorrow, Cancel);
-/// a row's swipes reach the ones the phone's do,
-/// leading Start or Pause and trailing Tomorrow. A task that waits on an
-/// unfinished one reads "Blocked" and offers no Start. An action that failed
-/// to save shows above the list, and once the phone's copy is hours old a
-/// footer says when it synced. With nothing left, the page says so and counts
-/// what got done.
+/// The running task shows its title, elapsed time, end time and Complete
+/// button. Tap the title or time to see all actions. Tasks held by the
+/// assistant keep their time and offer actions only in that sheet.
+/// Other rows support Start or Pause with a leading swipe and Tomorrow
+/// with a trailing swipe. Blocked tasks cannot start.
+///
+/// Failed actions appear above the list. An older snapshot shows its sync
+/// time in the footer. An empty day reports how many tasks were completed.
 struct LorvexWatchTodayPage: View {
   @Bindable var store: LorvexWatchStore
   @State private var actionTask: LorvexWatchTaskReference?
@@ -96,7 +93,7 @@ struct LorvexWatchTodayPage: View {
   }
 
   /// The lead whose saved time contains the clock: its title (which opens its
-  /// actions), when its time ends, and the ring that completes it.
+  /// actions), its elapsed time and end time, then the completion button.
   private func runningLead(_ task: LorvexTask, time: Range<Int>, nowMinutes: Int) -> some View {
     VStack(spacing: LorvexDesign.Spacing.s) {
       Button {
@@ -111,10 +108,14 @@ struct LorvexWatchTodayPage: View {
           if let handoff = ScheduleHandoff(task: task, label: LorvexWatchCalmCopy.delegation) {
             handoff.caption
           }
-          Text(LorvexWatchCalmCopy.until(time.upperBound))
-            .font(LorvexDesign.Typography.tertiaryText)
-            .foregroundStyle(LorvexDesign.Palette.accent)
-            .monospacedDigit()
+          HStack(spacing: LorvexDesign.Spacing.s) {
+            LorvexTaskRing(progress: Self.progress(of: time, at: nowMinutes), isDone: false, diameter: 15)
+              .accessibilityHidden(true)
+            Text(LorvexWatchCalmCopy.until(time.upperBound))
+              .font(LorvexDesign.Typography.tertiaryText)
+              .foregroundStyle(LorvexDesign.Palette.accent)
+              .monospacedDigit()
+          }
         }
         .frame(maxWidth: .infinity)
         .contentShape(Rectangle())
@@ -123,7 +124,7 @@ struct LorvexWatchTodayPage: View {
       .accessibilityHint(LorvexWatchCalmCopy.actionsHint)
       LorvexWatchCompleteButton(
         title: task.title,
-        style: .ring(progress: Self.progress(of: time, at: nowMinutes), diameter: 52),
+        style: .labeled,
         isEnabled: store.canMutateTasks
       ) {
         await store.completeTask(id: task.id)

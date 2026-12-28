@@ -42,14 +42,7 @@ struct LorvexWatchTaskActionsSheet: View {
             dismiss()
           }
         } label: {
-          Label(
-            String(
-              localized: "common.complete", defaultValue: "Complete",
-              table: "Localizable", bundle: WatchL10n.bundle),
-            systemImage: "checkmark.circle"
-          )
-          .font(.headline)
-          .foregroundStyle(store.canMutateTasks ? LorvexDesign.Palette.done : Color.secondary)
+          LorvexWatchCompleteLabel()
         }
         .buttonStyle(.bordered)
         .tint(LorvexDesign.Palette.done)

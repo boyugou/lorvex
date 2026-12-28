@@ -5,18 +5,14 @@ import SwiftUI
   import WatchKit
 #endif
 
-/// A task's completion control on the wrist. Tapping it fills it green with a
-/// check and completes the task once that lands (300 ms), so the row does not
-/// vanish under the finger; the success haptic follows, or the failure one if
-/// the action could not be sent. A row draws the circle in its priority tint
-/// and, with Differentiate Without Color on, with its priority's mark inside;
-/// a running lead draws its ring, which fills as the task's time passes.
+/// A row uses its priority circle. For a task in progress, name the action
+/// explicitly so it can't be mistaken for a timer control.
 struct LorvexWatchCompleteButton: View {
   enum Style {
     /// `glyph` is the open circle's symbol: the plain ring, or the one that
     /// marks the task's priority while Differentiate Without Color is on.
     case circle(tint: Color, glyph: String = "circle")
-    case ring(progress: Double, diameter: CGFloat)
+    case labeled
   }
 
   let title: String
@@ -27,23 +23,28 @@ struct LorvexWatchCompleteButton: View {
   @State private var isCompleting = false
 
   var body: some View {
-    Button(action: trigger) {
+    Group {
       switch style {
       case .circle(let tint, let glyph):
-        Image(systemName: isCompleting ? "checkmark.circle.fill" : glyph)
-          .font(.title3)
-          .foregroundStyle(isCompleting ? LorvexDesign.Palette.done : tint)
-          .contentTransition(.symbolEffect(.replace))
-          .frame(width: 28, height: 28)
-          // The glyph stays row-sized; the tap target reaches the 44 pt the
-          // wrist needs.
-          .contentShape(.interaction, Circle().inset(by: -8))
-      case .ring(let progress, let diameter):
-        LorvexTaskRing(progress: progress, isDone: isCompleting, diameter: diameter)
-          .contentShape(Circle())
+        Button(action: trigger) {
+          Image(systemName: isCompleting ? "checkmark.circle.fill" : glyph)
+            .font(.title3)
+            .foregroundStyle(isCompleting ? LorvexDesign.Palette.done : tint)
+            .contentTransition(.symbolEffect(.replace))
+            .frame(width: 28, height: 28)
+            // The glyph stays row-sized; the tap target reaches the 44 pt the
+            // wrist needs.
+            .contentShape(.interaction, Circle().inset(by: -8))
+        }
+        .buttonStyle(.plain)
+      case .labeled:
+        Button(action: trigger) {
+          LorvexWatchCompleteLabel(isCompleting: isCompleting)
+        }
+        .buttonStyle(.bordered)
+        .tint(LorvexDesign.Palette.done)
       }
     }
-    .buttonStyle(.plain)
     .disabled(!isEnabled || isCompleting)
     .accessibilityLabel(LorvexWatchCalmCopy.complete(title))
   }
@@ -61,5 +62,23 @@ struct LorvexWatchCompleteButton: View {
       #endif
       isCompleting = false
     }
+  }
+}
+
+/// Keep the running task and its action sheet recognizable as the same action.
+struct LorvexWatchCompleteLabel: View {
+  var isCompleting = false
+  @Environment(\.isEnabled) private var isEnabled
+
+  var body: some View {
+    Label(
+      String(
+        localized: "common.complete", defaultValue: "Complete",
+        table: "Localizable", bundle: WatchL10n.bundle),
+      systemImage: isCompleting ? "checkmark.circle.fill" : "checkmark.circle"
+    )
+    .font(.headline)
+    .foregroundStyle(isEnabled || isCompleting ? LorvexDesign.Palette.done : Color.secondary)
+    .contentTransition(.symbolEffect(.replace))
   }
 }

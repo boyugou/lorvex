@@ -3567,6 +3567,15 @@ a line when both would be in the same menu. Keep the four shortcuts within
 one menu in Month. Check a cross-year week, a search that matches only notes,
 and Undo after the last result leaves the column.
 
+### 2026-12-27 · Watch timing and completion
+
+The big blue progress ring on Today was also the control for completing
+the task. Putting the elapsed ring inside a named button still suggested
+a timer control. Keep the ring beside the end time, in the area that
+opens the task's actions. Use the same Complete label here and in that
+sheet. Compare `today` and `actions` with `script/watch_sim_screenshots.sh`.
+Look for the next task below the button on a 46 mm watch at normal size.
+
 ### 2026-12-25 · Checking in from a habit on Mac
 
 The only named action on an open daily habit was Skip Today. Checking in

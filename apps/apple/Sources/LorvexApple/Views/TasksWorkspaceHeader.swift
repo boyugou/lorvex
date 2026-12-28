@@ -27,6 +27,15 @@ struct TasksWorkspaceHeader: View {
   let subtitle: String
   let icon: String
   let iconTint: Color?
+  @State private var replies: TaskPageResult?
+
+  private var replyRevision: Int? {
+    guard store.taskWorkspaceListScopeID == nil, !store.hasActiveSearch,
+      store.taskWorkspacePriorityFilter == nil, store.taskWorkspaceSelectionCount <= 1,
+      store.taskWorkspaceHasLoaded, store.taskWorkspaceLoadFailureMessage == nil
+    else { return nil }
+    return store.taskWorkspaceStorage.loadRequestGeneration
+  }
 
   var body: some View {
     WorkspacePlanHeaderChrome {
@@ -52,9 +61,29 @@ struct TasksWorkspaceHeader: View {
           scopedHeader(searchAllTasks, showsTitle: true)
           scopedHeader(searchAllTasks, showsTitle: false)
         }
+      } else if replyRevision != nil, let replies, !replies.tasks.isEmpty {
+        HStack(spacing: LorvexDesign.Spacing.s) {
+          identity.frame(idealWidth: WorkspaceHeaderTitleMetrics.minimumIdentityWidth, alignment: .leading)
+          Spacer(minLength: 0)
+          AssistantReplyLink(
+            page: replies, lists: store.orderedLists, core: store.core,
+            label: TaskDisplayText.delegation(.assistantReplied),
+            loadMore: String(
+              localized: "tasks.results.load_more", defaultValue: "Load More", table: "Localizable",
+              bundle: LorvexL10n.bundle),
+            retry: String(
+              localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: LorvexL10n.bundle)
+          ) { store.inspectRelatedTask($0) }
+        }
       } else {
         identity
       }
+    }
+    .task(id: replyRevision) {
+      guard let revision = replyRevision else { replies = nil; return }
+      let page = try? await store.core.listTasks(query: .assistantReplies())
+      guard !Task.isCancelled, revision == replyRevision else { return }
+      replies = page
     }
   }
 

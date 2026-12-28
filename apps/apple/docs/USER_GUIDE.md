@@ -3351,8 +3351,14 @@ handed-off task to see any instructions and choose **Take Back** to
 remove the handoff. This leaves the task's status and notes unchanged.
 On Mac, **Defer** stays in the More menu during the handoff.
 
+To find answers across lists, open **All Tasks** on Mac or **Tasks**
+on iPhone and iPad. On Mac, clear the search and priority filter first.
+Choose **Assistant replied** to open the task. If several tasks have
+replies, choose one by title and list. Tasks hidden until a later day
+stay hidden until then. Opening a task leaves its reply flagged.
+
 When a task marked **Assistant replied** is the current task, choose
-**Open Details** to inspect it. Opening a reply leaves it flagged.
+**Open Details** to inspect it.
 Choose **Mark as Read** to remove the reply badge and end this handoff,
 including its instructions. The task stays open and keeps its notes.
 Choose **Hand to Assistant** instead to ask a follow-up. These choices

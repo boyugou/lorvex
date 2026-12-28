@@ -171,6 +171,19 @@ and [Text fields](https://developer.apple.com/design/human-interface-guidelines/
   its grips and the underlying times stay on the grid.
   See [Scroll views](https://developer.apple.com/design/human-interface-guidelines/scroll-views.md).
 
+### Finding assistant replies
+
+- A reply belongs to an existing task. A suggestion asks for a new
+  decision. Use a speech bubble for the cross-list reply entry and keep
+  the sparkle on suggestions. Leave the row marker and task order alone.
+- On Mac the All Tasks header has room for the entry. Repeating the task
+  title below Quick Add pushed the same task down the list. On iPhone the
+  toolbar hid the label, leaving an ambiguous icon. Use the title in the
+  Tasks overview, where the lists below do not show task titles.
+- One reply opens its task. Several offer a choice by task and list.
+  Show no entry when there is nothing to read. Keep the result in the task
+  since Assistant Context may predate the latest handoff.
+
 ### Reading assistant context on Mac
 
 - December 24, 2026. The only action beside the assistant’s text in

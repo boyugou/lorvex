@@ -25,6 +25,52 @@ final class TaskDelegationServiceTests: XCTestCase {
     }
   }
 
+  func testRepliesCrossTheBacklogAndHonorVisibilityUntilExplicitlyRead() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    for i in 0..<11 { _ = try await service.createTask(.init(title: "Priority \(i)", priority: .p1)) }
+    let waiting = try await service.createTask(title: "Still with assistant", notes: "")
+    _ = try await service.delegateTask(id: waiting.id, request: nil)
+    let hidden = try await service.createTask(
+      .init(title: "Hidden", availableFrom: PlannedDayBridge.storageDate(forLogicalDay: "2090-01-01")))
+    _ = try await service.delegateTask(id: hidden.id, request: nil)
+    _ = try await service.returnDelegatedTask(id: hidden.id, result: "Later")
+    let task = try await service.createTask(.init(title: "Catering quote", priority: .p3))
+    _ = try await service.delegateTask(id: task.id, request: "Find options")
+    _ = try await service.returnDelegatedTask(id: task.id, result: "Two options")
+
+    let first = try await service.listTasks(query: .assistantReplies())
+    XCTAssertEqual(first.totalMatching, 1)
+    XCTAssertEqual(first.tasks.map(\.id), [task.id])
+    let reread = try await service.loadTask(id: task.id)
+    XCTAssertEqual(reread.delegation?.state, .returned)
+    let read = try await service.performDelegationAction(.markRead, reviewing: reread)
+    XCTAssertEqual(read.status, .open)
+    XCTAssertEqual(read.aiNotes, "Two options")
+    let after = try await service.listTasks(query: .assistantReplies())
+    XCTAssertEqual(after.totalMatching, 0)
+  }
+
+  func testReplyPagesIncludeStartedTasksAndDropFinishedWork() async throws {
+    let service = try SwiftLorvexCoreService.inMemory()
+    let count = TaskListQueryRequest.assistantReplies().limit + 2
+    var ids: [LorvexTask.ID] = []
+    for i in 0..<count {
+      let task = try await service.createTask(title: "Question \(i)", notes: "")
+      _ = try await service.delegateTask(id: task.id, request: nil)
+      _ = try await service.returnDelegatedTask(id: task.id, result: "Answer")
+      ids.append(task.id)
+    }
+    _ = try await service.startTask(id: ids[0])
+    _ = try await service.completeTask(id: ids[1])
+    let first = try await service.listTasks(query: .assistantReplies())
+    let next = try XCTUnwrap(first.nextOffset)
+    let last = try await service.listTasks(query: .assistantReplies(offset: next))
+    XCTAssertEqual(first.totalMatching, count - 1)
+    XCTAssertEqual((first.tasks + last.tasks).count, count - 1)
+    XCTAssertEqual(Set((first.tasks + last.tasks).map(\.id)), Set(ids).subtracting([ids[1]]))
+    XCTAssertNil(last.nextOffset)
+  }
+
   func testHandOverReturnAndTakeBack() async throws {
     let service = try SwiftLorvexCoreService.inMemory()
     let task = try await service.createTask(title: "Book the dentist", notes: "")

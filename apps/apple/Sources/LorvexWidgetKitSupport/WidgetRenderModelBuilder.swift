@@ -51,7 +51,7 @@ public struct WidgetRenderModelBuilder: Sendable {
       glance.rest.count, snapshot.stats.todayCount - (glance.lead == nil ? 0 : 1))
     let remainingCount = upcomingCount + (glance.lead == nil ? 0 : 1)
     let events = Self.eventRows(
-      snapshot.events, family: family, taskRowCount: rows.count, nowMinutes: nowMinutes,
+      snapshot.events, family: family, remainingCount: remainingCount, taskRowCount: rows.count, nowMinutes: nowMinutes,
       day: logicalDay)
     let state: WidgetRenderState =
       switch freshness {
@@ -85,17 +85,16 @@ public struct WidgetRenderModelBuilder: Sendable {
   }
 
   /// The day's events still ahead: the all-day ones first, then by start, as
-  /// the snapshot lists them. On medium the rows are few and the last give way
-  /// first, so the timed ones come first there, and beside two tasks it lists
-  /// one event alone.
+  /// the snapshot lists them. In tighter spaces put timed commitments first.
+  /// Small keeps the entire tile for tasks until the last one is done.
   private static func eventRows(
-    _ events: [WidgetSnapshot.TodayEvent], family: WidgetFamilyKind, taskRowCount: Int,
+    _ events: [WidgetSnapshot.TodayEvent], family: WidgetFamilyKind, remainingCount: Int, taskRowCount: Int,
     nowMinutes: Int, day: String?
   ) -> [WidgetEventRenderRow] {
-    guard family.maxEventRows > 0 else { return [] }
+    guard family.maxEventRows > 0, family != .systemSmall || remainingCount == 0 else { return [] }
     var agenda = events.filter { !$0.hasEnded(at: nowMinutes) }
     var limit = family.maxEventRows
-    if family == .systemMedium {
+    if family == .systemMedium || family == .systemSmall {
       agenda = agenda.filter { !$0.isAllDay } + agenda.filter(\.isAllDay)
       if taskRowCount > 1 { limit = 1 }
     }

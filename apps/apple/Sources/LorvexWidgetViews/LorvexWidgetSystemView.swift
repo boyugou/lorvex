@@ -46,6 +46,7 @@ enum SystemWidgetLayout {
 struct SystemWidgetView: View {
   let model: WidgetRenderModel
   let layout: SystemWidgetLayout
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   /// The most rows the view draws: the largest row budget of a family it
   /// draws (``WidgetFamilyKind/maxTaskRowsWithoutLead`` of `systemLarge`).
@@ -61,6 +62,10 @@ struct SystemWidgetView: View {
     VStack(alignment: .leading, spacing: LorvexDesign.Spacing.sm) {
       if model.state == .fallback {
         unavailable
+      } else if layout == .medium, typeSize.isAccessibilitySize, model.remainingCount == 0,
+        let event = model.eventRows.first
+      {
+        WidgetEventFocus(event: event, model: model)
       } else if model.remainingCount > 0 || !model.eventRows.isEmpty {
         leadContent(model.lead, briefing: metrics.showsBriefing ? model.briefing : nil)
       } else {

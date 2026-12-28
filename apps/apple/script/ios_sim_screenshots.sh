@@ -39,7 +39,7 @@
 #         sheet-newlist sheet-editlist sheet-newhabit
 #         sheet-newlist-appearance sheet-editlist-appearance sheet-newhabit-appearance
 #         event-detail
-#         widgets widgets-large widgets-lock widgets-more, or any raw
+#         widgets widgets-large widgets-lock widgets-more widgets-events, or any raw
 #         lorvex:// URL. A route written as <first>+<second> launches on
 #         <first> and opens <second> two seconds later (the DEBUG
 #         -lorvexOpenURLLater hook), so the capture shows <second> pushed
@@ -50,7 +50,8 @@
 #         real widget views at their canonical sizes over a sample day —
 #         widgets shows the small and medium Today families, widgets-large the
 #         large one, widgets-lock the Lock Screen families, and widgets-more
-#         the Habits and Progress widgets.
+#         the Habits and Progress widgets. widgets-events shows Today once
+#         all tasks are done, with and without calendar events.
 #         today-suggestion opens Today with suggested times waiting (the
 #         DEBUG -lorvexUIPreviewSuggestedTimes hook): in the pane beside Today
 #         on iPad, in the schedule sheet on iPhone.
@@ -219,6 +220,7 @@ extra_args_for() {
     today-suggestion) echo "-lorvexUIPreviewSuggestedTimes" ;;
     today-workload) echo "-lorvexPreviewWorkload" ;;
     widgets) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection today" ;;
+    widgets-events) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection events" ;;
     widgets-large) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection large" ;;
     widgets-lock) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection lock" ;;
     widgets-more) echo "-lorvexWidgetGallery -lorvexWidgetGallerySection more" ;;

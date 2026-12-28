@@ -1047,7 +1047,7 @@ that hides two items behind an extra hover.
   draws the Mac desktop widgets at their desktop sizes (small 162pt, medium
   342×162pt, large 342pt square, inside 16pt margins), light and dark, from the
   DEBUG widget gallery's sample day, in an offscreen window. The iOS gallery is
-  the `widgets`, `widgets-large`, `widgets-lock`, and `widgets-more` routes of
+  the `widgets`, `widgets-events`, `widgets-large`, `widgets-lock` and `widgets-more` routes of
   `script/ios_sim_screenshots.sh`, which pins the simulator to the default text
   size; a launch argument picks another size to check a widget still fits.
   Both galleries render through SwiftUI, so neither can show WidgetKit's
@@ -3261,6 +3261,24 @@ and [popovers](https://developer.apple.com/design/human-interface-guidelines/pop
 Run `WidgetLinkTests` in the iPhone gallery. Compare the Today sheet in
 `WidgetGalleryRenderTests` and the Mac tour's `menubar-capture` in both
 appearances for the shared ring.
+
+### 2026-12-27 · Meetings after the last task
+
+At 10:12 the small Today tile gave a green all-clear while Medium
+showed an 11:30 meeting from the same sample day. Reserve the check for
+a day with no tasks or events left. A list filter still means tasks only.
+
+In the 162 pt desktop tile, a bottom-aligned calendar bar left the time
+in a different place for every title length. Two meetings cut off the
+first title. Give one event the tile. Keep its time at the top, its name
+below, and the completed count at the foot when it fits. A calendar
+symbol distinguishes the link from a completion ring.
+
+At the largest text size the medium widget once showed only the done
+count. Give the time and title priority over that count in both sizes.
+Keep AM or PM with the time. VoiceOver reads the full title even when
+the small tile truncates it. Check the `events-only` Mac gallery and
+`widgets-events` on iPhone.
 
 ### 2026-12-24 · Opening the first tasks on a previously empty day
 

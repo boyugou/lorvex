@@ -90,6 +90,14 @@ public struct TaskListQueryRequest: Equatable, Sendable {
   public var excludesDeferred = false
   var addingToToday = false
 
+  /// Apply the handoff and visibility filters before counting or paging.
+  /// A reply can be in a folded section or past page one of All Tasks.
+  public static func assistantReplies(offset: Int = 0) -> Self {
+    Self(
+      status: LorvexTask.Status.actionableFilter, availability: "visible",
+      delegation: LorvexTaskDelegation.State.returned.rawValue, limit: 12, offset: offset)
+  }
+
   public static func todayAdditions(text: String = "", offset: Int = 0, limit: Int = 40) -> Self {
     var request = Self(status: "open", text: text, limit: limit, offset: offset)
     request.addingToToday = true

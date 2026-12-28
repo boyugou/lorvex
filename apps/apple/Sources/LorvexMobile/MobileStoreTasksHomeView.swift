@@ -15,6 +15,7 @@ public struct MobileStoreTasksHomeView: View {
   @Bindable var store: MobileStore
   @Environment(\.scenePhase) private var scenePhase
   @State private var suggestion: TaskSuggestion?
+  @State private var replies: TaskPageResult?
   #if DEBUG
     @State private var previewOpened = false
   #endif
@@ -271,7 +272,22 @@ public struct MobileStoreTasksHomeView: View {
       }
       .mobileListSectionSpacing(LorvexDesign.Spacing.xs)
 
-      MobileSuggestionEntry(store: store, selection: $suggestion)
+      if let replies, !replies.tasks.isEmpty {
+        Section {
+          AssistantReplyLink(
+            page: replies, lists: userLists, core: store.core,
+            label: MobileTaskDisplayText.delegation(.assistantReplied),
+            loadMore: String(
+              localized: "tasks.results.load_more", defaultValue: "Load More", table: "Localizable",
+              bundle: MobileL10n.bundle),
+            retry: String(
+              localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: MobileL10n.bundle)
+          ) { store.openTaskRouteOnCurrentStack($0.id) }
+          MobileSuggestionLink(store: store, selection: $suggestion, showsMarker: true)
+        }
+      } else {
+        MobileSuggestionEntry(store: store, selection: $suggestion)
+      }
 
       Section {
         if store.lists == nil {
@@ -659,6 +675,9 @@ public struct MobileStoreTasksHomeView: View {
     }
     let holds = counts.values.contains { $0 > 0 } ? true : await store.holdsAnyTask()
     guard !Task.isCancelled, !DatabaseSuspension.isSuspended, revision == store.taskWorkspaceRevision else { return }
+    let page = try? await store.core.listTasks(query: .assistantReplies())
+    guard !Task.isCancelled, !DatabaseSuspension.isSuspended, revision == store.taskWorkspaceRevision else { return }
+    replies = page
     smartCounts = counts
     if holds != holdsTasks {
       lorvexAnimated(LorvexDesign.Motion.standard) { holdsTasks = holds }

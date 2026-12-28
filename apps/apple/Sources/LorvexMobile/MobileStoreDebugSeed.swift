@@ -267,6 +267,10 @@
           dueDate: taskDay(4), tags: text(["work"])))
       {
         _ = try? await core.setTaskRecurrence(taskID: timesheet.id, rule: TaskRecurrenceRule(freq: .weekly))
+        if CommandLine.arguments.contains("-lorvexPreviewMultipleReplies") {
+          _ = try? await core.delegateTask(id: timesheet.id, request: nil)
+          _ = try? await core.returnDelegatedTask(id: timesheet.id, result: nil)
+        }
       }
       if let someday = created.last {
         _ = try? await core.createTask(

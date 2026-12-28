@@ -267,6 +267,68 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
+  func testTasksChoosesAReplyOutsideToday() throws {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-lorvexSeedSampleData", "-lorvexPreviewMultipleReplies",
+      "-lorvexOpenURL", "lorvex://tab/tasks", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+    ]
+    app.launch()
+    let link = app.buttons["tasks.assistantReplies"]
+    XCTAssertTrue(link.waitForExistence(timeout: 35), app.debugDescription)
+    XCTAssertEqual(link.value as? String, "2")
+    link.tap()
+    let title = "Submit the weekly timesheet"
+    let choice = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", title)).firstMatch
+    XCTAssertTrue(choice.waitForExistence(timeout: 8), app.debugDescription)
+    XCTAssertTrue(choice.label.contains("Work"))
+    let shot = XCTAttachment(screenshot: app.screenshot())
+    shot.name = "Choose a reply"
+    shot.lifetime = .keepAlways
+    add(shot)
+    choice.tap()
+    XCTAssertTrue(app.showsTask(title, timeout: 10), app.debugDescription)
+    let read = app.buttons["task.detail.markRead"]
+    XCTAssertTrue(read.waitForExistence(timeout: 8))
+    read.tap()
+    XCTAssertTrue(read.waitForNonExistence(timeout: 8))
+    app.backButton.tap()
+    XCTAssertTrue(link.waitForExistence(timeout: 8))
+    let remaining = app.buttons.matching(
+      NSPredicate(
+        format: "identifier == %@ AND value == %@", "tasks.assistantReplies", "Reply to the investor update email"
+      )
+    ).firstMatch
+    XCTAssertTrue(remaining.waitForExistence(timeout: 8), app.debugDescription)
+  }
+
+  @MainActor
+  func testTasksOpensReplyUntilExplicitlyMarkedRead() throws {
+    continueAfterFailure = false
+    let app = openSample("lorvex://tab/tasks")
+    let link = app.buttons["tasks.assistantReplies"]
+    XCTAssertTrue(link.waitForExistence(timeout: 35), app.debugDescription)
+    XCTAssertEqual(link.label, "Assistant replied")
+    XCTAssertGreaterThanOrEqual(link.frame.height, 44)
+    let read = app.buttons["task.detail.markRead"]
+    for mark in [false, true] {
+      link.tap()
+      XCTAssertTrue(app.showsTask("Reply to the investor update email", timeout: 10), app.debugDescription)
+      XCTAssertTrue(read.waitForExistence(timeout: 8))
+      if mark {
+        read.tap()
+        XCTAssertTrue(read.waitForNonExistence(timeout: 8))
+        XCTAssertTrue(app.buttons["task.detail.complete"].exists)
+      }
+      app.backButton.tap()
+      if !mark { XCTAssertTrue(link.waitForExistence(timeout: 8)) }
+    }
+    XCTAssertTrue(app.navigationBars["Tasks"].waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertTrue(link.waitForNonExistence(timeout: 8), app.debugDescription)
+  }
+
+  @MainActor
   func testReturnedTaskMarksReadWithoutCompletingIt() throws {
     continueAfterFailure = false
     let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")

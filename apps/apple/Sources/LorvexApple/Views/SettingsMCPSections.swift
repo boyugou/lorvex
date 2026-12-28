@@ -63,11 +63,23 @@ struct SettingsAssistantConnectSection: View {
       }
       if let claude { SettingsClaudeExtensionRow(client: claude) }
     } header: {
-      Text(
-        String(
-          localized: "settings.mcp.connect_section", defaultValue: "Connect an Assistant",
-          table: "Localizable",
-          bundle: LorvexL10n.bundle))
+      HStack {
+        Text(
+          String(
+            localized: "settings.mcp.connect_section", defaultValue: "Connect an Assistant",
+            table: "Localizable",
+            bundle: LorvexL10n.bundle))
+        Spacer()
+        if let url = URL(string: LorvexWebLinks.assistantGuide() + "#local") {
+          Link(
+            String(
+              localized: "settings.mcp.remote_guide", defaultValue: "Setup Guide", table: "Localizable",
+              bundle: LorvexL10n.bundle),
+            destination: url
+          )
+          .accessibilityIdentifier("settings.mcp.localGuide")
+        }
+      }
     } footer: {
       FormFooter {
         Text(

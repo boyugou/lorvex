@@ -72,7 +72,9 @@ SQLite files must not be shared through a sync folder.
 
 ### MCP Client Configuration
 
-Open **Settings → Assistant** on Mac. Copy the setup prompt and paste
+Open **Settings → Assistant** on Mac. **Setup Guide** next to **Connect an
+Assistant** opens the [illustrated steps for this Mac](https://lorvex.app/mcp/#local)
+and a read-only way to check the connection. Copy the setup prompt and paste
 it into your personal assistant. It can read, change and delete workspace
 data. Choose which actions require confirmation in the assistant itself.
 The connection does not start background monitoring.

@@ -69,3 +69,59 @@ struct WidgetEventRowView: View {
     .accessibilityLabel("\(row.title), \(row.timeLabel)")
   }
 }
+
+/// After the last task, keep one event legible on a small tile or at a
+/// text size where the medium tile cannot hold both a heading and rows.
+struct WidgetEventFocus: View {
+  let event: WidgetEventRenderRow
+  let model: WidgetRenderModel
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      Link(destination: event.calendarURL) {
+        VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+          time.layoutPriority(1)
+          Text(userContent: event.title)
+            .font(typeSize.isAccessibilitySize ? WidgetType.label : WidgetType.title)
+            .foregroundStyle(Color.primary)
+            .multilineTextAlignment(.leading)
+            .lineLimit(3)
+            .minimumScaleFactor(typeSize.isAccessibilitySize ? 0.7 : 1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(event.title), \(event.timeLabel)")
+        .privacySensitive()
+      }
+      Spacer(minLength: 0)
+      if let stale = model.staleAgeLabel {
+        WidgetStaleAgeLabel(stale)
+      } else if !typeSize.isAccessibilitySize {
+        WidgetFootLine(model: model, showsDone: true)
+      }
+    }
+  }
+
+  private var time: some View {
+    HStack(spacing: LorvexDesign.Spacing.s) {
+      if !typeSize.isAccessibilitySize {
+        Image(systemName: "calendar")
+          .font(WidgetType.title)
+          .foregroundStyle(LorvexDesign.Palette.eventTint(event.color))
+          .widgetAccentable()
+      }
+      ViewThatFits(in: .horizontal) {
+        Text(event.timeLabel).font(WidgetType.display).fixedSize()
+        Text(event.timeLabel).font(WidgetType.title).fixedSize()
+        WidgetSpaceWrappedText(event.timeLabel)
+          .font(WidgetType.label)
+          .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+          .minimumScaleFactor(0.8)
+      }
+      .monospacedDigit()
+      .multilineTextAlignment(.leading)
+      .foregroundStyle(event.tone == .running ? LorvexDesign.Palette.accent : Color.primary)
+    }
+  }
+}

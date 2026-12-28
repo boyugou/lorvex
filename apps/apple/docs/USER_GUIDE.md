@@ -4675,7 +4675,10 @@ Mac, Control-click the desktop and choose **Edit Widgets**.
   task at the top of Today and its ring, which fills while the task's saved
   time runs. The tasks after it follow in Today's order, each with its circle
   and its time or estimate. Large opens with the assistant's briefing. Medium
-  and Large also list events still ahead today, below the tasks.
+  and Large also list events still ahead today, below the tasks. When no
+  tasks remain, Small shows the meeting in progress or the next one. If
+  only all-day events remain, it shows the first one. Tap the event to
+  open that day in Calendar.
 - **Habits** (Small, Medium, and Lock Screen circular) shows today's habits as
   a grid of rings in each habit's color, with its symbol inside. A habit
   counted several times a day draws one arc per check-in. With more habits
@@ -4692,8 +4695,9 @@ widget. At accessibility text sizes, the small widget gives one task the
 full width and puts its circle above the title.
 
 To see just one list's tasks for today, edit the Today widget and choose a
-list. Tap the background to open that list, even when it has nothing left
-today. Without a list selected, the background opens Today.
+list. This leaves out calendar events. Tap the background to open that
+list, even when it has nothing left today. Without a list selected, the
+background opens Today.
 The Habits widget opens Habits.
 
 Widgets refresh from a shared App Group snapshot the main app publishes. If the

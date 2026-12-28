@@ -16,7 +16,7 @@
   ///
   /// The gallery is taller than one screen, so `-lorvexWidgetGallerySection
   /// <section>` shows one of its sections alone: `today` (the small and medium
-  /// Today families), `large`, `lock` (the Lock Screen families), or `more`
+  /// Today families), `large`, `events` (after the last task), `lock` or `more`
   /// (Habits and Progress). Without it every section is shown.
   struct WidgetGalleryHostView: View {
     private typealias Sample = WidgetGallerySample
@@ -25,7 +25,7 @@
     @State private var destinations: [String: URL] = [:]
 
     enum Section: String, CaseIterable {
-      case today, large, lock, more
+      case today, large, lock, more, events
     }
 
     /// The section named on the command line, or nil for the whole gallery.
@@ -72,6 +72,22 @@
           cell("systemMedium · open day", 338, 158) {
             LorvexWidgetView(model: Sample.openDayModel(.systemMedium))
           }
+        }
+      case .events:
+        group("Today · events after tasks") {
+          HStack(spacing: LorvexDesign.Spacing.l) {
+            cell("upcoming", 158, 158) { LorvexWidgetView(model: Sample.eventsOnlyModel(.systemSmall)) }
+            cell("current", 158, 158) {
+              LorvexWidgetView(model: Sample.eventsOnlyModel(.systemSmall, at: 11 * 60 + 45))
+            }
+          }
+          HStack(spacing: LorvexDesign.Spacing.l) {
+            cell("all day", 158, 158) {
+              LorvexWidgetView(model: Sample.eventsOnlyModel(.systemSmall, at: 15 * 60))
+            }
+            cell("clear", 158, 158) { LorvexWidgetView(model: Sample.emptyModel(.systemSmall)) }
+          }
+          cell("same day", 338, 158) { LorvexWidgetView(model: Sample.eventsOnlyModel(.systemMedium)) }
         }
       case .large:
         group("Today · large") {

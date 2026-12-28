@@ -42,12 +42,22 @@ final class GrowingFieldTests: XCTestCase {
     let keyboard = app.keyboards.firstMatch
     XCTAssertTrue(keyboard.waitForExistence(timeout: 8))
     app.typeText(String(repeating: "Bring the blue folder and the keys to the room. ", count: 12))
-    let shown = NSPredicate { _, _ in field.frame.height >= height && field.frame.maxY < keyboard.frame.minY }
-    let result = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: shown, object: nil)], timeout: 5)
+    // A single accessibility lookup on a busy simulator can outlast the
+    // settling wait. Judge the geometry, and read each frame once per sample.
+    let shown = NSPredicate { _, _ in
+      guard let text = try? field.snapshot().frame, text.height >= height,
+        let keys = try? keyboard.snapshot().frame
+      else { return false }
+      return text.maxY < keys.minY
+    }
+    _ = XCTWaiter().wait(for: [XCTNSPredicateExpectation(predicate: shown, object: nil)], timeout: 5)
     let picture = XCTAttachment(screenshot: app.screenshot())
     picture.name = "Written: \(identifier)"
     picture.lifetime = .keepAlways
     add(picture)
-    XCTAssertEqual(result, .completed, "field \(field.frame), keyboard \(keyboard.frame)")
+    let text = field.frame
+    let keys = keyboard.frame
+    XCTAssertGreaterThanOrEqual(text.height, height)
+    XCTAssertLessThan(text.maxY, keys.minY, "field \(text), keyboard \(keys)")
   }
 }

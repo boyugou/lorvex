@@ -185,3 +185,33 @@ func aChangeFromAnotherWriterShowsInAnUntouchedDraftAfterARefresh() async throws
 
   try await expectDraftMatchesStoredTask(id, in: store, core: core)
 }
+
+@MainActor
+@Test("All Tasks shows the selected row's fields before the first inspector frame")
+func workspaceSelectionOpensOnItsOwnFields() async throws {
+  let (store, core, emptyID) = try await makeInspectorStore()
+  let due = try #require(store.deferStorageDate(daysFromNow: -3))
+  let task = try await core.createTask(
+    TaskCreateDraft(title: "Renew the parking permit", estimatedMinutes: 20, dueDate: due, tags: ["home"]))
+  await store.loadTaskWorkspace()
+  let view = TaskDetailView(store: store)
+
+  store.selectOnlyTaskInWorkspace(task.id)
+  let first = view.propertyContent(task: task)
+  #expect(first.rows.map(\.id) == ["doOn", "estimate", "due", "list", "tags"])
+  #expect(first.rows.first(where: { $0.id == "due" })?.tint == LorvexDesign.Palette.overdue)
+  #expect(store.taskDetailDueDate == due)
+  #expect(!store.selectedTaskHasUnsavedEditorState)
+
+  // No turn of the run loop between changing selection and editing a note.
+  view.taskNotesBinding(for: task).wrappedValue = "Check the new rate"
+  store.setTaskWorkspaceSelection([emptyID])
+  let other = try #require(store.selectedTask)
+  #expect(view.propertyContent(task: other).rows.map(\.id) == ["doOn", "list"])
+  #expect(store.taskDetailNotes.isEmpty)
+  await store.waitForLeftBehindDraftWrites()
+  let saved = try await core.loadTask(id: task.id)
+  #expect(saved.notes == "Check the new rate")
+  #expect(saved.dueDate == due && saved.estimatedMinutes == 20 && saved.tags == ["home"])
+  #expect(try await core.loadTask(id: emptyID).notes.isEmpty)
+}

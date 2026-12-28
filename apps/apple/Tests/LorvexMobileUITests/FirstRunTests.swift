@@ -129,6 +129,10 @@ final class FirstRunTests: XCTestCase {
       image.lifetime = .keepAlways
       add(image)
     }
+    let submit = app.buttons["today.firstTask.add"].firstMatch
+    XCTAssertTrue(submit.exists)
+    XCTAssertFalse(submit.isEnabled)
+    XCTAssertGreaterThanOrEqual(submit.frame.height, 44)
     capture("Welcome")
     let title = "Book the reading room"
     field.tap()
@@ -190,8 +194,42 @@ final class FirstRunTests: XCTestCase {
     XCTAssertTrue(discard.waitForExistence(timeout: 5))
     discard.tap()
     XCTAssertTrue(skip.waitForNonExistence(timeout: 8))
-    XCTAssertTrue(field.waitForExistence(timeout: 8))
-    XCTAssertFalse(app.buttons["today.firstTask.add"].firstMatch.isEnabled)
+    XCTAssertTrue(field.waitForNonExistence(timeout: 8))
+    XCTAssertFalse(app.buttons["today.firstTask.add"].firstMatch.exists)
+    let newTask = app.buttons["today.newTask"]
+    XCTAssertTrue(newTask.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertFalse(app.buttons["today.chooseTask"].exists)
+    let schedule = app.descendants(matching: .any)["today.schedulePane"].firstMatch
+    XCTAssertFalse(schedule.exists)
+    let empty = XCTAttachment(screenshot: app.screenshot())
+    empty.name = "Today after skip"
+    empty.lifetime = .keepAlways
+    add(empty)
+
+    newTask.tap()
+    let day = app.buttons["mobileCapture.day"]
+    XCTAssertTrue(day.waitForExistence(timeout: 8))
+    XCTAssertEqual(day.value as? String, "Today")
+    let editor = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
+    XCTAssertNotEqual(editor.value as? String, "Unfinished task")
+    let title = "Book the reading room"
+    editor.typeText(title + " 20 min")
+    let draft = XCTAttachment(screenshot: app.screenshot())
+    draft.name = "First capture after skip"
+    draft.lifetime = .keepAlways
+    add(draft)
+    app.buttons["mobileCapture.confirm"].tap()
+    let task = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title)).firstMatch
+    XCTAssertTrue(task.waitForExistence(timeout: 10), app.debugDescription)
+    XCTAssertFalse(newTask.exists)
+    // A portrait tablet with space for a 440 pt list, divider and 380 pt schedule.
+    if min(app.frame.width, app.frame.height) >= 821 {
+      XCTAssertTrue(schedule.waitForExistence(timeout: 8), app.debugDescription)
+      let planned = XCTAttachment(screenshot: app.screenshot())
+      planned.name = "Schedule after the first task"
+      planned.lifetime = .keepAlways
+      add(planned)
+    }
   }
 
   #if targetEnvironment(simulator)
@@ -249,7 +287,8 @@ final class FirstRunTests: XCTestCase {
       reset.lifetime = .keepAlways
       add(reset)
       app.buttons["setup.firstTask.skip"].tap()
-      XCTAssertTrue(app.textFields["today.firstTask.title"].firstMatch.waitForExistence(timeout: 8))
+      XCTAssertTrue(app.buttons["today.newTask"].waitForExistence(timeout: 8))
+      XCTAssertFalse(app.textFields["today.firstTask.title"].firstMatch.exists)
     }
   #endif
 }

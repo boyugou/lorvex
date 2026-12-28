@@ -1976,14 +1976,13 @@ a 480 pt column beside it, and Today in a window of its own, move the
 schedule into the column as rows above the tasks without a time
 (`TodayPageLayout`).
 
-On iPhone and iPad a free day with work elsewhere offers **New Task for
-Today**. It opens Capture with the planner day selected. The user can
+On iPhone and iPad a free day offers **New Task for Today**.
+It opens Capture with the planner day selected. The user can
 clear it, choose another day or type a date on an individual line. The
 global plus still captures an undated task by default. **Choose Existing
 Task** appears below the primary action only when there is eligible work.
 The two targets keep separate actions so a late picker result never
-moves the primary button. Keep the inline first task form in an empty
-workspace and leave a finished day quiet.
+moves the primary button. Leave a finished day quiet.
 
 Once a task occupies Today, the top bar keeps **Plan** beside Settings.
 Use it to add another dated task or bring in work from other lists.
@@ -3588,3 +3587,18 @@ stay the same. Verify one tap changes both the selected segment and
 the page, on cold launch and after moving to a different date.
 See [Segmented controls](https://developer.apple.com/design/human-interface-guidelines/segmented-controls)
 and [UISegmentedControl](https://developer.apple.com/documentation/uikit/uisegmentedcontrol).
+
+### 2026-12-27 · Welcome asks once
+
+On iPhone and iPad, Skip used to reveal the same question, text field
+and disabled button on Today. Leave the short form on Welcome. Name
+its destination with **Add to Today**. The arrow inside the field looked
+like sending a message and gave no indication of the planned day.
+
+After Skip, show the day. A wide iPad keeps one column until it has a task,
+an event or a proposed schedule to show beside it.
+**New Task for Today** opens the regular editor
+with today selected, even for the very first task. Check the handoff by
+discarding a Welcome draft, entering a new task and saving it. Going back
+from the sync choice must still preserve the original draft.
+See [Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding).

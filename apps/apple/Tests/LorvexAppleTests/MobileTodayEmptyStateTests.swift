@@ -165,11 +165,13 @@ struct MobileTodayEmptyStateTests {
     #expect(store.emptyDayEntry == .quiet)
     await store.refresh()
     #expect(store.emptyDayEntry == .firstTask)
+    #expect(!store.hasTodayScheduleContent)
     let later = try store.captureStorageDate(daysFromLogicalToday: 4)
     _ = try await core.createTask(.init(title: "Planned", plannedDate: later))
     await store.refresh()
     #expect(try await store.unplannedTodayCandidates().tasks.isEmpty)
     #expect(store.emptyDayEntry == .plan)
+    #expect(!store.hasTodayScheduleContent)
     store.isSetupCompleted = false
     #expect(store.emptyDayEntry == .quiet)
     store.isSetupCompleted = true
@@ -177,6 +179,20 @@ struct MobileTodayEmptyStateTests {
     _ = try await core.completeTask(id: task.id)
     await store.loadDoneTodayCount()
     #expect(store.emptyDayEntry == .quiet)
+  }
+
+  @Test("An appointment on its own keeps the iPad schedule visible")
+  func eventWithoutTasks() async throws {
+    let core = try makeInMemoryCore()
+    let store = MobileStore(core: core)
+    await store.refresh()
+    let day = store.logicalTodayString
+    _ = try await core.createCalendarEvent(
+      title: "Standup", startDate: day, endDate: day, startTime: "15:00", endTime: "15:30",
+      allDay: false, location: nil, notes: nil)
+    await store.refresh()
+    #expect(store.snapshot.today.tasks.isEmpty)
+    #expect(store.hasTodayScheduleContent)
   }
 
   @Test("An empty Today sheet can be swiped away without dating the next Inbox task")
@@ -238,6 +254,7 @@ struct MobileTodayEmptyStateTests {
     ).tasks
     let read = try #require(rows.first { $0.title == "Read" })
     #expect(read.plannedDate == today && read.dueDate == nil)
+    #expect(store.hasTodayScheduleContent)
     #expect(rows.first { $0.title == "Call" }?.plannedDate == tomorrow)
     #expect(store.captureDraft == MobileCaptureDraft())
   }

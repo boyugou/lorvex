@@ -18,6 +18,12 @@ extension MobileStore {
     todayAgenda?.eventsOccurring(on: logicalTodayString) ?? []
   }
 
+  /// An empty iPad day needs only one column. Untimed work still offers
+  /// scheduling, and an existing proposal must stay available for review.
+  var hasTodayScheduleContent: Bool {
+    proposedDayTimes != nil || !snapshot.today.tasks.isEmpty || !doneTodayTasks.isEmpty || !todayScheduleEvents.isEmpty
+  }
+
   /// Today on the clock for the schedule: the day's calendar events and its
   /// timed tasks in one reading order, with a "now" row among them. Finished
   /// tasks keep their times, so the day reads as it ran.
@@ -134,7 +140,7 @@ extension MobileStore {
 
   enum EmptyDayEntry { case quiet, firstTask, plan }
 
-  /// A free day gets a different entry point from an empty workspace.
+  /// Only a workspace with open tasks needs to look up existing candidates.
   /// While counts are loading, neither action has enough context.
   var emptyDayEntry: EmptyDayEntry {
     guard isSetupCompleted, doneTodayTasks.isEmpty, lists != nil else { return .quiet }

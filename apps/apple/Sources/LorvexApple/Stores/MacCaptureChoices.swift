@@ -1,7 +1,7 @@
 import Foundation
 import LorvexCore
 
-/// A manual plan or list fills a gap in this draft. An explicit phrase
+/// A manual plan, deadline or list fills a gap in this draft. An explicit phrase
 /// temporarily takes precedence and can itself be corrected. Deleting the
 /// phrase reveals the user's choice again, including clearing Today's date.
 struct MacCaptureChoices: Equatable {
@@ -13,6 +13,7 @@ struct MacCaptureChoices: Equatable {
     let name: String
   }
   private var plan: Plan = .inherit
+  private var deadline: Date?
   private var filing: Filing?
   private var edits = LorvexCaptureCorrections()
 
@@ -26,6 +27,15 @@ struct MacCaptureChoices: Equatable {
       edits.chooseDay(date, for: line, logicalDay: logicalDay)
     } else {
       plan = date.map(Plan.date) ?? .undated
+    }
+  }
+
+  mutating func chooseDeadline(_ date: Date?, for line: LorvexCaptureParse, logicalDay: String) {
+    guard line.recurrence == nil else { return }
+    if line.dueDayOffset != nil {
+      edits.chooseDeadline(date, for: line, logicalDay: logicalDay)
+    } else {
+      deadline = date
     }
   }
 
@@ -56,6 +66,9 @@ struct MacCaptureChoices: Equatable {
       case .undated: break
       case .date(let date): result.plannedDayOffset = lorvexDayOffset(from: logicalDay, to: date)
       }
+    }
+    if line.dueDayOffset == nil, line.recurrence == nil, let deadline {
+      result.dueDayOffset = lorvexDayOffset(from: logicalDay, to: deadline)
     }
     return result
   }

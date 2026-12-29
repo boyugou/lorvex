@@ -10,7 +10,8 @@ import WidgetKit
 /// follow. The ring and its line lead because the ring draws the task's time
 /// and the line names it. With tasks left but no lead, the widget's title,
 /// what is left of the day, and the top tasks with their circles. Tapping
-/// the title opens that task. The background opens the configured list or Today.
+/// the title opens that task. After the last task, show the next event.
+/// The background opens the configured list or Today.
 struct SmallSystemWidgetView: View {
   let model: WidgetRenderModel
   @Environment(\.dynamicTypeSize) private var typeSize
@@ -35,6 +36,8 @@ struct SmallSystemWidgetView: View {
         content(lead)
       } else if model.remainingCount > 0 {
         dayContent
+      } else if let event = model.eventRows.first {
+        WidgetEventFocus(event: event, model: model)
       } else {
         allClear
       }

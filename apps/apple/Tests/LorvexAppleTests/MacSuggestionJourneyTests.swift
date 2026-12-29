@@ -25,6 +25,23 @@ struct MacSuggestionJourneyTests {
     return store
   }
 
+  @Test("A narrow suggestion moves the first task below its label instead of hiding it")
+  func suggestionPreview() async throws {
+    let store = try await sample()
+    let card = try #require(store.today.suggestions.first { $0.proposal?.draft.recurrence != nil })
+    let preview = LorvexSuggestionPreview(
+      label: "Assistant suggestions", count: 2, first: card, deadlineLabel: "Update Due Date")
+    func size(_ width: CGFloat) throws -> CGSize {
+      let renderer = ImageRenderer(content: preview)
+      renderer.proposedSize = .init(width: width, height: nil)
+      return try #require(renderer.nsImage).size
+    }
+    let narrow = try size(230)
+    let wide = try size(720)
+    #expect(narrow.width <= 230)
+    #expect(narrow.height > wide.height)
+  }
+
   @Test("Dismissing a batch preserves a newer suggestion and never applies a deadline")
   func dismissExactVersions() async throws {
     let core = try makeInMemoryCore()

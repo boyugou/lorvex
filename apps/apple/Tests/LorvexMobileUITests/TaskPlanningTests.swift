@@ -528,26 +528,14 @@ final class TaskPlanningTests: XCTestCase {
       "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
     ]
     app.launch()
-    // The seeded store may already contain the regular day from a previous
-    // test. Follow the first task by ID through both row presentations.
+    let select = app.waitForTaskScope()
     let prefix = "mobile.task.row."
     let row = app.descendants(matching: .any).matching(
       NSPredicate(
         format: "identifier BEGINSWITH %@", prefix)
     ).firstMatch
     XCTAssertTrue(row.waitForExistence(timeout: 15))
-    // The long tasks are added after the regular day and can take the first
-    // place from it.
-    var first = row.identifier
-    var isSettled = false
-    for _ in 0..<10 where !isSettled {
-      RunLoop.current.run(until: Date().addingTimeInterval(1))
-      let next = row.exists ? row.identifier : ""
-      isSettled = !next.isEmpty && next == first
-      first = next
-    }
-    XCTAssertTrue(isSettled)
-    let id = String(first.dropFirst(prefix.count))
+    let id = String(row.identifier.dropFirst(prefix.count))
     let circle = app.buttons["mobile.task.complete." + id]
     XCTAssertTrue(circle.isHittable)
     attach(app, "Largest task title")
@@ -557,7 +545,6 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertGreaterThanOrEqual(circle.frame.width, 44)
     XCTAssertGreaterThanOrEqual(circle.frame.height, 44)
     XCTAssertLessThanOrEqual(circle.frame.width, 56)
-    let select = app.buttons["mobileTasks.batch.toggle"]
     select.tap()
     let choice = app.descendants(matching: .any).matching(identifier: "mobile.tasks.selectable." + id).firstMatch
     XCTAssertTrue(choice.waitForExistence(timeout: 6))
@@ -687,6 +674,7 @@ final class TaskPlanningTests: XCTestCase {
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
+    app.waitForTaskScope()
     let row = app.descendants(matching: .any).matching(
       NSPredicate(
         format:
@@ -785,6 +773,86 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(when.waitForExistence(timeout: 10))
     XCTAssertTrue(when.label.localizedCaseInsensitiveContains("today"), when.label)
     XCTAssertEqual(due.label, deadline)
+  }
+
+  @MainActor
+  func testCaptureDatesAtLargestTextSize() {
+    continueAfterFailure = false
+    let app = LorvexApp()
+    app.launchArguments = [
+      "-setupCompleted", "YES", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
+      "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL",
+      "-lorvexOpenURL", "lorvex://sheet/capture/Read%20the%20project%20brief%20today%20before%20the%20meeting",
+    ]
+    app.launch()
+    let list = app.buttons["mobileCapture.list"]
+    let when = app.buttons["mobileCapture.day"]
+    let due = app.buttons["mobileCapture.due"]
+    XCTAssertTrue(due.waitForExistence(timeout: 15))
+    XCTAssertLessThanOrEqual(list.frame.maxY, when.frame.minY)
+    XCTAssertLessThanOrEqual(when.frame.maxY, due.frame.minY)
+    // A full flick can pass both dates in one gesture. Drag within the
+    // visible form and stop before lifting, as when reading large text.
+    let bar = app.navigationBars.firstMatch
+    let keyboard = app.keyboards.firstMatch
+    let origin = app.coordinate(withNormalizedOffset: .zero)
+    for _ in 0..<4 {
+      let top = bar.frame.maxY
+      let bottom = keyboard.exists ? keyboard.frame.minY : app.frame.maxY
+      if due.isHittable && due.frame.minY >= top && due.frame.maxY <= bottom { break }
+      let distance = (bottom - top) / 3
+      let start = origin.withOffset(CGVector(dx: app.frame.width / 2, dy: top + distance * 2))
+      let end = start.withOffset(CGVector(dx: 0, dy: -distance))
+      start.press(forDuration: 0.08, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.25)
+    }
+    XCTAssertTrue(due.isHittable)
+    attach(app, "Large capture dates")
+    due.tap()
+    let tomorrow = app.buttons["mobileCapture.due.1"]
+    XCTAssertTrue(tomorrow.waitForExistence(timeout: 8))
+    tomorrow.tap()
+    XCTAssertTrue(tomorrow.waitForNonExistence(timeout: 8))
+    XCTAssertEqual(when.value as? String, "Today")
+    XCTAssertEqual(due.value as? String, "Tomorrow")
+  }
+
+  @MainActor
+  func testCaptureCorrectsTheDeadlineWithoutMovingThePlan() {
+    continueAfterFailure = false
+    let app = launchTasksHome()
+    app.buttons["Capture"].firstMatch.tap()
+    let title = app.descendants(matching: .any)["mobileCapture.title"].firstMatch
+    XCTAssertTrue(title.waitForExistence(timeout: 10))
+    let sentence = "Send proofs today due today"
+    app.typeText(sentence)
+    let day = app.buttons["mobileCapture.day"]
+    let due = app.buttons["mobileCapture.due"]
+    XCTAssertEqual(day.value as? String, "Today")
+    XCTAssertEqual(due.value as? String, "Today")
+    XCTAssertGreaterThanOrEqual(due.frame.height, 44)
+    XCTAssertFalse(day.frame.intersects(due.frame))
+    let firstY = title.frame.minY
+    for choice in ["clear", "1"] {
+      due.tap()
+      let action = app.buttons["mobileCapture.due." + choice]
+      XCTAssertTrue(action.waitForExistence(timeout: 8))
+      action.tap()
+      XCTAssertTrue(action.waitForNonExistence(timeout: 8))
+      XCTAssertEqual(due.value as? String, choice == "clear" ? "No Date" : "Tomorrow")
+      XCTAssertEqual(day.value as? String, "Today")
+      XCTAssertEqual(title.value as? String, sentence)
+      XCTAssertEqual(title.frame.minY, firstY, accuracy: 2)
+    }
+    attach(app, "Today with a corrected deadline")
+    app.buttons["mobileCapture.confirm"].tap()
+    let open = app.buttons["capture.receipt.button"]
+    XCTAssertTrue(open.waitForExistence(timeout: 10))
+    open.tap()
+    let savedDue = app.buttons["task.detail.row.due"]
+    XCTAssertTrue(savedDue.waitForExistence(timeout: 10))
+    XCTAssertTrue(savedDue.label.localizedCaseInsensitiveContains("tomorrow"), savedDue.label)
+    let savedDay = app.buttons["task.detail.row.doOn"]
+    XCTAssertTrue(savedDay.label.localizedCaseInsensitiveContains("today"), savedDay.label)
   }
 
   @MainActor

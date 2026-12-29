@@ -7,6 +7,10 @@ notification permission, assistant permission or sync setting ships with this de
 
 ## Native development fixture
 
+Pass `-lorvexPreviewSuggestions` to the Mac `--ui-preview` app to see
+the same three examples in Today and All Tasks. The Mac and mobile
+previews seed independent stores. The matching titles do not indicate sync.
+
 The iPhone and iPad views can review a **local development fixture** from
 Today or Tasks. On an empty simulator, launch a Debug build with
 `-setupCompleted YES -lorvexSeedSampleData -lorvexPreviewSuggestions`.

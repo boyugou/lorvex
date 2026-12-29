@@ -78,7 +78,9 @@ struct WidgetTodayEventsTests {
       stats: .init(todayCount: 0, overdueCount: 0, dueTodayCount: 0), briefing: nil, tasks: [],
       lists: [.init(id: "work", name: "Work", icon: nil)],
       events: [Self.event("standup", start: 540, end: 555)])
-    #expect(snapshot.scoped(toList: "work").events.isEmpty)
+    let scoped = snapshot.scoped(toList: "work")
+    #expect(scoped.events.isEmpty)
+    #expect(Self.model(scoped, at: "09:05", family: .systemSmall).state == .empty)
     #expect(snapshot.scoped(toList: nil).events == snapshot.events)
   }
 
@@ -201,6 +203,7 @@ struct WidgetTodayEventsTests {
       logicalDay: Self.day, today: today, timezone: "UTC", hideTitles: true, events: [event])
     #expect(open.events.map(\.title) == ["Salary negotiation"])
     #expect(hidden.events.map(\.title) == ["Busy"])
+    #expect(Self.model(hidden, at: "13:00", family: .systemSmall).eventRows.first?.title == "Busy")
   }
 
   @Test("the large widget lists the events still ahead, each with its time")
@@ -233,7 +236,39 @@ struct WidgetTodayEventsTests {
     let evening = Self.model(snapshot, at: "21:00")
     #expect(evening.eventRows.map(\.id) == ["holiday"], "each timed event left once it ended")
 
-    #expect(Self.model(snapshot, at: "09:05", family: .systemSmall).eventRows.isEmpty)
+    for family in [WidgetFamilyKind.accessoryInline, .accessoryRectangular, .accessoryCircular] {
+      #expect(Self.model(snapshot, at: "09:05", family: family).eventRows.isEmpty)
+    }
+  }
+
+  @Test("Small Today gives a free tile to the current or next event before an all-day event")
+  func smallEvent() throws {
+    let events = [
+      Self.event("holiday"),
+      Self.event("flight", start: 0, end: 60, carriedOver: true),
+      Self.event("standup", start: 540, end: 555),
+      Self.event("review", start: 840, end: 900),
+    ]
+    let snapshot = Self.snapshot(events: events)
+    func at(_ time: String) -> [WidgetEventRenderRow] {
+      Self.model(snapshot, at: time, family: .systemSmall).eventRows
+    }
+    let night = try #require(at("00:30").first)
+    #expect(night.id == "flight")
+    #expect(LorvexDeepLinkRoute(url: night.calendarURL) == .calendarDay(Self.day))
+    #expect(at("08:30").map(\.id) == ["standup"])
+    let current = try #require(at("09:05").first)
+    #expect(current.tone == .running)
+    #expect(current.timeLabel == "Until \(lorvexClockTimeLabel(minutes: 555))")
+    #expect(at("09:15").map(\.id) == ["review"])
+    #expect(at("15:00").map(\.id) == ["holiday"])
+    let start = try #require(LorvexDateFormatters.iso8601.date(from: "\(Self.day)T09:05:00Z"))
+    let stale = WidgetRenderModelBuilder().model(
+      entry: .init(date: start, state: .snapshot(snapshot, freshness: .stale(ageSeconds: 7200)), refreshAfter: start),
+      family: .systemSmall, statusText: "")
+    #expect(stale.state == .stale)
+    #expect(stale.staleAgeLabel != nil)
+    #expect(stale.eventRows.first?.id == "standup")
   }
 
   @Test("the medium widget lists one event beside two tasks, a timed one first")
@@ -253,6 +288,7 @@ struct WidgetTodayEventsTests {
     func ids(at clock: String) -> [String] {
       Self.model(snapshot, at: clock, family: .systemMedium).eventRows.map(\.id)
     }
+    #expect(Self.model(snapshot, at: "09:05", family: .systemSmall).eventRows.isEmpty)
     let upcoming = Self.model(snapshot, at: "08:30", family: .systemMedium)
     #expect(upcoming.eventRows.map(\.id) == ["standup"])
     #expect(upcoming.eventRows.first?.tone == .plain)
@@ -286,7 +322,7 @@ struct WidgetTodayEventsTests {
   @Test("a day with only a remaining event is content until the event ends")
   func eventOnlyDay() {
     let snapshot = Self.snapshot(events: [Self.event("review", start: 840, end: 900)])
-    for family in [WidgetFamilyKind.systemMedium, .systemLarge] {
+    for family in [WidgetFamilyKind.systemSmall, .systemMedium, .systemLarge] {
       let before = Self.model(snapshot, at: "13:00", family: family)
       #expect(before.state == .content)
       #expect(before.remainingCount == 0)

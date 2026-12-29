@@ -8,21 +8,21 @@ on hosted machines, and what has to run on the Mac waits its turn.
 
 | Branch | What it holds |
 | --- | --- |
-| `main` | What people have: the newest released build, its README, its guides, and the Claude Code plugin, which installs from here. It changes with a release or an urgent fix. |
-| `next` | Finished work for the next version. Development starts here and comes back here. |
-| `claude/<name>`, or any other name | One piece of work. It goes to `next` through a pull request and is deleted. |
+| `main` | The latest verified work. Start here and merge here, even when a release is weeks away. |
+| `v<version>+<build>` (tag) | The exact source of a public build. Never move a published tag. |
+| Short-lived branch | One change. Open its pull request against `main` and remove it after merging. |
 | `site`, `gh-pages` | The website (`CLAUDE.md`, "Where things are"). |
 
-- **Bring a piece of work to `next` as soon as it works from end to end**, with its tests,
-  its texts and its guides. Start the next piece from the new `next`. On 2026-12-22
+- **Bring a piece of work to `main` as soon as it works from end to end**, with its tests,
+  its texts and its guides. Start the next piece from the new `main`. On 2026-12-22
   fourteen pull requests were stacked on each other and checked only at the top: a fault
   that `main` already had was found only then, and GitHub reported a conflict that git did
   not have. Two unmerged branches are the most a session keeps.
 - Do not merge half of a feature.
-- Fetch before you push. If another session was faster, merge `origin/next` and look at
+- Fetch before you push. If another session was faster, merge `origin/main` and look at
   what it changed.
 - Each session works in a worktree of its own,
-  `git worktree add ../lorvex-<name> origin/next`, and stays in it from one piece of work
+  `git worktree add ../lorvex-<name> origin/main`, and stays in it from one piece of work
   to the next: with its build folders a rebuild takes about a minute. They also hold several
   gigabytes, so remove the worktree when the session ends.
 
@@ -36,10 +36,10 @@ From `apps/apple`:
 | While you work | `script/verify_swift.sh --changed`: the tests that name what you changed | This Mac |
 | After a change to a screen | Its captures, and `script/ios_ui_tests.sh <class>` for an iPhone screen that has a test | This Mac |
 | Before each push | `script/verify_static_gates.sh` | This Mac |
-| Each push to `next` | The whole gate: both test suites, the static checks, the packaged Mac app, the iOS Release link and the iPhone interface tests | Hosted, by itself |
+| Each push to `main` | The whole gate: both test suites, the static checks, the packaged Mac app, the iOS Release link and the iPhone interface tests | Hosted, by itself |
 | Before a release build | `script/verify_swift.sh --core`, the whole gate on that commit, and [the release steps](../../apps/apple/docs/release.md) | Both |
 
-- **Push in batches.** Send one finished piece of work at a time. On `next` the running
+- **Push in batches.** Send one finished piece of work at a time. On `main` the running
   gate finishes. Only the newest waiting revision runs after it. Check which commit
   passed before relying on a result, especially when preparing a release.
 - **Go on while the gate runs.** Read its result before the next merge. When it fails,
@@ -86,21 +86,31 @@ From `apps/apple`:
 
 ## When a version is released
 
-A person who gets an update should notice something, so releases are few and each one is
-finished.
+**Merge when ready.** Fetch and integrate verified work into `main` even if nobody
+needs a new binary. A local commit, a pushed topic branch or a green pull request
+alone leaves the change unavailable to the next developer. Confirm the remote
+commit and read its checks. Do not hold up a merge for a release date, signing
+credential, beta review or store review.
 
-**A regular version** needs all of these:
+**TestFlight** gets a build from a verified commit on `main` when there is a
+meaningful change to try or the owner asks for one. Record the commit, version,
+build and checksums. Confirm both platforms, notes and tester access following
+[the release steps](../../apps/apple/docs/release.md#testflight-builds).
+A beta does not reset the public release clock or change public downloads.
 
-1. It has something new that is worth a sentence to a person and works from end to end.
-2. Three weeks have passed since the last regular version.
-3. Its newest feature has been on `next` for a week, and only fixes came after it.
-4. The gate passes on the commit, and the screens it changed were looked at.
-5. No known fault would meet a person in the first five minutes.
+**Regular public releases** group finished changes that users will notice.
+Keep at least three weeks between regular releases. Give the latest feature
+a week on `main` with only fixes in the candidate after that. Check the exact
+source, review the changed screens and resolve first-use defects before shipping.
+Publish the annotated tag at the build commit even when `main` has advanced.
+Verify GitHub downloads, Homebrew and the site against the public version.
+Handle App Store submissions independently by platform. Leave queued or
+active reviews in place unless the owner explicitly authorizes withdrawal.
 
-**A patch** goes out at once, from `main`, and only when the released version loses data or
-does something it must not, when a main function fails for many people, or when the app
-cannot be opened or updated. Everything else waits. Bring the fix to `next` too.
+**An urgent patch** can ship immediately for data loss, unauthorized behavior,
+a broken primary workflow affecting many people, or a broken launch or update.
+If `main` has unreleased features, branch from the affected release tag, verify
+and tag the patch, then bring the fix back to `main`. Never reset the branch.
 
-A TestFlight build that expires is replaced in time
-([standing maintenance](../../apps/apple/docs/release.md#standing-maintenance)). An App
-Store submission that waits for review stays as it is unless the owner says otherwise.
+Replace expiring TestFlight builds in time
+([standing maintenance](../../apps/apple/docs/release.md#standing-maintenance)).

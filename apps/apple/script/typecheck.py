@@ -11,7 +11,7 @@ differs (`script/changed_suites.py`); all of them would take several minutes. Wi
 looks only at what differs from a later commit, for work on top of changes that were checked.
 
 Usage:
-  script/typecheck.py                    the modules that differ from `next`, and those that use them
+  script/typecheck.py                    the modules that differ from `main`, and those that use them
   script/typecheck.py LorvexApple        only the modules named
   script/typecheck.py --since HEAD       the tests that what is not committed yet can break
   script/typecheck.py --ios              for the iPhone, with the interface tests
@@ -33,7 +33,7 @@ import sys
 import time
 from pathlib import Path
 
-from changed_suites import change, files_to_check
+from changed_suites import DEFAULT_BASE, change, files_to_check
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCTS = {
@@ -91,7 +91,7 @@ def with_users(changed: set[str], known: dict[str, tuple[Path, set[str]]]) -> li
 
 
 def changed_modules(known: dict[str, tuple[Path, set[str]]]) -> set[str]:
-    base = run("git", "merge-base", "origin/next", "HEAD").strip()
+    base = run("git", "merge-base", DEFAULT_BASE, "HEAD").strip()
     paths = run("git", "diff", "--name-only", "--relative", base, "--", "*.swift").splitlines()
     paths += run("git", "ls-files", "--others", "--exclude-standard", "--", "*.swift").splitlines()
     return {name for name, (folder, _) in known.items() if any((ROOT / path).is_relative_to(folder) for path in paths)}
@@ -175,7 +175,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n")[0])
     parser.add_argument("modules", nargs="*")
     parser.add_argument("--ios", action="store_true")
-    parser.add_argument("--since", default="origin/next")
+    parser.add_argument("--since", default=DEFAULT_BASE)
     arguments = parser.parse_args()
 
     known = modules(arguments.ios)
@@ -185,7 +185,7 @@ def main() -> int:
     differing = set(with_users(changed_modules(known), known))
     asked = set(arguments.modules) or differing
     if not asked:
-        print("No Swift file differs from next.")
+        print(f"No Swift file differs from {DEFAULT_BASE}.")
         return 0
 
     platform = "iphonesimulator" if arguments.ios else "macosx"

@@ -101,6 +101,14 @@
           "events-only",
           AnyView(
             HStack(alignment: .top, spacing: 18) {
+              VStack(spacing: 18) {
+                cell("small · next", Self.small) {
+                  LorvexWidgetView(model: Sample.eventsOnlyModel(.systemSmall))
+                }
+                cell("small · now", Self.small) {
+                  LorvexWidgetView(model: Sample.eventsOnlyModel(.systemSmall, at: 11 * 60 + 45))
+                }
+              }
               cell("medium", Self.medium) {
                 LorvexWidgetView(model: Sample.eventsOnlyModel(.systemMedium))
               }

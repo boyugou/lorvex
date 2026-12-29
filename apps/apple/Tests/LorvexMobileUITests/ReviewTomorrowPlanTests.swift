@@ -4,7 +4,6 @@ final class ReviewTomorrowPlanTests: XCTestCase {
   @MainActor func testPreviewCancelMoveSubsetAndUndo() throws {
     continueAfterFailure = false
     let app = openPlanner()
-    let plan = app.buttons["review.day.stillOpen.tomorrow"]
     let rows = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'review.plan.task.'"))
     let forecast = app.staticTexts["review.plan.forecast"]
     XCTAssertTrue(forecast.waitForExistence(timeout: 8))
@@ -26,7 +25,7 @@ final class ReviewTomorrowPlanTests: XCTestCase {
     agenda.tap()
     XCTAssertTrue(app.staticTexts["Buy groceries for the week"].firstMatch.waitForExistence(timeout: 5))
     app.buttons["review.plan.cancel"].tap()
-    plan.tap()
+    tapPlanTomorrow(in: app)
     XCTAssertEqual(forecast.label, initial)
     for row in rows.allElementsBoundByIndex where row.isSelected { row.tap() }
     let move = app.buttons["review.plan.move"]
@@ -36,7 +35,7 @@ final class ReviewTomorrowPlanTests: XCTestCase {
     let undo = app.buttons["mobile.undo.button"]
     XCTAssertTrue(undo.waitForExistence(timeout: 5))
     undo.tap()
-    plan.tap()
+    tapPlanTomorrow(in: app)
     XCTAssertTrue(forecast.waitForExistence(timeout: 8))
     XCTAssertEqual(Set(rows.allElementsBoundByIndex.map(\.identifier)), Set(original))
     XCTAssertEqual(forecast.label, initial)
@@ -140,10 +139,25 @@ final class ReviewTomorrowPlanTests: XCTestCase {
     let tab = app.buttons["Review"].firstMatch
     XCTAssertTrue(tab.waitForExistence(timeout: 15))
     tab.tap()
-    let plan = app.buttons["review.day.stillOpen.tomorrow"]
-    for _ in 0..<6 where !plan.isHittable { app.swipeUp() }
-    XCTAssertTrue(plan.isHittable)
-    plan.tap()
+    tapPlanTomorrow(in: app)
     return app
+  }
+
+  @MainActor private func tapPlanTomorrow(in app: XCUIApplication) {
+    let plan = app.buttons["review.day.stillOpen.tomorrow"]
+    // Asking XCTest for a hit point outside the window can fail the test
+    // before we get a chance to scroll. The day can reflow after Undo.
+    for _ in 0..<8 {
+      if plan.exists, app.frame.contains(plan.frame), plan.isHittable {
+        plan.tap()
+        return
+      }
+      if plan.exists, plan.frame.midY > 0, plan.frame.midY < app.frame.midY {
+        app.swipeDown(velocity: .slow)
+      } else {
+        app.swipeUp(velocity: .slow)
+      }
+    }
+    XCTFail("Plan Tomorrow did not become reachable. " + app.debugDescription)
   }
 }

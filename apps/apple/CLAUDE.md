@@ -90,13 +90,10 @@ device.
       activate windows or send keystrokes. Batch light captures, inspect
       each one critically and finish with a dark sweep.
 13. Use the [public contact and privacy rules](../../CLAUDE.md#repository-and-privacy).
-14. **Finish work on `next`, and release few versions.** Each piece of work is
-    committed, pushed and merged into `next` once it is verified; local code
-    alone does not finish it. The owner wants long development and few versions
-    (2026-12-22), so a build goes out when
-    [the conditions for a version](../../docs/development/WORKFLOW.md#when-a-version-is-released)
-    hold, not after each fix. A release then includes the new iOS and macOS
-    TestFlight builds and confirming processing and tester availability. Follow
+14. **Merge verified work into `main` promptly.** Confirm the remote commit.
+    Ship meaningful changes to TestFlight independently of the
+    [public release schedule](../../docs/development/WORKFLOW.md#when-a-version-is-released).
+    Verify iOS and macOS processing, notes and tester access. Follow
     `docs/release.md`; retain the signed source commit, validation evidence and
     test notes. A narrower instruction from the controlling session takes
     precedence.
@@ -209,14 +206,14 @@ implementation or fetching another file.
 - Read recent changes and the relevant roadmap entry. Start with a targeted
   reproduction. Skip a full baseline run on a verified commit.
 - During iteration run `script/verify_swift.sh --changed`, which runs the tests
-  that name what differs from `next`, or `--filter <SuiteName>`. Use [the build and test guide](docs/development/VERIFICATION.md#builds-and-tests)
+  that name what differs from `main`, or `--filter <SuiteName>`. Use [the build and test guide](docs/development/VERIFICATION.md#builds-and-tests)
   for platform builds, catalog compilation and device-only checks.
 - Use `script/swift_style.py --fix` for Swift layout. It skips frozen backup
   files. The [style check](docs/development/VERIFICATION.md#swift-style) runs in the static tier.
 - Run `script/verify_static_gates.sh` before pushing and before a release build.
   It includes the script tests. For changed string interpolations also run
   `script/verify_localization_arguments.py`.
-- The whole gate runs hosted on each push to `next`: read its result before the
+- The whole gate runs hosted on each push to `main`: read its result before the
   next merge. Run `script/verify_swift.sh` here in full only before a release or
   when the hosted machines are not available, with `--core` when `core/`
   changed. Test with injected temporary stores. Keep preview and test

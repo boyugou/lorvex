@@ -68,7 +68,8 @@ tab's ＋.
 │ Friday, September 18                     │
 │ 7 tasks left · 2 meetings                │
 │ ✨ Finish the intro before lunch.        │
-│    Assistant suggestions 2 ›             │
+│    Assistant suggestions 2 · Weekly      │
+│    Prepare the studio brief            › │
 ├──────────────────────────────────────────┤
 │ About 6 hr of work, 4 hr free            │
 │ Moving "<task>" to tomorrow frees        │
@@ -108,11 +109,11 @@ on screen and use pull-to-refresh.
 |---|---|---|---|
 | Toolbar | The gear pushes `MobileRoute.workspace(.settings)` onto Today's stack, at every size class. The principal slot holds a blank, accessibility-hidden label, so no title sits above the date line; the "Today" navigation title names the back button once another screen is pushed. Capture is the tab bar's round ＋ on every tab | `store.routePath` | `MobileTodayPageChrome` |
 | Header | The date line, the facts line built by `MobileTodayCalmCopy.facts(_:workIsStated:)` (tasks left, then "about N of work" and "N meetings" when either applies, or one sentence on an empty or all-done day; the estimate is left out while the overbooked well below states it), and, when the day has one, the assistant's briefing (long text folds at four lines or two at accessibility sizes with a Show more/less toggle; a shorter one has no toggle) | `store.snapshot.today`, `page.facts` | `MobileTodayPage.header` |
-| Assistant suggestions | A single link with the pending count opens the first decision. Tasks home also previews the title. | `store.reviewCards` | `MobileSuggestionLink` |
+| Assistant suggestions | In the development fixture, a single link previews the first decision and the count. The same preview opens that decision on Tasks home. | `store.reviewCards` | `MobileSuggestionLink` |
 | Schedule | The leading toolbar button opens the schedule sheet on layouts without a standing schedule pane. | `openSchedule` | `MobileTodayPage` |
 | Overbooked well | "About X of work, Y free" (for example "About 6 hr of work, 4 hr free"), or "About X of work and no free time left", with a Move to Tomorrow action whose message names the least-urgent movable tasks by title ("Moving “X” to tomorrow frees about Y."). With no movable task it shows the same title and "Defer what can wait, or ask your assistant to plan the day." without the button. Present only when the day holds more estimated work than free working time | `page.overbooked` | `LorvexDecisionWell` |
 | Task list | Every unfinished task on the day, started tasks first, then by priority and due date, no section headers, and no disclosure chevron at a row's end (`MobileTaskRow` hides it); a row's facts line shows Started, a timed task's time, or a passed deadline in red | `page.items` (`LorvexCalmToday`) | `MobileActionTaskRow` |
-| Empty state | Inline first task entry or a plan for today. A free day without an appointment can show the sun arc. | `store.emptyDayEntry` | `emptyDaySection` |
+| Empty state | New Task for Today opens Capture, including in a new workspace. A free day without an appointment can show the sun arc. | `store.emptyDayEntry` | `emptyDaySection` |
 | Habits | A configured routine and a grid of other habits. At accessibility text sizes each habit gets its own row. Only the routine can move ahead of work. | `store.habits` | `workAndHabits`, `otherHabits` |
 | Done | What is already done today, newest first, behind a folding header open by default (`@AppStorage("today.done.collapsed")`); the header reads "Done", with the number of done tasks beside it while folded; a row's check reopens the task | `store.doneTodayTasks` | `MobileTodayDoneRow` |
 
@@ -167,7 +168,7 @@ holds tasks). The search results list on the home shows
 
 | Sheet | Raised by | Confirm |
 |---|---|---|
-| `MobileStoreCaptureSheet` | the tab bar's round ＋ (every tab), ⌘N | Title and Notes fields; Cancel / Add in the navigation bar, Add prominent and disabled until the title has text |
+| `MobileStoreCaptureSheet` | the tab bar's round ＋ (every tab), ⌘N | Title, List, When, Due and Notes. A repeat schedule replaces both dates. Cancel / Add in the navigation bar, Add prominent and disabled until the title has text |
 | `MobileStoreCreateListSheet`, `MobileStoreEditListSheet` | Lists header ＋; list row leading swipe Edit; a list screen's ⋯ Edit List | Create / Save prominent |
 | `MobileStoreCreateCalendarEventSheet`, `MobileStoreEditCalendarEventSheet` | Create: the Calendar tab's toolbar ＋ (New Event) or a tap on an empty stretch of its day grid. Edit: a tap on an event in the Calendar tab, in Today's schedule sheet, or in the iPad schedule pane | Save prominent |
 | `MobileStoreEditHabitSheet` | A Habits catalog row's leading swipe or context menu; the habit page's Edit; Open Details in the context menu of a habit on Today | Save prominent |

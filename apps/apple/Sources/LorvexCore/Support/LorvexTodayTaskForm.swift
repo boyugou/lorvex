@@ -30,13 +30,8 @@
     fileprivate var hasTask: Bool { title.trimmedNilIfEmpty != nil }
   }
 
-  /// One literal task title, planned for the user's Today. The welcome sheet
-  /// also offers the existing-plan and skip paths below the local action.
-  ///
-  /// Each host removes the form once its task exists: the welcome sheet closes,
-  /// and Today's empty state gives way to the task. So after a successful
-  /// create the form keeps its title and stays disabled until it is gone,
-  /// rather than emptying its field and offering a second add on the way out.
+  /// Welcome saves a literal title to Today. Hold the draft and keep the
+  /// form disabled after submission until the host dismisses the sheet.
   public struct LorvexTodayTaskForm: View {
     public struct Welcome {
       let draft: Binding<LorvexWelcomeDraft>
@@ -63,17 +58,16 @@
     }
 
     @Environment(\.dynamicTypeSize) private var type
-    private let welcome: Welcome?
+    private let welcome: Welcome
     private let create: (String) async throws -> Void
     @FocusState private var titleFocused: Bool
-    @State private var inlineTitle = ""
     @State private var pendingExit: (() -> Void)?
     @State private var saving = false
     @State private var errorMessage: String?
 
-    private var title: Binding<String> { welcome?.draft.title ?? $inlineTitle }
+    private var title: Binding<String> { welcome.draft.title }
 
-    public init(welcome: Welcome? = nil, create: @escaping (String) async throws -> Void) {
+    public init(welcome: Welcome, create: @escaping (String) async throws -> Void) {
       self.welcome = welcome
       self.create = create
     }
@@ -81,12 +75,10 @@
     public var body: some View {
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.l) {
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
-          if let welcome {
-            HStack {
-              if !type.isAccessibilitySize { LorvexPageLabel(welcome.context) }
-              Spacer()
-              skipButton(welcome)
-            }
+          HStack {
+            if !type.isAccessibilitySize { LorvexPageLabel(welcome.context) }
+            Spacer()
+            skipButton
           }
           Text(
             String(
@@ -97,75 +89,47 @@
           .accessibilityAddTraits(.isHeader)
         }
         VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
-          TextField(
-            String(localized: "capture.title.a11y", defaultValue: "Task title", bundle: CoreL10n.bundle), text: title
-          )
-          .focused($titleFocused)
-          #if os(macOS)
-            .task { if welcome != nil { titleFocused = true } }
-          #endif
-          .textFieldStyle(.plain)
-          .font(LorvexDesign.Typography.primaryText)
-          .padding(LorvexDesign.Spacing.m)
-          .frame(maxWidth: .infinity, minHeight: LorvexDesign.setupTarget, alignment: .leading)
-          .background {
-            let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.m)
-            shape.fill(titleFocused ? LorvexDesign.Palette.card : LorvexDesign.Palette.insetFill)
-              .overlay {
-                shape.strokeBorder(
-                  titleFocused ? LorvexDesign.Palette.accent : .secondary.opacity(0.18),
-                  lineWidth: titleFocused ? 1.5 : 1)
-              }
-          }
-          .contentShape(Rectangle())
-          .onTapGesture { titleFocused = true }
-          .submitLabel(.done)
-          .onSubmit(save)
-          .accessibilityIdentifier("today.firstTask.title")
+          titleField
           if let errorMessage {
             Text(errorMessage)
               .font(LorvexDesign.Typography.secondaryText)
               .foregroundStyle(.secondary)
               .accessibilityIdentifier("today.firstTask.error")
           }
-          Button(action: save) {
-            HStack(spacing: LorvexDesign.Spacing.s) {
-              if !type.isAccessibilitySize { Image(systemName: "plus").accessibilityHidden(true) }
-              Text(String(localized: "setup.first_task.add", defaultValue: "Add to Today", bundle: CoreL10n.bundle))
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity)
-            #if os(iOS)
-              .frame(minHeight: LorvexDesign.setupTarget - 2 * LorvexDesign.Spacing.xs)
-            #endif
-          }
-          .buttonStyle(LorvexWorkButtonStyle())
-          .disabled(title.wrappedValue.trimmedNilIfEmpty == nil)
-          .accessibilityIdentifier("today.firstTask.add")
+          #if os(macOS)
+            submitButton
+          #endif
         }
-        if let welcome {
-          if welcome.assistant != nil {
-            Divider()
-            ViewThatFits(in: .horizontal) {
-              HStack(spacing: LorvexDesign.Spacing.l) { welcomeActions(welcome) }
-                .fixedSize(horizontal: true, vertical: false)
-              VStack(alignment: .leading, spacing: 0) { welcomeActions(welcome) }
-            }
-          } else {
-            welcomeActions(welcome)
+        #if os(macOS)
+          Divider()
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: LorvexDesign.Spacing.l) { welcomeActions }
+              .fixedSize(horizontal: true, vertical: false)
+            VStack(alignment: .leading, spacing: 0) { welcomeActions }
           }
-        }
+        #else
+          ViewThatFits(in: .horizontal) {
+            HStack(spacing: LorvexDesign.Spacing.m) {
+              welcomeActions.fixedSize(horizontal: true, vertical: false)
+              Spacer(minLength: 0)
+              submitButton.fixedSize(horizontal: true, vertical: false)
+            }
+            VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+              submitButton
+              welcomeActions
+            }
+          }
+        #endif
       }
       .disabled(saving)
       .alert(
-        welcome?.discardTitle ?? "",
+        welcome.discardTitle,
         isPresented: Binding(
           get: { pendingExit != nil },
           set: { if !$0 { pendingExit = nil } }
         ), presenting: pendingExit
       ) { exit in
-        Button(welcome?.discard ?? "", role: .destructive, action: exit)
+        Button(welcome.discard, role: .destructive, action: exit)
         Button(String(localized: "common.cancel", defaultValue: "Cancel", bundle: CoreL10n.bundle), role: .cancel) {}
       } message: { _ in
         Text(verbatim: title.wrappedValue)
@@ -173,8 +137,51 @@
       .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    private var titleField: some View {
+      let label = String(localized: "capture.title.a11y", defaultValue: "Task title", bundle: CoreL10n.bundle)
+      let shape = RoundedRectangle(cornerRadius: LorvexDesign.Radius.m, style: .continuous)
+      return TextField(label, text: title, prompt: Text(label).foregroundColor(LorvexDesign.Palette.taskMetadata))
+        .focused($titleFocused)
+        #if os(macOS)
+          .task { titleFocused = true }
+        #endif
+        .textFieldStyle(.plain)
+        .font(LorvexDesign.Typography.primaryText)
+        .padding(.horizontal, LorvexDesign.Spacing.m)
+        .padding(.vertical, LorvexDesign.Spacing.s)
+        .frame(maxWidth: .infinity, minHeight: LorvexDesign.setupTarget, alignment: .leading)
+        #if os(macOS)
+          .background(titleFocused ? LorvexDesign.Palette.card : LorvexDesign.Palette.insetFill, in: shape)
+        #else
+          .background(LorvexDesign.Palette.card, in: shape)
+        #endif
+        .overlay {
+          if titleFocused { shape.strokeBorder(LorvexDesign.Palette.accent, lineWidth: 1.5) }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { titleFocused = true }
+        .submitLabel(.done)
+        .onSubmit(save)
+        .accessibilityIdentifier("today.firstTask.title")
+    }
+
+    private var submitButton: some View {
+      Button(action: save) {
+        Text(String(localized: "setup.first_task.add", defaultValue: "Add to Today", bundle: CoreL10n.bundle))
+          .multilineTextAlignment(.center)
+          .fixedSize(horizontal: false, vertical: true)
+          .frame(maxWidth: .infinity)
+          #if os(iOS)
+            .frame(minHeight: LorvexDesign.setupTarget - 2 * LorvexDesign.Spacing.xs)
+          #endif
+      }
+      .buttonStyle(LorvexWorkButtonStyle())
+      .disabled(title.wrappedValue.trimmedNilIfEmpty == nil)
+      .accessibilityIdentifier("today.firstTask.add")
+    }
+
     private func requestExit(_ action: @escaping () -> Void) {
-      if welcome?.draft.wrappedValue.hasTask == true {
+      if welcome.draft.wrappedValue.hasTask {
         pendingExit = action
       } else {
         action()
@@ -182,7 +189,7 @@
     }
 
     @ViewBuilder
-    private func welcomeActions(_ welcome: Welcome) -> some View {
+    private var welcomeActions: some View {
       if let assistant = welcome.assistant {
         welcomeButton(assistant.title, icon: "sparkles") { requestExit(assistant.open) }
           .accessibilityIdentifier("setup.firstTask.assistant")
@@ -203,11 +210,6 @@
             Image(systemName: icon).foregroundStyle(LorvexDesign.Palette.accent).accessibilityHidden(true)
           }
           Text(title)
-          #if os(iOS)
-            Spacer(minLength: 0)
-            Image(systemName: "chevron.forward").font(.footnote.weight(.semibold))
-              .foregroundStyle(.tertiary).accessibilityHidden(true)
-          #endif
         }
         .frame(minHeight: LorvexDesign.setupTarget)
         .contentShape(Rectangle())
@@ -215,7 +217,7 @@
       .buttonStyle(.plain)
     }
 
-    private func skipButton(_ welcome: Welcome) -> some View {
+    private var skipButton: some View {
       Button(action: { requestExit(welcome.skip) }) {
         Text(String(localized: "setup.skip", defaultValue: "Skip", bundle: CoreL10n.bundle))
           .frame(minWidth: LorvexDesign.setupTarget, minHeight: LorvexDesign.setupTarget, alignment: .trailing)

@@ -61,7 +61,7 @@ To skip the initial layout commit in local blame output, run
   `swift build --build-tests`, `script/compile_xcstrings.sh`, and
   `swift test --skip-build`, passes its arguments to `swift test`, and
   `--core` adds the core package's suite. `--changed` runs only the tests that
-  name a type, a function or a file that differs from `next`
+  name a type, a function or a file that differs from `main`
   (`script/changed_suites.py`). It can miss a test that reaches the change
   through other code; the hosted gate runs the whole suite. The native SwiftPM build system
   (`--build-system native`) copies the string catalogs without compiling them,
@@ -94,7 +94,7 @@ To skip the initial layout commit in local blame output, run
   iOS-only branches nor watchOS code. `#if os(iOS)` test files never compile
   under SwiftPM. Check iOS code with `script/ios_sim_build.sh` and watchOS code
   with `script/watch_sim_build.sh`.
-- The full suite runs hosted on each push to `next`
+- The full suite runs hosted on each push to `main`
   ([how we work](../../../../docs/development/WORKFLOW.md#what-runs-where)).
   Some source checks still depend on file names and source fragments. The
   Python hygiene gate folds Swift line wraps. Prefer testing the behavior

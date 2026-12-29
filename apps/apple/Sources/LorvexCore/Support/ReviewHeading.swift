@@ -4,10 +4,7 @@
   /// The date, writing column and planning rail have the same anchors in both
   /// modes. Async activity and agenda reads cannot change the page width.
   public struct ReviewPageLayout {
-    /// From the pane's leading edge to the page's text: a row's margin, its
-    /// padding, its 24 pt circle and the gap after it, so the date starts where
-    /// every other page's title does.
-    public static let leading = LorvexDesign.Spacing.l + LorvexDesign.Spacing.s + 24 + LorvexDesign.Spacing.m
+    public static let leading = WorkspaceTaskColumns.dateLeading
     public static let trailing = LorvexDesign.Spacing.xl
 
     public let wide: Bool

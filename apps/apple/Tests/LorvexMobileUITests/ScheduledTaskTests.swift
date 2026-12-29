@@ -10,6 +10,7 @@ final class ScheduledTaskTests: XCTestCase {
       "-lorvexOpenURL", "lorvex://taskscope/scheduled", "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
+    let select = app.waitForTaskScope()
     func row(_ title: String) -> XCUIElement {
       app.buttons.matching(
         NSPredicate(
@@ -28,7 +29,6 @@ final class ScheduledTaskTests: XCTestCase {
       XCTAssertEqual(morning.label.components(separatedBy: time).count, 2, morning.label)
     }
     let time = CGVector(dx: 0.92, dy: 0.5)
-    let select = app.buttons["mobileTasks.batch.toggle"]
     select.tap()
     let choice = app.buttons.matching(
       NSPredicate(format: "identifier BEGINSWITH 'mobile.tasks.selectable.' AND label BEGINSWITH %@", title)

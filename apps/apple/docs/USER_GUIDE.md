@@ -26,7 +26,8 @@ and schedule work. Open Today to see what it scheduled and adjust it there.
    to see the task even if it’s farther down the list. Closing the
    confirmation leaves the task on Today.
    **Skip** opens the workspace. If Today is empty on iPhone or iPad,
-   you can enter your first task there too.
+   tap **New Task for Today** to choose a list, change the day or add notes
+   before saving your first task.
 4. On Mac, **Connect an Assistant…** opens **Settings → Assistant** directly from Welcome. Copy the setup prompt there to connect your client.
 5. To bring over an existing plan, choose **Sync with iCloud** on Welcome,
    then **Turn On iCloud Sync**. With accessibility text sizes or in landscape
@@ -71,7 +72,9 @@ SQLite files must not be shared through a sync folder.
 
 ### MCP Client Configuration
 
-Open **Settings → Assistant** on Mac. Copy the setup prompt and paste
+Open **Settings → Assistant** on Mac. **Setup Guide** next to **Connect an
+Assistant** opens the [illustrated steps for this Mac](https://lorvex.app/mcp/#local)
+and a read-only way to check the connection. Copy the setup prompt and paste
 it into your personal assistant. It can read, change and delete workspace
 data. Choose which actions require confirmation in the assistant itself.
 The connection does not start background monitoring.
@@ -225,15 +228,17 @@ In a separate list window, **⌘N** keeps you in that list. From a page
 without a task field, Lorvex opens Tasks in the main window.
 
 Click **Add** or press **Return** to save. You can type the next task
-immediately. To plan or file a task first, type a title and click the
-calendar or folder beside the field. These choices also appear in Quick
-Capture and the menu bar. Try “Call the caterer”, pick **Tomorrow**, then
-type “3pm”. The call stays on tomorrow's plan.
+immediately. In a task list, Quick Capture or the menu bar, type a
+title. Use the calendar to plan when to work, the folder to file the
+task and the flag to set a deadline. Try “Call the caterer tomorrow
+3pm by Friday”. Click the flag and choose another deadline. The call
+stays at 3 PM tomorrow. You can also clear the deadline and keep the
+call. For a repeating task, edit the rule in the sentence.
 
 Today starts with today's date. Clear it to leave a task unplanned. An
 open list starts with that list. Elsewhere the folder shows your default
-list, usually Inbox. A day or list in the text takes precedence. Delete those
-words to return to your choice. The next task starts fresh.
+list, usually Inbox. Dates and lists you type take precedence over previous
+choices. Remove those words to return to your choices. The next task starts fresh.
 
 On Mac, a checkmark briefly shows where the task went. Click it to open
 the task, even if you scheduled it for another day or sent it to another
@@ -246,27 +251,31 @@ On iPhone or iPad the choice also applies to each line of a pasted batch.
 In the Mac command palette, choose the **Keep title as typed** result. A task
 whose title already contains the whole line comes before both.
 
-### Choose a list and a day on iPhone or iPad
+### Choose a list, a work day and a deadline on iPhone or iPad
 
-Open **Capture** and type a title. Above Notes, choose a list and tap
-**When** to plan the task for **Today**, **Tomorrow**, or a day on the
-calendar. To remove a chosen day, tap its name and choose **No Date**.
-A time needs a day, so “Call at 3pm” uses today unless you pick another day.
-The planned day leaves the deadline alone.
+Open **Capture** and type “Send proofs today due tomorrow”. **When** shows
+when you plan to work on it (today). **Due** shows when it must be finished
+(tomorrow). Tap **Due** and pick Friday to move the deadline. The work stays
+on today's plan, the sentence stays in the editor and the saved title is
+“Send proofs”.
+
+Tap either date to choose **Today**, **Tomorrow**, a calendar day or
+**No Date**. A time needs a day, so “Call at 3pm” uses today unless you
+pick another day. You can set a deadline without scheduling any work.
 
 The list button shows where the task will go. If you need a new list, tap
 that button, choose **New List**, name it and tap **Create**. The list is
 saved immediately and selected in your draft. Check the details and tap
 **Add** to save the task. Cancelling the task leaves the new list in place.
 
-When Lorvex recognizes details, they appear beside the list and the day, and
-the title it will save appears below them. For example, “Read tomorrow
-20 min” shows a duration of 20 minutes and adds “Read”. Tap the list or day to
-change it, and change the sentence to correct the rest. A repeating
-task shows its first occurrence and schedule in place of the day picker.
+To change a duration, priority or tag, edit the sentence. For example,
+“Read tomorrow 20 min” shows a duration of 20 minutes and adds “Read”.
+Repeating tasks show the first occurrence and schedule in place of the
+date pickers. Edit the repeat phrase to change the schedule.
 
-Paste one task per line to use the same choices for several tasks. A day,
-repeat schedule, or list written into a line takes precedence for that line.
+Paste one task per line to use the same choices for several tasks. A list,
+work day or deadline in a line takes precedence for that field. Repeating
+tasks keep their own schedule.
 For example, with **Tomorrow** selected, “Buy paper” goes on tomorrow's plan
 and “Print tickets today” stays on today's. Tap the task count to check
 each title, list and schedule. Blank lines are skipped. Notes you add below
@@ -3344,8 +3353,14 @@ handed-off task to see any instructions and choose **Take Back** to
 remove the handoff. This leaves the task's status and notes unchanged.
 On Mac, **Defer** stays in the More menu during the handoff.
 
+To find answers across lists, open **All Tasks** on Mac or **Tasks**
+on iPhone and iPad. On Mac, clear the search and priority filter first.
+Choose **Assistant replied** to open the task. If several tasks have
+replies, choose one by title and list. Tasks hidden until a later day
+stay hidden until then. Opening a task leaves its reply flagged.
+
 When a task marked **Assistant replied** is the current task, choose
-**Open Details** to inspect it. Opening a reply leaves it flagged.
+**Open Details** to inspect it.
 Choose **Mark as Read** to remove the reply badge and end this handoff,
 including its instructions. The task stays open and keeps its notes.
 Choose **Hand to Assistant** instead to ask a follow-up. These choices
@@ -3367,12 +3382,12 @@ handoff changed in the meantime, Lorvex keeps the new version.
 On iPhone or in a narrow iPad window, Today shows the current meeting or the
 next one with its time. Tap it to open the event, or tap **Schedule** for the
 full day. When only all-day events remain, Today shows the first one. A wide
-iPad window puts the full schedule beside the tasks.
+iPad window puts the full schedule beside the tasks. When the day is
+empty, Today uses a single column.
 
-On iPhone and iPad, if your tasks are all planned for other days or still
-unscheduled, tap **New Task for Today** to start with today selected. This
-sets the planned day and leaves the deadline open. You can change or clear
-the day before saving. To jot something down without a date, use the **+**
+On iPhone and iPad, when the day is free, tap **New Task for Today**
+to open Capture. The planned day is today and the deadline is blank.
+You can change or clear the day before saving. To jot something down without a date, use the **+**
 in the tab bar.
 
 When unscheduled tasks are available, **Choose Existing Task** also appears.
@@ -3396,10 +3411,15 @@ excuses that day's step. A habit in both routines carries its count from the
 morning into the evening. Habits and Daily Review read those same check-ins.
 The order and start times follow you when iCloud sync is enabled.
 
-On Mac, open **Assistant suggestions** in **All Tasks** or below your work
-in **Today**. Both open the same drafts from your connected assistant. The
-entry appears only when there is something to consider. A suggestion shows
-the reason, destination list and timing. **No Date** keeps it off Today.
+On Mac, look for **Assistant suggestions** near the top of **Today**,
+just below the briefing if you have one. The link shows how many decisions
+are waiting and names the first task. When space allows, you can also see
+whether it repeats or changes a due date. Open the link or go to **All Tasks**
+to review the same suggestions. Opening them changes nothing. The link
+disappears when you’re done.
+
+Each suggestion shows the reason, destination list and timing.
+**No Date** keeps a new task off Today.
 
 **Add** saves a simple task as shown. Use the pencil to change it first.
 **Review** opens a more detailed proposal, including any notes or checklist.
@@ -4664,7 +4684,10 @@ Mac, Control-click the desktop and choose **Edit Widgets**.
   task at the top of Today and its ring, which fills while the task's saved
   time runs. The tasks after it follow in Today's order, each with its circle
   and its time or estimate. Large opens with the assistant's briefing. Medium
-  and Large also list events still ahead today, below the tasks.
+  and Large also list events still ahead today, below the tasks. When no
+  tasks remain, Small shows the meeting in progress or the next one. If
+  only all-day events remain, it shows the first one. Tap the event to
+  open that day in Calendar.
 - **Habits** (Small, Medium, and Lock Screen circular) shows today's habits as
   a grid of rings in each habit's color, with its symbol inside. A habit
   counted several times a day draws one arc per check-in. With more habits
@@ -4681,8 +4704,9 @@ widget. At accessibility text sizes, the small widget gives one task the
 full width and puts its circle above the title.
 
 To see just one list's tasks for today, edit the Today widget and choose a
-list. Tap the background to open that list, even when it has nothing left
-today. Without a list selected, the background opens Today.
+list. This leaves out calendar events. Tap the background to open that
+list, even when it has nothing left today. Without a list selected, the
+background opens Today.
 The Habits widget opens Habits.
 
 Widgets refresh from a shared App Group snapshot the main app publishes. If the
@@ -4705,9 +4729,11 @@ there.
 
 ### Watch App
 
-The Apple Watch app shows a progress ring while your scheduled task is
-under way. **With assistant** keeps its place in the schedule without taking
-over the ring. Tap that row to see its actions, including **Complete**.
+While a scheduled task is under way, the ring beside its end time shows
+how much time has passed. Tap **Complete** below to finish the task.
+Tap the title or time to see other actions. A started task offers **Pause**.
+A task marked **With assistant** keeps its place in the schedule.
+Tap that row to see its actions, including **Complete**.
 **Assistant replied** brings back the completion circle and swipe actions.
 Open the task on your iPhone or Mac to read the reply.
 

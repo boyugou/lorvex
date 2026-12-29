@@ -13,13 +13,46 @@ final class WidgetLinkTests: XCTestCase {
       app.launchArguments += ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
     }
     app.launch()
-    let first = section == "large" ? "gallery.systemLarge" : "gallery.running"
+    let first =
+      switch section {
+      case "large": "gallery.systemLarge"
+      case "events": "gallery.upcoming"
+      default: "gallery.running"
+      }
     XCTAssertTrue(app.staticTexts[first].waitForExistence(timeout: 20))
     let image = XCTAttachment(screenshot: app.screenshot())
     image.name = largeText ? "Large text" : section
     image.lifetime = .keepAlways
     add(image)
     return app
+  }
+
+  @MainActor
+  func testSmallCalendarEntryOpensTheDayItShows() {
+    let app = gallery("events")
+    for (index, tile) in ["upcoming", "current"].enumerated() {
+      let event = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Design review")).element(
+        boundBy: index)
+      XCTAssertTrue(event.isHittable, app.debugDescription)
+      event.tap()
+      let caption = app.staticTexts["gallery.\(tile)"]
+      XCTAssertTrue(
+        caption.wait(for: \.label, toEqual: "lorvex://open/calendar?day=2026-06-30", timeout: 5), caption.label)
+    }
+  }
+
+  @MainActor
+  func testBothWidgetSizesKeepTheNextEventAtLargestTextSize() {
+    let app = gallery("events", largeText: true)
+    let events = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Design review"))
+    XCTAssertTrue(events.element(boundBy: 0).isHittable, app.debugDescription)
+    let medium = events.element(boundBy: 2)
+    if !medium.isHittable { app.swipeUp() }
+    XCTAssertTrue(medium.isHittable, app.debugDescription)
+    medium.tap()
+    let caption = app.staticTexts["gallery.same day"]
+    XCTAssertTrue(
+      caption.wait(for: \.label, toEqual: "lorvex://open/calendar?day=2026-06-30", timeout: 5), caption.label)
   }
 
   @MainActor

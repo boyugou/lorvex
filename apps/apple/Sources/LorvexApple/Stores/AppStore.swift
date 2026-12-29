@@ -97,6 +97,9 @@ final class AppStore {
       if selectedTaskID == nil {
         clearSelectedTaskDraft()
       } else {
+        // The inspector can stay mounted across selections. Adopt a loaded
+        // row before its first frame and before a field can take input.
+        if taskDetailDraftTaskID != selectedTaskID { syncSelectedTaskDraft() }
         if selectedHabitID != nil {
           selectedHabitID = nil
         }

@@ -7,11 +7,13 @@ struct TaskSuggestionsEntry: View {
   let store: AppStore
   @Bindable var session: SuggestionReviewSession
 
+  var followsBriefing = false
+
   @State private var opening: LorvexTask.ID?
 
   var body: some View {
     VStack(spacing: LorvexDesign.Spacing.s) {
-      if session.presented || !store.today.suggestions.isEmpty { entry }
+      if let first = store.today.suggestions.first { entry(first) }
       if !session.presented && !session.added.isEmpty {
         SuggestionReceipt(tasks: session.added, lists: store.orderedLists, open: { opening = $0 }, close: session.clear)
       }
@@ -56,37 +58,23 @@ struct TaskSuggestionsEntry: View {
     }
   }
 
-  private var entry: some View {
-    let cards = store.today.suggestions
-    return Button {
+  private func entry(_ first: TaskSuggestion) -> some View {
+    Button {
       session.begin()
     } label: {
-      HStack(spacing: LorvexDesign.Spacing.s) {
+      HStack(spacing: WorkspaceTaskColumns.markerSpacing) {
         Image(systemName: "sparkles")
           .foregroundStyle(LorvexDesign.Palette.accent)
           .frame(width: WorkspaceTaskColumns.markerWidth)
-          .padding(.trailing, WorkspaceTaskColumns.markerSpacing - LorvexDesign.Spacing.s)
+          .opacity(followsBriefing ? 0 : 1)
           .accessibilityHidden(true)
-        Text(TodayCalmCopy.suggestions).fontWeight(.medium).layoutPriority(1)
-        Text(cards.count, format: .number).monospacedDigit()
-        if let first = cards.first {
-          ViewThatFits(in: .horizontal) {
-            Text(userContent: first.title)
-              .foregroundStyle(.primary)
-              .lineLimit(1)
-              .padding(.leading, LorvexDesign.Spacing.xs)
-            Color.clear.frame(width: 0, height: 0)
-          }
-          .layoutPriority(-1)
-        }
-        Spacer(minLength: 0)
-        Image(systemName: "chevron.forward").imageScale(.small).accessibilityHidden(true)
+        LorvexSuggestionPreview(
+          label: TodayCalmCopy.suggestions, count: store.today.suggestions.count,
+          first: first, deadlineLabel: DeadlineCopy.apply)
       }
-      .font(LorvexDesign.Typography.secondaryText)
-      .foregroundStyle(.secondary)
       .padding(.horizontal, LorvexDesign.Spacing.s)
-      .padding(.vertical, LorvexDesign.Spacing.s)
-      .background(LorvexDesign.Palette.insetFill, in: RoundedRectangle(cornerRadius: LorvexDesign.Radius.card))
+      .padding(.vertical, LorvexDesign.Spacing.xs)
+      .frame(minHeight: 28)
       .contentShape(Rectangle())
     }
     .buttonStyle(.plain)

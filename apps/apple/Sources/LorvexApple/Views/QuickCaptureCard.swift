@@ -27,7 +27,7 @@ struct QuickCaptureEditor: View {
   private var inMenu: Bool { model.surface == .menuBar }
 
   @FocusState private var fieldFocused: Bool
-  @State private var editingDay = false
+  @State private var editingDay: QuickAddDateField?
   @State private var selection: TextSelection?
 
   var body: some View {
@@ -44,7 +44,7 @@ struct QuickCaptureEditor: View {
       editor
         .task { focusField() }
         .onExitCommand {
-          if editingDay { editingDay = false } else { model.cancel() }
+          if editingDay != nil { editingDay = nil } else { model.cancel() }
         }
     }
   }
@@ -71,7 +71,7 @@ struct QuickCaptureEditor: View {
       }
     }
     .onChange(of: model.text) {
-      editingDay = false
+      editingDay = nil
       model.corrections.retainMatches(in: reading.original)
     }
     .onChange(of: model.focusRequest) { focusField() }

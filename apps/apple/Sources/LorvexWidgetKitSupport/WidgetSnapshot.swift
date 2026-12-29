@@ -55,8 +55,8 @@ public struct WidgetSnapshot: Codable, Equatable, Sendable {
   /// The day's calendar events in the order the day's schedule reads them:
   /// all-day events and the days long events fill first, then by start. The
   /// file leaves the key out when the day has none, so a file written before
-  /// it existed reads as a day without events. Only the Today widget's large
-  /// family draws them; the Watch replica leaves them out.
+  /// it existed reads as a day without events. Home Screen and desktop widgets
+  /// show them. The Watch replica leaves them out.
   public var events: [TodayEvent] { storedEvents ?? [] }
   private let storedEvents: [TodayEvent]?
   /// The day after ``logicalDay`` as it stood when the snapshot was made. Only

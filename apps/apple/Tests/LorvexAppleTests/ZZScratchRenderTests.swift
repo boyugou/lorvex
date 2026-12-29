@@ -44,6 +44,33 @@
       }
     }
 
+    @Test func habitBoardToday() async throws {
+      let core = try makeInMemoryCore()
+      let store = AppStore(core: core)
+      let item = try await core.createHabit(
+        name: "Evening walk", cue: nil, icon: "figure.walk", color: nil, targetCount: 1, cadence: .daily)
+      await store.refresh()
+      let today = store.logicalTodayDateString
+      let board = try #require(HabitBoardLayout(width: 900, habit: item, day: today))
+      // Keep the historical snapshot unchanged while checking in.
+      let stats = try await core.getHabitStats(id: item.id)
+      for state in ["before", "after"] {
+        let habit = try #require(store.habits?.habits.first { $0.id == item.id })
+        let row = HabitMomentumCard(
+          habit: habit, stats: stats, isSelected: false, adjust: { _ in }, reset: {}, toggleSkip: {},
+          select: {}, edit: {}, archive: {}, delete: {}, canMoveUp: false, canMoveDown: false,
+          moveUp: {}, moveDown: {}, historyStore: store, board: board)
+        let view = VStack(alignment: .trailing, spacing: 0) {
+          HabitBoardDates(board: board).padding(.trailing, LorvexDesign.Spacing.m)
+          row
+        }
+        .frame(width: 900)
+        .background(LorvexDesign.Palette.card)
+        try await render(view, named: "board-\(state)")
+        if state == "before" { await store.adjustHabitCompletion(habit, delta: 0) }
+      }
+    }
+
     @Test func habitInspectors() async throws {
       let store = AppStore(core: try await makeSeededInMemoryCore())
       await store.refresh()

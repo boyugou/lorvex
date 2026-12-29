@@ -57,6 +57,8 @@ struct HabitProgressRing: View {
         .onHover { h in lorvexAnimated(LorvexDesign.Motion.quick) { hovering = h } }
       } else {
         dial
+          // A final click in a burst must not open the enclosing row.
+          .gesture(TapGesture())
           .accessibilityElement(children: .ignore)
           .accessibilityAddTraits(.isImage)
       }
@@ -129,6 +131,7 @@ struct HabitMomentumCard: View {
 
   @State private var editing: HabitHistorySelection?
   @State private var hoveredDay: String?
+  @State private var lastEdit: Task<Void, Never>?
 
   @State private var hovering = false
   @State private var isShowingDeleteConfirmation = false
@@ -391,34 +394,29 @@ struct HabitMomentumCard: View {
     let spokenLabels = board?.spoken ?? HabitRhythmStrip.periodLabels(habit: habit, today: now, timeZone: timeZone)
     let identity = LorvexHabitPalette.baseColor(for: habit)
     return HStack(alignment: .center, spacing: board == nil ? LorvexDesign.Spacing.xs : 0) {
-      ForEach(Array(cells.enumerated()), id: \.offset) { index, cell in
+      ForEach(Array(cells.enumerated()), id: \.offset) { index, historical in
+        // History refreshes after the habit. Both check-in targets should
+        // change together even while the rest of the strip is still loading.
+        let isToday = daily && historical.isCurrent
+        let cell =
+          isToday
+          ? HabitRhythmStrip.Cell(progress: progress, isCurrent: true, isSkipped: habit.isSkipped)
+          : historical
         let reading = index < spokenLabels.count ? historyLabel(spokenLabels[index], cell: cell) : ""
         let mark = Group {
           if board != nil {
-            HabitBoardMark(cell: cell, identity: identity, loaded: stats != nil)
+            HabitBoardMark(cell: cell, identity: identity, loaded: isToday || stats != nil)
           } else {
             HabitRhythmMark(cell: cell, label: index < labels.count ? labels[index] : nil, identity: identity)
           }
         }
         .frame(maxWidth: .infinity)
-        if let today, stats != nil, daily,
-          let key = LorvexDateFormatters.ymdUTCAddingDays(today, days: index + 1 - cells.count)
+        if daily, let historyStore, let today, isToday || stats != nil,
+          let key = LorvexDateFormatters.ymdUTCAddingDays(today, days: index + 1 - cells.count),
+          let day = HabitCheckInDay(
+            habit: habit, key: key, today: today, count: cell.progress.completed, skipped: cell.isSkipped)
         {
-          Button {
-            editing = HabitHistorySelection(id: key)
-          } label: {
-            mark.contentShape(Rectangle())
-              .overlay {
-                if hoveredDay == key || editing?.id == key {
-                  RoundedRectangle(cornerRadius: LorvexDesign.Radius.s).strokeBorder(Color.accentColor)
-                }
-              }
-          }
-          .buttonStyle(.plain)
-          .onHover { hoveredDay = $0 ? key : nil }
-          .help(reading)
-          .accessibilityLabel("\(habit.name), \(reading)")
-          .accessibilityIdentifier("habit.history.day.\(key)")
+          dayControl(mark, day: day, reading: reading, store: historyStore)
         } else {
           mark
             .accessibilityElement(children: .ignore)
@@ -432,6 +430,82 @@ struct HabitMomentumCard: View {
       if let historyStore {
         HabitHistoryEditor(store: historyStore, habit: habit, selection: selection)
       }
+    }
+  }
+
+  private func dayControl(
+    _ mark: some View, day: HabitCheckInDay, reading: String, store: AppStore
+  ) -> some View {
+    let editTitle = String(
+      localized: "common.edit", defaultValue: "Edit", table: "Localizable", bundle: LorvexL10n.bundle)
+    let editDay = editTitle + " · " + LorvexDateFormatters.string(day.date, dateStyle: .medium, timeZone: .gmt)
+    let edit = { editing = HabitHistorySelection(id: day.id) }
+    let undo = day.target == 1 && day.count == 1
+    let canCheckIn = day.isToday ? ringAction != .none : day.canAdd || undo
+    let tile = mark.contentShape(Rectangle())
+    return Group {
+      if canCheckIn {
+        let action = checkInLabel(day)
+        Button {
+          if day.isToday {
+            ringTapped()
+          } else {
+            record(day, change: undo ? .remove : .add, store: store)
+          }
+        } label: {
+          tile.background {
+            if hoveredDay == day.id || editing?.id == day.id {
+              RoundedRectangle(cornerRadius: LorvexDesign.Radius.s).fill(LorvexDesign.Palette.hoverFill)
+            }
+          }
+        }
+        .buttonStyle(.plain)
+        .onHover { hoveredDay = $0 ? day.id : nil }
+        .help("\(reading) · \(action)")
+        .accessibilityLabel("\(habit.name), \(action)")
+        .accessibilityValue(reading)
+      } else {
+        // Absorb a final click at the goal without opening the row's inspector.
+        tile.gesture(TapGesture())
+          .accessibilityElement(children: .ignore)
+          .accessibilityLabel("\(habit.name), \(reading)")
+          .help(reading)
+      }
+    }
+    .accessibilityIdentifier("habit.history.day.\(day.id)")
+    .accessibilityAction(named: Text(editDay), edit)
+    .contextMenu {
+      Button(editDay, systemImage: "calendar.badge.clock", action: edit)
+    }
+  }
+
+  private func checkInLabel(_ day: HabitCheckInDay) -> String {
+    if day.isToday { return ringAction.label(for: habit) }
+    if day.target > 1 { return HabitRingAction.addOne.label(for: habit) }
+    if day.isMet {
+      return String(
+        localized: "habit_detail.history.undo", defaultValue: "Undo", table: "Localizable", bundle: LorvexL10n.bundle)
+    }
+    return String(
+      localized: "common.complete", defaultValue: "Complete", table: "Localizable", bundle: LorvexL10n.bundle)
+  }
+
+  /// The store permits one history write per habit. Keep quick clicks on
+  /// adjacent days in order, and advance repeated increments from the last
+  /// confirmed count. A repeated single-day click never reverses a stale mark.
+  private func record(_ day: HabitCheckInDay, change: HabitCheckInDay.Change, store: AppStore) {
+    let previous = lastEdit
+    lastEdit = Task {
+      await previous?.value
+      var expected = day
+      if day.target > 1, let count = store.habitStats(for: day.habitID)?.recentDailyCounts[day.id],
+        count > day.count,
+        let updated = HabitCheckInDay(
+          habit: habit, key: day.id, today: store.logicalTodayDateString, count: count, skipped: false)
+      {
+        expected = updated
+      }
+      _ = await store.changeHabitDay(expected, by: change)
     }
   }
 
@@ -600,7 +674,7 @@ struct HabitMomentumCard: View {
   }
 }
 
-/// Historical data, not a row of miniature check-in controls. The line
+/// A compact day tile. The line
 /// signifies completion even with a white habit on a white card.
 struct HabitRhythmMark: View {
   let cell: HabitRhythmStrip.Cell

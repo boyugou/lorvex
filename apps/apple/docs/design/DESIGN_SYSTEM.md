@@ -486,8 +486,11 @@ Rules that follow from the table:
   Checked December 12, 2026 against Apple's [Color](https://developer.apple.com/design/human-interface-guidelines/color)
   and [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) guidance.
 
-- On Mac, a single day on a habit card or in History opens a dated
-  check-in editor. Week and month totals stay read-only. The editor separates
+- On the Mac Habits board, click a day to check in or undo that day's single
+  check-in. Counted days add one up to the goal. Today's cell and the ring
+  use the same action and progress. Choose Edit from a day's context menu
+  or open History in the inspector for corrections and skips. Week and month
+  totals stay read-only. The editor separates
   navigation from edits, keeps a single keyboard entry point for the grid,
   and shows counts from the selected date in the product calendar.
   Checked December 12, 2026 against Apple's [Popovers](https://developer.apple.com/design/human-interface-guidelines/popovers)

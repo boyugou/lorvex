@@ -171,8 +171,12 @@ final class CatalogBatchSearchTests: XCTestCase {
     XCTAssertFalse(prompt.exists)
     attach(app, "Empty \(tab)")
     XCTAssertTrue(delete.waitForNonExistence(timeout: 5))
-    field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 3))
-    XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 6))
+    // Clear the entire query in one action even if the keyboard has
+    // dismissed or changed the text. Verify the selection did not return.
+    let clear = field.buttons.firstMatch
+    XCTAssertTrue(clear.waitForExistence(timeout: 8), app.debugDescription)
+    clear.tap()
+    XCTAssertTrue(rows.firstMatch.waitForExistence(timeout: 10), app.debugDescription)
     XCTAssertFalse(rows.firstMatch.isSelected)
     XCTAssertFalse(delete.exists)
   }

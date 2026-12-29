@@ -67,7 +67,9 @@ struct TaskDetailDayPicker: View {
       }
       .padding(.horizontal, -LorvexDesign.Spacing.s)
       Divider()
-      TaskDetailMonthCalendar(selection: selection, today: today) { onSet(calendar.startOfDay(for: $0)) }
+      LorvexMonthPicker(selection: selection, today: today, timeZone: calendar.timeZone) {
+        onSet(calendar.startOfDay(for: $0))
+      }
       if selection != nil, let time {
         Divider()
         TaskPlanTimeRow(time: time.value, newTime: time.newTime, onChange: time.onChange)

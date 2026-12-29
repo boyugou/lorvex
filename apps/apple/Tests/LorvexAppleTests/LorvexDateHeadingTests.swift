@@ -145,7 +145,6 @@ struct LorvexDateHeadingTests {
         "lorvexShortDayLine(logicalDay: logicalDay, position: .leading)"
       ),
       ("Sources/LorvexApple/Views/MenuBarAgendaList.swift", "lorvexDayLine(logicalDay: key, position: .leading)"),
-      ("Sources/LorvexApple/Views/TaskDetailMonthCalendar.swift", "capitalizationContext: .beginningOfSentence"),
       ("Sources/LorvexMobile/MobileTaskFieldEditor.swift", "capitalizationContext: .beginningOfSentence"),
     ]
     for site in sites {

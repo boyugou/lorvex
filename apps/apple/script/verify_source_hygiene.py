@@ -113,16 +113,17 @@ def _code_only(text: str) -> str:
     return "\n".join(lines)
 
 
-def _braced_block(text: str, start: int) -> str | None:
-    """The `{ ... }` block whose opening brace is the first one at or after `start`."""
-    open_index = text.find("{", start)
+def _braced_block(text: str, start: int, delimiters: str = "{}") -> str | None:
+    """The balanced block starting at the first opening delimiter at or after start."""
+    opening, closing = delimiters
+    open_index = text.find(opening, start)
     if open_index < 0:
         return None
     depth = 0
     for index in range(open_index, len(text)):
-        if text[index] == "{":
+        if text[index] == opening:
             depth += 1
-        elif text[index] == "}":
+        elif text[index] == closing:
             depth -= 1
             if depth == 0:
                 return text[open_index:index + 1]
@@ -207,6 +208,11 @@ def form_control_failures(files: list[tuple[str, str]]) -> list[str]:
                 failures.append(f"{path}:{line + 1}: use the platform empty-state component")
             elif not line or not re.match(r"\s*// native-picker-editor: \S", lines[line - 1]):
                 failures.append(f"{path}:{line + 1}: use a date/time field or document the native picker inside its editor")
+            elif path.startswith("Sources/LorvexApple/"):
+                # A Mac field picker also opens its own calendar over the editor.
+                arguments = _braced_block(code, match.end() - 1, "()") or ""
+                if not re.search(r"displayedComponents:\s*\.hourAndMinute\s*(?:,|\))", arguments):
+                    failures.append(f"{path}:{line + 1}: use a shared Mac day picker instead of a native date field")
     return failures
 
 

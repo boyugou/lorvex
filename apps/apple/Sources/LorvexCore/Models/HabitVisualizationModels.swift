@@ -227,7 +227,7 @@ public enum HabitRhythmStrip {
       self.init(progress: .init(completed: filled ? 1 : 0, required: 1), isCurrent: isCurrent, isSkipped: isSkipped)
     }
 
-    fileprivate init(progress: HabitPeriodProgress.Value, isCurrent: Bool, isSkipped: Bool = false) {
+    public init(progress: HabitPeriodProgress.Value, isCurrent: Bool, isSkipped: Bool = false) {
       self.progress = progress
       self.isCurrent = isCurrent
       self.isSkipped = isSkipped

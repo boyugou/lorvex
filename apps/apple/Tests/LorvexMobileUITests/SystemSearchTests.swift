@@ -85,8 +85,10 @@ final class SystemSearchTests: XCTestCase {
       "-lorvexOpenURL", "lorvex://event/removed-sample",
     ]
     app.launch()
-    let title = app.staticTexts["Event Not Found"].firstMatch
-    XCTAssertTrue(title.waitForExistence(timeout: 15), app.debugDescription)
+    // Wait for the search sheet's own title. During presentation the
+    // underlying calendar and the sheet can both be in the accessibility tree.
+    let title = app.navigationBars["Event Not Found"]
+    XCTAssertTrue(title.waitForExistence(timeout: 30), app.debugDescription)
     let shot = XCTAttachment(screenshot: app.screenshot())
     shot.name = "Missing event"
     shot.lifetime = .keepAlways

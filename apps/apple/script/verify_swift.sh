@@ -50,11 +50,13 @@ swift build -j "$JOBS" --build-tests
 # Bound concurrently running test cases as well as compiler jobs. Thousands
 # of cases competing for the main actor can exhaust a silent push's real deadline.
 # Match verify_all.sh for a full run. Filtered runs still honor the caller's selection.
+options=(--skip-build -j "$JOBS" --experimental-maximum-parallelization-width "$JOBS")
 if (( $# == 0 )); then
-  swift test --skip-build --no-parallel --filter CalendarAllDayInteractionTests
-  set -- --skip CalendarAllDayInteractionTests
+  source "$ROOT_DIR/script/lib_swift_suites.sh"
+  run_full_swift_suites "${options[@]}"
+else
+  swift test "${options[@]}" "$@"
 fi
-swift test --skip-build -j "$JOBS" --experimental-maximum-parallelization-width "$JOBS" "$@"
 if (( RUN_CORE )); then
   (cd core && swift test -j "$JOBS")
 fi

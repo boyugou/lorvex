@@ -793,7 +793,8 @@ final class TodayScheduleButtonTests: XCTestCase {
     app.launch()
     let summary = app.buttons["today.workload"]
     XCTAssertTrue(summary.waitForExistence(timeout: 12))
-    XCTAssertGreaterThanOrEqual(summary.frame.height, 44)
+    // AX can report a 44 pt frame as 43.99999999999997 after conversion.
+    XCTAssertGreaterThanOrEqual(summary.frame.height, 44 - 1e-9)
     XCTAssertTrue(summary.label.contains("No estimate"))
     let standing = app.descendants(matching: .any)["today.schedulePane"].firstMatch.exists
     let events = (standing ? app.staticTexts : app.buttons)["today.headline.events"]

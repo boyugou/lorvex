@@ -41,6 +41,14 @@ class SourceHygieneVerifierTests(unittest.TestCase):
         with patch.object(vsh, "_read", return_value="SwiftUI.TextEditor(\n text: x)"):
             self.assertTrue(vsh.source_hygiene_failures([rule]))
 
+    def test_mac_clock_exception_cannot_reintroduce_a_calendar_in_a_popover(self) -> None:
+        mac = "Sources/LorvexApple/Views/Editor.swift"
+        picker = "// native-picker-editor: Editor.\nDatePicker(\n  label(), selection: $value, displayedComponents: "
+        clock = picker + ".hourAndMinute)"
+        day = picker + ".date)"
+        self.assertFalse(vsh.form_control_failures([(mac, clock), ("Sources/LorvexMobile/Form.swift", day)]))
+        self.assertEqual(len(vsh.form_control_failures([(mac, day + "\n" + clock)])), 1)
+
     def test_a_date_made_from_a_year_names_its_calendar(self) -> None:
         rule = ("needs", ("file", "Days.swift"), r"DateComponents\(\s*year:", "gregorian", [])
         made = "calendar.date(from: DateComponents(\n  year: 2026))"

@@ -71,6 +71,9 @@ struct HabitHistoryDayView: View {
   let loading: Bool
   let retry: () -> Void
   let change: (HabitCheckInDay, HabitCheckInDay.Change) -> Void
+  @State var choosingDate = false
+  @Environment(\.layoutDirection) private var direction
+  @Environment(\.locale) private var locale
   @Environment(\.dismiss) private var dismiss
 
   var body: some View {
@@ -94,53 +97,74 @@ struct HabitHistoryDayView: View {
             .fixedSize(horizontal: false, vertical: true)
         }
         Spacer(minLength: 0)
-        Button(
-          String(localized: "common.close", defaultValue: "Close", table: "Localizable", bundle: LorvexL10n.bundle),
-          systemImage: "xmark.circle.fill"
+        LorvexIconButton(
+          systemImage: "xmark",
+          label: String(
+            localized: "common.close", defaultValue: "Close", table: "Localizable", bundle: LorvexL10n.bundle)
         ) { dismiss() }
-        .labelStyle(.iconOnly)
-        .buttonStyle(.plain)
-        .foregroundStyle(.secondary)
       }
-      HStack(spacing: LorvexDesign.Spacing.s) {
-        dayButton(previous: true)
-        Spacer(minLength: 0)
-        // native-picker-editor: Direct civil date entry inside the check-in editor.
-        DatePicker(
-          String(
-            localized: "habit_detail.history.title", defaultValue: "History", table: "Localizable",
-            bundle: LorvexL10n.bundle),
-          selection: $date, in: bounds, displayedComponents: .date
-        )
-        .labelsHidden()
-        .datePickerStyle(.field)
-        .environment(\.timeZone, .gmt)
-        .fixedSize()
-        Spacer(minLength: 0)
-        dayButton(previous: false)
-      }
-      Divider()
-      Group {
-        if loading {
-          ProgressView().controlSize(.small)
-        } else if let reading {
-          controls(reading)
-        } else {
-          Button(
-            String(
-              localized: "common.try_again", defaultValue: "Try Again", table: "Localizable", bundle: LorvexL10n.bundle),
-            action: retry)
+      if choosingDate {
+        LorvexMonthPicker(selection: date, today: bounds.upperBound, timeZone: .gmt, bounds: bounds) { day in
+          date = day
+          choosingDate = false
         }
+        HStack {
+          Button(
+            String(localized: "date_chip.today", defaultValue: "Today", table: "Localizable", bundle: LorvexL10n.bundle)
+          ) {
+            date = bounds.upperBound
+            choosingDate = false
+          }
+          Spacer()
+          Button(
+            String(localized: "common.cancel", defaultValue: "Cancel", table: "Localizable", bundle: LorvexL10n.bundle)
+          ) {
+            choosingDate = false
+          }
+          .keyboardShortcut(.cancelAction)
+        }
+        .buttonStyle(WorkspaceToolbarButtonStyle())
+      } else {
+        HStack(spacing: LorvexDesign.Spacing.xs) {
+          dayButton(previous: true)
+          Spacer(minLength: 0)
+          LorvexDayButton(date: date, timeZone: .gmt) { choosingDate = true }
+            .accessibilityIdentifier("habit.history.date")
+          Spacer(minLength: 0)
+          dayButton(previous: false)
+        }
+        .padding(LorvexDesign.Spacing.xxs)
+        .background(LorvexDesign.Palette.insetFill, in: Capsule())
+        Group {
+          if loading {
+            ProgressView().controlSize(.small)
+          } else if let reading {
+            controls(reading)
+          } else {
+            Button(
+              String(
+                localized: "common.try_again", defaultValue: "Try Again", table: "Localizable",
+                bundle: LorvexL10n.bundle),
+              action: retry
+            )
+            .buttonStyle(WorkspaceToolbarButtonStyle())
+          }
+        }
+        .frame(maxWidth: .infinity, minHeight: 30)
       }
-      .frame(maxWidth: .infinity, minHeight: 28)
     }
-    .padding(LorvexDesign.Spacing.m)
+    .padding(LorvexDesign.Spacing.cardPadding)
     .frame(width: 292)
+    .fixedSize(horizontal: false, vertical: true)
     .accessibilityIdentifier("habit.history.editor")
   }
 
   private var summary: String {
-    let weekday = LorvexDateFormatters.string(date, template: "EEEE", timeZone: .gmt, position: .leading)
+    if choosingDate {
+      return LorvexDateFormatters.string(date, dateStyle: .full, timeZone: .gmt, locale: locale)
+    }
+    let weekday = LorvexDateFormatters.string(
+      date, template: "EEEE", timeZone: .gmt, locale: locale, position: .leading)
     guard let reading else { return weekday }
     return HabitHistoryPanel.daySummary(
       weekday, count: reading.count, target: reading.target, skipped: reading.skipped)
@@ -156,11 +180,11 @@ struct HabitHistoryDayView: View {
         localized: "calendar.nav.next_day", defaultValue: "Next day", table: "Localizable", bundle: LorvexL10n.bundle)
     // All dates in this control are UTC midnights, including on DST boundaries.
     let adjacent = date.addingTimeInterval(previous ? -86_400 : 86_400)
-    return Button(label, systemImage: previous ? "chevron.backward" : "chevron.forward") {
+    let left = previous == (direction == .leftToRight)
+    return LorvexIconButton(systemImage: previous ? "chevron.backward" : "chevron.forward", label: label) {
       date = adjacent
     }
-    .labelStyle(.iconOnly)
-    .help(label)
+    .keyboardShortcut(left ? .leftArrow : .rightArrow, modifiers: [])
     .disabled(!bounds.contains(adjacent))
   }
 
@@ -172,6 +196,7 @@ struct HabitHistoryDayView: View {
       ViewThatFits(in: .horizontal) {
         HStack(spacing: LorvexDesign.Spacing.s) {
           skipAction(day).fixedSize()
+          // A first check-in removes Skip. Keep the next click under the pointer.
           Spacer(minLength: 0)
           action(day).fixedSize()
         }
@@ -180,6 +205,7 @@ struct HabitHistoryDayView: View {
           action(day)
         }
       }
+      .buttonStyle(WorkspaceToolbarButtonStyle())
     }
   }
 
@@ -210,19 +236,24 @@ struct HabitHistoryDayView: View {
         .monospacedDigit()
         stepButton(day, adding: true)
       }
+      .background(LorvexDesign.Palette.insetFill, in: Capsule())
     } else if day.isMet {
-      Button(
-        String(
-          localized: "habit_detail.history.undo", defaultValue: "Undo", table: "Localizable", bundle: LorvexL10n.bundle)
-      ) {
+      Button {
         change(day, .remove)
+      } label: {
+        InspectorActionChip(
+          systemImage: "arrow.uturn.backward",
+          title: String(
+            localized: "habit_detail.history.undo", defaultValue: "Undo", table: "Localizable",
+            bundle: LorvexL10n.bundle))
       }
+      .buttonStyle(.plain)
     } else if day.canAdd {
       Button(
         String(localized: "common.complete", defaultValue: "Complete", table: "Localizable", bundle: LorvexL10n.bundle),
         systemImage: "checkmark"
       ) { change(day, .add) }
-      .buttonStyle(.borderedProminent)
+      .buttonStyle(LorvexWorkButtonStyle())
     }
   }
 
@@ -234,14 +265,9 @@ struct HabitHistoryDayView: View {
       : String(
         localized: "habits.row.decrement", defaultValue: "Remove one", table: "Localizable", bundle: LorvexL10n.bundle)
     let operation: HabitCheckInDay.Change = adding ? .add : .remove
-    return Button {
+    return LorvexIconButton(systemImage: adding ? "plus" : "minus", label: label) {
       change(day, operation)
-    } label: {
-      Image(systemName: adding ? "plus" : "minus")
-        .frame(width: 16, height: 16)
     }
-    .accessibilityLabel(label)
-    .help(label)
     .disabled(!day.permits(operation))
   }
 }

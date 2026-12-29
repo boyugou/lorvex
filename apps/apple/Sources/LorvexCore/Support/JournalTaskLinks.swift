@@ -75,7 +75,8 @@ struct JournalTaskLinks {
           if let followUp, let date = defaultDate(followUp.logicalToday) {
             ReviewFollowUpSheet(
               blocker: blocker, dayLabel: dayLabel(blocker.day),
-              create: followUp.create, didCreate: { links.record($0, for: blocker) }, plannedDate: date)
+              create: followUp.create, didCreate: { links.record($0, for: blocker) },
+              logicalToday: followUp.logicalToday, plannedDate: date)
           }
         }
     }

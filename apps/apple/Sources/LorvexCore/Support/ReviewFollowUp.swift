@@ -160,7 +160,11 @@ enum WeekJournalCopy {
     let create: (TaskCreateDraft) async throws -> LorvexTask
     let didCreate: (LorvexTask) -> Void
 
+    let logicalToday: String
     @State var plannedDate: Date
+    #if os(macOS)
+      @State private var choosingDate = false
+    #endif
     @State private var title = ""
     @State private var saving = false
     @State private var failure: String?
@@ -235,10 +239,31 @@ enum WeekJournalCopy {
             }
           }
           .accessibilityIdentifier("review.followup.title")
-        // native-picker-editor: Date entry inside the follow-up task editor, using its UTC planning day.
-        DatePicker(WeekJournalCopy.plannedDate, selection: $plannedDate, displayedComponents: .date)
-          .environment(\.timeZone, .gmt)
-          .accessibilityIdentifier("review.followup.date")
+        #if os(macOS)
+          HStack {
+            Text(WeekJournalCopy.plannedDate).foregroundStyle(.secondary)
+            Spacer()
+            LorvexDayButton(date: plannedDate, timeZone: .gmt) { choosingDate = true }
+              .background(LorvexDesign.Palette.insetFill, in: Capsule())
+              .accessibilityIdentifier("review.followup.date")
+              .popover(isPresented: $choosingDate) {
+                LorvexMonthPicker(
+                  selection: plannedDate,
+                  today: PlannedDayBridge.storageDate(forLogicalDay: logicalToday) ?? plannedDate, timeZone: .gmt
+                ) { day in
+                  plannedDate = day
+                  choosingDate = false
+                }
+                .padding(LorvexDesign.Spacing.cardPadding)
+                .fixedSize()
+              }
+          }
+        #else
+          // native-picker-editor: iOS calendar for the UTC planning day.
+          DatePicker(WeekJournalCopy.plannedDate, selection: $plannedDate, displayedComponents: .date)
+            .environment(\.timeZone, .gmt)
+            .accessibilityIdentifier("review.followup.date")
+        #endif
         if let failure {
           Text(failure).foregroundStyle(.secondary).accessibilityIdentifier("review.followup.error")
         }
@@ -256,9 +281,17 @@ enum WeekJournalCopy {
     @ViewBuilder private var actions: some View {
       Button(ReviewPlanCopy.cancel) { dismiss() }
         .keyboardShortcut(.cancelAction)
+        #if os(macOS)
+          .buttonStyle(.borderless)
+          .foregroundStyle(.secondary)
+        #endif
       Button(WeekJournalCopy.addTask, action: submit)
         .keyboardShortcut(.defaultAction)
-        .buttonStyle(.borderedProminent)
+        #if os(macOS)
+          .buttonStyle(LorvexWorkButtonStyle())
+        #else
+          .buttonStyle(.borderedProminent)
+        #endif
         .disabled(title.trimmedNilIfEmpty == nil)
         .accessibilityIdentifier("review.followup.save")
     }

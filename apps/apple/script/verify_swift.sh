@@ -7,7 +7,7 @@
 # Usage:
 #   script/verify_swift.sh                       build, compile catalogs, run every test
 #   script/verify_swift.sh --changed             the tests that name what differs from
-#                                                `next` (script/changed_suites.py)
+#                                                `main` (script/changed_suites.py)
 #   script/verify_swift.sh --filter MobileHabit  extra arguments go to `swift test`
 #   script/verify_swift.sh --core                also run the core package's own suite
 #
@@ -36,10 +36,10 @@ if [[ "${1:-}" == "--changed" ]]; then
   shift
   CHANGED="$(./script/changed_suites.py)"
   if [[ -z "$CHANGED" ]]; then
-    echo "verify_swift: no test names what differs from next; building only"
+    echo "verify_swift: no test names what differs from origin/main; building only"
     set -- --filter '^$'
   else
-    echo "verify_swift: running $(tr '|' '\n' <<<"$CHANGED" | wc -l | tr -d ' ') suites that name what differs from next"
+    echo "verify_swift: running $(tr '|' '\n' <<<"$CHANGED" | wc -l | tr -d ' ') suites that name what differs from origin/main"
     set -- --filter "$CHANGED" "$@"
   fi
 fi

@@ -9,20 +9,20 @@ corresponding workflow file lands in `.github/workflows`.
 
 | Workflow | Trigger | Scope | Release artifacts |
 |---|---|---|---|
-| `Apple CI` | Push to `next` or `main`, a pull request from a fork, `workflow_dispatch` | Both packages' tests, Apple static verifiers, schema/migration integrity, MCP stdio smoke, the packaged Mac app, the iOS Release link, the iPhone interface tests | No |
+| `Apple CI` | Push to `main`, a pull request from a fork, `workflow_dispatch` | Both packages' tests, Apple static verifiers, schema/migration integrity, MCP stdio smoke, the packaged Mac app, the iOS Release link, the iPhone interface tests | No |
 | `Mac release on Sequoia` | `workflow_dispatch` with a published release tag | Verify its DMG checksum, signature, notarization, cold launch and widget registration on macOS 15 | Runtime evidence logs |
 | `Apps on iOS 18 and macOS 15` | `workflow_dispatch` only (manual), with a choice of app | Build both apps with Xcode 27 and run them on hosted runners: on macOS 15 the iPhone app's main screens on two iPhones and an iPad, and a dozen interface tests on an iPhone, with the oldest iOS 18 runtime there, and on macOS 15 and 26 every workspace, sheet and window of the Mac app over sample data. Fails if an app exits or a test fails | Screenshots |
 
 `Apple CI` (`.github/workflows/apple-ci.yml`) is the whole gate. It verifies and
-never releases. It runs by itself on each push to `next` and `main` and on a
+never releases. It runs by itself on each push to `main` and on a
 contributor's pull request; a branch of this repository is judged when it
-reaches `next`, or before that by hand:
+reaches `main`, or before that by hand:
 
 ```bash
 gh workflow run apple-ci.yml --ref <branch>
 ```
 
-A newer push to the same branch cancels the run of the older one. How the gate
+A push to `main` lets the running check finish. Only the latest waiting revision runs next. How the gate
 fits into a day of work is in
 [How we work](../../../../docs/development/WORKFLOW.md).
 

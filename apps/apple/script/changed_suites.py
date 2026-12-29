@@ -7,7 +7,7 @@ function whose lines changed, or the edited file. It is a quick answer while wor
 test can depend on code it does not name, so the whole suite still runs on every push
 (docs/development/WORKFLOW.md at the repository root).
 
-Usage: script/changed_suites.py [base]      (default base: origin/next)
+Usage: script/changed_suites.py [base]      (default base: origin/main)
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_BASE = "origin/main"
 TYPE = re.compile(
     r"^(\s*)(?:\w+(?:\(\w+\))?\s+)*(struct|class|enum|actor|protocol|extension)\s+([A-Z]\w+)", re.MULTILINE)
 HUNK = re.compile(r"^@@ -\S+ \+(\d+)(,0)?\S* @@.*$", re.MULTILINE)
@@ -136,7 +137,7 @@ def git(*arguments: str) -> str:
 
 
 def change(
-    base: str = "origin/next", with_core: bool = False
+    base: str = DEFAULT_BASE, with_core: bool = False
 ) -> tuple[dict[str, tuple[str, str]], dict[str, str]]:
     """What differs from `base`, and every test file of the package (`with_core`: also of the core package)."""
     left_out = ("Tests/LorvexMobileUITests/",) if with_core else ("core/", "Tests/LorvexMobileUITests/")

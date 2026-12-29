@@ -1,6 +1,6 @@
 name: Apple CI
 
-# The whole gate, on every push to `next` and `main` and on a contributor's pull request
+# The whole gate, on every push to `main` and on a contributor's pull request
 # (docs/development/WORKFLOW.md). It runs here instead of on the Mac that several
 # development sessions share. The parts run side by side: one after another they took
 # 46 minutes on 2026-12-22. A clean checkout on a machine whose clock is UTC is also how
@@ -8,18 +8,18 @@ name: Apple CI
 on:
   workflow_dispatch:
   push:
-    branches: [next, main]
+    branches: [main]
   pull_request:
-    branches: [next, main]
+    branches: [main]
 
 permissions:
   contents: read
 
-# Let the running gate on next finish even during a burst of merges.
+# Let the running gate on main finish even during a burst of merges.
 # GitHub keeps just the latest waiting revision in this group.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/next' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   # verify_all.sh builds every product, runs both test suites and every static verifier
@@ -28,7 +28,7 @@ jobs:
   # notarization, whose identities live only on the owner's machine.
   gate:
     name: Gate (${{ matrix.part }})
-    # A branch of this repository is judged when it is pushed to `next`, once.
+    # A branch of this repository is judged when it is pushed to `main`, once.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.fork
     strategy:
       fail-fast: false

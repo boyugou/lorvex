@@ -4,7 +4,7 @@
 
 ## How it was checked
 
-- [ ] The base branch is `next`
+- [ ] The base branch is `main`
 - [ ] `apps/apple/script/verify_swift.sh --changed` passes (add `--core` before it when `apps/apple/core` changed); the hosted gate runs everything
 - [ ] `apps/apple/script/verify_static_gates.sh` passes
 - [ ] A user-facing change has a test that fails without it

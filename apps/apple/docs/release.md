@@ -303,8 +303,8 @@ upload. See [build 241](../../../docs/releases/1.0.7-241.md).
 
 1. Verify the tree: `script/verify_swift.sh` (build, catalog compile, and the
    full suite; add `--core` when `core/` changed) and
-   `script/verify_static_gates.sh`. App Store Connect checks nothing beyond the
-   signature and metadata, so these local gates are the only gate. On a new
+   `script/verify_static_gates.sh`. Apple package validation cannot establish runtime behavior.
+   Check local tests and hosted CI against the release source. On a new
    Mac, `script/doctor.sh --release` first.
 2. If a migration or sync payload manifest is new, arm the schema freeze first
    (the section above) and commit it; the archive scripts refuse an unarmed
@@ -313,10 +313,10 @@ upload. See [build 241](../../../docs/releases/1.0.7-241.md).
    each file that holds the build number with one exact replacement that must
    match once, never PlistBuddy `Set`, which re-sorts the plist and deletes its
    comments, and then runs `script/verify_app_metadata.py`, which names any file
-   that disagrees. The marketing version stays unchanged between TestFlight
-   builds. Run the AppMetadata tests, commit, and push the verified source to
-   GitHub. Each authorized feature batch includes this delivery step; do not
-   finish with local-only changes. The hosted gate runs on that push. The
+   that disagrees. Keep the marketing version within a beta train. Start a new train
+   for a new store version. Run the AppMetadata tests, commit, and push the verified source to
+   GitHub. Merge verified changes to `main` independently of distribution.
+   Use the pushed source for each requested or meaningful beta. The hosted gate runs on that push. The
    steps up to the upload do not wait for it; read its result before the build
    goes to testers.
 4. `script/release_testflight.sh validate <log-dir>` archives and signs both
@@ -347,8 +347,8 @@ upload. See [build 241](../../../docs/releases/1.0.7-241.md).
    tester groups and their internal build state is `IN_BETA_TESTING`;
    processing `VALID` alone does not prove tester availability. Retain the
    source commit, package checksums and the final App Store Connect status
-   alongside the ignored local release logs. Update the standing maintenance
-   record below and push that release record to GitHub.
+   alongside the ignored local release logs. Record beta delivery on GitHub against the exact source commit.
+   Include both expiration dates in a comment titled `TestFlight delivery record` on the merged pull request.
    When copying groups from a previous build, add only missing external
    groups through the build’s betaGroups relationship. Including an
    automatic internal group in the same request can reject the whole
@@ -528,10 +528,11 @@ for every build would bury the ones people choose between.
 
 Check these at the start of a maintenance session. Dates are absolute.
 
-- **TestFlight builds expire 90 days after upload.** Apple lists March 25,
-  2027 for [iOS and Mac build 256](../../../docs/releases/1.0.8-256.md)
-  in Pacific time. Allow two weeks for distribution and Beta App Review
-  by uploading a fresh build by March 11 if testers still use TestFlight.
+- **TestFlight builds expire 90 days after upload.** Check the newest
+  [TestFlight delivery record](https://github.com/boyugou/lorvex/issues?q=is%3Apr+is%3Amerged+%22TestFlight+delivery+record%22+in%3Acomments+sort%3Aupdated-desc)
+  for each platform. Confirm the build number and expiration against App Store Connect before relying on a date.
+  The prior [build 256 record](../../../docs/releases/1.0.8-256.md) lists March 25, 2027.
+  Allow two weeks before the earliest active expiry for distribution and Beta App Review.
 - **Signing material.** The Apple Distribution and Mac installer certificates,
   and every iOS and Mac App Store profile that embeds them, expire on
   2027-07-23. The current Developer ID Application certificate expires on

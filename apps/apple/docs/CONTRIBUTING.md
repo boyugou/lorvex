@@ -108,7 +108,7 @@ architecture change and requires an explicit ownership design first.
 # does not guarantee.
 ./script/verify_swift.sh
 
-# While working: only the tests that name what differs from `next`
+# While working: only the tests that name what differs from `main`
 ./script/verify_swift.sh --changed
 
 # The iPhone interface tests, or one class of them
@@ -441,7 +441,7 @@ localization tests fail when that step is missing.
 ## Verification Gate
 
 `./script/verify_all.sh` is the full gate. The hosted `Apple CI` runs its parts
-(`tests`, `core`, `static`, `package`) side by side on every push to `next` and
+(`tests`, `core`, `static`, `package`) side by side on every push to `main` and
 on a contributor's pull request, so nobody has to run it by hand; name a part to
 repeat only that one. A run without a part is for a release. It runs:
 
@@ -494,7 +494,7 @@ mounted-to-installed content identity, exact executable launch, PlugInKit
 registration, stale-DMG refusal, and required runtime evidence without invoking
 the credentialed or destructive production command.
 
-Open a pull request against `next`. The hosted gate runs on it and covers both
+Open a pull request against `main`. The hosted gate runs on fork pull requests and on pushes to `main`. It covers both
 test suites, the packaged Mac app, the iOS Release link and the iPhone interface
 tests. Before you push, `./script/verify_swift.sh --changed` and
 `./script/verify_static_gates.sh` are the bar.

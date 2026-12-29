@@ -69,7 +69,7 @@ person living with the app, and then a decision.
   with unusual schedules or a habit that belongs to both routines.
 - The time grid beside Mac Today's task list
   ([build 172](docs/releases/1.0.0-172.md)): whether it replaces trips to
-  Calendar. On `next`, compare Current Schedule with Suggested Times on
+  Calendar. On `main`, compare Current Schedule with Suggested Times on
   the same clock. Revisit if opening a proposed block makes someone
   mistake the saved time in the inspector for a change to the draft.
 - Siri working with tasks ([build 173](docs/releases/1.0.0-173.md)), on a
@@ -858,7 +858,7 @@ noticed.
   to 180 KB, opening the store 150 KB, and an idle host nothing, so 29 MB is
   about 200 changes. The caches of sync append their changes and are
   not written whole. Nothing to fix here.
-- Hosted CI. `Apple CI` runs on every push to `next` and `main` and answers in
+- Hosted CI. `Apple CI` runs on every push to `main` and answers in
   about 45 minutes, and with the iPhone interface tests in about 90
   ([its jobs and their times](apps/apple/docs/execution/CI_RELEASE_TRIGGER_POLICY.md)).
   The longest is `Gate (tests)`: 21 of its 29 minutes are the build from a clean

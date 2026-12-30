@@ -206,6 +206,7 @@
         "tab_app": "App",
         "tab_site": "Sitio",
         "jump": "Ir a",
+        "v1_0_9_summary": "En el Mac, haz clic en la casilla de hoy o de un día anterior para registrar un hábito. Haz clic con el botón derecho para editarlo. Puedes cambiar la fecha límite de una tarea sin mover el día previsto para hacerla.",
         "v1_0_8_summary": "Al añadir una tarea desde la barra de menús del Mac, verás en qué lista se guardó. Si no se puede guardar, el texto se conserva. En el Mac, pídele a tu asistente que busque un hueco de 45 minutos la semana que viene entre reuniones y tareas programadas. Al deshacer el aplazamiento de una tarea, se recuperan la hora y los recordatorios originales. En el Mac, el calendario ya no se desplaza al abrir los detalles de un evento.",
         "v1_0_7_summary": "En el Mac, configura el acceso remoto de tu asistente con OpenAI Tunnel o SSH. Pregúntale si quedan cambios por sincronizar con iCloud.",
         "v1_0_6_summary": "Abre una dirección web desde las notas de una tarea, mira primero las tareas programadas en cada lista y, en el Mac, las tareas completadas se quedan un momento en su sitio en Hoy.",

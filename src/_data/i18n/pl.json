@@ -206,6 +206,7 @@
         "tab_app": "Aplikacja",
         "tab_site": "Strona",
         "jump": "Przejdź do",
+        "v1_0_9_summary": "Na Macu kliknij pole dzisiejszego lub wcześniejszego dnia, aby odnotować nawyk. Kliknij prawym przyciskiem, aby edytować wpis. Możesz też zmienić termin zadania bez przesuwania zaplanowanego dnia pracy.",
         "v1_0_8_summary": "Dodaj zadanie z paska menu na Macu i zobacz, na którą listę trafiło. Jeśli zapis się nie powiedzie, tekst pozostanie na miejscu. Na Macu poproś asystenta o znalezienie w przyszłym tygodniu 45 wolnych minut między spotkaniami i zaplanowanymi zadaniami. Cofnięcie odłożenia zadania przywraca pierwotną godzinę i przypomnienia. Na Macu kalendarz nie przesuwa się już po otwarciu szczegółów wydarzenia.",
         "v1_0_7_summary": "Na Macu skonfiguruj zdalny dostęp dla asystenta przez OpenAI Tunnel lub SSH. Zapytaj go, czy jakieś zmiany czekają na synchronizację z iCloud.",
         "v1_0_6_summary": "Adres internetowy z notatek zadania można otworzyć bezpośrednio, w każdej liście zaplanowane zadania są na początku, a na Macu ukończone zadania na chwilę zostają na swoim miejscu w widoku Dzisiaj.",

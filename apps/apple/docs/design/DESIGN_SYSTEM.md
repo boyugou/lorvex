@@ -21,6 +21,24 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### What is current on Today
+
+An assistant can write a plan before the day starts. Keep the note in its
+own voice, identify its source and show its saved time in the workspace
+zone. Include the date if the note came from another day. Let a person
+fold the note independently of suggestions. A different note must open
+again. Without a note, no briefing controls should occupy the header.
+
+The work that can start now has a different source, the current schedule.
+On Mac, a routine can lead the rest of the list only in its two-hour
+window and with steps for that day. Keep the last check-in within reach
+for undo. A folded morning routine belongs below afternoon work.
+
+Checked December 30, 2026 against [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls.md)
+and [Generative AI](https://developer.apple.com/design/human-interface-guidelines/generative-ai.md).
+Use `TodayScheduleButtonTests` to check that folding leaves the next
+suggestion openable on a phone.
+
 ### Reading a day without the side rail
 
 December 30, 2026. In a narrow Mac window, scan one column to compare

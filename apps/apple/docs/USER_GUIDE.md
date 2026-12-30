@@ -3351,6 +3351,13 @@ due still shows its date in red when it returns.
 
 ### Working with your assistant
 
+**Assistant’s briefing** is a note about the plan. Its time shows when it
+last changed, in the time zone of your workspace. If it was written on a
+different day, the date appears too. The highlighted task follows the
+current schedule, so it can differ from the note. Select the briefing
+heading to fold the text. A new note opens again. Pending suggestions
+on your Mac stay visible either way.
+
 A task marked **With assistant** keeps its place in the schedule. Today
 can still offer **Continue** on work you started yourself. Open the
 handed-off task to see any instructions and choose **Take Back** to
@@ -3405,7 +3412,9 @@ unassigned habits appear as rings. A task's hide-until date controls when it app
 To check off a morning or evening routine, open **Today → Set Up Routines**.
 Choose the routine, set its start time, and add habits in the order you do
 them. Use the arrows to reorder the steps. During the first two hours after
-the start, Today opens the steps that are due. Tap the routine heading to
+the start, Today opens the steps that are due. On Mac, look below the
+remaining work for a routine outside its time window or when a task
+is already highlighted. Tap the routine heading to
 open or fold them at any time. Its menu switches between morning and evening
 and lets you edit either routine.
 

@@ -202,3 +202,19 @@ struct TodayFirstReadTests {
     #expect(mac.todayLoadFailureState() == nil)
   }
 }
+
+@Test("The note's time belongs to the workspace day, with a date for a plan sent in advance")
+func briefingTimestampUsesWorkspaceDay() throws {
+  var today = TodaySnapshot(
+    summary: "", tasks: [], briefing: "Start with the draft.",
+    logicalDay: "2026-12-30", timezone: "America/Los_Angeles", localChangeSequence: 0)
+  #expect(today.briefingTimeLabel == nil)
+  let zone = try #require(TimeZone(identifier: "America/Los_Angeles"))
+  let written = try Date("2026-12-31T03:30:00Z", strategy: .iso8601)
+  today.briefingUpdatedAt = written
+  #expect(today.briefingTimeLabel == LorvexDateFormatters.clockTime(written, timeZone: zone))
+  today.logicalDay = "2026-12-31"
+  #expect(today.briefingTimeLabel == LorvexDateFormatters.dayAndClockTime(written, timeZone: zone))
+  today.timezone = "Unknown/Zone"
+  #expect(today.briefingTimeLabel == nil)
+}

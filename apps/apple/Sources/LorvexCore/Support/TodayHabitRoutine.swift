@@ -65,12 +65,15 @@
                       .font(LorvexDesign.Typography.tertiaryText).monospacedDigit().foregroundStyle(
                         .secondary)
                   }
-                  Image(systemName: expanded ? "chevron.down" : "chevron.forward")
+                  LorvexDisclosureChevron(isExpanded: expanded)
                     .font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 }
                 .frame(maxWidth: .infinity, minHeight: Self.rowHeight, alignment: .leading)
                 .contentShape(Rectangle())
-              }.buttonStyle(.plain).accessibilityIdentifier("today.routine.disclosure")
+              }
+              .buttonStyle(.plain)
+              .lorvexFoldState(isExpanded: expanded)
+              .accessibilityIdentifier("today.routine.disclosure")
               Menu {
                 Button(RoutineCopy.edit) { editor = period }
                 Divider()

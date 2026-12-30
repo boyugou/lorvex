@@ -26,7 +26,24 @@ final class TodayScheduleButtonTests: XCTestCase {
       "en_US",
     ]
     app.launch()
+    let disclosure = app.buttons["today.briefing.disclosure"].firstMatch
+    let note = app.staticTexts["today.briefing"].firstMatch
+    XCTAssertTrue(disclosure.waitForExistence(timeout: 20), app.debugDescription)
+    XCTAssertGreaterThanOrEqual(disclosure.frame.height, 44)
+    XCTAssertTrue(note.waitForExistence(timeout: 5))
     let suggestions = app.buttons["suggestions.open"].firstMatch
+    XCTAssertTrue(suggestions.waitForExistence(timeout: 5))
+    let original = suggestions.frame.minY
+    captureSchedule("briefing-open")
+    disclosure.tap()
+    XCTAssertTrue(note.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(suggestions.isHittable)
+    XCTAssertLessThan(suggestions.frame.minY, original)
+    captureSchedule("briefing-folded")
+    disclosure.tap()
+    XCTAssertTrue(note.waitForExistence(timeout: 5))
+    disclosure.tap()
+    XCTAssertTrue(note.waitForNonExistence(timeout: 5))
     XCTAssertTrue(suggestions.waitForExistence(timeout: 20))
     XCTAssertGreaterThanOrEqual(suggestions.frame.height, 44)
     XCTAssertTrue(suggestions.isHittable)

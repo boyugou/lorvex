@@ -1,3 +1,5 @@
+import Foundation
+
 public struct TodaySnapshot: Equatable, Sendable {
   public var summary: String
   /// The day's pool — `overdue ∪ today_pool ∪ in_progress`, uncapped and in
@@ -15,6 +17,20 @@ public struct TodaySnapshot: Equatable, Sendable {
   /// that day and why. Every surface shows it read-only; nil when the day has
   /// none.
   public var briefing: String?
+  public var briefingUpdatedAt: Date?
+
+  /// A note written in advance must not appear to have been sent this morning.
+  public var briefingTimeLabel: String? {
+    guard let briefingUpdatedAt, let zone = timezone.flatMap(TimeZone.init(identifier:)),
+      let logicalDay
+    else { return nil }
+    let day = PlannedDayBridge.storageDate(forLocalInstant: briefingUpdatedAt, timeZone: zone)
+    if day == PlannedDayBridge.storageDate(forLogicalDay: logicalDay) {
+      return LorvexDateFormatters.clockTime(briefingUpdatedAt, timeZone: zone)
+    }
+    return LorvexDateFormatters.dayAndClockTime(briefingUpdatedAt, timeZone: zone)
+  }
+
   public var suggestions: [TaskSuggestion] = []
   /// Every started (`in_progress`) task, uncapped and in canonical order. Started
   /// work is also in ``tasks`` via its own arm of the pool; this stays separate

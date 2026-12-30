@@ -232,33 +232,40 @@ struct MobileTodayPage: View {
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
         if let text {
-          Text(userContent: text)
-            .font(LorvexDesign.Typography.briefing)
-            .foregroundStyle(.primary)
-            .lorvexLineClamp(
-              dynamicTypeSize.isAccessibilitySize ? 2 : 4,
-              isClamped: !showsFullBriefing, hidesText: $briefingHidesText
-            )
-            .accessibilityIdentifier("today.briefing")
-          if briefingHidesText {
-            Button {
-              lorvexAnimated(LorvexDesign.Motion.quick) { showsFullBriefing.toggle() }
-            } label: {
-              // The words are one line tall. The label's padding lifts the tap
-              // target to about 44pt, and the negative padding outside the
-              // button gives the row that height back.
-              Text(
-                showsFullBriefing
-                  ? MobileTodayCalmCopy.briefingLess : MobileTodayCalmCopy.briefingMore
+          LorvexBriefingDisclosure(
+            title: MobileTodayCalmCopy.briefingLabel, time: store.snapshot.today.briefingTimeLabel
+          ) {
+            Text(userContent: text)
+              .font(LorvexDesign.Typography.briefing)
+              .foregroundStyle(.primary)
+              .lorvexLineClamp(
+                dynamicTypeSize.isAccessibilitySize ? 2 : 4,
+                isClamped: !showsFullBriefing, hidesText: $briefingHidesText
               )
-              .padding(.vertical, Self.briefingToggleTapPadding)
-              .contentShape(Rectangle())
+              .accessibilityIdentifier("today.briefing")
+            if briefingHidesText {
+              Button {
+                lorvexAnimated(LorvexDesign.Motion.quick) { showsFullBriefing.toggle() }
+              } label: {
+                // The words are one line tall. The label's padding lifts the tap
+                // target to about 44pt, and the negative padding outside the
+                // button gives the row that height back.
+                Text(
+                  showsFullBriefing
+                    ? MobileTodayCalmCopy.briefingLess : MobileTodayCalmCopy.briefingMore
+                )
+                .padding(.vertical, Self.briefingToggleTapPadding)
+                .contentShape(Rectangle())
+              }
+              .buttonStyle(.borderless)
+              .padding(.vertical, -Self.briefingToggleTapPadding)
+              .font(LorvexDesign.Typography.secondaryText)
+              .accessibilityIdentifier("today.briefing.toggle")
             }
-            .buttonStyle(.borderless)
-            .padding(.vertical, -Self.briefingToggleTapPadding)
-            .font(LorvexDesign.Typography.secondaryText)
-            .accessibilityIdentifier("today.briefing.toggle")
           }
+          .id(text)
+          .id(store.snapshot.today.briefingUpdatedAt)
+          .onChange(of: text) { showsFullBriefing = false }
         }
         MobileSuggestionLink(store: store, selection: $suggestion)
       }
@@ -266,7 +273,6 @@ struct MobileTodayPage: View {
     .padding(.vertical, LorvexDesign.Spacing.xs)
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(MobileTodayCalmCopy.briefingLabel)
   }
 
   // MARK: The day at a glance
@@ -384,9 +390,7 @@ struct MobileTodayPage: View {
 
   private func routineLeads(_ catalog: HabitCatalogSnapshot) -> Bool {
     guard portion == .whole, !dynamicTypeSize.isAccessibilitySize else { return false }
-    let period = catalog.routines.current(at: nowMinutes, habits: catalog.habits)
-    return catalog.routines.isInWindow(period, at: nowMinutes)
-      && !catalog.routines.members(period, on: store.logicalTodayString, habits: catalog.habits).isEmpty
+    return catalog.routineIsTimely(on: store.logicalTodayString, at: nowMinutes)
   }
 
   @ViewBuilder private func workAndHabits(_ items: [LorvexCalmToday.Item], hasFeaturedTask: Bool) -> some View {

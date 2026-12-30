@@ -58,42 +58,17 @@ struct TodayColumn: View {
         .padding(.top, LorvexDesign.Spacing.m)
         .id(item.id)
       }
-      if let catalog = store.habits, !catalog.habits.isEmpty {
-        routine(catalog).padding(.top, LorvexDesign.Spacing.m)
-      }
-      if let overbooked = page.overbooked {
-        overbookedWell(overbooked)
-          .padding(.top, LorvexDesign.Spacing.l)
-      }
-      if showsSchedule {
-        TodayScheduleSection(
-          store: store, rows: content.schedule, nowMinutes: nowMinutes, workCue: content.workCue,
-          items: Dictionary(page.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        )
-        .padding(.top, LorvexDesign.Spacing.l)
-      } else if content.schedulePlacement == .besideColumn, let proposal = store.proposedDayTimes {
-        TodaySuggestedTimesSection(
-          store: store, proposal: proposal, dayRows: content.schedule, undoManager: undoManager
-        )
-        .padding(.top, LorvexDesign.Spacing.l)
-        .transition(.opacity)
-      }
-      if !listItems.isEmpty {
-        VStack(alignment: .leading, spacing: 0) {
-          if showsSchedule {
-            TodayColumnLabel(title: TodayCalmCopy.tasksTitle)
+      // Keep the editor, the schedule disclosure and keyboard selection alive
+      // when time passes or a task takes the lead.
+      ForEach(sectionOrder, id: \.self) { section in
+        switch section {
+        case .routine:
+          if let catalog = store.habits, catalog.habits.contains(where: { !$0.archived }) {
+            routine(catalog).padding(.top, LorvexDesign.Spacing.m)
           }
-          taskList
+        case .work:
+          remainingWork
         }
-        .padding(.top, LorvexDesign.Spacing.l)
-      } else if page.items.isEmpty, !showsSchedule, let nowMinutes {
-        LorvexSunArc(
-          nowMinutes: nowMinutes, startLabel: TodayCalmCopy.sunStart, endLabel: TodayCalmCopy.sunEnd
-        )
-        .frame(height: 150)
-        .padding(.horizontal, LorvexDesign.Spacing.xl)
-        .padding(.top, LorvexDesign.Spacing.l)
-        .accessibilityIdentifier("today.sun")
       }
       if !content.doneListTasks.isEmpty {
         doneSection
@@ -117,6 +92,52 @@ struct TodayColumn: View {
     .onChange(of: store.logicalTodayDateString) { planningDay = nil }
     .onChange(of: page.overbooked?.candidates.isEmpty != false) { _, unavailable in
       if unavailable { planningDay = nil }
+    }
+  }
+
+  private enum DaySection { case routine, work }
+
+  private var sectionOrder: [DaySection] {
+    let leads =
+      content.featured == nil
+      && store.habits?.routineIsTimely(on: store.logicalTodayDateString, at: nowMinutes) == true
+    return leads ? [.routine, .work] : [.work, .routine]
+  }
+
+  @ViewBuilder private var remainingWork: some View {
+    if let overbooked = page.overbooked {
+      overbookedWell(overbooked)
+        .padding(.top, LorvexDesign.Spacing.l)
+    }
+    if showsSchedule {
+      TodayScheduleSection(
+        store: store, rows: content.schedule, nowMinutes: nowMinutes, workCue: content.workCue,
+        items: Dictionary(page.items.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+      )
+      .padding(.top, LorvexDesign.Spacing.l)
+    } else if content.schedulePlacement == .besideColumn, let proposal = store.proposedDayTimes {
+      TodaySuggestedTimesSection(
+        store: store, proposal: proposal, dayRows: content.schedule, undoManager: undoManager
+      )
+      .padding(.top, LorvexDesign.Spacing.l)
+      .transition(.opacity)
+    }
+    if !listItems.isEmpty {
+      VStack(alignment: .leading, spacing: 0) {
+        if showsSchedule {
+          TodayColumnLabel(title: TodayCalmCopy.tasksTitle)
+        }
+        taskList
+      }
+      .padding(.top, LorvexDesign.Spacing.l)
+    } else if page.items.isEmpty, !showsSchedule, let nowMinutes {
+      LorvexSunArc(
+        nowMinutes: nowMinutes, startLabel: TodayCalmCopy.sunStart, endLabel: TodayCalmCopy.sunEnd
+      )
+      .frame(height: 150)
+      .padding(.horizontal, LorvexDesign.Spacing.xl)
+      .padding(.top, LorvexDesign.Spacing.l)
+      .accessibilityIdentifier("today.sun")
     }
   }
 
@@ -154,15 +175,17 @@ struct TodayColumn: View {
 
   /// The assistant's briefing in the system face, marked by the sparkles
   /// glyph rather than italics. One that takes more than three lines at the
-  /// column's width opens on three, with a toggle for the rest; a shorter one
-  /// shows in full and has no toggle.
+  /// column's width opens on three, with a toggle for the rest; the heading
+  /// can fold even a short note without hiding suggestions.
   private func briefingView(_ text: String) -> some View {
     HStack(alignment: .firstTextBaseline, spacing: WorkspaceTaskColumns.markerSpacing) {
       Image(systemName: "sparkles")
         .foregroundStyle(LorvexDesign.Palette.accent)
         .frame(width: WorkspaceTaskColumns.markerWidth)
         .accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+      LorvexBriefingDisclosure(
+        title: TodayCalmCopy.briefingLabel, time: store.today.briefingTimeLabel
+      ) {
         Text(userContent: text)
           .font(LorvexDesign.Typography.briefing)
           .foregroundStyle(.primary)
@@ -182,7 +205,9 @@ struct TodayColumn: View {
     .padding(.horizontal, LorvexDesign.Spacing.s)
     .frame(maxWidth: .infinity, alignment: .leading)
     .accessibilityElement(children: .contain)
-    .accessibilityLabel(TodayCalmCopy.briefingLabel)
+    .id(text)
+    .id(store.today.briefingUpdatedAt)
+    .onChange(of: text) { showsFullBriefing = false }
     .accessibilityIdentifier("today.briefing")
   }
 

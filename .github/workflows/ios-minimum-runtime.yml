@@ -108,6 +108,9 @@ jobs:
             HabitDayTests/testBackfillDoesNotChangeToday
             TodayScheduleButtonTests/testOpenTaskFromWorkload
             TodayScheduleButtonTests/testTaskReturnsToExpandedSchedule
+            TodayScheduleButtonTests/testTodayOpensPendingSuggestions
+            TodayScheduleButtonTests/testAfternoonWorkPrecedesMorningRoutine
+            TodayScheduleButtonTests/testMorningRoutineStaysInReachForUndo
             TodayScheduleButtonTests/testFocusCardSeparatesAppointmentFromStart
           )
           status=0

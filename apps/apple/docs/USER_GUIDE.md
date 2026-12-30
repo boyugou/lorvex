@@ -3332,10 +3332,14 @@ day's schedule beside it where the window has room:
 - When today holds more estimated work than the free working time you have
   left, one line says so and offers to move the least urgent tasks that do not
   fit to tomorrow
-- The list: started tasks first, then the rest by priority and due date, with
-  no section headers — an overdue task shows its due date in red and a started
-  task carries a **Started** chip, so every row already says what a heading
-  would
+- In a narrow Mac window, **Schedule** shows timed tasks and events
+  together. Read down the time column to find a gap. A circle marks a
+  task you can complete, a color bar marks an event. Choose **earlier**
+  to see past meetings and completed work. An unfinished task stays
+  visible even after its time has passed.
+- The task list starts with work already underway, then follows priority
+  and due date. A task featured at the top or in the inline schedule
+  appears only once.
 - **Done** — what you finished today; click or tap its header to fold it
 
 A task is on Today once its day has come: the day it is planned for, or its

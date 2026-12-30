@@ -21,6 +21,21 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Reading a day without the side rail
+
+December 30, 2026. In a narrow Mac window, scan one column to compare
+the end of a task with the next meeting. Reserve the same width for
+the current time. Put the start above the quieter end, with the task
+or event name alongside. Keep the marker for completing work, the flag
+for a deadline and the second text line for context. A point event
+gets one time. Preserve “Until” and UTC offsets when a plain pair would
+give a misleading interval. Search results keep their inline time.
+
+Checked [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md)
+and [Typography](https://developer.apple.com/design/human-interface-guidelines/typography.md).
+Compare the same scheduled day in Chinese and English at 1024 pt, and
+use the overnight sample in `ZZScratchRenderTests` for boundary cases.
+
 ### Opening a task note where you tap
 
 December 24, 2026. On iPhone and iPad, tapping an earlier line in a

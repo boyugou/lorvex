@@ -15,6 +15,7 @@ import SwiftUI
 /// needs no redundant "Open" / "P2" status or priority text.
 struct LorvexTaskRow: View {
   let task: LorvexTask
+  @Environment(\.todayScheduleClock) private var scheduleClock
   @Environment(\.lorvexFeaturedTask) private var isFeatured
   var isSelected: Bool = false
   var showsSelectionBackground = true
@@ -99,7 +100,7 @@ struct LorvexTaskRow: View {
         LorvexTaskFactsLine(
           LorvexTaskFact.row(
             task, plan: plan, words: TaskDisplayText.facts, isBlocked: isBlocked,
-            timeLabel: factTime, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
+            timeLabel: scheduleClock == nil ? factTime : nil, timeIsRunning: timeIsRunning, pushedLabel: pushedLabel,
             list: inline ? owningList?.name : nil, dayInHeading: rowDay,
             isFeatured: isFeatured,
             timeZone: productTimeZone),
@@ -120,6 +121,7 @@ struct LorvexTaskRow: View {
         .help(owningList.name)
       }
     }
+    .modifier(ScheduleClockInset(clock: scheduleClock))
     // Reserve the fixed target up front so the text column only has to
     // lay out at its real width as a new row enters the viewport.
     .padding(.leading, WorkspaceTaskColumns.markerSpan)

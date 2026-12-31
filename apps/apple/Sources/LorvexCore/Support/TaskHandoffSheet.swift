@@ -8,6 +8,9 @@
 
     private let task: LorvexTask
     private let action: String
+    private let reference: HandoffReference?
+    private let requestLabel: String
+    private let contextLabel: String
     private let save: Save
     @Environment(\.dismiss) private var dismiss
     @Environment(\.dynamicTypeSize) private var textSize
@@ -16,7 +19,12 @@
     @State private var saving = false
     @State private var failed = false
 
-    public init(task: LorvexTask, action: String, save: @escaping Save) {
+    public init(
+      task: LorvexTask, action: String, requestLabel: String, contextLabel: String, save: @escaping Save
+    ) {
+      reference = HandoffReference(task)
+      self.requestLabel = requestLabel
+      self.contextLabel = contextLabel
       self.task = task
       self.action = action
       self.save = save
@@ -89,6 +97,16 @@
             systemImage: "exclamationmark.circle"
           ).font(LorvexDesign.Typography.secondaryText)
         }
+        if let reference {
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
+            if let request = reference.request {
+              HandoffExcerpt(title: requestLabel, text: request, identifier: "handoff.request")
+            }
+            if let notes = reference.notes {
+              HandoffExcerpt(title: contextLabel, text: notes, identifier: "handoff.context")
+            }
+          }
+        }
         Text(
           String(
             localized: "handoff.delivery",
@@ -135,6 +153,59 @@
         .controlSize(.large)
         .buttonStyle(.borderedProminent)
       #endif
+    }
+  }
+
+  private struct HandoffExcerpt: View {
+    let title: String
+    let text: String
+    let identifier: String
+    @State private var expanded = false
+
+    var body: some View {
+      VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xs) {
+        Button {
+          lorvexAnimated(LorvexDesign.Motion.quick) { expanded.toggle() }
+        } label: {
+          VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
+            HStack(spacing: LorvexDesign.Spacing.xs) {
+              Text(title).fontWeight(.semibold)
+              LorvexDisclosureChevron(isExpanded: expanded).imageScale(.small)
+            }
+            .foregroundStyle(.secondary)
+            if !expanded {
+              Text(userContent: text).lineLimit(1).accessibilityHidden(true)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+          #if os(iOS)
+            .frame(minHeight: 44, alignment: .leading)
+          #endif
+          .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .lorvexFoldState(isExpanded: expanded)
+        .accessibilityIdentifier(identifier)
+        if expanded {
+          #if os(macOS)
+            ViewThatFits(in: .vertical) {
+              fullText
+              LorvexScrollView { fullText }
+            }
+            .frame(maxHeight: 124)
+          #else
+            fullText
+          #endif
+        }
+      }
+      .font(LorvexDesign.Typography.secondaryText)
+    }
+
+    private var fullText: some View {
+      Text(userContent: text)
+        .fixedSize(horizontal: false, vertical: true)
+        .textSelection(.enabled)
+        .accessibilityIdentifier(identifier + ".text")
     }
   }
 #endif

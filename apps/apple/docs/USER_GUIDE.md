@@ -3374,8 +3374,11 @@ When a task marked **Assistant replied** is the current task, choose
 **Open Details** to inspect it.
 Choose **Mark as Read** to remove the reply badge and end this handoff,
 including its instructions. The task stays open and keeps its notes.
-Choose **Hand to Assistant** instead to ask a follow-up. These choices
-are also in the task row’s context menu.
+For a follow-up, choose **Hand to Assistant** in task details. You can
+expand **Your request** or **Assistant Context** while you write. New
+instructions start empty. Include any limits you still want to apply.
+Cancelling leaves the reply unread. The task row’s context menu also
+offers a quick handoff without opening the editor.
 
 Assistant Context appears near the top of the detail when available.
 An assistant can return a task without changing these notes, so older

@@ -53,7 +53,15 @@ struct TaskDetailView: View {
     // `.taskDetail` `Window` scene in `lorvexWorkspaceScenes`) supplies its own
     // static "Task Detail" title from the scene initializer, so this view adds none.
     .sheet(item: $handoffTask) { reviewed in
-      TaskHandoffSheet(task: reviewed, action: TaskDisplayText.delegationAction(.handToAssistant)) {
+      TaskHandoffSheet(
+        task: reviewed, action: TaskDisplayText.delegationAction(.handToAssistant),
+        requestLabel: String(
+          localized: "task.delegation.your_request", defaultValue: "Your request",
+          table: "Localizable", bundle: LorvexL10n.bundle),
+        contextLabel: String(
+          localized: "task_detail.ai_notes.context_label", defaultValue: "Assistant Context",
+          table: "Localizable", bundle: LorvexL10n.bundle)
+      ) {
         request, committed in
         await store.handOffReviewedTask(reviewed, request: request, onCommitted: committed)
       }

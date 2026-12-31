@@ -21,6 +21,22 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Consulting a returned task while writing
+
+December 30, 2026. A modal editor obscures the very words a person
+may need for their next question. Give a returned task a short excerpt
+from each available source below the draft. Let each open separately,
+with the actions still within reach. Keep the earlier request apart
+from assistant notes, which can predate the return. Neither pre-fills
+the next instruction. Use the same reviewed snapshot at commit.
+
+On a phone, try both actions in one row without decorative symbols
+before stacking. Keep full labels and distinct targets at large sizes.
+Check the returned task, German and accessibility sizes in
+`StartedTaskChecklistTests` and both Mac appearances in `followUpSheet`.
+See [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets.md)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md).
+
 ### What is current on Today
 
 An assistant can write a plan before the day starts. Keep the note in its

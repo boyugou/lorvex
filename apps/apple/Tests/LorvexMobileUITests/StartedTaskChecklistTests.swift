@@ -399,6 +399,46 @@ final class StartedTaskChecklistTests: XCTestCase {
   }
 
   @MainActor
+  func testRereadAssistantContextWithoutDiscardingTheDraft() {
+    continueAfterFailure = false
+    let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")
+    let hand = app.buttons["task.detail.handToAssistant"]
+    XCTAssertTrue(hand.waitForExistence(timeout: 35), app.debugDescription)
+    let read = app.buttons["task.detail.markRead"]
+    XCTAssertGreaterThanOrEqual(hand.frame.height, 44)
+    if app.frame.width >= 390 {
+      XCTAssertEqual(read.frame.midY, hand.frame.midY, accuracy: 2)
+      XCTAssertLessThan(read.frame.maxX, hand.frame.minX)
+    }
+    hand.tap()
+    let excerpt = app.buttons["handoff.context"]
+    XCTAssertTrue(excerpt.waitForExistence(timeout: 8), app.debugDescription)
+    let field = app.descendants(matching: .any)["handoff.instructions"].firstMatch
+    field.tap()
+    let draft = "Suggest a shorter subject"
+    field.typeText(draft)
+    XCTAssertGreaterThanOrEqual(excerpt.frame.height, 44)
+    XCTAssertTrue(excerpt.isHittable)
+    let folded = XCTAttachment(screenshot: app.screenshot())
+    folded.name = "Follow-up draft"
+    folded.lifetime = .keepAlways
+    add(folded)
+    excerpt.tap()
+    let reference = app.staticTexts["handoff.context.text"].firstMatch
+    XCTAssertTrue(reference.waitForExistence(timeout: 6), app.debugDescription)
+    XCTAssertTrue(reference.label.contains("Drafts folder"))
+    XCTAssertEqual(field.value as? String, draft)
+    XCTAssertTrue(app.buttons["handoff.confirm"].isHittable)
+    let opened = XCTAttachment(screenshot: app.screenshot())
+    opened.name = "Follow-up reference"
+    opened.lifetime = .keepAlways
+    add(opened)
+    app.buttons["handoff.cancel"].tap()
+    XCTAssertTrue(excerpt.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(read.isHittable)
+  }
+
+  @MainActor
   func testLargeGermanReplyKeepsItsLastSentenceAboveTheActions() {
     continueAfterFailure = false
     let app = LorvexApp()

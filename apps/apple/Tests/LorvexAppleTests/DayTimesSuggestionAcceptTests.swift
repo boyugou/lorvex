@@ -1,5 +1,6 @@
 import Foundation
 import LorvexCore
+import Observation
 import Testing
 
 @testable import LorvexApple
@@ -364,10 +365,22 @@ struct DayTimesRemainderTests {
       let mac = AppStore(core: core)
       mac.today = original
       mac.proposedDayTimes = proposal
+      // Read the notice as the preview closes. Background reconciliation
+      // can outlast the toast, whose expiry has separate coverage.
+      @MainActor final class Notice {
+        var text: String?
+      }
+      let notice = Notice()
+      withObservationTracking {
+        _ = mac.proposedDayTimes
+      } onChange: {
+        MainActor.assumeIsolated { notice.text = mac.toastMessage }
+      }
       await mac.moveUnscheduledSuggestionToTomorrow(from: proposal, selectedIDs: Set(proposal.unscheduled.map(\.id)))
       #expect(mac.proposedDayTimes == nil)
       #expect(mac.errorMessage == nil)
-      #expect(mac.toastMessage == ReviewTaskChange.unmovedNotice(titles: [retimed.title]))
+      let expected = try #require(ReviewTaskChange.unmovedNotice(titles: [retimed.title]))
+      #expect(notice.text == expected)
     }
     let kept = try await core.loadTask(id: retimed.id)
     #expect(kept.plannedTime == time)

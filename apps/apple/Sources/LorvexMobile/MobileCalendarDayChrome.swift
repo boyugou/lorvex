@@ -5,14 +5,9 @@ import SwiftUI
 #endif
 
 @MainActor
-/// The weekday and date over each column of a multi-day grid. Today's
-/// weekday and date are accent-colored, and with `circlesToday` its date sits
-/// in a filled accent circle. A grid under the week strip turns the circle
-/// off: the strip already circles the chosen day, and a second circle right
-/// below it reads as the same date drawn twice. With `onOpenDay`, each header
-/// is a button that opens its day. On a phone on its side (a compact height)
-/// the weekday and the date share one line, so the hours keep the height of
-/// the second.
+/// Multi-day pages name the date on one line above each schedule. Week
+/// columns keep compact, tappable day numbers. The strip over a multi-day
+/// page already circles its anchor, so those schedules only tint today.
 struct MobileCalendarColumnHeaders: View {
   let columns: [CalendarGridDay]
   let calendar: Calendar
@@ -60,7 +55,32 @@ struct MobileCalendarColumnHeaders: View {
     chosenDay.map { calendar.isDate($0, inSameDayAs: day.date) } ?? false
   }
 
+  @ViewBuilder
   private func label(for day: CalendarGridDay) -> some View {
+    if columns.count <= 3 {
+      let isToday = day.dayKey == todayKey
+      ViewThatFits(in: .horizontal) {
+        columnDate(day.date, template: "EEEEMMMd").fixedSize()
+        columnDate(day.date, template: "MMMEd").fixedSize()
+        columnDate(day.date, template: "MMMd")
+      }
+      .font(LorvexDesign.Typography.secondaryText.weight(.semibold))
+      .foregroundStyle(isToday ? AnyShapeStyle(.tint) : AnyShapeStyle(.primary))
+      .padding(.horizontal, LorvexDesign.Spacing.s)
+      .padding(.vertical, LorvexDesign.Spacing.xs)
+      .frame(maxWidth: .infinity, alignment: .leading)
+    } else {
+      weekLabel(for: day)
+    }
+  }
+
+  private func columnDate(_ date: Date, template: String) -> Text {
+    Text(
+      verbatim: LorvexDateFormatters.string(
+        date, template: template, timeZone: calendar.timeZone, position: .leading))
+  }
+
+  private func weekLabel(for day: CalendarGridDay) -> some View {
     let selected = isChosen(day)
     let todayCircled = circlesToday && (chosenDay == nil || selected)
     let isToday = day.dayKey == todayKey

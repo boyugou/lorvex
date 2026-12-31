@@ -17,6 +17,30 @@ func calendarDayCountAdaptsToActualAvailableWidth() {
   #expect(!MobileCalendarDayView.usesAgendaPanel(for: 1_100, isRegularWidth: false))
 }
 
+@MainActor
+@Test
+func multiDayHeaderIncludesTheMonthAboveTheLastColumn() throws {
+  var calendar = Calendar(identifier: .gregorian)
+  calendar.timeZone = try #require(TimeZone(identifier: "Pacific/Auckland"))
+  let first = try #require(calendar.date(from: DateComponents(year: 2026, month: 12, day: 30)))
+  let english = Locale(identifier: "en_US")
+  let within = MobileCalendarDayView.visibleMonths(starting: first, dayCount: 2, calendar: calendar, locale: english)
+  #expect(within.title == "December 2026")
+  #expect(within.compact == "Dec 2026")
+  let across = MobileCalendarDayView.visibleMonths(starting: first, dayCount: 3, calendar: calendar, locale: english)
+  for text in [across.title, across.compact] {
+    #expect(text.contains("Dec") && text.contains("Jan"))
+    #expect(text.contains("2026") && text.contains("2027"))
+  }
+  let last = try #require(calendar.date(byAdding: .day, value: 1, to: first))
+  let chinese = MobileCalendarDayView.visibleMonths(
+    starting: last, dayCount: 2, calendar: calendar, locale: Locale(identifier: "zh_Hans_CN"))
+  for text in [chinese.title, chinese.compact] {
+    #expect(text.contains("12月") && text.contains("1月"))
+    #expect(text.contains("2026") && text.contains("2027"))
+  }
+}
+
 /// A phone on its side (a compact height) shows three days in Day mode, in a
 /// compact width (iPhone Pro) and a regular one (iPhone Pro Max) alike, and
 /// never stands the agenda beside a grid only a few hours tall.

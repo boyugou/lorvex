@@ -309,6 +309,12 @@ XCODE_ARGS=(
   CODE_SIGN_STYLE=Automatic
 )
 
+# -jobs limits concurrent build tasks. A whole-module Swift compile can
+# still start one backend thread per core inside each task.
+case "$JOBS" in
+  1|2) XCODE_ARGS+=(SWIFT_USE_PARALLEL_WHOLE_MODULE_OPTIMIZATION=NO) ;;
+esac
+
 # Each target's App Store entitlements file is declared per-target, per
 # Release-configuration in Config/XcodeGen/project.yml (search for
 # `CODE_SIGN_ENTITLEMENTS`). Do NOT pass CODE_SIGN_ENTITLEMENTS here as a

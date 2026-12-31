@@ -552,13 +552,16 @@ final class StartedTaskChecklistTests: XCTestCase {
 
   @MainActor
   private func checkReminderChoices(_ app: XCUIApplication) {
-    let addDetail = app.buttons["task.detail.add"]
+    // SwiftUI's Menu can expose a different element type across runtimes.
+    // Open the named control and verify its actual choices on both.
+    let matches = app.descendants(matching: .any).matching(identifier: "task.detail.add")
+    let addDetail = matches.firstMatch.exists ? matches.firstMatch : app.buttons["Add Detail"]
     let bar = app.tabBars.firstMatch
-    // On a longer reply the floating tab bar can intercept a direct tap.
-    if !addDetail.isHittable || (bar.exists && addDetail.frame.maxY > bar.frame.minY) {
+    XCTAssertTrue(addDetail.waitForExistence(timeout: 5), app.debugDescription)
+    if !app.frame.intersects(addDetail.frame) || (bar.exists && addDetail.frame.maxY > bar.frame.minY) {
       app.swipeUp()
     }
-    XCTAssertTrue(addDetail.isHittable)
+    XCTAssertTrue(addDetail.isHittable, app.debugDescription)
     addDetail.tap()
     let reminder = app.buttons["Reminder"].firstMatch
     XCTAssertTrue(reminder.waitForExistence(timeout: 5), app.debugDescription)

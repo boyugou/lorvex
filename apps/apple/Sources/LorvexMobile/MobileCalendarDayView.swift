@@ -148,7 +148,8 @@ public struct MobileCalendarDayView: View {
       if weekMode {
         VStack(spacing: 0) {
           MobileCalendarWeekHeader(
-            title: headerTitle, selectedDay: modeSwitchDay, today: today, choose: jump,
+            title: LorvexDateFormatters.weekRange(startingOn: visibleDate, now: today, calendar: calendar),
+            selectedDay: modeSwitchDay, today: today, choose: jump,
             showsAgenda: showsWeekAgenda, offset: $pages.selection,
             pageRange: pageRange,
             isOnToday: dayOffset == 0
@@ -270,11 +271,10 @@ public struct MobileCalendarDayView: View {
   // geometry, so at accessibility sizes weekday names would break letter by
   // letter and event titles would clip. The agenda beside it keeps growing.
   func dayGrid(dayCount: Int) -> some View {
-    VStack(spacing: 0) {
+    let months = Self.visibleMonths(starting: visibleDate, dayCount: dayCount, calendar: calendar)
+    return VStack(spacing: 0) {
       MobileCalendarHeaderRow(
-        title: headerTitle,
-        compactTitle: LorvexDateFormatters.string(
-          visibleDate, template: "yMMM", timeZone: calendar.timeZone, position: .leading),
+        title: months.title, compactTitle: months.compact,
         selectedDay: visibleDate, today: today, choose: jump,
         paging: MobilePeriodPager(
           today: today, step: .day, identifier: "mobileCalendar", canGoBack: dayOffset > pageRange.lowerBound,
@@ -300,16 +300,21 @@ public struct MobileCalendarDayView: View {
     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
   }
 
-  /// The week's range in week mode ("Sep 27 – Oct 3"); the visible day's
-  /// month and year in day mode ("October 2026"), since the week strip under
-  /// it already names the days.
-  private var headerTitle: String {
-    if weekMode {
-      return LorvexDateFormatters.weekRange(
-        startingOn: visibleDate, now: today, calendar: calendar)
+  /// A page advances by one day, even when two or three dates are visible.
+  /// Include the last column's month in both widths of the date button.
+  static func visibleMonths(
+    starting first: Date, dayCount: Int, calendar: Calendar, locale: Locale = LorvexClockFormat.displayLocale
+  ) -> (title: String, compact: String) {
+    let last = calendar.date(byAdding: .day, value: dayCount - 1, to: first) ?? first
+    func heading(_ template: String) -> String {
+      if calendar.isDate(first, equalTo: last, toGranularity: .month) {
+        return LorvexDateFormatters.string(
+          first, template: template, timeZone: calendar.timeZone, locale: locale, position: .leading)
+      }
+      return LorvexDateFormatters.range(
+        from: first, to: last, template: template, timeZone: calendar.timeZone, locale: locale, position: .leading)
     }
-    return LorvexDateFormatters.string(
-      visibleDate, template: "yMMMM", timeZone: calendar.timeZone, position: .leading)
+    return (heading("yMMMM"), heading("yMMM"))
   }
 
   /// Regular-width iPad can mean anything from a narrow Stage Manager tile to a

@@ -7,6 +7,10 @@ final class LorvexApp: XCUIApplication {
   /// temporary tasks, lists, habits and events to the shared system index.
   var usesSystemSearch = false
 
+  /// Fresh stores seed and refresh before following the launch URL. On a
+  /// loaded runner the first screen may still be Today after 20 seconds.
+  static let seededDestinationTimeout: TimeInterval = 45
+
   override func launch() {
     launchArguments.removeAll { $0 == "-lorvexIsolateSearch" }
     if !usesSystemSearch { launchArguments.append("-lorvexIsolateSearch") }

@@ -203,7 +203,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     ]
     app.launch()
     let keep = app.switches["today.suggestion.keepTimes"].firstMatch
-    XCTAssertTrue(keep.waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(keep.waitForExistence(timeout: LorvexApp.seededDestinationTimeout), app.debugDescription)
     let rows = app.descendants(matching: .any).matching(identifier: "today.suggestion.task")
     let planning = rows.matching(NSPredicate(format: "label CONTAINS %@", "Review the Q3")).firstMatch
     let moved = rows.matching(
@@ -238,7 +238,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     ]
     app.launch()
     let keep = app.switches["today.suggestion.keepTimes"].firstMatch
-    XCTAssertTrue(keep.waitForExistence(timeout: 15))
+    XCTAssertTrue(keep.waitForExistence(timeout: LorvexApp.seededDestinationTimeout), app.debugDescription)
     keep.flip()
     let moved = app.descendants(matching: .any).matching(identifier: "today.suggestion.task")
       .matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Review the Q3", "Suggested Times"))
@@ -277,7 +277,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     app.launch()
     let reply = app.buttons.matching(identifier: "today.suggestion.task")
       .matching(NSPredicate(format: "label CONTAINS %@", "Assistant replied")).firstMatch
-    XCTAssertTrue(reply.waitForExistence(timeout: 15))
+    XCTAssertTrue(reply.waitForExistence(timeout: LorvexApp.seededDestinationTimeout), app.debugDescription)
     let draft = reply.label
     reply.assertTapHeight()
     captureSchedule("Draft tasks")
@@ -314,7 +314,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     app.launch()
     let proposed = app.descendants(matching: .any).matching(identifier: "today.suggestion.task")
     let reservation = proposed.matching(NSPredicate(format: "label CONTAINS %@", "Refactor the sync layer")).firstMatch
-    XCTAssertTrue(reservation.waitForExistence(timeout: 12))
+    XCTAssertTrue(reservation.waitForExistence(timeout: LorvexApp.seededDestinationTimeout), app.debugDescription)
     XCTAssertTrue(reservation.label.contains("With assistant"), reservation.label)
     XCTAssertTrue(reservation.label.contains("11:00"), reservation.label)
     let reply = proposed.matching(NSPredicate(format: "label CONTAINS %@", "Assistant replied")).firstMatch
@@ -377,7 +377,7 @@ final class TodayScheduleButtonTests: XCTestCase {
       add(shot)
     }
     let remainder = app.buttons["today.suggestion.remainder"]
-    XCTAssertTrue(remainder.waitForExistence(timeout: 15))
+    XCTAssertTrue(remainder.waitForExistence(timeout: LorvexApp.seededDestinationTimeout), app.debugDescription)
     if besideTasks { XCTAssertGreaterThan(app.frame.width, app.frame.height) }
     remainder.tap()
     let plan = app.buttons["today.suggestion.moveToTomorrow"]
@@ -447,7 +447,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     ]
     app.launch()
     let remainder = app.buttons["today.suggestion.remainder"]
-    XCTAssertTrue(remainder.waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(remainder.waitForExistence(timeout: LorvexApp.seededDestinationTimeout), app.debugDescription)
     let use = app.buttons["today.suggestion.use"]
     XCTAssertTrue(use.isHittable)
     use.assertTapHeight()

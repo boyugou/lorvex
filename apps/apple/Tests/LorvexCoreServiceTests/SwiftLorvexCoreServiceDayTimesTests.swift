@@ -235,19 +235,24 @@ final class SwiftLorvexCoreServiceDayTimesTests: XCTestCase {
     XCTAssertEqual(first.briefing, "Ship the draft first.")
     XCTAssertNil(first.previous)
     XCTAssertTrue(first.changed)
-    let shown = try await service.loadToday().briefing
-    XCTAssertEqual(shown, "Ship the draft first.")
+    let shown = try await service.loadToday()
+    XCTAssertEqual(shown.briefing, "Ship the draft first.")
+    XCTAssertEqual(shown.briefingUpdatedAt, LorvexDateFormatters.utcMidnight(ofDayKey: "2026-07-14"))
+    XCTAssertNotNil(shown.briefingTimeLabel)
 
     let repeated = try await service.setDailyBriefingForMcp(
       date: today, briefing: "Ship the draft first.")
     XCTAssertFalse(repeated.changed)
+    let unchanged = try await service.loadToday()
+    XCTAssertEqual(unchanged.briefingUpdatedAt, shown.briefingUpdatedAt)
     XCTAssertEqual(try changelogCount(service, entityType: EntityName.dailyBriefing), 1)
 
     let cleared = try await service.setDailyBriefingForMcp(date: today, briefing: "   ")
     XCTAssertNil(cleared.briefing)
     XCTAssertEqual(cleared.previous, "Ship the draft first.")
-    let afterClear = try await service.loadToday().briefing
-    XCTAssertNil(afterClear)
+    let afterClear = try await service.loadToday()
+    XCTAssertNil(afterClear.briefing)
+    XCTAssertNil(afterClear.briefingUpdatedAt)
     let rows = try service.read { db in
       try Int.fetchOne(db, sql: "SELECT COUNT(*) FROM daily_briefings") ?? 0
     }

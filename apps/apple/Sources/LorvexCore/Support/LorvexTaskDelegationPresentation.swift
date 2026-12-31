@@ -89,6 +89,21 @@ extension LorvexTask {
   }
 }
 
+/// A snapshot to consult when composing a follow-up. No earlier instruction
+/// or assistant note is part of the new request unless the person types it.
+public struct HandoffReference: Equatable, Sendable {
+  public let request: String?
+  public let notes: String?
+
+  public init?(_ task: LorvexTask) {
+    guard LorvexTaskDelegationMarker(task: task) == .assistantReplied else { return nil }
+    request = task.visibleHandoffRequest
+    let text = task.aiNotes?.trimmingCharacters(in: .whitespacesAndNewlines)
+    notes = text?.isEmpty == false ? text : nil
+    if request == nil, notes == nil { return nil }
+  }
+}
+
 /// What the person can do about a task's hand-off to the assistant, offered
 /// beside Complete and Defer in a task's menus.
 public enum LorvexTaskDelegationAction: Hashable, Sendable {

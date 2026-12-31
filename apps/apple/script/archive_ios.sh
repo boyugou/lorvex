@@ -43,6 +43,7 @@ source "$ROOT_DIR/script/lib_xcode_package_lock.sh"
 # Defaults and CLI parsing
 # ---------------------------------------------------------------------------
 SCHEME="${LORVEX_IOS_SCHEME:-LorvexMobileApp}"
+JOBS="${LORVEX_XCODE_JOBS:-${LORVEX_JOBS:-${JOBS:-4}}}"
 EXPORT_METHOD="${EXPORT_METHOD:-app-store-connect}"
 ARCHIVE_DIR="${ARCHIVE_DIR:-"$ROOT_DIR/dist/ios-archive"}"
 MODE=""
@@ -199,6 +200,7 @@ if [[ "$MODE" == "build-only" ]]; then
 
     set +e
     BUILD_OUTPUT="$(xcrun xcodebuild \
+      -jobs "$JOBS" \
       -project "$PROJECT_PATH" \
       -scheme "$SCHEME" \
       -configuration Debug \
@@ -297,6 +299,7 @@ case "$SCHEME" in
 esac
 
 XCODE_ARGS=(
+  -jobs "$JOBS"
   -project "$PROJECT_PATH"
   -scheme "$SCHEME"
   -configuration Release
@@ -305,6 +308,12 @@ XCODE_ARGS=(
   "${XCODE_PINNED_RESOLUTION_FLAGS[@]}"
   CODE_SIGN_STYLE=Automatic
 )
+
+# -jobs limits concurrent build tasks. A whole-module Swift compile can
+# still start one backend thread per core inside each task.
+case "$JOBS" in
+  1|2) XCODE_ARGS+=(SWIFT_USE_PARALLEL_WHOLE_MODULE_OPTIMIZATION=NO) ;;
+esac
 
 # Each target's App Store entitlements file is declared per-target, per
 # Release-configuration in Config/XcodeGen/project.yml (search for

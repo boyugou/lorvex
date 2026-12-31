@@ -95,14 +95,14 @@ final class StartedTaskChecklistTests: XCTestCase {
     let row = offsiteRow(app)
     XCTAssertTrue(row.exists)
     XCTAssertFalse(row.label.contains("Checklist,"))
-    XCTAssertGreaterThanOrEqual(step.frame.height, 44)
+    step.assertTapHeight()
     XCTAssertLessThanOrEqual(step.frame.maxY, resume.frame.minY)
     step.doubleTap()
     XCTAssertTrue(undo.waitForExistence(timeout: 8), app.debugDescription)
     XCTAssertTrue(step.label.contains("Share the draft"))
     XCTAssertEqual(step.value as? String, "1/2")
     XCTAssertFalse(step.frame.intersects(undo.frame))
-    XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
+    undo.assertTapHeight()
     XCTAssertEqual(resume.label, "Continue")
     let proof = XCTAttachment(screenshot: app.screenshot())
     proof.name = "Today step"
@@ -310,7 +310,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     let link = app.buttons["tasks.assistantReplies"]
     XCTAssertTrue(link.waitForExistence(timeout: 35), app.debugDescription)
     XCTAssertEqual(link.label, "Assistant replied")
-    XCTAssertGreaterThanOrEqual(link.frame.height, 44)
+    link.assertTapHeight()
     let read = app.buttons["task.detail.markRead"]
     for mark in [false, true] {
       link.tap()
@@ -387,7 +387,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     XCTAssertEqual(markRead.label, "Mark as Read")
     XCTAssertFalse(app.buttons["task.detail.takeBack"].exists)
     XCTAssertTrue(delegate.isHittable)
-    XCTAssertGreaterThanOrEqual(markRead.frame.height, 44)
+    markRead.assertTapHeight()
     XCTAssertLessThan(context.frame.maxY, markRead.frame.minY)
     XCTAssertLessThanOrEqual(markRead.frame.maxY, app.buttons["task.detail.start"].frame.minY)
     let reply = XCTAttachment(screenshot: app.screenshot())
@@ -396,6 +396,46 @@ final class StartedTaskChecklistTests: XCTestCase {
     add(reply)
     XCTAssertTrue(app.buttons["task.detail.start"].isHittable)
     checkReminderChoices(app)
+  }
+
+  @MainActor
+  func testRereadAssistantContextWithoutDiscardingTheDraft() {
+    continueAfterFailure = false
+    let app = openSample("lorvex://findtask/Reply%20to%20the%20investor%20update%20email")
+    let hand = app.buttons["task.detail.handToAssistant"]
+    XCTAssertTrue(hand.waitForExistence(timeout: 35), app.debugDescription)
+    let read = app.buttons["task.detail.markRead"]
+    hand.assertTapHeight()
+    if app.frame.width >= 390 {
+      XCTAssertEqual(read.frame.midY, hand.frame.midY, accuracy: 2)
+      XCTAssertLessThan(read.frame.maxX, hand.frame.minX)
+    }
+    hand.tap()
+    let excerpt = app.buttons["handoff.context"]
+    XCTAssertTrue(excerpt.waitForExistence(timeout: 8), app.debugDescription)
+    let field = app.descendants(matching: .any)["handoff.instructions"].firstMatch
+    field.tap()
+    let draft = "Suggest a shorter subject"
+    field.typeText(draft)
+    excerpt.assertTapHeight()
+    XCTAssertTrue(excerpt.isHittable)
+    let folded = XCTAttachment(screenshot: app.screenshot())
+    folded.name = "Follow-up draft"
+    folded.lifetime = .keepAlways
+    add(folded)
+    excerpt.tap()
+    let reference = app.staticTexts["handoff.context.text"].firstMatch
+    XCTAssertTrue(reference.waitForExistence(timeout: 6), app.debugDescription)
+    XCTAssertTrue(reference.label.contains("Drafts folder"))
+    XCTAssertEqual(field.value as? String, draft)
+    XCTAssertTrue(app.buttons["handoff.confirm"].isHittable)
+    let opened = XCTAttachment(screenshot: app.screenshot())
+    opened.name = "Follow-up reference"
+    opened.lifetime = .keepAlways
+    add(opened)
+    app.buttons["handoff.cancel"].tap()
+    XCTAssertTrue(excerpt.waitForNonExistence(timeout: 5))
+    XCTAssertTrue(read.isHittable)
   }
 
   @MainActor
@@ -450,7 +490,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     XCTAssertEqual(markRead.frame.width, delegate.frame.width, accuracy: 1)
     for choice in [delegate, markRead] {
       XCTAssertTrue(choice.isHittable)
-      XCTAssertGreaterThanOrEqual(choice.frame.height, 44)
+      choice.assertTapHeight()
       XCTAssertTrue(app.frame.contains(choice.frame))
       if bar.exists { XCTAssertLessThanOrEqual(choice.frame.maxY, bar.frame.minY) }
     }
@@ -466,7 +506,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     for id in ["start", "defer", "moveToSomeday"] {
       let action = app.buttons["task.detail." + id]
       XCTAssertTrue(action.isHittable)
-      XCTAssertGreaterThanOrEqual(action.frame.height, 44)
+      action.assertTapHeight()
       XCTAssertLessThanOrEqual(action.frame.maxY, firstProperty.frame.minY)
     }
     checkReminderChoices(app)
@@ -497,7 +537,7 @@ final class StartedTaskChecklistTests: XCTestCase {
       XCTAssertTrue(button.isHittable)
       XCTAssertFalse(button.label.isEmpty)
       XCTAssertTrue(app.frame.contains(button.frame))
-      XCTAssertGreaterThanOrEqual(button.frame.height.rounded(), 44)
+      button.assertTapHeight()
     }
     for (upper, lower) in zip(controls, controls.dropFirst()) {
       XCTAssertLessThanOrEqual(upper.frame.maxY, lower.frame.minY)
@@ -514,13 +554,19 @@ final class StartedTaskChecklistTests: XCTestCase {
   private func checkReminderChoices(_ app: XCUIApplication) {
     let addDetail = app.buttons["task.detail.add"]
     let bar = app.tabBars.firstMatch
-    // On a longer reply the floating tab bar can intercept a direct tap.
-    if !addDetail.isHittable || (bar.exists && addDetail.frame.maxY > bar.frame.minY) {
+    XCTAssertTrue(addDetail.waitForExistence(timeout: 5), app.debugDescription)
+    if !app.frame.intersects(addDetail.frame) || (bar.exists && addDetail.frame.maxY > bar.frame.minY) {
       app.swipeUp()
     }
-    XCTAssertTrue(addDetail.isHittable)
+    // iOS 18 nests two same-frame buttons for this Menu. The outer button
+    // reports isHittable == false even on screen. Verify the tap opens the
+    // menu and never substitute the adjacent reminder shortcut.
+    addDetail.assertTapHeight()
+    if bar.exists { XCTAssertLessThanOrEqual(addDetail.frame.maxY, bar.frame.minY) }
     addDetail.tap()
-    let reminder = app.buttons["Reminder"].firstMatch
+    let reminder = app.buttons.matching(
+      NSPredicate(format: "label == %@ AND identifier != %@", "Reminder", "task.detail.quick.reminder")
+    ).firstMatch
     XCTAssertTrue(reminder.waitForExistence(timeout: 5), app.debugDescription)
     reminder.tap()
     let preset = app.buttons["task.detail.reminders.preset.inOneHour"]

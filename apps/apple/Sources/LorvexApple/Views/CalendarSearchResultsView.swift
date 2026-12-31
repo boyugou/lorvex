@@ -141,7 +141,7 @@ struct CalendarSearchResultsView: View {
   private func row(_ event: CalendarTimelineEvent, on day: CalendarSearchDay) -> some View {
     TodayEventRow(
       event: event,
-      timeLabel: rowTimeLabel(event, on: day),
+      time: .inline(rowTimeLabel(event, on: day)),
       isPast: day.key < store.logicalTodayDateString,
       isSelected: store.isCalendarEventSelected(event),
       identifier: "calendar.searchResults.event.\(event.id)",

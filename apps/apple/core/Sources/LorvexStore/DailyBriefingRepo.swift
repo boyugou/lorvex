@@ -13,8 +13,16 @@ import LorvexDomain
 public enum DailyBriefingRepo {
   /// The briefing stored for `date`, or nil when the day has none.
   public static func briefing(_ db: Database, date: String) throws -> String? {
-    try String.fetchOne(
-      db, sql: "SELECT briefing FROM daily_briefings WHERE date = ?", arguments: [date])
+    try note(db, date: date)?.text
+  }
+
+  /// Read the stored edit time with the text so they always refer to the same revision.
+  public static func note(_ db: Database, date: String) throws -> (text: String, updatedAt: String)? {
+    guard
+      let row = try Row.fetchOne(
+        db, sql: "SELECT briefing, updated_at FROM daily_briefings WHERE date = ?", arguments: [date])
+    else { return nil }
+    return (row[0], row[1])
   }
 
   /// Create the briefing for `date`, or replace the text of the existing one.

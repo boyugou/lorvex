@@ -12,6 +12,22 @@
   @Suite(.enabled(if: ProcessInfo.processInfo.environment["LORVEX_SCRATCH_DIR"] != nil))
   @MainActor
   struct ZZScratchRenderTests {
+    @Test func followUpSheet() async throws {
+      let task = LorvexTask(
+        id: "studio", title: "Choose a recording studio", notes: "",
+        aiNotes: "Studio A has a piano. Studio B is quieter and costs $40 less. Both are free on Friday.",
+        priority: .p2, status: .open, dueDate: nil, estimatedMinutes: nil, tags: [],
+        delegation: .init(state: .returned, request: "Compare prices for Friday. No bookings yet."))
+      let sheet = TaskHandoffSheet(
+        task: task, action: "Hand to Assistant", requestLabel: "Your request", contextLabel: "Assistant Context"
+      ) { _, _ in false }
+      try await render(sheet.background(Color(nsColor: .windowBackgroundColor)), named: "follow-up")
+      try await render(
+        MobileTaskDelegationActions(task: task, isMutating: false) { _ in }
+          .frame(width: 310).padding(16).background(LorvexDesign.Palette.card),
+        named: "reply-actions")
+    }
+
     @Test func habitDates() async throws {
       let key = "2026-12-28"
       let today = "2026-12-29"

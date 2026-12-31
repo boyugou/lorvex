@@ -3332,10 +3332,14 @@ day's schedule beside it where the window has room:
 - When today holds more estimated work than the free working time you have
   left, one line says so and offers to move the least urgent tasks that do not
   fit to tomorrow
-- The list: started tasks first, then the rest by priority and due date, with
-  no section headers — an overdue task shows its due date in red and a started
-  task carries a **Started** chip, so every row already says what a heading
-  would
+- In a narrow Mac window, **Schedule** shows timed tasks and events
+  together. Read down the time column to find a gap. A circle marks a
+  task you can complete, a color bar marks an event. Choose **earlier**
+  to see past meetings and completed work. An unfinished task stays
+  visible even after its time has passed.
+- The task list starts with work already underway, then follows priority
+  and due date. A task featured at the top or in the inline schedule
+  appears only once.
 - **Done** — what you finished today; click or tap its header to fold it
 
 A task is on Today once its day has come: the day it is planned for, or its
@@ -3346,6 +3350,13 @@ started task pauses it. The due date does not change, so a task that is past
 due still shows its date in red when it returns.
 
 ### Working with your assistant
+
+**Assistant’s briefing** is a note about the plan. Its time shows when it
+last changed, in the time zone of your workspace. If it was written on a
+different day, the date appears too. The highlighted task follows the
+current schedule, so it can differ from the note. Select the briefing
+heading to fold the text. A new note opens again. Pending suggestions
+on your Mac stay visible either way.
 
 A task marked **With assistant** keeps its place in the schedule. Today
 can still offer **Continue** on work you started yourself. Open the
@@ -3363,8 +3374,11 @@ When a task marked **Assistant replied** is the current task, choose
 **Open Details** to inspect it.
 Choose **Mark as Read** to remove the reply badge and end this handoff,
 including its instructions. The task stays open and keeps its notes.
-Choose **Hand to Assistant** instead to ask a follow-up. These choices
-are also in the task row’s context menu.
+For a follow-up, choose **Hand to Assistant** in task details. You can
+expand **Your request** or **Assistant Context** while you write. New
+instructions start empty. Include any limits you still want to apply.
+Cancelling leaves the reply unread. The task row’s context menu also
+offers a quick handoff without opening the editor.
 
 Assistant Context appears near the top of the detail when available.
 An assistant can return a task without changing these notes, so older
@@ -3401,7 +3415,9 @@ unassigned habits appear as rings. A task's hide-until date controls when it app
 To check off a morning or evening routine, open **Today → Set Up Routines**.
 Choose the routine, set its start time, and add habits in the order you do
 them. Use the arrows to reorder the steps. During the first two hours after
-the start, Today opens the steps that are due. Tap the routine heading to
+the start, Today opens the steps that are due. On Mac, look below the
+remaining work for a routine outside its time window or when a task
+is already highlighted. Tap the routine heading to
 open or fold them at any time. Its menu switches between morning and evening
 and lets you edit either routine.
 

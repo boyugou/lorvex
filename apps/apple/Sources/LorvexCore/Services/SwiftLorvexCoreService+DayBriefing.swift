@@ -42,7 +42,7 @@ extension SwiftLorvexCoreService {
         try DailyBriefingRepo.upsertBriefing(
           db, date: day, briefing: text,
           timezone: try WorkflowTimezone.anchoredTimezoneName(db),
-          version: hlc.nextVersionString(), now: SyncTimestampFormat.syncTimestampNow())
+          version: hlc.nextVersionString(), now: SyncTimestampFormat.formatSyncTimestamp(self.wallClock()))
         try self.enqueueUpsert(
           db, hlc: hlc, deviceId: deviceId, kind: .dailyBriefing, entityId: day)
         try self.writeChangelogRow(

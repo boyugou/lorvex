@@ -121,9 +121,9 @@ fi
 # the app's and the widget's metadata. Every product shares the flags so the
 # modules they share build once. Debug staging leaves them off so its build
 # matches plain `swift build` / `swift test` and keeps their build cache.
-SWIFT_BUILD_FLAGS=()
+SWIFT_BUILD_FLAGS=(-j "${LORVEX_JOBS:-${JOBS:-4}}")
 if [[ "$BUILD_CONFIGURATION" == release ]]; then
-  SWIFT_BUILD_FLAGS=(
+  SWIFT_BUILD_FLAGS+=(
     -Xswiftc -emit-const-values
     -Xswiftc -const-gather-protocols-list
     -Xswiftc "$ROOT_DIR/Config/AppIntentsConstValueProtocols.json"

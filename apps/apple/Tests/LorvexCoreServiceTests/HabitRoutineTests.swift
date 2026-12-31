@@ -19,6 +19,25 @@ struct HabitRoutineTests {
     #expect(!routines.isInWindow(.evening, at: 90))
   }
 
+  @Test("Only a current routine with steps leads, including while undo is available")
+  func timelyRoutine() async throws {
+    let core = try SwiftLorvexCoreService.inMemory()
+    let tea = try await core.createHabit(
+      name: "Tea", cue: nil, icon: nil, color: nil, targetCount: 1, cadence: .daily)
+    try await core.saveHabitRoutine(HabitRoutine(startMinutes: 420, habitIDs: [tea.id]), for: .morning)
+    let catalog = try await core.loadHabits(date: friday)
+    #expect(catalog.routineIsTimely(on: friday, at: 420))
+    #expect(!catalog.routineIsTimely(on: friday, at: 540))
+    #expect(!catalog.routineIsTimely(on: friday, at: 980))
+    #expect(!catalog.routineIsTimely(on: friday, at: nil))
+    _ = try await core.completeHabit(id: tea.id, date: friday)
+    let finished = try await core.loadHabits(date: friday)
+    #expect(finished.routineIsTimely(on: friday, at: 450))
+    try await core.saveHabitRoutine(HabitRoutine(startMinutes: 420), for: .morning)
+    let empty = try await core.loadHabits(date: friday)
+    #expect(!empty.routineIsTimely(on: friday, at: 450))
+  }
+
   @Test(
     "Ordered membership and clock times follow habits to another device, even when the preference arrives first"
   )

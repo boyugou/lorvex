@@ -5,6 +5,7 @@ struct TodayWorkActionLine: View {
   let store: AppStore
   let task: LorvexTask
   let cue: TodayWorkCue
+  @Environment(\.todayScheduleClock) private var scheduleClock
 
   var body: some View {
     let showButton = cue.action == .start || store.selectedTaskID != cue.taskID
@@ -37,7 +38,7 @@ struct TodayWorkActionLine: View {
       }
       .font(LorvexDesign.Typography.secondaryText)
       .foregroundStyle(.secondary)
-      .padding(.leading, LorvexTaskRow.titleInset)
+      .padding(.leading, LorvexTaskRow.titleInset + (scheduleClock?.span ?? 0))
       .padding(.bottom, LorvexDesign.Spacing.s)
     }
   }

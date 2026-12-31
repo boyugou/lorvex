@@ -200,6 +200,12 @@ struct MobileTaskDelegationActions: View {
                 button(second, secondary: true)
               }
               .fixedSize(horizontal: true, vertical: false)
+              // Drop decorative glyphs before spending another row on actions.
+              HStack(spacing: LorvexDesign.Spacing.m) {
+                button(first, showsSymbol: false)
+                button(second, showsSymbol: false, secondary: true)
+              }
+              .fixedSize(horizontal: true, vertical: false)
             }
             VStack(alignment: .leading, spacing: LorvexDesign.Spacing.s) {
               button(first, fillsRow: true)
@@ -223,7 +229,9 @@ struct MobileTaskDelegationActions: View {
     }
   }
 
-  private func button(_ action: LorvexTaskDelegationAction, fillsRow: Bool = false, secondary: Bool = false)
+  private func button(
+    _ action: LorvexTaskDelegationAction, showsSymbol: Bool = true, fillsRow: Bool = false, secondary: Bool = false
+  )
     -> some View
   {
     // Acknowledge the reply here. Starting work becomes prominent again once it is read.
@@ -233,7 +241,9 @@ struct MobileTaskDelegationActions: View {
       Task { await delegate(action) }
     } label: {
       HStack(spacing: LorvexDesign.Spacing.xs) {
-        Image(systemName: action.systemImage).imageScale(.small).accessibilityHidden(true)
+        if showsSymbol {
+          Image(systemName: action.systemImage).imageScale(.small).accessibilityHidden(true)
+        }
         Text(MobileTaskActionCopy.delegationAction(action))
           .fixedSize(horizontal: false, vertical: true)
       }

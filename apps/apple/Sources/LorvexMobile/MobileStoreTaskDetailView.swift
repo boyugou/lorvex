@@ -83,12 +83,19 @@ struct MobileStoreTaskDetailView: View {
       )
     }
     .sheet(item: $handoffTask) { reviewed in
-      TaskHandoffSheet(task: reviewed, action: MobileTaskActionCopy.delegationAction(.handToAssistant)) {
+      TaskHandoffSheet(
+        task: reviewed, action: MobileTaskActionCopy.delegationAction(.handToAssistant),
+        requestLabel: String(
+          localized: "task.delegation.your_request", defaultValue: "Your request",
+          table: "Localizable", bundle: MobileL10n.bundle),
+        contextLabel: MobileTaskPropertyCopy.assistantContext
+      ) {
         request, committed in
         await store.handOffReviewedTask(reviewed, request: request, onCommitted: committed)
       }
       .mobileSheetErrorAlert()
-      .mobileCompactEditorSheetPresentation(cardHeight: 310, allowsExpansion: false)
+      .mobileCompactEditorSheetPresentation(
+        cardHeight: HandoffReference(reviewed) == nil ? 310 : 410, allowsExpansion: false)
     }
     .sheet(item: $editingStep) { step in
       MobileChecklistEditor(item: step, text: step.text) { text in

@@ -66,6 +66,14 @@ extension LorvexCoreServicing {
 }
 
 extension HabitCatalogSnapshot {
+  /// Only a routine with steps today gets the first reading position. Completing
+  /// the last step must leave its undo action in the same place.
+  public func routineIsTimely(on day: String, at minutes: Int?) -> Bool {
+    let period = routines.current(at: minutes, habits: habits)
+    return routines.isInWindow(period, at: minutes)
+      && !routines.members(period, on: day, habits: habits).isEmpty
+  }
+
   public var hasConfiguredRoutine: Bool {
     let ids = Set(routines.morning.habitIDs + routines.evening.habitIDs)
     return habits.contains { !$0.archived && ids.contains($0.id) }

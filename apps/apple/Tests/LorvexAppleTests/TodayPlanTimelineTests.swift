@@ -2,6 +2,8 @@ import Foundation
 import LorvexCore
 import Testing
 
+@testable import LorvexApple
+
 /// Ordering and marking rules for the day on the clock drawn beside Today
 /// (``LorvexTodayTimeline/build(day:events:tasks:times:nowMinutes:)``).
 private enum Fixture {
@@ -258,4 +260,51 @@ func timelineShowsTheDaysALongEventTakes() {
   #expect(last.first?.eventPart == .lastDay)
   #expect(last.first?.endMinutes == 9 * 60)
   #expect(last.first?.timeLabel.contains(lorvexClockTimeLabel("09:00")) == true)
+}
+
+@MainActor
+@Test("The Today clock lines up work and meetings without inventing an end for point events")
+func timelineClockColumn() {
+  let rows = LorvexTodayTimeline.build(
+    day: Fixture.day,
+    events: [
+      Fixture.event("off", start: nil, allDay: true),
+      Fixture.event("morning", start: "09:00", end: "10:00"),
+      Fixture.event("call", start: "12:00", end: "12:00"),
+      Fixture.event("late", from: Fixture.day, "21:00", to: "2026-05-24", "00:00"),
+    ],
+    tasks: [Fixture.task("task")], times: ["task": 600..<645], nowMinutes: nil
+  )
+  let clocks = rows.map { TodayScheduleClock($0, width: 60) }
+  #expect(
+    clocks.map(\.first) == [TodayCalmCopy.allDay] + [540, 600, 720, 1260].map { lorvexClockTimeLabel(minutes: $0) })
+  #expect(
+    clocks.map(\.last) == [
+      nil, lorvexClockTimeLabel(minutes: 600), lorvexClockTimeLabel(minutes: 645), nil,
+      lorvexClockTimeLabel(minutes: 1440),
+    ])
+}
+
+@MainActor
+@Test("A clipped overnight interval keeps its true boundary and a repeated hour keeps both offsets")
+func timelineClockBoundaries() throws {
+  let flight = Fixture.event("flight", from: "2026-05-22", "22:30", to: Fixture.day, "01:30")
+  for day in ["2026-05-22", Fixture.day] {
+    let rows = LorvexTodayTimeline.build(day: day, events: [flight], tasks: [], times: [:], nowMinutes: nil)
+    let row = try #require(rows.first)
+    let clock = TodayScheduleClock(row, width: 60)
+    #expect(clock.first == flight.timeLabel(for: day == Fixture.day ? .lastDay : .firstDay))
+    #expect(clock.last == nil)
+  }
+
+  let day = "2026-11-01"
+  var meeting = Fixture.event("night", from: day, "01:15", to: day, "01:45")
+  meeting.projection = CalendarEventProjection(
+    timezone: "America/Los_Angeles",
+    start: try Date("2026-11-01T08:15:00Z", strategy: .iso8601),
+    end: try Date("2026-11-01T09:45:00Z", strategy: .iso8601))
+  let rows = LorvexTodayTimeline.build(day: day, events: [meeting], tasks: [], times: [:], nowMinutes: nil)
+  let clock = TodayScheduleClock(try #require(rows.first), width: 60)
+  #expect(clock.first == meeting.offsetClockRangeLabel())
+  #expect(clock.last == nil)
 }

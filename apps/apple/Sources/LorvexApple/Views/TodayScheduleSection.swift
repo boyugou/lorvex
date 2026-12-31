@@ -7,7 +7,7 @@ import SwiftUI
 /// clock sits, so what comes next is answered by reading down.
 ///
 /// A timed task is the same row it is everywhere (``TodayTaskRow``), with its
-/// time leading the metadata, so it keeps its circle, hover Start and Defer,
+/// time in the same column as meetings, so it keeps its circle, hover Start and Defer,
 /// selection, and chips; the column's task list below holds only the tasks
 /// without a time, so every task appears once. An event row
 /// (``TodayEventRow``) puts a bar in its calendar's color where a task has
@@ -39,30 +39,38 @@ struct TodayScheduleSection: View {
         .padding(.bottom, LorvexDesign.Spacing.m)
         .transition(.opacity)
       }
-      TodayColumnLabel(
-        title: store.proposedDayTimes == nil ? TodayCalmCopy.scheduleTitle : TodayCalmCopy.currentScheduleTitle)
+      let width = LorvexDesign.TextColumn.clockTimeWidth()
       let fold = LorvexTodayTimeline.earlierFold(rows)
-      rowViews(rows[..<fold.lowerBound])
-      if !fold.isEmpty {
-        pastToggle(count: fold.count)
-        if showsPast {
-          rowViews(rows[fold])
+      HStack(spacing: LorvexDesign.Spacing.s) {
+        TodayColumnLabel(
+          title: store.proposedDayTimes == nil ? TodayCalmCopy.scheduleTitle : TodayCalmCopy.currentScheduleTitle
+        )
+        .fixedSize()
+        if !fold.isEmpty, fold.lowerBound == 0 {
+          pastToggle(count: fold.count).fixedSize()
         }
       }
-      rowViews(rows[fold.upperBound...])
+      rowViews(rows[..<fold.lowerBound], width: width)
+      if !fold.isEmpty {
+        if fold.lowerBound > 0 { pastToggle(count: fold.count) }
+        if showsPast {
+          rowViews(rows[fold], width: width)
+        }
+      }
+      rowViews(rows[fold.upperBound...], width: width)
     }
     .accessibilityElement(children: .contain)
     .accessibilityIdentifier("today.schedule")
   }
 
-  private func rowViews(_ slice: ArraySlice<LorvexTodayTimelineItem>) -> some View {
+  private func rowViews(_ slice: ArraySlice<LorvexTodayTimelineItem>, width: CGFloat) -> some View {
     ForEach(slice) { row in
-      rowView(row)
+      rowView(row, width: width)
     }
   }
 
   @ViewBuilder
-  private func rowView(_ row: LorvexTodayTimelineItem) -> some View {
+  private func rowView(_ row: LorvexTodayTimelineItem, width: CGFloat) -> some View {
     switch row.kind {
     case .task(let task):
       let isRunning = task.status.isActionable && Self.contains(row, nowMinutes)
@@ -73,11 +81,12 @@ struct TodayScheduleSection: View {
         pushedLabel: items[task.id].flatMap(TodayColumn.pushedLabel(for:)),
         workCue: workCue?.taskID == task.id ? workCue : nil
       )
+      .environment(\.todayScheduleClock, TodayScheduleClock(row, width: width, active: isRunning))
       .id(task.id)
     case .event(let event):
       TodayEventRow(
         event: event,
-        timeLabel: Self.eventTimeLabel(row),
+        time: .column(TodayScheduleClock(row, width: width)),
         isPast: row.isPast,
         isSelected: event.containsDisplayCopy(id: store.selectedCalendarEventID),
         open: { store.toggleEventInspector(event) }
@@ -94,7 +103,7 @@ struct TodayScheduleSection: View {
         }
       }
     case .now:
-      TodayNowLine(minutes: row.startMinutes ?? 0)
+      TodayNowLine(minutes: row.startMinutes ?? 0, width: width)
     }
   }
 
@@ -110,22 +119,6 @@ struct TodayScheduleSection: View {
   private func timeLabel(_ row: LorvexTodayTimelineItem, isRunning: Bool) -> String? {
     guard let start = row.startMinutes else { return nil }
     if isRunning, let end = row.endMinutes { return TodayCalmCopy.untilLabel(end: end) }
-    return TodayCalmCopy.timeRange(start: start, end: row.endMinutes)
-  }
-
-  /// An event's time: "All day" for a row without a clock position, the
-  /// range of an event within the day ("2:00 – 3:00 PM"), and for one day of
-  /// an event that runs past midnight that day's time, its start on the first
-  /// day and "Until 1:30 AM" on the last, since a range would cover only the
-  /// day's share of the event.
-  private static func eventTimeLabel(_ row: LorvexTodayTimelineItem) -> String {
-    if case .event(let event) = row.kind, row.eventPart == .whole,
-      let label = event.offsetClockRangeLabel()
-    {
-      return label
-    }
-    guard let start = row.startMinutes else { return TodayCalmCopy.allDay }
-    guard row.eventPart == .whole else { return row.timeLabel }
     return TodayCalmCopy.timeRange(start: start, end: row.endMinutes)
   }
 
@@ -162,8 +155,8 @@ struct TodayScheduleSection: View {
 
 /// A calendar event in Today's schedule and in the Calendar's search results
 /// (``CalendarSearchResultsView``), laid out like a task row: a bar in
-/// the calendar's color where a task has its circle, the title, and the time
-/// with the location under it. A past event quiets its title and fades its
+/// the calendar's color where a task has its circle. Today aligns the clock with timed
+/// tasks. Search puts the time next to the location below the title. A past event quiets its title and fades its
 /// bar. VoiceOver reads a timed event's title, its whole time (the span
 /// across days for one that runs past midnight, which the row shows one day
 /// of), and its location (``calendarEventAccessibilityLabel(_:)``); an
@@ -175,7 +168,11 @@ struct TodayScheduleSection: View {
 /// selection fill a selected task row does.
 struct TodayEventRow: View {
   let event: CalendarTimelineEvent
-  let timeLabel: String
+  enum Time {
+    case column(TodayScheduleClock)
+    case inline(String)
+  }
+  let time: Time
   let isPast: Bool
   var isSelected = false
   /// The row's accessibility identifier; Today's schedule row by default.
@@ -192,6 +189,7 @@ struct TodayEventRow: View {
         .opacity(isPast ? LorvexDesign.Palette.pastMarkOpacity : 1)
         .frame(width: 24, height: 24)
         .accessibilityHidden(true)
+      if case .column(let clock) = time { clock.padding(.top, LorvexDesign.Spacing.xxs) }
       VStack(alignment: .leading, spacing: LorvexDesign.Spacing.xxs) {
         Text(userContent: event.title, matching: searchQuery)
           .font(LorvexDesign.Typography.primaryText)
@@ -199,14 +197,16 @@ struct TodayEventRow: View {
           .lineLimit(2)
         HStack(spacing: LorvexDesign.Spacing.sm) {
           if !event.combinedEventCopies.isEmpty { CalendarCombinedEventMark() }
-          HStack(spacing: LorvexDesign.Spacing.xxs) {
-            Image(systemName: "clock").accessibilityHidden(true)
-            Text(timeLabel).monospacedDigit()
+          if case .inline(let timeLabel) = time {
+            HStack(spacing: LorvexDesign.Spacing.xxs) {
+              Image(systemName: "clock").accessibilityHidden(true)
+              Text(timeLabel).monospacedDigit()
+            }
           }
           if let location = event.location?.trimmingCharacters(in: .whitespacesAndNewlines),
             !location.isEmpty
           {
-            Text("·").foregroundStyle(.tertiary)
+            if case .inline = time { Text("·").foregroundStyle(.tertiary) }
             Text(userContent: location, matching: searchQuery).lineLimit(1)
           }
         }
@@ -245,6 +245,7 @@ struct TodayEventRow: View {
 /// time, and a rule across the column, in the now color.
 struct TodayNowLine: View {
   let minutes: Int
+  let width: CGFloat
 
   var body: some View {
     HStack(spacing: LorvexDesign.Spacing.m) {
@@ -252,12 +253,13 @@ struct TodayNowLine: View {
         .fill(LorvexDesign.Palette.nowIndicator)
         .frame(width: 8, height: 8)
         .frame(width: 24)
-      HStack(spacing: LorvexDesign.Spacing.s) {
+      HStack(spacing: LorvexDesign.Spacing.m) {
         Text(lorvexClockTimeLabel(minutes: minutes))
           .font(LorvexDesign.Typography.tertiaryText.monospacedDigit().weight(.semibold))
           .foregroundStyle(LorvexDesign.Palette.nowIndicator)
+          .frame(width: width, alignment: .leading)
         Rectangle()
-          .fill(LorvexDesign.Palette.nowIndicator)
+          .fill(LorvexDesign.Palette.nowIndicator.opacity(0.45))
           .frame(height: 1)
       }
     }

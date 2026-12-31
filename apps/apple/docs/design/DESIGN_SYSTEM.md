@@ -21,6 +21,55 @@ and [Color](https://developer.apple.com/design/human-interface-guidelines/color.
 Prefer semantic colors over copied RGB values. Verify the actual interaction
 and compare rendered extremes such as longer translations and large text.
 
+### Consulting a returned task while writing
+
+December 30, 2026. A modal editor obscures the very words a person
+may need for their next question. Give a returned task a short excerpt
+from each available source below the draft. Let each open separately,
+with the actions still within reach. Keep the earlier request apart
+from assistant notes, which can predate the return. Neither pre-fills
+the next instruction. Use the same reviewed snapshot at commit.
+
+On a phone, try both actions in one row without decorative symbols
+before stacking. Keep full labels and distinct targets at large sizes.
+Check the returned task, German and accessibility sizes in
+`StartedTaskChecklistTests` and both Mac appearances in `followUpSheet`.
+See [Sheets](https://developer.apple.com/design/human-interface-guidelines/sheets.md)
+and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md).
+
+### What is current on Today
+
+An assistant can write a plan before the day starts. Keep the note in its
+own voice, identify its source and show its saved time in the workspace
+zone. Include the date if the note came from another day. Let a person
+fold the note independently of suggestions. A different note must open
+again. Without a note, no briefing controls should occupy the header.
+
+The work that can start now has a different source, the current schedule.
+On Mac, a routine can lead the rest of the list only in its two-hour
+window and with steps for that day. Keep the last check-in within reach
+for undo. A folded morning routine belongs below afternoon work.
+
+Checked December 30, 2026 against [Disclosure controls](https://developer.apple.com/design/human-interface-guidelines/disclosure-controls.md)
+and [Generative AI](https://developer.apple.com/design/human-interface-guidelines/generative-ai.md).
+Use `TodayScheduleButtonTests` to check that folding leaves the next
+suggestion openable on a phone.
+
+### Reading a day without the side rail
+
+December 30, 2026. In a narrow Mac window, scan one column to compare
+the end of a task with the next meeting. Reserve the same width for
+the current time. Put the start above the quieter end, with the task
+or event name alongside. Keep the marker for completing work, the flag
+for a deadline and the second text line for context. A point event
+gets one time. Preserve “Until” and UTC offsets when a plain pair would
+give a misleading interval. Search results keep their inline time.
+
+Checked [Lists and tables](https://developer.apple.com/design/human-interface-guidelines/lists-and-tables.md)
+and [Typography](https://developer.apple.com/design/human-interface-guidelines/typography.md).
+Compare the same scheduled day in Chinese and English at 1024 pt, and
+use the overnight sample in `ZZScratchRenderTests` for boundary cases.
+
 ### Opening a task note where you tap
 
 December 24, 2026. On iPhone and iPad, tapping an earlier line in a

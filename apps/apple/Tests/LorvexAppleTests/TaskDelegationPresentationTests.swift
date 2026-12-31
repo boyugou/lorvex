@@ -21,6 +21,29 @@ struct TaskDelegationPresentationTests {
       delegation: delegation.map { LorvexTaskDelegation(state: $0) })
   }
 
+  @Test("only a returned task can bring its earlier words into a follow-up")
+  func referenceStaysWithTheReturn() throws {
+    var task = Self.task(delegation: nil)
+    task.aiNotes = "Earlier notes"
+    #expect(HandoffReference(task) == nil)
+    task.delegation = .init(state: .assistant, request: "Ask for a quote")
+    #expect(HandoffReference(task) == nil)
+    task.delegation?.state = .returned
+    let previous = try #require(HandoffReference(task))
+    #expect(previous.request == "Ask for a quote")
+    #expect(previous.notes == "Earlier notes")
+    task.aiNotes = "  "
+    #expect(HandoffReference(task)?.notes == nil)
+    #expect(HandoffReference(task)?.request == "Ask for a quote")
+    task.delegation?.request = task.title
+    #expect(HandoffReference(task) == nil)
+    task.aiNotes = "Options"
+    #expect(HandoffReference(task)?.notes == "Options")
+    #expect(HandoffReference(task)?.request == nil)
+    task.status = .completed
+    #expect(HandoffReference(task) == nil)
+  }
+
   @Test("a task that is the person's own shows no marker")
   func ownTaskShowsNoMarker() {
     #expect(LorvexTaskDelegationMarker(task: Self.task(delegation: nil)) == nil)

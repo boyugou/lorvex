@@ -117,16 +117,18 @@ extension SwiftLorvexCoreService {
     case 1: summary = "1 open task."
     default: summary = "\(openCount) open tasks."
     }
+    let note = try DailyBriefingRepo.note(db, date: resolvedLogicalDay)
     var snapshot = TodaySnapshot(
       summary: summary,
       tasks: tasks,
-      briefing: try Self.dayBriefing(db, date: resolvedLogicalDay),
+      briefing: note?.text.trimmedNilIfEmpty,
       inProgressTasks: inProgressTasks,
       blockedTaskIDs: blockedTaskIDs,
       workspaceInstanceID: workspaceInstanceID,
       logicalDay: resolvedLogicalDay,
       timezone: timezone,
       localChangeSequence: Int(try LocalChangeSeq.read(db)))
+    snapshot.briefingUpdatedAt = note.flatMap { TaskReminderDateTime.instant(from: $0.updatedAt) }
     // The mobile local inbox is only exercised with development fixtures.
     #if os(macOS) || (os(iOS) && DEBUG)
       snapshot.suggestions = try Self.pendingTaskSuggestions(db, day: resolvedLogicalDay)

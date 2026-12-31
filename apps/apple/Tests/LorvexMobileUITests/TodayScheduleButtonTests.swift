@@ -29,7 +29,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     let disclosure = app.buttons["today.briefing.disclosure"].firstMatch
     let note = app.staticTexts["today.briefing"].firstMatch
     XCTAssertTrue(disclosure.waitForExistence(timeout: 20), app.debugDescription)
-    XCTAssertGreaterThanOrEqual(disclosure.frame.height, 44)
+    disclosure.assertTapHeight()
     XCTAssertTrue(note.waitForExistence(timeout: 5))
     let suggestions = app.buttons["suggestions.open"].firstMatch
     XCTAssertTrue(suggestions.waitForExistence(timeout: 5))
@@ -45,7 +45,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     disclosure.tap()
     XCTAssertTrue(note.waitForNonExistence(timeout: 5))
     XCTAssertTrue(suggestions.waitForExistence(timeout: 20))
-    XCTAssertGreaterThanOrEqual(suggestions.frame.height, 44)
+    suggestions.assertTapHeight()
     XCTAssertTrue(suggestions.isHittable)
     let preview = try XCTUnwrap(suggestions.value as? String)
     XCTAssertTrue(preview.contains("Prepare the weekly studio brief"), preview)
@@ -279,7 +279,7 @@ final class TodayScheduleButtonTests: XCTestCase {
       .matching(NSPredicate(format: "label CONTAINS %@", "Assistant replied")).firstMatch
     XCTAssertTrue(reply.waitForExistence(timeout: 15))
     let draft = reply.label
-    XCTAssertGreaterThanOrEqual(reply.frame.height, 44)
+    reply.assertTapHeight()
     captureSchedule("Draft tasks")
     reply.tap()
     let title = "Reply to the investor update email"
@@ -450,7 +450,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(remainder.waitForExistence(timeout: 15), app.debugDescription)
     let use = app.buttons["today.suggestion.use"]
     XCTAssertTrue(use.isHittable)
-    XCTAssertGreaterThanOrEqual(use.frame.height, 44)
+    use.assertTapHeight()
     let dismiss = app.buttons["today.suggestion.dismiss"]
     XCTAssertTrue(dismiss.isHittable)
     XCTAssertLessThan(dismiss.frame.maxY, use.frame.minY)
@@ -469,7 +469,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     let undo = app.buttons["today.schedule.undo.button"]
     XCTAssertTrue(undo.waitForExistence(timeout: 6), app.debugDescription)
     XCTAssertTrue(undo.isHittable)
-    XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
+    undo.assertTapHeight()
     let shot = XCTAttachment(screenshot: app.screenshot())
     shot.name = "Schedule undo at accessibility size"
     shot.lifetime = .keepAlways
@@ -585,7 +585,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     ).firstMatch
     XCTAssertTrue(meeting.waitForExistence(timeout: 20), app.debugDescription)
     if meeting.identifier == "today.appointment" {
-      XCTAssertGreaterThanOrEqual(meeting.frame.height, 44)
+      meeting.assertTapHeight()
     }
     let waiting = app.buttons.matching(
       NSPredicate(
@@ -609,7 +609,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     let takeBack = app.buttons["task.detail.takeBack"]
     XCTAssertTrue(takeBack.waitForExistence(timeout: 8))
     XCTAssertTrue(takeBack.isHittable)
-    XCTAssertGreaterThanOrEqual(takeBack.frame.height, 44)
+    takeBack.assertTapHeight()
     let start = app.buttons["task.detail.start"]
     XCTAssertFalse(start.exists)
     XCTAssertTrue(app.buttons["task.detail.defer"].isHittable)
@@ -748,7 +748,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(next.label.contains(title), next.label)
     XCTAssertTrue(next.label.contains("45"), next.label)
     XCTAssertFalse(app.buttons["today.appointment"].exists)
-    XCTAssertGreaterThanOrEqual(next.frame.height, 44)
+    next.assertTapHeight()
     XCTAssertLessThanOrEqual(action.frame.maxY, next.frame.minY)
     let shot = XCTAttachment(screenshot: app.screenshot())
     shot.name = "Next personal block"
@@ -784,8 +784,8 @@ final class TodayScheduleButtonTests: XCTestCase {
     XCTAssertTrue(action.waitForExistence(timeout: 8))
     let taskActionID = action.identifier
     XCTAssertEqual(action.label, "Start")
-    XCTAssertGreaterThanOrEqual(action.frame.height, 44)
-    XCTAssertGreaterThanOrEqual(appointment.frame.height, 44)
+    action.assertTapHeight()
+    appointment.assertTapHeight()
     XCTAssertLessThanOrEqual(action.frame.maxY, appointment.frame.minY)
     appointment.tap()
     let close = app.buttons["mobileEditCalendarEvent.cancel"]
@@ -810,8 +810,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     app.launch()
     let summary = app.buttons["today.workload"]
     XCTAssertTrue(summary.waitForExistence(timeout: 12))
-    // AX can report a 44 pt frame as 43.99999999999997 after conversion.
-    XCTAssertGreaterThanOrEqual(summary.frame.height, 44 - 1e-9)
+    summary.assertTapHeight()
     XCTAssertTrue(summary.label.contains("No estimate"))
     let standing = app.descendants(matching: .any)["today.schedulePane"].firstMatch.exists
     let events = (standing ? app.staticTexts : app.buttons)["today.headline.events"]
@@ -857,7 +856,7 @@ final class TodayScheduleButtonTests: XCTestCase {
     let events = app.buttons["today.headline.events"]
     XCTAssertTrue(events.waitForExistence(timeout: 8), app.debugDescription)
     XCTAssertTrue(events.label.contains("timed events left"))
-    XCTAssertGreaterThanOrEqual(events.frame.height, 44)
+    events.assertTapHeight()
     XCTAssertFalse(app.buttons["today.workload"].exists)
     captureSchedule("No tasks left with events ahead")
     events.tap()

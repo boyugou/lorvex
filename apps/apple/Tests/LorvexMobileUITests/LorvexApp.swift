@@ -33,3 +33,12 @@ private final class FreshStoreToken: NSObject, XCTestObservation {
     MainActor.assumeIsolated { value = UUID().uuidString }
   }
 }
+
+extension XCUIElement {
+  /// Accessibility converts screen coordinates back into a height. A 44 pt
+  /// target can measure 43.99999999999997 pt on iOS 18. Keep subpixel misses
+  /// visible while ignoring that arithmetic noise.
+  @MainActor func assertTapHeight(file: StaticString = #filePath, line: UInt = #line) {
+    XCTAssertGreaterThanOrEqual(frame.height, 44 - 1e-9, file: file, line: line)
+  }
+}

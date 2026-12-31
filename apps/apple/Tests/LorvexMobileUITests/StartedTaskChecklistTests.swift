@@ -95,14 +95,14 @@ final class StartedTaskChecklistTests: XCTestCase {
     let row = offsiteRow(app)
     XCTAssertTrue(row.exists)
     XCTAssertFalse(row.label.contains("Checklist,"))
-    XCTAssertGreaterThanOrEqual(step.frame.height, 44)
+    step.assertTapHeight()
     XCTAssertLessThanOrEqual(step.frame.maxY, resume.frame.minY)
     step.doubleTap()
     XCTAssertTrue(undo.waitForExistence(timeout: 8), app.debugDescription)
     XCTAssertTrue(step.label.contains("Share the draft"))
     XCTAssertEqual(step.value as? String, "1/2")
     XCTAssertFalse(step.frame.intersects(undo.frame))
-    XCTAssertGreaterThanOrEqual(undo.frame.height, 44)
+    undo.assertTapHeight()
     XCTAssertEqual(resume.label, "Continue")
     let proof = XCTAttachment(screenshot: app.screenshot())
     proof.name = "Today step"
@@ -310,7 +310,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     let link = app.buttons["tasks.assistantReplies"]
     XCTAssertTrue(link.waitForExistence(timeout: 35), app.debugDescription)
     XCTAssertEqual(link.label, "Assistant replied")
-    XCTAssertGreaterThanOrEqual(link.frame.height, 44)
+    link.assertTapHeight()
     let read = app.buttons["task.detail.markRead"]
     for mark in [false, true] {
       link.tap()
@@ -387,7 +387,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     XCTAssertEqual(markRead.label, "Mark as Read")
     XCTAssertFalse(app.buttons["task.detail.takeBack"].exists)
     XCTAssertTrue(delegate.isHittable)
-    XCTAssertGreaterThanOrEqual(markRead.frame.height, 44)
+    markRead.assertTapHeight()
     XCTAssertLessThan(context.frame.maxY, markRead.frame.minY)
     XCTAssertLessThanOrEqual(markRead.frame.maxY, app.buttons["task.detail.start"].frame.minY)
     let reply = XCTAttachment(screenshot: app.screenshot())
@@ -405,7 +405,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     let hand = app.buttons["task.detail.handToAssistant"]
     XCTAssertTrue(hand.waitForExistence(timeout: 35), app.debugDescription)
     let read = app.buttons["task.detail.markRead"]
-    XCTAssertGreaterThanOrEqual(hand.frame.height, 44)
+    hand.assertTapHeight()
     if app.frame.width >= 390 {
       XCTAssertEqual(read.frame.midY, hand.frame.midY, accuracy: 2)
       XCTAssertLessThan(read.frame.maxX, hand.frame.minX)
@@ -417,7 +417,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     field.tap()
     let draft = "Suggest a shorter subject"
     field.typeText(draft)
-    XCTAssertGreaterThanOrEqual(excerpt.frame.height, 44)
+    excerpt.assertTapHeight()
     XCTAssertTrue(excerpt.isHittable)
     let folded = XCTAttachment(screenshot: app.screenshot())
     folded.name = "Follow-up draft"
@@ -490,7 +490,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     XCTAssertEqual(markRead.frame.width, delegate.frame.width, accuracy: 1)
     for choice in [delegate, markRead] {
       XCTAssertTrue(choice.isHittable)
-      XCTAssertGreaterThanOrEqual(choice.frame.height, 44)
+      choice.assertTapHeight()
       XCTAssertTrue(app.frame.contains(choice.frame))
       if bar.exists { XCTAssertLessThanOrEqual(choice.frame.maxY, bar.frame.minY) }
     }
@@ -506,7 +506,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     for id in ["start", "defer", "moveToSomeday"] {
       let action = app.buttons["task.detail." + id]
       XCTAssertTrue(action.isHittable)
-      XCTAssertGreaterThanOrEqual(action.frame.height, 44)
+      action.assertTapHeight()
       XCTAssertLessThanOrEqual(action.frame.maxY, firstProperty.frame.minY)
     }
     checkReminderChoices(app)
@@ -537,7 +537,7 @@ final class StartedTaskChecklistTests: XCTestCase {
       XCTAssertTrue(button.isHittable)
       XCTAssertFalse(button.label.isEmpty)
       XCTAssertTrue(app.frame.contains(button.frame))
-      XCTAssertGreaterThanOrEqual(button.frame.height.rounded(), 44)
+      button.assertTapHeight()
     }
     for (upper, lower) in zip(controls, controls.dropFirst()) {
       XCTAssertLessThanOrEqual(upper.frame.maxY, lower.frame.minY)

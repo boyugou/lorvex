@@ -111,6 +111,10 @@ jobs:
             TodayScheduleButtonTests/testTodayOpensPendingSuggestions
             TodayScheduleButtonTests/testAfternoonWorkPrecedesMorningRoutine
             TodayScheduleButtonTests/testMorningRoutineStaysInReachForUndo
+            StartedTaskChecklistTests/testReturnedTaskKeepsReplyAndHandoffActionsAbovePlanningFields
+            StartedTaskChecklistTests/testRereadAssistantContextWithoutDiscardingTheDraft
+            StartedTaskChecklistTests/testReturnedTaskKeepsBothChoicesDistinctAtAccessibilitySizes
+            TodayScheduleButtonTests/testHandoffAtAccessibilitySizeKeepsBothChoicesReachable
             TodayScheduleButtonTests/testFocusCardSeparatesAppointmentFromStart
           )
           status=0

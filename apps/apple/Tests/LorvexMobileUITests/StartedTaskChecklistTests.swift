@@ -552,18 +552,21 @@ final class StartedTaskChecklistTests: XCTestCase {
 
   @MainActor
   private func checkReminderChoices(_ app: XCUIApplication) {
-    // SwiftUI's Menu can expose a different element type across runtimes.
-    // Open the named control and verify its actual choices on both.
-    let matches = app.descendants(matching: .any).matching(identifier: "task.detail.add")
-    let addDetail = matches.firstMatch.exists ? matches.firstMatch : app.buttons["Add Detail"]
+    let addDetail = app.buttons["task.detail.add"]
     let bar = app.tabBars.firstMatch
     XCTAssertTrue(addDetail.waitForExistence(timeout: 5), app.debugDescription)
     if !app.frame.intersects(addDetail.frame) || (bar.exists && addDetail.frame.maxY > bar.frame.minY) {
       app.swipeUp()
     }
-    XCTAssertTrue(addDetail.isHittable, app.debugDescription)
+    // iOS 18 nests two same-frame buttons for this Menu. The outer button
+    // reports isHittable == false even on screen. Verify the tap opens the
+    // menu and never substitute the adjacent reminder shortcut.
+    addDetail.assertTapHeight()
+    if bar.exists { XCTAssertLessThanOrEqual(addDetail.frame.maxY, bar.frame.minY) }
     addDetail.tap()
-    let reminder = app.buttons["Reminder"].firstMatch
+    let reminder = app.buttons.matching(
+      NSPredicate(format: "label == %@ AND identifier != %@", "Reminder", "task.detail.quick.reminder")
+    ).firstMatch
     XCTAssertTrue(reminder.waitForExistence(timeout: 5), app.debugDescription)
     reminder.tap()
     let preset = app.buttons["task.detail.reminders.preset.inOneHour"]

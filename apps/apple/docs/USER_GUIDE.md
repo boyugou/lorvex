@@ -3726,12 +3726,18 @@ labelled by their Monday, and monthly habits the last six months. Hover over
 a mark for the full date or period. In a very narrow window, the history
 moves below the name.
 
-To correct a check-in, click the mark for a day in a daily habit’s row. For any habit,
-click a square in **History** in the inspector or choose **Edit** beside
-**History**. Use the date field or arrows to move between days. Selecting
-a date leaves the record untouched. Choose **Complete**, **Undo**, **Skip**,
-or **Undo Skip** to change it. For a habit you count several times a day,
-**+** and **−** adjust the count one step at a time. Changes save immediately.
+In a daily habit’s row, **click a day to check in immediately**. Today’s
+square works like the ring. For a once-a-day habit, click again to undo.
+For a goal of several check-ins a day, each click adds one until you reach
+the goal. Clicking again keeps the count.
+
+To check a date without changing it, **right-click the day and choose Edit**.
+For any habit, you can also click a square in the inspector’s **History**
+grid or choose **Edit** beside **History**. Use the arrows to move one day
+at a time or click the date to pick another day. Choose **Complete**,
+**Undo**, **Skip** or **Undo Skip** to change the record. For a goal of
+several check-ins a day, use **+** and **−** to adjust the count one step
+at a time. Changes save immediately.
 
 On a day you cannot do a habit, choose **Skip Today** from its context
 menu or from the inspector. A skipped day is neither done nor missed: it keeps
@@ -4185,6 +4191,10 @@ between **Day**, **Week**, and **Month**, and keeps the day you were looking
 at. The calendar opens in the view you used last. The arrows move by one
 day, week or month. Tap the numbered calendar between them to return to
 **Today**.
+
+On iPad, **Day** can show several dates side by side. Read the date above
+each column to see which appointments fall on which day. When the dates
+span two months, the heading names both. Each arrow still moves one day.
 
 In **Month**, a dot marks an event and a ring marks a task. Larger cells
 show titles. Tap a day to see its agenda or swipe across the dates to change

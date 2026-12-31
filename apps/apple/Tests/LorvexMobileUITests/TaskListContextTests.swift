@@ -26,6 +26,7 @@ final class TaskListContextTests: XCTestCase {
   @MainActor
   func testCompletedCheckReopensOnlyItsTask() throws {
     let app = launch("completed")
+    app.waitForTaskScope()
     let name = "Book the dentist appointment"
     let done = row(name, in: app)
     let other = row("Send the weekly status update", in: app)

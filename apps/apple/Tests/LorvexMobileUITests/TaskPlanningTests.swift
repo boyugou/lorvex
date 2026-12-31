@@ -1,15 +1,6 @@
 import XCTest
 
 final class TaskPlanningTests: XCTestCase {
-  /// The simulator can finish synthesizing keys while the field is still
-  /// receiving them. Require the exact value before continuing to Save.
-  @MainActor
-  private func expectValue(_ expected: String, in field: XCUIElement) {
-    let received = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", expected), object: field)
-    wait(for: [received], timeout: 20)
-    XCTAssertEqual(field.value as? String, expected)
-  }
-
   @MainActor
   private func launchTasksHome() -> XCUIApplication {
     continueAfterFailure = false

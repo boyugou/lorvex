@@ -46,3 +46,16 @@ extension XCUIElement {
     XCTAssertGreaterThanOrEqual(frame.height, 44 - 1e-9, file: file, line: line)
   }
 }
+
+extension XCTestCase {
+  /// The simulator can finish synthesizing keys while the field is still
+  /// receiving them. Require the exact value before the next action.
+  @MainActor
+  func expectValue(
+    _ expected: String, in field: XCUIElement, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    let received = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", expected), object: field)
+    wait(for: [received], timeout: 20)
+    XCTAssertEqual(field.value as? String, expected, file: file, line: line)
+  }
+}

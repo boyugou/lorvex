@@ -175,6 +175,20 @@ the button keeps its tooltip and spoken name.
 Checked [Search fields](https://developer.apple.com/design/human-interface-guidelines/search-fields.md)
 and [Buttons](https://developer.apple.com/design/human-interface-guidelines/buttons.md).
 
+### Reading adjacent dates across a month boundary
+
+December 30, 2026. On a two-day iPad page, “December 2026” above “31”
+and “1” left the second month implicit. Name both months in the date
+button, including its abbreviated form. Give each wide column a single
+weekday and date line aligned with its appointments. Shorten the weekday
+first when space runs out. Retain the full spoken date, week strip for
+jumping, and day-by-day paging. The seven-day comparison keeps its
+narrow, tappable date columns.
+
+Check December 31 through January 1 and a same-month page. See
+[Layout](https://developer.apple.com/design/human-interface-guidelines/layout.md)
+and MobileCalendarAgendaTests.
+
 ### Keeping a date when switching calendar views
 
 - December 24, 2026. Selecting October 12, 2031 in Month and switching

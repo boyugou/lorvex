@@ -417,6 +417,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     field.tap()
     let draft = "Suggest a shorter subject"
     field.typeText(draft)
+    expectValue(draft, in: field)
     excerpt.assertTapHeight()
     XCTAssertTrue(excerpt.isHittable)
     let folded = XCTAttachment(screenshot: app.screenshot())
@@ -427,6 +428,7 @@ final class StartedTaskChecklistTests: XCTestCase {
     let reference = app.staticTexts["handoff.context.text"].firstMatch
     XCTAssertTrue(reference.waitForExistence(timeout: 6), app.debugDescription)
     XCTAssertTrue(reference.label.contains("Drafts folder"))
+    excerpt.assertTapHeight()
     XCTAssertEqual(field.value as? String, draft)
     XCTAssertTrue(app.buttons["handoff.confirm"].isHittable)
     let opened = XCTAttachment(screenshot: app.screenshot())
@@ -796,7 +798,9 @@ final class StartedTaskChecklistTests: XCTestCase {
   @MainActor
   private func openBlockedTask(file: StaticString = #filePath, line: UInt = #line) -> XCUIApplication {
     let app = openSample("lorvex://findtask/Book%20the%20offsite%20venue")
-    XCTAssertTrue(app.showsTask("Book the offsite venue", timeout: 25), file: file, line: line)
+    XCTAssertTrue(
+      app.showsTask("Book the offsite venue", timeout: LorvexApp.seededDestinationTimeout),
+      file: file, line: line)
     return app
   }
 

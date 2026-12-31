@@ -10,7 +10,9 @@ final class TaskPlanningTests: XCTestCase {
       "-AppleLanguages", "(en)", "-AppleLocale", "en_US",
     ]
     app.launch()
-    XCTAssertTrue(app.buttons["mobileTasks.newList"].waitForExistence(timeout: 15), app.debugDescription)
+    XCTAssertTrue(
+      app.buttons["mobileTasks.newList"].waitForExistence(timeout: LorvexApp.seededDestinationTimeout),
+      app.debugDescription)
     return app
   }
 
@@ -707,7 +709,7 @@ final class TaskPlanningTests: XCTestCase {
     // machine drops the first letter until the keyboard is up.
     _ = app.keyboards.firstMatch.waitForExistence(timeout: 10)
     app.typeText(title)
-    XCTAssertEqual(field.value as? String, String(title))
+    expectValue(String(title), in: field)
     app.buttons["mobileCapture.confirm"].tap()
     let open = app.buttons["capture.receipt.button"]
     XCTAssertTrue(open.waitForExistence(timeout: 10))
@@ -825,10 +827,11 @@ final class TaskPlanningTests: XCTestCase {
     XCTAssertTrue(title.waitForExistence(timeout: 10))
     let sentence = "Send proofs today due today"
     app.typeText(sentence)
+    expectValue(sentence, in: title)
     let day = app.buttons["mobileCapture.day"]
     let due = app.buttons["mobileCapture.due"]
+    expectValue("Today", in: due)
     XCTAssertEqual(day.value as? String, "Today")
-    XCTAssertEqual(due.value as? String, "Today")
     XCTAssertGreaterThanOrEqual(due.frame.height, 44)
     XCTAssertFalse(day.frame.intersects(due.frame))
     let firstY = title.frame.minY
@@ -1463,7 +1466,7 @@ final class TaskPlanningTests: XCTestCase {
     let field = app.descendants(matching: .any).matching(identifier: "mobileCapture.title").firstMatch
     XCTAssertTrue(field.waitForExistence(timeout: 10))
     app.typeText(name)
-    XCTAssertEqual(field.value as? String, name, "Capture must preserve character order before saving")
+    expectValue(name, in: field)
     app.buttons["mobileCapture.confirm"].tap()
     let open = app.buttons["capture.receipt.button"]
     XCTAssertTrue(open.waitForExistence(timeout: 10))

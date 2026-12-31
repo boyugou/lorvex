@@ -34,7 +34,7 @@ final class GrowingFieldTests: XCTestCase {
     // can inherit the same identifier while the field is still empty.
     let field =
       opensFocused ? app.textViews[identifier].firstMatch : app.descendants(matching: .any)[identifier].firstMatch
-    XCTAssertTrue(field.waitForExistence(timeout: 20), app.debugDescription)
+    XCTAssertTrue(field.waitForExistence(timeout: LorvexApp.seededDestinationTimeout), app.debugDescription)
     if !opensFocused {
       for _ in 0..<4 where !field.isHittable { app.swipeUp() }
       field.tap()

@@ -7,6 +7,10 @@ final class LorvexApp: XCUIApplication {
   /// temporary tasks, lists, habits and events to the shared system index.
   var usesSystemSearch = false
 
+  /// Fresh stores seed and refresh before following the launch URL. On a
+  /// loaded runner the first screen may still be Today after 20 seconds.
+  static let seededDestinationTimeout: TimeInterval = 45
+
   override func launch() {
     launchArguments.removeAll { $0 == "-lorvexIsolateSearch" }
     if !usesSystemSearch { launchArguments.append("-lorvexIsolateSearch") }
@@ -40,5 +44,18 @@ extension XCUIElement {
   /// visible while ignoring that arithmetic noise.
   @MainActor func assertTapHeight(file: StaticString = #filePath, line: UInt = #line) {
     XCTAssertGreaterThanOrEqual(frame.height, 44 - 1e-9, file: file, line: line)
+  }
+}
+
+extension XCTestCase {
+  /// The simulator can finish synthesizing keys while the field is still
+  /// receiving them. Require the exact value before the next action.
+  @MainActor
+  func expectValue(
+    _ expected: String, in field: XCUIElement, file: StaticString = #filePath, line: UInt = #line
+  ) {
+    let received = XCTNSPredicateExpectation(predicate: NSPredicate(format: "value == %@", expected), object: field)
+    wait(for: [received], timeout: 20)
+    XCTAssertEqual(field.value as? String, expected, file: file, line: line)
   }
 }

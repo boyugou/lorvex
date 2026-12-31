@@ -179,7 +179,9 @@
           }
           .frame(maxWidth: .infinity, alignment: .leading)
           #if os(iOS)
-            .frame(minHeight: 44, alignment: .leading)
+            // With the keyboard up, iOS can inset and scale the whole
+            // sheet. A 44 pt row measured 42.25 pt on a 402 pt phone.
+            .frame(minHeight: 48, alignment: .leading)
           #endif
           .contentShape(Rectangle())
         }

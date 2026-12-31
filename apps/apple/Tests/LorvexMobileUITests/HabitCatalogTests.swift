@@ -58,7 +58,7 @@ final class CatalogBatchSearchTests: XCTestCase {
     }
     let field = element("mobileMemory.editor.content")
     let save = app.buttons["mobileMemory.editor.save"].firstMatch
-    XCTAssertTrue(field.waitForExistence(timeout: 15))
+    XCTAssertTrue(field.waitForExistence(timeout: LorvexApp.seededDestinationTimeout), app.debugDescription)
     XCTAssertTrue(save.wait(for: \.isEnabled, toEqual: false, timeout: 3), app.debugDescription)
     if loadSaved {
       let title = element("mobileMemory.editor.key")
